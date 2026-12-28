@@ -15,6 +15,10 @@ const c={window:{}};vm.runInNewContext(fs.readFileSync('catalog.js','utf8'),c);c
  assert.ok(k.id)});
 assert.equal(new Set(cat.classes.map(k=>k.id)).size,5);
 assert.equal(cat.items.filter(i=>i.category==='weapon').length,14);assert.equal(cat.items.filter(i=>i.category==='armor').length,5);assert.equal(cat.monsters.length,4);assert.equal(cat.monsters.find(m=>m.name==='Mystique déchu').attacks[0].dice.blue,2);
+// v1.642 : les dés d'un adversaire montent de 10 % par niveau, bonus et saignée à part ; la bulle dit les mêmes nombres.
+{const C=require('./combat.js'),coup=(level,def=0)=>C.resolveAttack({dice:[[5,0],[4,0]],def,dmg:3,bleed:1,roll:()=>1,dixiemes:C.dixiemesNiveau({level})});
+ assert.equal(coup(1).damage,13);assert.ok(!('niveau' in coup(1)));assert.equal(coup(6).damage,18);assert.equal(coup(6).niveau,5);assert.equal(coup(6,6).damage,0,'rien ne passe, rien ne monte');
+ const a=C.degatsPoignee({white:2},3),b=C.degatsPoignee({white:2},3,15);assert.deepEqual([a.min,a.max,b.min,b.max],[5,15,6,21]);assert.equal(C.dixiemesNiveau({hero:true,level:9}),10)}
 const {resolveAttack:r}=require('./combat.js');assert.equal(r({dice:[[5,0]],def:3,dmg:0,roll:()=>2}).damage,5); // Le 5 passe la DEF 3.
 /* L'os qui double s'en va avant tout : ni critique, ni échec, ni dégâts avec lui. */
 assert.equal(r({dice:[[6,0],[6,1]],def:0,dmg:0,roll:()=>2}).critical,false);      // 6 blanc + 6 os : pas de critique.
@@ -1969,7 +1973,7 @@ assert.ok(src.includes("function renderBiblioObjets()")&&src.includes("if(effets
  &&src.includes("if(usageConsomme(usage))retirerInventaire(a,o);")&&src.includes('if(objetCode(o)){appliquerEffetObjet(a,o);return}')
  &&src.includes("a.immunites=immunites(a);a.usages=a.usages&&typeof a.usages==='object'?a.usages:{};")
  &&page.includes('function desRecus(b,dice)')&&page.includes('const {gardes:dice,ecartes}=desRecus(b,tous);')
- &&page.includes('const suite=domDit+malDit+corDit+rocDit+armureDit+necDit+perilDit+ditEcartes(ecartes)+')&&page.includes('const {gardes:dice,ecartes:orbeEcartes}=desRecus(b,tous);')
+ &&page.includes('+domDit+malDit+corDit+rocDit+armureDit+necDit+perilDit+ditEcartes(ecartes)+')&&page.includes('const {gardes:dice,ecartes:orbeEcartes}=desRecus(b,tous);')
  &&page.includes("a.immunites={etats:[],des:[]};if(!a.hero){if(typeof reposer==='function')reposer(a,'long');")&&src.includes('function reposer(a,type=')
  &&feuille.includes('.gear-detail .gear-effet{font-weight:600}'),'les effets d’équipement sont câblés');
 /* Les emplacements du corps : deux mains, un torse, un dos, une tête, trois anneaux, une
@@ -2186,7 +2190,7 @@ assert.ok(src.includes('function traceChemins(){const corps=$(\'arbres-corps\');
   &&src.includes(" const max=pvMaximum(catalog.classes,a,catalog.talents,catalog.items)+aura;")&&src.includes("writeStat(a,'max',max);if(delta>0&&!(typeof estMort==='function'&&estMort(a)))a.hp=Math.min(a.max,a.hp+delta);return true}")
   &&src.includes("function synchronisePV(){if(typeof spectateur==='function'&&spectateur())return false;")&&page.includes(" if(editeur){if(!loading&&synchronisePV())scheduleSave();syncForges()}")
   &&vivant.includes("'activeAttack','auraPv',")&&fs.readFileSync('shared.js','utf8').includes("'shieldId','munitionId','auraPv','reposPris','reposCourts','horsCarte','contactsDepart','comaVie','etatsPassifs','defBrisee','sortiCombat','ajuste'];")
-  &&src.includes(" ecrire('.stat-tile.t-dmg strong','+\\u202F'+degatsAffiches(a));")&&src.includes("  const r=rondCompetence(a,k);")&&feuille.includes('.arbre-noeud.bonus{--teinte:#b8862b}'),'les caractéristiques telles qu’elles jouent, et le Meneur');}
+  &&src.includes(" ecrire('.stat-tile.t-dmg strong',degatsTuile(a));")&&src.includes("  const r=rondCompetence(a,k);")&&feuille.includes('.arbre-noeud.bonus{--teinte:#b8862b}'),'les caractéristiques telles qu’elles jouent, et le Meneur');}
 /* Les zones : toute étendue close par la matière et par les portes — ouvertes ou fermées —
    en est une ; les miettes ne comptent pas ; le MJ les voit d'un bouton. */
 {const mur={anneaux:[[[49,0],[51,0],[51,100],[49,100]]]};
@@ -2363,11 +2367,11 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.ok(page.includes("const solide=soliditeDe(b);")
   &&page.includes("const defCible=hasState(b,'Au sol')||briseO.ignore?0:defOf(b),solide=soliditeDe(b);")
   &&page.includes("const passe=d=>l.def===undefined||l.def===null||d[1]==='plasma'||d[1]>6||passeDef(d,l.def,l.solidite||false);"),'attaque et orbe demandent Solidité à la cible, et la piste le sait');
- assert.ok(page.includes("poseJet({dice:r.dice,origine:dice.length,faille:r.failleFace,def,bonus:r.failed||blocked||!r.hit?0:bonus,solidite:solide,...(pj?{plasma:pj.des}:{})},a,b)")
+ assert.ok(page.includes("poseJet({dice:r.dice,origine:dice.length,faille:r.failleFace,def,bonus:r.failed||blocked||!r.hit?0:bonus+(r.niveau||0),solidite:solide,...(pj?{plasma:pj.des}:{})},a,b)")
   &&page.includes("im.className='rate';im.src=imgUrl('BONUS_DEF.webp');")&&page.includes(".board-die .rate{")&&page.includes("if(calme){marque();return}")
   &&!page.includes('board-def')&&!page.includes('reduction'),'la piste barre d’un écu vide les dés qui ne passent pas la DEF, plus de « − DEF »');
  assert.ok(page.includes("const arrete=!barre&&defJ!==null&&!passeDef([v,c],defJ,detail.solidite||false);")&&!page.includes('.j-plus.def{')
-  &&page.includes("bonus:r.hit?bonus:0,saignee:r.bleed,faille:r.failleFace,def,solidite:solide,double,total}")
+  &&page.includes("bonus:r.hit?bonus+(r.niveau||0):0,saignee:r.bleed,faille:r.failleFace,def,solidite:solide,double,total}")
   &&vivant.includes('def:Number.isInteger(detail.def)?detail.def:null,solidite:!!detail.solidite')&&vivant.includes('def:Number.isInteger(r.def)?r.def:null,solidite:!!r.solidite')
   &&!vivant.includes('reduction'),'le journal barre les dés écartés par la DEF, ici et en table');
  assert.ok(page.includes("return defPlafonnee(a&&a.defBrisee>0?d-a.defBrisee:d)}")&&src.includes("[...c.items,...c.monsters].forEach(o=>{if(o&&Number(o.def)>DEF_MAX)o.def=DEF_MAX});")
@@ -3042,7 +3046,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
   ['Vous augmentez les dégâts de votre allié le plus proche de +1.','Vous augmentez les dégâts de votre allié le plus proche de vos dégâts.','Vous augmentez les dégâts de tous vos alliés au contact de vos dégâts.'],'les trois paliers de Meneur, tels qu’écrits');
  assert.ok(C.bonusDuMeneur({base:'porteur'})&&C.bonusDuMeneur({base:'porteur',quoi:'def'})&&!C.bonusDuMeneur({base:'porteur',quoi:'pv'})&&!C.bonusDuMeneur({}),'le bonus propre, sauf pour les PV');
  assert.ok(page.includes("function aPorteeMeneur(m,o,portee,size,murs){if(portee==='partout')return true;")&&page.includes("function propreBonusMeneur(m,quoi){const f=bonusFiche(m);")
-  &&page.includes(":(Number(m.dmg)||0)+f.dmg;"),'n’importe où, et le bonus propre sans les autres meneurs');
+  &&page.includes(":degatsPropres(m);"),'n’importe où, et le bonus propre sans les autres meneurs');
  const G=C.ELEMENTS[1];
  assert.deepEqual((({name,logo,effects})=>[name,logo,effects])(C.talentPourElement({name:'Orbes de {élémént}',logo:'spell_orbes_feu',effects:'{Élement} et {truc}'},G)),['Orbes de Gel','spell_orbes_gel','Gel et {truc}'],'accents indifférents, accolade inconnue intacte, logo qui suit');
  assert.ok(!C.aDesAccolades('Le {truc}')&&C.aDesAccolades('{ETAT}'),'une accolade inconnue ne rend pas élémentaire');
@@ -3185,7 +3189,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  /* v0.487 — Munitions équipées toutes ensemble ; bulle d'arme à distance avec sa place de munition et le bonus de
    dégâts du porteur ; l'écu de DEF garde sa forme. */
  assert.ok(src.includes("o.category==='ammo'?(o.id===a.munitionId?(comptes.get(o)||0):0)")&&src.includes("p.append(dicePips(o.dice,o.etat,col==='ranged'&&!o.lancer));")
-  &&src.includes("b.className='bonus';b.textContent='+ '+degatsDe(a);")&&feuille.includes('.gear-detail .gear-def .ecu{width:auto;height:22px;'),'munitions en bloc, bulle d’arme complète, écu non déformé');
+  &&src.includes("b.className='bonus';b.textContent='+ '+plus;")&&feuille.includes('.gear-detail .gear-def .ecu{width:auto;height:22px;'),'munitions en bloc, bulle d’arme complète, écu non déformé');
  /* v0.486 — Les bonus de la barre de talents comme dans l'arbre : sans rond, la valeur en bas à droite, un petit +. */
  assert.ok(feuille.includes('.talent-ameliorations .cat-pill.gear-carre.talent-carre.bonus-rond{border-color:transparent;border-width:0;background:transparent;box-shadow:none}')&&feuille.includes('.talent-ameliorations .cat-pill.bonus-rond>:is(svg,img,.bonus-lettres){width:100%;height:100%}')
   &&feuille.includes(".talent-ameliorations .cat-pill.bonus-rond .bonus-valeur::before{content:'+';"),'bonus de la barre comme dans l’arbre');
@@ -3465,7 +3469,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.ok(m&&m.type==='pass'&&m.monstre===true&&!m.params.length&&/double son bonus de dégâts/.test(m.phrase({})),'Meute déclarée, passif d’adversaire');
  const ctxM={actors:[],talentsCodes:a=>(a.meute?[{code:{cle:'meute'},params:{}}]:[]),mapSize:()=>({width:800,height:600}),walls:()=>[],tokenOf:()=>40,alive:a=>a.hp>0,
   inContact:(a,o)=>Math.hypot(a.x-o.x,a.y-o.y)<=5,wallsBetween:(a,o)=>!!o.derriere,bonusFiche:()=>({dmg:1}),auraMeneur:()=>0};vm.createContext(ctxM);
- vm.runInContext(page.slice(page.indexOf('function degatsDe(a)'),page.indexOf('function competenceDe(a,k)'))+';this.degatsDe=degatsDe;',ctxM);
+ vm.runInContext(page.slice(page.indexOf('const COMP_DEGATS='),page.indexOf('function competenceDe(a,k)'))+';this.degatsDe=degatsDe;',ctxM);
  const loup={name:'Loup',hero:false,meute:true,dmg:2,hp:5,x:0,y:0},frere={name:'Loup 2',hero:false,dmg:2,hp:5,x:3,y:0},heros={name:'Éla',hero:true,hp:5,x:1,y:0};
  ctxM.actors.push(loup,heros);assert.equal(ctxM.degatsDe(loup),3,'seul, ou un adversaire au contact : 2 + 1');
  ctxM.actors.push(frere);assert.equal(ctxM.degatsDe(loup),6,'un allié au contact : le bonus double');
@@ -4111,7 +4115,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("/action/i.test(nomPlanch
 {const C4=require('./combat.js'),idx=fs.readFileSync('index.html','utf8');
  ['lameventpoison','lameventprofonde','lameventfatale'].forEach(k=>assert.equal(C4.TALENTS_CODES[k].pour,'lamevent',k));
  assert.match(C4.phraseTalent('lameventprofonde',{},2),/triple/);assert.match(C4.phraseTalent('lameventfatale',{},2),/1 PA et 1 PM/);assert.match(C4.phraseTalent('lameventpoison',{},1),/le plus proche/);
- assert.ok(idx.includes("if(fatale&&tues&&enCombat()&&a.coupureFatale!==round){")&&idx.includes("return degatsDe(a)*(pr?voletOuvert(pr,'triple')?3:2:1)+(p.bonus|0)+bonusReaction(a,talentEnCours&&talentEnCours.talent)}"),'Coupure câblée');}
+ assert.ok(idx.includes("if(fatale&&tues&&enCombat()&&a.coupureFatale!==round){")&&idx.includes("return degatsDe(a,'contact')*(pr?voletOuvert(pr,'triple')?3:2:1)+(p.bonus|0)+bonusReaction(a,talentEnCours&&talentEnCours.talent)}"),'Coupure câblée');}
 /* v0.656 — PA et PM sont des bonus de caractéristique de l'arbre, à l'icône réglable ; Point supplémentaire quitte la bibliothèque. */
 {const C3=require('./combat.js'),idx=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8');
  assert.ok(C3.TALENTS_CODES.bonus.params[0].options.some(([k])=>k==='pa')&&C3.TALENTS_CODES.bonus.params[0].options.some(([k])=>k==='pm')&&C3.TALENTS_CODES.pointsupp.retire===true,'PA et PM en bonus');
@@ -4828,7 +4832,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
   &&page.includes("  case 'Aveugle':return 'Ne voit rien au-delà de sa zone de contact : ne peut viser que ce qui s’y trouve.';")
   &&page.includes("  if(typeof voitSocle==='function'&&!voitSocle(a,o))return false;\n  const qui=provoque?o:a;")
   &&page.includes("&&(typeof voitSocle!=='function'||voitSocle(c,o)));")&&page.includes("&&(typeof voitSocle!=='function'||voitSocle(m,o));"),'on ne vise que ce qu’on voit ; Aveugle');
- assert.ok(page.includes("+compteEtat(a,'Furie')+bonusPredateur(a);return meuteActive(a)?bonus*2:bonus}")&&page.includes("function visionNoirDe(a){")
+ assert.ok(page.includes("+compteEtat(a,'Furie')+bonusPredateur(a,portee);return meuteActive(a)?bonus*2:bonus}")&&page.includes("function visionNoirDe(a){")
   &&page.includes("const aug=c.find(x=>x.code.cle==='visionaugmentee');if(aug)m=Math.max(m,")&&page.includes("function desPredateur(a){")
   &&page.includes("+(Math.trunc(Number(opts.bonusEnPlus))||0)+(predateur?predateur.total:0)"),'le talent et ses améliorations');
  assert.ok(src.includes("'<label class=\"field-check\"><input name=\"nyctalope\" type=\"checkbox\" '+(a.nyctalope===false?'':'checked')+'>Vision dans le noir</label>'")
@@ -6322,7 +6326,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
 /* v0.501 — Fiche : « + » serré sur les dégâts, valeurs des bonus du bloc Talents plus grandes ; pastilles d'équipement
    à la couleur de la rareté ; pastilles grises dans une bulle de talent grisée. */
 {const src=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');
- assert.ok(src.includes("ecrire('.stat-tile.t-dmg strong','+\\u202F'+degatsAffiches(a));")&&src.includes("['dmg','Dég.','+\\u202F'+degatsAffiches(a)],['xp','XP',a.xp||0]]\n  .map(t=>statTile(...t));")
+ assert.ok(src.includes("ecrire('.stat-tile.t-dmg strong',degatsTuile(a));")&&src.includes("['dmg','Dég.',degatsTuile(a)],['xp','XP',a.xp||0]]\n  .map(t=>statTile(...t));")
   &&css.includes('.hero-card .talent-ameliorations .cat-pill.bonus-rond .bonus-valeur{left:70%;top:70%;font-size:14px;')
   &&css.includes('.gear-detail .gear-bonus::before{background:var(--rarete,#7d7a74);')&&css.includes('.talent-detail.grisee{--pastille:#8f8a80!important}'),'les retouches de la fiche et des pastilles');}
 /* v0.500 — Blindage ne s'empile pas ; Gardien pose l'état Gardé, à l'image choisie par le MJ ; les talents de début

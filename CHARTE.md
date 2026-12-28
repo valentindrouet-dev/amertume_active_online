@@ -94,6 +94,8 @@ Les chiffres, `xdy` et `%` d'un texte de jeu sont en **gras** (section 4).
 
 **Dégâts d'une attaque ou d'une arme (v1.633)** (`lignesDegats`, `.bulle-degats`) : dans l'en-tête, à droite, sous les dés et au-dessus du trait, sur une ligne : « 12,7 dps (6-20) - 1,5 s » — la moyenne quand elle touche, bonus compris, avant la DEF ; le moins et le plus, sans les dés en plus d'un critique ; le temps entre deux coups. Killam 14 px atténué, la moyenne en 16 px gras à l'encre. Pour une arme, dés et dégâts se rangent sous la valeur.
 
+**Dégâts d'un aventurier (v1.642)** (`degatsTuile`) : plus de « +3 ». La ligne Dégâts du Profil et des Caractéristiques reprend celle de la bulle de l'Attaque, « 12,7 dps (6-20) - 1,5 s », pour l'arme en main ; au Profil elle prend les deux colonnes. Là où la tuile n'a que la place d'un chiffre (barre d'action, arbre, bulle du combattant), la moyenne seule. Au survol, le calcul : la compétence (Force au contact, Agilité à distance), puis les autres bonus. Un adversaire garde « + n ».
+
 **Interdit** : une bulle en simple texte, un fond blanc ou gris sans liseré, un `title=` du navigateur à la place d'une bulle.
 
 ---

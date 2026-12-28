@@ -4012,7 +4012,7 @@ function adversairesAuCombat(){actors.forEach(o=>{if(!surCarteAdv(o)||o.hero)ret
   if(porteTalent(o,'horsetoile')&&o.etoileSortie!==numeroCombat)setState(o,'Invisible',true);
   if(porteTalent(o,'appel')&&o.appelFait!==numeroCombat){o.appelFait=numeroCombat;appelle(o,'appel','reveille','grimoire',2)}});render();scheduleSave()}
 // La fin de chaque tour : Source, Débordement, Planétaire, Prélèvement, Morts rendues ; au tour pair, le Rappel du Sablier.
-function deDirect(o,h,couleur,code,cle){const v=d6();rollOnBoard([{dice:[[v,DICE_KEYS.indexOf(couleur)]]}],o,h);encaisse(h,v,o);log(phraseJournal(talentDe(o,code),code,cle,{lanceur:nomNum(o),cible:nomNum(h),n:v}),{ton:'degats'})}
+function deDirect(o,h,couleur,code,cle){const v=d6(),n=Math.round(v*dixiemesNiveau(o)/10);rollOnBoard([{dice:[[v,DICE_KEYS.indexOf(couleur)]],bonus:n-v}],o,h);encaisse(h,n,o);log(phraseJournal(talentDe(o,code),code,cle,{lanceur:nomNum(o),cible:nomNum(h),n}),{ton:'degats'})}
 function soigneVerts(o,n,code,cle){const d=Array.from({length:n},()=>d6());rollOnBoard([{dice:d.map(v=>[v,4])}],o,null);const g=applyHeal(o,d.reduce((s,v)=>s+v,0));if(g>0){floatNumber(o,'+'+g,'gain');log(phraseJournal(talentDe(o,code),code,cle,{lanceur:nomNum(o),n:g}),{ton:'soin'})}}
 function finDuTourSpectres(){if(!enCombat()||!mjAppareil())return;
  actors.filter(o=>surCarteAdv(o)&&!o.hero).forEach(o=>{

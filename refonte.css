@@ -238,6 +238,7 @@ body.vue-joueur .troupe-bas{display:none}
 #heros-fiche #arbres.posee .vignette{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px;box-sizing:border-box;height:auto;min-height:0;margin:0;padding:6px 12px;border:1px solid #7295BD4A;border-image:none;border-radius:5px;background:linear-gradient(90deg,#0D1C3BA1,#192F535C);box-shadow:none}
 #heros-fiche #arbres.posee .profil-caracs .vignette{gap:9px;padding:.62em .52em}
 #heros-fiche .profil-caracs .vignette-nom{font-size:.88em}
+#heros-fiche .profil-caracs .vignette:has(.t-dmg){grid-column:1/-1} /* v1.642 : « 12,7 dps (6-20) - 1,5 s » tient sur une ligne. */
 #heros-fiche .vignette-nom{font:400 1em/1.2 var(--ac-police);color:#FFF8E9!important;filter:none!important}
 #heros-fiche #arbres.posee .vignette>.vignette-val{display:block;font:500 1.22em/1.2 var(--ac-police);color:#FFE9B2;text-align:right}
 #heros-fiche .vignette-val strong{all:unset;cursor:inherit}

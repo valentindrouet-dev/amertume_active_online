@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.642","d":"2026-12-28","t":"Dégâts de l'arme et des compétences, dés au niveau"},
 {"v":"1.641","d":"2026-12-28","t":"Le niveau des adversaires"},
 {"v":"1.640","d":"2026-12-28","t":"Les Talents en livre"},
 {"v":"1.639","d":"2026-12-28","t":"La Forge, une page"},

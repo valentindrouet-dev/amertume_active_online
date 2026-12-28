@@ -9,10 +9,12 @@
 /* « facesEnPlus » (v0.873) : les faces de dés lancés à part — les dés de Plasma —, avec lesquelles un dé Mystique (bleu) double aussi. */
 /* v1.006 : le dé de Poison (violet, 7) blesse comme un dé Simple et, s'il passe la DEF, empoisonne la cible de sa face :
    « poison » somme les faces des dés violets qui passent. */
+/* v1.642 : « dixiemes » — le niveau d'un adversaire (dixiemesNiveau) : la somme de ses dés qui passent monte de 10 % par niveau au-delà du
+   premier ; « niveau » dit ce qu'il ajoute. */
 /* v1.535 : « ethere » — la cible est Éthérée : seuls les dés Mystiques (bleus) et Mortels (noirs) blessent ; les dés physiques
    (Simple, Léger, Lourd, Phase, Poison) touchent sans blesser — le coup porte ses états non physiques. Le bonus de Dégâts s'ajoute
    si un dé non physique passe ; ni saignée ni Poison. */
-function resolveAttack({dice,def,dmg,round=1,criticalColor=0,roll,faille=false,bleed=0,doublesCritiques=false,solidite=false,sansEchec=false,sansCritique=false,facesEnPlus=[],ethere=false}){
+function resolveAttack({dice,def,dmg,round=1,criticalColor=0,roll,faille=false,bleed=0,doublesCritiques=false,solidite=false,sansEchec=false,sansCritique=false,facesEnPlus=[],ethere=false,dixiemes=10}){
  const all=dice.map(d=>[...d]);
  if(!all.length||all.some(([v,c])=>!Number.isInteger(v)||v<1||v>6||![0,1,2,3,5,6,7].includes(c)))throw Error('Réserve offensive invalide');
  /* Un dé d'os qui double avec un autre dé lancé s'en va d'abord, avant tout le reste :
@@ -44,8 +46,9 @@ function resolveAttack({dice,def,dmg,round=1,criticalColor=0,roll,faille=false,b
     dégâts qu'elle a bloqués (les faces arrêtées, et les Dégâts si rien ne passe) ; les sphères et les titres le lisent. */
  const passes=kept.filter(d=>passeDef(d,seuil,solidite)),arretes=kept.filter(d=>!passeDef(d,seuil,solidite));
  const detail={passes:passes.length,arretes:arretes.length,couleurs:[...new Set(passes.map(([,c])=>c))],bloque:arretes.reduce((n,[v])=>n+v,0)+(hit?0:Math.max(0,Math.trunc(dmg)||0))};
+ const niveau=Math.round(damage*(dixiemes-10)/10);
  // Hors des champs comptés : le résultat se compare toujours tel quel.
- return Object.defineProperties({dice:all,failleFace,bleed:saignee,damage:damage+((ethere?blesse:hit)?dmg:0)+saignee,failed:false,critical,hit,poison},{mystique:{value:mystique,enumerable:false},detail:{value:detail,enumerable:false},doublesBleus:{value:doublesBleus,enumerable:false}});
+ return Object.defineProperties({dice:all,failleFace,bleed:saignee,damage:damage+niveau+((ethere?blesse:hit)?dmg:0)+saignee,failed:false,critical,hit,poison,...(niveau?{niveau}:{})},{mystique:{value:mystique,enumerable:false},detail:{value:detail,enumerable:false},doublesBleus:{value:doublesBleus,enumerable:false}});
 }
 /* La DEF va de 0 à 6. v1.339 : un 6 passe toujours, même contre DEF 6 ; sous 6, la face doit dépasser la DEF (le Lourd et le
    Mortel passent toujours, hors Solidité). */
@@ -232,7 +235,7 @@ function chosenAttack(actor,items){const liste=attackChoices(actor,items);
    Sans armure, ce chiffre fait foi : c'est celui d'un ours. Un aventurier n'a jamais eu
    de DEF propre : la sienne est toujours celle de ce qu'il porte, zéro compris. */
 /* v1.641 : le niveau d'un adversaire. Sa fiche du Bestiaire vaut au niveau 1 ; chaque niveau de plus ajoute 10 % de ces valeurs
-   aux PV, à la DEF, aux Dégâts et à l'XP. En dixièmes, pour que le calcul tombe juste : on revient sans perte au niveau 1. */
+   aux PV, à la DEF, aux Dégâts, à ses dés (resolveAttack) et à l'XP. En dixièmes, pour que le calcul tombe juste : on revient sans perte au niveau 1. */
 const dixiemesNiveau=a=>a&&!a.hero?9+Math.max(1,Math.min(NIVEAU_MAX,Math.trunc(Number(a.level))||1)):10;
 function poseNiveauAdv(a,n){if(!a||a.hero)return a;
  const avant=dixiemesNiveau(a),max=Number(a.max)||1;a.level=Math.max(1,Math.min(NIVEAU_MAX,Math.trunc(Number(n))||1));const apres=dixiemesNiveau(a);
@@ -2286,8 +2289,8 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  delugegratuit:{cle:'delugegratuit',nom:'Déluge gratuit',court:'Action bonus',type:'ame',aide:'Amélioration de Déluge : il devient une Action bonus.',params:[],
   phrase(){return '<b>Déluge</b> devient une <b>Action bonus</b>.'}},
  /* v1.302 — Déluge : ses améliorations ajoutent le bonus de Dégâts, ou portent ses dégâts à tous les adversaires au contact de la cible. */
- delugedegats:{cle:'delugedegats',nom:'Déluge — Dégâts',court:'bonus de Dégâts',type:'ame',aide:'Amélioration de Déluge : le porteur ajoute son bonus de Dégâts au jet.',params:[],
-  phrase(){return 'Vous ajoutez votre <b>bonus de Dégâts</b>.'}},
+ delugedegats:{cle:'delugedegats',nom:'Déluge — Dégâts',court:'bonus de Dégâts',type:'ame',aide:'Amélioration de Déluge : le porteur ajoute son bonus de Dégâts (Mysticisme) au jet.',params:[],
+  phrase(){return 'Vous ajoutez votre <b>bonus de Dégâts</b> (Mysticisme).'}},
  delugezone:{cle:'delugezone',nom:'Déluge — Zone',court:'au contact de la cible',type:'ame',aide:'Amélioration de Déluge : ses dégâts frappent aussi tous les adversaires au contact de la cible.',params:[],
   phrase(){return '<b>Déluge</b> inflige ses dégâts à <b>tous les adversaires au contact</b> de la cible.'}},
  /* v1.302 — Attisement : une Action bonus ; un adversaire visible qui porte Feu en subit un cran de plus, 1d6 avec l'amélioration ;
@@ -2658,9 +2661,9 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   phrase(){return 'Après avoir réalisé un <b>critique</b>, le porteur gagne <b>1 point d’Action</b>.'}},
  /* Dégâts élémentaires : un passif. Les orbes du porteur ajoutent son bonus de dégâts. */
  degatselem:{cle:'degatselem',nom:'Dégâts élémentaires',type:'pass',
-  aide:'Passif : le porteur ajoute son bonus de dégâts à ses orbes.',
+  aide:'Passif : le porteur ajoute son bonus de dégâts (Mysticisme) à ses orbes.',
   params:[],
-  phrase(){return 'Le porteur ajoute son <b>bonus de dégâts</b> à ses <b>orbes</b>.'}},
+  phrase(){return 'Le porteur ajoute son <b>bonus de dégâts</b> (Mysticisme) à ses <b>orbes</b>.'}},
  /* Invulnérable : une amélioration. L'affection réglée ne prend jamais sur le porteur, d'où
     qu'elle vienne — arme, orbe, objet ou main du MJ par un effet. */
  invulnerable:{cle:'invulnerable',nom:'Invulnérable',type:'ame',
@@ -2849,16 +2852,16 @@ Object.assign(TALENTS_CODES,{
   aide:'Passif : chaque dé Bleu qui fait un double avec un autre dé donne 1 Arcane. Un clic sur un Arcane l’ajoute, en dé Bleu, au prochain sort lancé.',
   params:[],phrase(){return 'À chaque fois qu’un <b>dé Bleu</b> fait un double avec un autre dé, vous gagnez <b>1 Arcane</b> par dé Bleu qui double. Les Arcanes s’accumulent ; d’un clic, vous en ajoutez autant de <b>dés Bleus</b> au prochain sort lancé.'}},
  traitarcanique:{cle:'traitarcanique',nom:'Trait Arcanique',type:'act',bouton:'Trait Arcanique',attaque:true,
-  aide:'Action : le porteur inflige 1 dé Bleu + 1 dé Blanc à un adversaire, à distance.',
-  params:[],phrase(){return 'Vous infligez <b>1 dé Bleu + 1 dé Blanc</b> à un adversaire <b>à distance</b>.'}},
+  aide:'Action : le porteur inflige 1 dé Bleu + 1 dé Blanc + son Mysticisme à un adversaire, à distance.',
+  params:[],phrase(){return 'Vous infligez <b>1 dé Bleu + 1 dé Blanc</b> + votre Mysticisme à un adversaire <b>à distance</b>.'}},
  traitarcaniquerouge:{cle:'traitarcaniquerouge',nom:'Trait Arcanique — Dé rouge',court:'Dé rouge',type:'ame',
   aide:'Amélioration de Trait Arcanique : 1 dé Rouge à la place du dé Blanc.',params:[],phrase(){return 'Vous infligez <b>1 dé Rouge</b> à la place du dé Blanc.'}},
  faillepermanente:{cle:'faillepermanente',nom:'Faille Permanente',type:'pass',
   aide:'Passif : un coup dont un dé Bleu inflige des dégâts inflige aussi Faille.',
   params:[],phrase(){return 'Tous vos <b>dés Bleus</b> de dégâts qui infligent des dégâts infligent également <b>Faille</b>.'}},
  forcertrame:{cle:'forcertrame',nom:'Forcer la Trame',type:'act',bouton:'Forcer la Trame',attaque:true,
-  aide:'Sort : le porteur inflige 1 dé Bleu, plus 1 dé Bleu par allié au contact de la cible. Si le sort tue la cible, il se recharge.',
-  params:[],phrase(){return 'Vous infligez <b>1 dé Bleu</b> + <b>1 dé Bleu</b> par allié au contact de la cible. Si le sort <b>tue</b> la cible, il se <b>recharge</b>.'}}});
+  aide:'Sort : le porteur inflige 1 dé Bleu, plus 1 dé Bleu par allié au contact de la cible, plus son Mysticisme. Si le sort tue la cible, il se recharge.',
+  params:[],phrase(){return 'Vous infligez <b>1 dé Bleu</b> + <b>1 dé Bleu</b> par allié au contact de la cible + votre Mysticisme. Si le sort <b>tue</b> la cible, il se <b>recharge</b>.'}}});
 {const POUR={traitarcaniquerouge:'traitarcanique',orbes2des:'orbes',orbesrouges:'orbes',orbescritun:'orbes',orbescrittous:'orbes',delugegratuit:'deluge',celluleregen:'cellule',clemolettebonus:'clemolette',pistoletfoudre:'pistoletrivet',pistoletrecharge:'pistoletrivet',diagnosticdeux:'diagnostic',diagnosticfoudre:'diagnostic',armureprotodegats:'armureprototype',armureprotosoin:'armureprototype',repliadistance:'repli',repliallie:'repli',repliviolet:'repli',lancerdaguesviolet:'lancerdagues',frappefurieusecontact:'frappefurieuse',frappefurieusesaignee:'frappefurieuse',ragedouble:'rage',doubleattaqueallies:'doubleattaque',criguerretous:'crideguerre',criguerrerage:'crideguerre',corpsfeuattaque:'corpsfeu',corpsfeudef:'corpsfeu',delugedegats:'deluge',delugezone:'deluge',attisementdes:'attisement',attisementbrule:'attisement',bouclierfeunombre:'bouclierfeu',bouclierfeudegats:'bouclierfeu',bouclierfeupm:'bouclierfeu',implosionmouvement:'implosion',implosionorbe:'implosion',
  contagioncontact:'contagion',contagionvue:'contagion',mitraillecibles:'mitraille',mitrailleorbes:'mitraille',thesaurisationfois:'thesaurisation',thesaurisationsoin:'thesaurisation',ricochetplus:'ricochet',ricochetcritique:'ricochet',siphonplus:'siphon',siphonsoin:'siphon',orbesfeu:'orbes',orbescritiques:'orbes',orbesfeutoujours:'orbes',doubleattaquetourbillon:'doubleattaque',grandecellule:'cellule',condensateur:'cellule',valvesecours:'cellule',clemolettetout:'clemolette',clemolettereparer:'clemolette',ganteletsbleu:'gantelets',ganteletssur:'gantelets',ganteletsdeux:'gantelets',stimulantsoi:'stimulant',stimulantonde:'stimulant',stimulantplasma:'stimulant',gardientotal:'gardien',gardiendeux:'gardien',frappefurieusemortelle:'frappefurieuse',orbesinratables:'orbes',ignition:'orbes',lameventelem:'lamevent',lameventcibles:'lamevent',lameventdouble:'lamevent',boutoirtous:'boutoir',boutoirimpact:'boutoir',boutoirsol:'boutoir',coupbouclierplus:'coupbouclier',coupboucliernoir:'coupbouclier',lameventpoison:'lamevent',lameventprofonde:'lamevent',lameventfatale:'lamevent',impulsiontour:'impulsion',impulsionallie:'impulsion',insaisispoison:'insaisissable',insaisisadieu:'insaisissable',insaisisombre:'insaisissable',insaisisdegats:'insaisissable',coursechoix:'coursemortelle',courseombrelame:'coursemortelle',bondissementlibre:'bondissement',bondissementfrappe:'bondissement',decoupedegats:'decoupe',decoupeplus:'decoupe',lamepoisonplus:'attaqueempoisonnee',lamepoisoncontact:'attaqueempoisonnee',lamepoisonmortel:'attaqueempoisonnee',attaquepoisonplus:'attaqueempoisonnee',attaquepoisoncontact:'attaqueempoisonnee',
  provocattaque:'provocation',provocsol:'provocation',provocgarde:'provocation',soliditegarde:'solidite',mainsecourablesoin:'mainsecourable',inspirationbonus:'inspiration',inspirationreussite:'inspiration',inspirationrage:'inspiration',mainsecourablerepousse:'mainsecourable',carapacedouble:'carapace',carapacegarde:'carapace',soliditenoir:'solidite',eruptiondegats:'eruption',eruptiondouble:'eruption',murdegats:'murelem',murzone:'murelem',orbestatiquelance:'orbestatique',orbestatiquerampant:'orbestatique',visionaugmentee:'visionnoir',predateurombres:'visionnoir',
@@ -3549,7 +3552,7 @@ function moyennePoignee(poignee,def,essais=1600){const couleurs=[];DICE_KEYS.for
 /* v1.630 — Ce qu'une poignée inflige quand elle touche, bonus compris, avant la DEF : la moyenne (critiques compris), le moins et le plus
    que ses dés donnent (sans les dés en plus d'un critique, qui n'ont pas de limite). */
 const degatsVus=new Map();
-function degatsPoignee(dice,bonus=0){const n=DICE_KEYS.map(k=>Math.max(0,Number(dice&&dice[k])||0)),couleurs=n.flatMap((x,c)=>Array(x).fill(c));
+function degatsPoignee(dice,bonus=0,dixiemes=10){const n=DICE_KEYS.map(k=>Math.max(0,Number(dice&&dice[k])||0)),couleurs=n.flatMap((x,c)=>Array(x).fill(c));
  if(!couleurs.length||couleurs.includes(4))return null; // Un dé de Soin ne blesse pas.
  let v=degatsVus.get(n.join());
  if(!v){const m=moyennePoignee(dice,0,6000),k=couleurs.length;let min=Infinity,max=0;
@@ -3557,7 +3560,7 @@ function degatsPoignee(dice,bonus=0){const n=DICE_KEYS.map(k=>Math.max(0,Number(
   // shortcut: au-delà de 5 dés, le moins se cherche parmi les faces 1 à 3 (8 dés au plus) ; à énumérer autrement si de telles armes arrivent.
   const base=k<=5?6:3;for(let t=0;k<=8&&t<base**k;t++)essaie(i=>Math.floor(t/base**i)%base+1);essaie(()=>6);if(k>8)essaie(i=>i>1?2:1);
   v={moyenne:m.touche?m.moyenne/m.touche:0,min,max};degatsVus.set(n.join(),v)}
- return {moyenne:v.moyenne+bonus,min:v.min+bonus,max:v.max+bonus}}
+ const k=dixiemes/10;return {moyenne:v.moyenne*k+bonus,min:Math.round(v.min*k)+bonus,max:Math.round(v.max*k)+bonus}}
 function moyenneDesAmertume(couleur,n,def,essais=1600){return moyennePoignee({[couleur]:n},def,essais)}
 // Les dés que la conversion panache : Simple, Léger, Lourd, Mystique, Mortel — ni le Soin, ni la Phase, qui suit le tour.
 const CONVERSION_COULEURS=['white','bone','red','blue','black'];

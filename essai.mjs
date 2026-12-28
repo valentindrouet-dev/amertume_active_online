@@ -435,7 +435,7 @@ try{
    dit(r.propre.join()==='pvLow,distance'&&r.acteur.join()==='pvLow,distance','ces réglages se gardent au Bestiaire et suivent l’adversaire posé',JSON.stringify(r))}
   // La scène : un seul adversaire révélé, loin des aventuriers.
   const scene=()=>p.evaluate(()=>{actors.filter(a=>a.hero&&!a.horsCarte).forEach(a=>{a.hp=a.max;if(hasState(a,'Coma'))setState(a,'Coma',false)});const h=actors.filter(a=>a.hero&&!a.horsCarte&&alive(a)),e=actors.filter(a=>!a.hero&&!a.pnj&&alive(a));
-    actors.forEach(a=>{if(!a.hero&&a!==e[0])a.horsCarte=true});e[0].vu=true;e[0].hidden=false;e[0].checks=[0,0,0];e[0].horsCarte=false;e[0].x=Math.min(92,h[0].x+30);e[0].y=h[0].y;
+    actors.forEach(a=>{if(!a.hero&&a!==e[0])a.horsCarte=true});e[0].max=e[0].hp=60;e[0].vu=true;e[0].hidden=false;e[0].checks=[0,0,0];e[0].horsCarte=false;e[0].x=Math.min(92,h[0].x+30);e[0].y=h[0].y;
     h.forEach(a=>{a.checks=[0,0,0];delete a.mvtReste;delete a.mvtTour});selected=actors.indexOf(h[0]);marked=new Set([selected]);render();return {heros:h.length,adv:e.length}});
   const vu=()=>p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.pnj&&!a.horsCarte&&alive(a))||{x:0,y:0};return {tour:round,x:Math.round(e.x*10),y:Math.round(e.y*10),adv:(e.checks||[]).join(''),heros:actors.filter(a=>a.hero&&!a.horsCarte&&alive(a)).map(a=>pointsRestants(a,'action')).join(''),tourne:triaTourne(),on:iaTour}});
   const epuise=()=>p.evaluate(()=>{actors.filter(a=>a.hero&&!a.horsCarte&&alive(a)).forEach(a=>epuisePoints(a,'action'));render()});
@@ -1226,7 +1226,8 @@ try{
     ed=await p.evaluate(id=>{const ok=itemDialog.open&&itemIndex===catalog.items.findIndex(x=>x.id===id);itemDialog.close();arbresDialog.close();return ok},r.id)}
    dit(r.titres&&r.bouton&&r.lance&&r.plaque&&ed===true,'inventaire aux boutons de rareté ; fenêtres sans titres ; « Tour ennemi » lance l’IA ; appui long sur un objet : son éditeur',JSON.stringify({...r,ed}))}
   // v1.471 : dégâts identiques coup sur coup sur un même combattant cumulés ; pas de titre au journal ; PV à la police et au contour des Dégâts.
-  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero),J=document.getElementById('journal'),n0=J.children.length,o={};
+  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero),J=document.getElementById('journal');while(J.children.length>50)J.firstChild.remove(); // plafond : 60 lignes
+    const n0=J.children.length,o={};
     log('⁅Ronces⁆ blesse '+h.name+' : 2 dégâts + ⸢Saignée⸣.',{ton:'degats'});log('⁅Ronces⁆ blesse '+h.name+' : 1 dégât + ⸢Saignée⸣.',{ton:'degats'});const l=J.lastElementChild;
     o.cumul=l._brut==='⁅Ronces⁆ blesse '+h.name+' : 3 dégâts + ⸢Saignée⸣.'&&J.children.length===n0+1;log('⁅Ronces⁆ blesse '+h.name+' : 1 dégât.',{ton:'degats'});o.autre=J.children.length===n0+2;
     J.lastElementChild.remove();J.lastElementChild.remove();const t=document.querySelector('.journal-panel>.journal-title');o.titre=!t||getComputedStyle(t).display==='none';
@@ -1440,6 +1441,19 @@ try{
    const h=actors.find(x=>x.hero),pv=h.max;poseNiveauAdv(h,9);v.heros=h.max===pv;
    actors.splice(i,1);catalog.monsters.pop();render();return v});
   dit(Object.values(r).every(Boolean),'Niveau d’un adversaire : + 10 % par niveau sur PV, DEF, Dégâts et XP, au menu, au modèle et sur la carte',JSON.stringify(r))}
+
+ // v1.642 : le bonus de dégâts vient d'une compétence — Force au contact, Agilité à distance, Mysticisme pour un sort — et la fiche dit les dégâts de l'arme ; les dés d'un adversaire suivent son niveau.
+ {const r=await p.evaluate(()=>{const v={},arme=(id,ranged)=>({id,name:id,category:'weapon',hands:1,ranged,dice:{white:2},price:0,qty:1}),neufs=[arme('essai-epee',false),arme('essai-arc',true)];catalog.items.push(...neufs);
+   const h=structuredClone(actors.find(x=>x.hero)),T=catalog.talents.find(t=>t.effet==='traitarcanique');Object.assign(h,{id:crypto.randomUUID(),role:'Arcaniste',states:[],talents:[T.id],inventaire:['essai-epee','essai-arc'],weapons:['essai-epee'],inventions:[],armures:[],shieldId:'',activeAttack:0,skills:[4,2,6,0,0,0,0,0],joueur:'',x:80,y:80});normalizeActor(h);actors.push(h);
+   const plus=bonusFiche(h).dmg,comp=k=>valeurCompetence(h,k),sel=selected;selected=actors.indexOf(h);
+   v.contact=degatsDe(h)===comp(1)+plus&&bonusAttaque(h,activeAttack(h))===degatsDe(h);v.tuile=/^[\d,]+ dps \(\d+-\d+\)( - [\d,]+ s)?$/.test(degatsTuile(h))&&!degatsTuile(h,true).includes('dps');v.bulle=detailDegats(h)[1][0]===skillNames[1];
+   h.weapons=['essai-arc'];v.distance=degatsDe(h)===comp(0)+plus&&degatsDe(h,'contact')===comp(1)+plus&&detailDegats(h)[1][0]===skillNames[0];v.sort=degatsDe(h,'sort')===comp(2)+plus&&new Set([0,1,2].map(comp)).size===3;
+   const e=actors.find(x=>!x.hero&&!x.pnj&&alive(x)),pos=[e.x,e.y],f=frappe,ra=resolveAttack,va=volArcane,rt=reachTo,n=e.level,lus=[];volArcane=()=>0;let dix=0;e.x=84;e.y=80;frappe=(a,b,j,pool,bonus)=>{if(a===h)lus.push(bonus);return true};
+   try{const avant=talentEnCours;talentEnCours={a:h,talent:T,pa:0};traitArcanique(h,{},T);talentEnCours=avant;v.lance=lus.length===1&&lus[0]===comp(2)+plus}finally{frappe=f;volArcane=va}
+   resolveAttack=(o,...x)=>{dix=o.dixiemes;return ra(o,...x)};reachTo=()=>null;try{poseNiveauAdv(e,6);frappeSeule(e,h,actors.indexOf(h),[2,0,0,0,0,0,0,0],0);v.niveau=dix===15&&dixiemesNiveau(h)===10}finally{resolveAttack=ra;reachTo=rt;[e.x,e.y]=pos;poseNiveauAdv(e,n)}
+   openCreation();creation.etape=ETAPES_CREATION.findIndex(([k])=>k==='caracs');renderCreation();v.creation=!creationDialog.querySelector('.creation-points').parentElement.textContent.includes('Dégâts');creationDialog.close();
+   actors.splice(actors.indexOf(h),1);selected=sel;catalog.items=catalog.items.filter(o=>!neufs.includes(o));render();return v});
+  dit(Object.values(r).every(Boolean),'Dégâts de l’arme + Force, Agilité ou Mysticisme ; les dés d’un adversaire suivent son niveau',JSON.stringify(r))}
 
  // v1.640 : les Talents en livre — comme l'Armurerie, et la banque des effets que la recherche filtre ; la bande d'un adversaire à la couleur de son type.
  {const r=await p.evaluate(()=>{const v={},$=s=>document.querySelector('#talent'+s),$$=s=>[...document.querySelectorAll('#talent'+s)],ouvert=()=>[...document.querySelectorAll('dialog[open]')].pop(),cherche=x=>{const c=$('-search');c.value=x;c.dispatchEvent(new Event('input'))};
