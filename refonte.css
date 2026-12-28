@@ -96,9 +96,8 @@ body:not(.ui-refonte) #accueil-page{max-width:none;background:#16285A;color:#FFF
 body:not(.ui-refonte) #accueil-page .ao-btn{color:#462D15}
 #accueil-page .accueil-filtres :is(select,input){color:#FFF8E9}
 #accueil-page>.accueil{max-width:1740px;margin:auto}
-#accueil-page .accueil-tete{display:flex;align-items:center;justify-content:space-between;min-height:clamp(125px,18vh,230px);padding:18px 0}
-#accueil-page .accueil-tete h2{margin:0 0 6px;font:500 clamp(45px,4vw,82px)/1.13 var(--ac-police);letter-spacing:0}
-#accueil-page .accueil-tete p{margin:0;color:#D5EAFF}
+#accueil-page .accueil-tete{display:flex;align-items:center;justify-content:space-between;padding:0 0 10px}
+#accueil-page .accueil-tete h2{margin:0;font:500 clamp(45px,4vw,82px)/1.13 var(--ac-police);letter-spacing:0}
 #accueil-page .accueil-creer[hidden]{display:none}
 #accueil-page .ao-btn{box-sizing:border-box;min-width:0;min-height:42px;padding:1px .52em;border-width:9px;border-radius:0;font-size:clamp(14px,1.13vw,20px);cursor:pointer}
 #accueil-page #accueil-creer{min-height:52px;padding-inline:1.2em}

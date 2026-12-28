@@ -1565,7 +1565,7 @@ bestiaryPage.innerHTML='<section class="cat-panel panel">'
 const accueilPage=document.createElement('main');accueilPage.id='accueil-page';
 // v1.611 — La maquette « Amertume-Refonte » : le titre et la ville, les aventuriers dix par ligne, puis Actualités et Accès rapides.
 const titreAccueil=(t,fin)=>'<div class="accueil-titre"><h3>'+t+'</h3><i aria-hidden="true"></i>'+fin+'</div>';
-accueilPage.innerHTML='<section class="accueil"><div class="accueil-tete"><div><h2>Accueil</h2><p>Vos aventuriers et les nouvelles de votre campagne.</p></div>'
+accueilPage.innerHTML='<section class="accueil"><div class="accueil-tete"><h2>Accueil</h2>'
  +'<div class="accueil-creer"><button id="accueil-creer" type="button" class="ao-btn" data-ao-ton="or">+ Créer un aventurier</button></div></div>'
  +'<div class="accueil-filtres">'+titreAccueil('Vos aventuriers','<b class="accueil-compte" id="accueil-compte"></b>')
  +'<select id="accueil-tri" aria-label="Tri"><option value="classe">Classe</option><option value="groupe">Groupe</option><option value="niveau">Niveau</option><option value="nom">Nom</option></select>'
