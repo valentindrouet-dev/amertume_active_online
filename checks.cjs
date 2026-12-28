@@ -1806,7 +1806,7 @@ assert.ok(src.includes("const libelle=at.gear&&a.hero?'Attaque':(at.name||'Attaq
 /* L'Onde d'un camp lève les états avec les blessures, et prend aussi celui qui n'a rien perdu
    mais porte une affliction — empoisonné au complet, il restait sur le carreau. */
 assert.ok(page.includes("const soignes=actors.filter(a=>(hero==='neutre'?campDe(a)==='neutre':hero?duCoteTroupe(a):campDe(a)==='adverse')&&!estMort(a)&&(a.hp<a.max||statesOf(a).length||armureDe(a)||necroseDe(a)));")
- &&page.includes("soignes.forEach(a=>{leveArmureNecrose(a);if(a.hp<a.max)rendus++;a.hp=a.max;setState(a,'Coma',false);")&&page.includes("if(typeof reposer==='function')reposer(a,'long');else a.usages={};   // l'Onde vaut un repos long")
+ &&page.includes("function remetDAplomb(a){leveArmureNecrose(a);const rendu=a.hp<a.max;a.hp=a.max;setState(a,'Coma',false);")&&page.includes("if(typeof reposer==='function')reposer(a,'long');else a.usages={};   // l'Onde vaut un repos long")
  &&page.includes("' remis d’aplomb'+(rendus?' : PV au complet':'')+(leves?(rendus?', ':' : ')+'états levés':'')+'.'")
  &&!page.includes('const blesses=actors.filter'),'l’Onde du camp lève les états, même sans blessure');
 /* La jauge de PV est un fil, et le même pour tous les socles — l'actif n'y fait rien. */
@@ -2617,7 +2617,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.ok(page.includes("function reveleAttaquant(a){if(!a||a.hero||!a.id||!actors.includes(a)||hasState(a,'Invisible')||(a.vu&&!a.hidden))return;")&&!page.includes("log(reveles.map(nomNum).join(', ')")
   &&page.includes(" // Les numéros se lisent après la révélation : ceux qui viennent de paraître en ont un.\n const numeros=nameNumbers();"),'le journal numérote ceux qui viennent de paraître (v1.464 : plus de ligne de révélation)');
 }
-/* v0.271 — Le coma d'un aventurier coûte une VIE et se relève à la fin du combat ; l'onglet Aventuriers
+/* v0.271, v1.634 — Le coma d'un aventurier se relève à la fin du combat, sans perte de VIE ; l'onglet Aventuriers
    montre les PV max et leur calcul ; un objet s'utilise d'un clic ; les niveaux de talent se cachent ;
    les mots clés du MJ ont leur couleur. */
 {const coma=page.slice(page.indexOf('function comaAventuriers(){'),page.indexOf('/* Le combat finit de lui-même'));
@@ -2626,12 +2626,10 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
   d6:()=>4,vieAffichee:a=>a.vie+(a.bonus||0),enduAffichee:a=>a.endu,reposMax:a=>Math.max(1,Math.trunc(Number(a.level))||1),poseCibles:()=>{},applyHeal:(a,n)=>{const g=Math.min(a.max-a.hp,n);a.hp+=g;if(a.hp>0)a.states=(a.states||[]).filter(e=>e!=='Coma');return g},actors:[]};
  vm.createContext(ctxC);vm.runInContext(coma,ctxC);
  const h={name:'Ulfgar',hero:true,hp:0,vie:5,endu:4,max:20,states:['Coma']};ctxC.actors.push(h,{name:'Gobelin',hero:false,hp:0,states:['Coma']});
- ctxC.comaAventuriers();assert.equal(h.vie+'/'+h.max+'/'+h.comaVie,'4/16/true','tombé : une VIE en moins, PV max recalculés');
- ctxC.comaAventuriers();assert.equal(h.vie,4,'la même chute ne coûte qu’une VIE');
+ ctxC.comaAventuriers();assert.deepEqual([h.vie,h.max,h.comaVie,journal.length],[5,20,true,1],'v1.634 : tombé, il ne perd aucune VIE');
+ ctxC.comaAventuriers();assert.equal(journal.length,1,'une chute ne se dit qu’une fois');
  ctxC.reveilDuComa(h);assert.equal(h.hp+'/'+h.comaVie+'/'+h.reposCourts,'8/false/1','à la fin du combat : 1d6 + Endu, un repos court pris');
- enC=false;h.hp=0;h.states=['Coma'];ctxC.comaAventuriers();assert.equal(h.vie,4,'hors combat, rien ne se perd');
- enC=true;Object.assign(h,{vie:0,bonus:2,comaVie:false});ctxC.comaAventuriers();assert.deepEqual([h.vie,ctxC.estMort(h)],[-1,false],'v1.622 : il lui reste une VIE de bonus, il vit');
- h.comaVie=false;ctxC.comaAventuriers();assert.deepEqual([h.vie,ctxC.estMort(h)],[-2,true],'mort à 0 de VIE affichée');
+ Object.assign(h,{vie:0,hp:0,states:['Coma']});ctxC.comaAventuriers();assert.deepEqual([h.vie,ctxC.estMort(h)],[0,false],'à 0 VIE, il ne meurt pas');
  assert.ok(page.includes(" effetsPassifs();comaAventuriers();glissantsReveles();finDeCombatAuto();")&&page.includes("if(finit&&!(typeof spectateur==='function'&&spectateur())){actors.forEach(reveilDuComa);"),'le coma se compte au rendu et se relève à la fin du combat');}
 {assert.ok(src.includes("['pv','PV max',a.max],['def','DEF',defAffichee(a),true],")&&src.includes("tuilesVives(a,tuiles,[['vie','vieMax'],['endu'],[],['def'],['dmg'],['xp']],c);")
   &&src.includes(" bullesChiffres(a,tuiles);")&&src.includes("function bullesChiffres(a,tuiles){const quoi={vie:detailVie,endu:detailEndu,pv:detailPv,def:detailDef,dmg:detailDegats,xp:detailXp};")&&page.includes("if(typeof bullesChiffres==='function'&&!secret)bullesChiffres(a,tuiles);")&&src.includes(" ecrire('.stat-tile.t-pv strong',a.max);")
@@ -3330,8 +3328,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  const h={states:['Feu','Blindage','Poison','Coma','Invisible'],etatsPassifs:['Invisible']};
  assert.equal(ctxR.leveEtats(h).join(','),'Feu,Poison','tout s’en va, sauf le Blindage, le coma et ce qu’une pièce portée donne');assert.equal(h.states.join(','),'Blindage,Coma,Invisible');
  ctxR.niveauDeXp=xp=>Math.max(1,Math.trunc((Number(xp)||0)/100));assert.equal(ctxR.reposMax({hero:true,xp:300,vie:1}),3,'v1.513 : un repos court par niveau');assert.equal(ctxR.reposMax({vieMax:2}),0);assert.equal(ctxR.reposRestants({hero:true,xp:300,reposCourts:0}),3);assert.equal(ctxR.reposRestants({hero:true,xp:300,reposCourts:1}),2);
- assert.ok(page.includes("if(reste<=0&&!etreinte){poseCibles(a,[]);log(nomNum(a)+' n’a plus de VIE : il est mort.',{ton:'degats'})}")
-  &&src.includes("function reposLong(){if(view!=='mj')return;")&&src.includes("$('hero-repos-long').onclick=reposLong;")&&carto.includes("heros.forEach(a=>{a.horsCarte=false;delete a.retire;a.fouilles=")&&!carto.includes('a.reposCourts=0'),'0 VIE : hors de la carte jusqu’au repos long ; une carte rechargée ne rend pas les repos courts');
+ assert.ok(src.includes("function reposLong(){if(view!=='mj')return;")&&src.includes("$('hero-repos-long').onclick=reposLong;")&&carto.includes("heros.forEach(a=>{a.horsCarte=false;delete a.retire;a.fouilles=")&&!carto.includes('a.reposCourts=0'),'repos long ; une carte rechargée ne rend pas les repos courts');
  assert.ok(page.includes("function noteContactsDepart(a){if(!a||!enCombat())return;")&&page.includes("const contacts=adversairesAuContact(a).filter(([b])=>!avant||!avant.has(b.id));")
   &&page.includes("const arret=tokenOf(a)/2+tokenOf(b)/2+1;")&&page.includes("function cheminVersContact(b,a,size){")
   &&page.includes("if(!r.hit||!r.damage){floatNumber(b,'0','nul');let pose0='',suite0='';"),'Lamevent, Provocation et Orbes');
@@ -5417,10 +5414,9 @@ assert.ok(fs.existsSync('img/points/pa.webp')&&fs.existsSync('img/points/pm.webp
  assert.equal(C.mouvementPropre({hero:true,espece:'goliath',formeGeant:{socleAvant:''}}),C.mouvementPropre({hero:true,espece:'goliath'})+3);
  assert.ok(ix.includes("function carrureContre(b,src)")&&ix.includes("function poigne(a,p,talent)")&&ix.includes("function formeGeant(a,p,talent)")&&ix.includes("let rocDit='';")
   &&ix.includes("actors.forEach(a=>{delete a.armure;finFormeGeant(a)});")&&ed.includes("c.semisForge.push('espece-goliath')")&&lv.includes("'pvBase','formeGeant',"),'v0.902');}
-/* v0.901 — Tombé à 0 PV sous la Nécrose : mort (poussière sous Étreinte de la mort) ; la résurrection lève la Nécrose. */
+/* v0.901 — La résurrection lève la Nécrose. */
 {const ix=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8');
- assert.ok(ix.includes("if(a.hp<=0&&a.hero&&!estMort(a)){const etreinte=porteEffet(talentsCodes(a),'etreintemort');a.vie-=vieAffichee(a);a.comaVie=true;if(etreinte)a.poussiere=true;")
-  &&ed.includes("a.bleed=0;if(typeof leveNecrose==='function')leveNecrose(a);if(typeof recalculerPV==='function')recalculerPV(a);a.hp=a.max;"),'v0.901');}
+ assert.ok(ed.includes("a.bleed=0;if(typeof leveNecrose==='function')leveNecrose(a);if(typeof recalculerPV==='function')recalculerPV(a);a.hp=a.max;"),'v0.901');}
 /* v0.900 — Les états de PV : Nécrose (PV max réduits, cumulés), Radiance (surplus d'un soin radiant), Armure (prise avant les PV). */
 {const C=require('./combat.js'),ix=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8'),lv=fs.readFileSync('live.js','utf8'),css=fs.readFileSync('editor.css','utf8');
  assert.ok(C.ETATS_JEU.includes('Nécrose')&&C.OBJETS_CODES.armure&&C.OBJETS_CODES.soin.params.some(p=>p.cle==='radiant'),'v0.900 tables');
@@ -5471,7 +5467,7 @@ assert.ok(fs.existsSync('img/planches/ESPECES.webp')&&fs.readFileSync('planches.
 {const C=require('./combat.js'),h=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8');
  assert.equal(C.mouvementPropre({hero:true,espece:'ressuscite'}),7,'v0.889 : Vitesse 7');assert.ok(C.ETATS_JEU.includes('Sommeil'),'v0.889 : Sommeil');
  const a={states:[]};C.setState(a,'Sommeil',true);assert.deepEqual(a.states,['Sommeil','Au sol'],'v0.889 : endormi, Au sol');
- assert.ok(h.includes('function enduranceInattendue(b,damage,hpAvant){')&&h.includes("if(etreinte&&avant<=0){a.poussiere=true;")&&h.includes("||((etat==='Poison'||etat==='Sommeil')&&porteEffet(c,'immarcescible'))")
+ assert.ok(h.includes('function enduranceInattendue(b,damage,hpAvant){')&&h.includes("||((etat==='Poison'||etat==='Sommeil')&&porteEffet(c,'immarcescible'))")
   &&h.includes("if(a.hero&&Number(a.savoirAnterieur)===i&&porteEffet(talentsCodes(a),'savoiranterieur'))jet.reussites+=1;")&&h.includes("geste('Se réveiller',")
   &&ed.includes("c.semisForge.push('espece-ressuscite')")&&ed.includes('const especeAvecSavoir=c=>'),'v0.889 : Ressuscité');}
 /* v1.189 — Les titres entre aventuriers seulement ; ceux qui donnent une Brisure en premier, en doré. */
@@ -6273,7 +6269,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
 {const C=require('./combat.js'),page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8');
  assert.equal(C.texteBrut(C.phraseTalent('nuee',{})),'Le porteur peut finir son mouvement sur un token et traverser les tokens adverses.');
  const mort={hero:true,vie:0,hp:0,max:6,states:['Coma']},vif={hero:true,vie:2,hp:1,max:6,states:[]},bete={hero:false,hp:1,max:6,states:[]};
- assert.deepEqual([C.applyHeal(mort,5),mort.hp,C.applyHeal(vif,3),vif.hp,C.applyHeal(bete,2)],[0,0,3,4,2],'un mort ne gagne aucun PV');
+ assert.deepEqual([C.applyHeal(mort,5),mort.hp,C.applyHeal(vif,3),vif.hp,C.applyHeal(bete,2)],[5,5,3,4,2],'v1.634 : à 0 VIE, un soin relève comme les autres');
  assert.ok(src.includes("function profilDuModele(m){return {template:m.id,")&&src.includes("gouverne.forEach(k=>{a[k]=neuf[k]});"),'le modèle ne gouverne que son profil');
  // v1.010 : la fin du combat se juge sur toutes les pages de l'appareil qui tient la partie.
  assert.ok(!page.includes("if([...document.body.classList].some(c=>c.startsWith('page-')))return;\n if(adversairesDebout()>0)")&&page.includes('setInterval(veilleCombat,1000);'),'la fin de combat se juge partout');
@@ -6359,7 +6355,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
  assert.deepEqual([{effet:'gardien'},{effet:'gardien',debutCombat:false},{debutCombat:true},{}].map(ctxO.t),[true,false,true,false]);
  assert.ok(page.includes("peut:libre,rayonne:(debut||(talent.type==='reac'&&!!eff.peut))&&libre,")&&page.includes("if(b&&t.rayonne)b.classList.add('debut-combat')")
   &&page.includes("else if(debutEnAttente(a))marque=boutonsDebut(a,i);")&&src.includes("if(t.rayonne)b.classList.add('debut-combat');")&&src.includes('name="debutCombat"'),'les talents de début de combat');
- assert.ok(page.includes("function estMort(a){return !!a&&a.hero===true&&(a.poussiere===true||a.vie!==undefined&&a.vie!==null&&vieAffichee(a)<=0&&")
+ assert.ok(page.includes("function estMort(){return false}")
   &&page.includes("+(estMort(a)?' mort':'')")&&src.includes("if(estMort(a)){c.classList.add('mort');")&&src.includes("function ressusciter(a){if(view!=='mj'||!estMort(a)||a.poussiere===true)return;")
   &&src.includes("if(t.flottant===true||verrou||(estMort(a)&&view!=='mj')||figeEnCombat(a))return;")&&src.includes("troupe.forEach(a=>{if(estMort(a))return;"),'un aventurier mort');}
 /* v0.499 — L'Attaque, talent de base de tout aventurier, en tête de sa fiche ; ce qui l'améliore s'ajoute à sa

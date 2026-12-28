@@ -237,7 +237,7 @@ function trSuitButs(M){const t=performance.now();trButs.forEach((d,id)=>{if(!M&&
  if(l.enMouvement||M.enPause||l.bloqueReste>0||l.etats.auSol||l.etats.immobilise)d.vu=t;
  if(!trBalises.has(id)||t-d.vu>2500){trOteBut(id);trOteBalise(id)}})}
 // Toute la troupe au coma : plus rien ne bouge, et le bandeau le dit, jusqu'à la fin du combat ou un soin.
-const trATerre=()=>trOn&&enCombat()&&!gelCombatActif()&&!actors.some(a=>trApte(a)&&duCoteTroupe(a)&&alive(a))&&actors.some(a=>trApte(a)&&duCoteTroupe(a))&&actors.some(a=>trApte(a)&&!duCoteTroupe(a)&&alive(a));
+const trATerre=()=>trOn&&!gelCombatActif()&&troupeATerre();
 function trMontre(){const p=!!trM&&trM.enPause,ko=!trM&&trATerre();$('tr-bandeau').hidden=!p&&!ko;$('tr-bandeau').textContent=ko?'TROUPE À TERRE':'COMBAT EN PAUSE';$('tr-pause').textContent=p?'Reprendre':'Pause';$('tr-pause').disabled=!trM}
 
 /* ---------- Les commandes ---------- */

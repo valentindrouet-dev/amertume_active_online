@@ -451,7 +451,7 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
  /* v0.889 — Les Talents d'Espèce du Ressuscité, posés une fois dans le groupe Espèces. */
  if(!c.semisForge.includes('espece-ressuscite')&&Array.isArray(c.talents)){
   [{id:'talent-ressuscite-endurance',name:'Endurance Inattendue',type:'reac',effet:'enduranceinattendue',effects:'Quand vous subissez des dégâts supérieurs à 33 % de vos PV max, vous pouvez diviser les dégâts subis par 2.'},
-   {id:'talent-ressuscite-etreinte',name:'Étreinte de la mort',type:'pass',effet:'etreintemort',effects:'Vous ne mourez pas quand votre VIE tombe à 0 : vous pouvez continuer d’agir. Mais si vous tombez dans le coma à VIE 0, vous tombez en poussière, et rien ne pourra vous faire revenir.'},
+   {id:'talent-ressuscite-etreinte',name:'Étreinte de la mort',type:'pass',effet:'etreintemort',effects:'Sans effet : à 0 PV, un aventurier est dans le coma jusqu’à la fin du combat, il ne meurt plus.'},
    {id:'talent-ressuscite-immarcescible',name:'Immarcescible',type:'pass',effet:'immarcescible',effects:'Vous êtes insensible au Poison et au Sommeil. Vous n’avez pas besoin de manger ni de boire. Vous pouvez effectuer un Repos Long en 4 heures sans bouger.'},
    {id:'talent-ressuscite-savoir',name:'Savoir Antérieur',type:'pass',effet:'savoiranterieur',effects:'Vous maîtrisiez une compétence dans une vie antérieure : à chaque test de cette compétence, vous bénéficiez automatiquement de 1 réussite, en plus des résultats du jet.'}]
    .forEach(t=>{if(!c.talents.some(x=>x&&x.id===t.id))c.talents.push({...t,params:{},famille:'Espèces',espece:'ressuscite',voie:'',level:1,effets:'',notes:'',horsArbre:true,couts:[0,0,0]})});
@@ -9914,8 +9914,7 @@ function natureBonus(p){const c=p&&p.carac||'pv';return c==='comp'?'Compétence'
 function descriptionBonus(p){const c=p&&p.carac||'pv',e=p&&p.etat||'Rage';
  if(c==='comp'){const n=skillNames[Math.max(0,Math.min(7,Number(p.comp)||0))]||'',u=USAGES_COMPETENCES[COMPETENCES[Math.max(0,Math.min(7,Number(p.comp)||0))]]||'';
   return 'Un point de plus en '+n+'. '+(u?'En jeu : '+u.charAt(0).toLowerCase()+u.slice(1)+' ':'')+ECHELLE_COMPETENCES}
- if(c==='vie')return TEXTES_CARACS.vie+' À 0 PV, l’aventurier perd 1 VIE ; à 0 VIE, il meurt.';
- if(c==='endu'||c==='pv'||c==='dmg')return TEXTES_CARACS[c];
+ if(c==='vie'||c==='endu'||c==='pv'||c==='dmg')return TEXTES_CARACS[c];
  if(c==='etat')return 'L’aventurier commence chaque combat avec '+e+(cumulable(e)?', autant de crans que le bonus.':'.');
  if(c==='etatadv'){const x=etatAdvBonus(p);return 'Au début de chaque combat, l’adversaire le plus proche en vue de l’aventurier subit '+x+(cumulable(x)?', autant de crans que le bonus.':'.')}
  return ({pv:'Les PV maximum : ce que l’aventurier encaisse avant de tomber.',vie:'La VIE : à 0 PV, l’aventurier en perd 1 ; à 0 VIE, il meurt.',

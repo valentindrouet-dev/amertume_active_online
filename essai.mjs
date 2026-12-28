@@ -585,12 +585,11 @@ try{
     finally{debrancherTable();cloud=g.cloud;admin=g.admin;if(g.fb===undefined)delete window.firebase;h.x=hx;h.hp=hp;render()}
     o.ecrits=ecrits.length;o.versB=ecrits.filter(x=>/essaiB/.test(x.chemin)).map(x=>x.chemin+' '+Object.keys(x.m).slice(0,6).join(',')).join(' ; ');return o});
    dit(r.absent||(r.pret&&r.envoiGarde&&r.refusIgnore&&r.docIgnore&&r.erreurIgnoree&&r.rienDansB&&r.tableB),'Changer de table : envoi en attente gardé, réponses tardives de l’ancienne table sans effet',JSON.stringify(r))}
-  // v1.551 : chez le MJ, un cœur sur la vignette d'un aventurier mort le ressuscite ; rien chez un joueur.
-  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero);if(!h||typeof vignetteHeros!=='function')return {absent:true};const g={vie:h.vie,hp:h.hp,v:view,st:JSON.stringify(h.states||[]),hc:h.horsCarte},o={};
-    try{h.vie-=vieAffichee(h);h.hp=0;setState(h,'Coma',true);view='player';o.joueur=!vignetteHeros(h,0).querySelector('.vignette-rez');view='mj';const w=vignetteHeros(h,0),b=w.querySelector('.vignette-rez');o.mj=!!b&&w.classList.contains('mort');
-     if(b)b.click();o.rez=h.vie===(Number(h.vieMax)||3)&&!estMort(h)&&h.hp===h.max&&h.hp>0&&!hasState(h,'Coma')}
-    finally{h.vie=g.vie;h.hp=g.hp;view=g.v;h.states=JSON.parse(g.st);h.horsCarte=g.hc;renderHeroes();render()}return o});
-   dit(r.absent||(r.joueur&&r.mj&&r.rez),'Vignette d’un aventurier mort : cœur pour ressusciter (VIE au maximum, sans Coma), chez le MJ seul',JSON.stringify(r))}
+  // v1.634 : à 0 PV et 0 VIE, un aventurier est dans le coma, jamais mort.
+  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero),g=JSON.stringify(h),gm=mode;try{mode='combat';h.vie-=vieAffichee(h);h.hp=0;h.comaVie=false;setState(h,'Coma',true);const v=h.vie;comaAventuriers();appliqueNecrose(h,1);
+     return h.vie===v&&h.comaVie===true&&!estMort(h)&&!vignetteHeros(h,0).classList.contains('mort')&&applyHeal(h,1)===1&&!hasState(h,'Coma')}
+    finally{mode=gm;Object.keys(h).forEach(k=>delete h[k]);Object.assign(h,JSON.parse(g));renderHeroes();render()}});
+   dit(r,'à 0 PV, un aventurier est dans le coma sans perdre de VIE, et un soin le relève')}
   // v2.001 : Combat v2 — la DEF lancée. Éteint, la DEF reste un seuil ; allumé, ses dés (blancs ou rouges) et le Blocage ôtent aux dégâts, la piste et le journal le montrent, la table le porte aux joueurs.
   {const r=await p.evaluate(()=>{if(typeof defLancee!=='function')return {absent:true};const e=actors.find(x=>x&&!x.hero);if(!e)return {absent:true};
     const g={v2:combatV2,adm:admin,ar:JSON.stringify(e.armures||null),sh:e.shieldId,def:e.def,ro:e.defRouge,no:e.defNoire,bl:e.blocage},o={};const jour=document.getElementById('journal'),n0=jour.children.length;
@@ -777,11 +776,11 @@ try{
      h.states=['Éthéré'];o.ethere=infligeEtat(h,'Poison')==='immunise'&&encaisse(h,5,m).perdu===0&&encaisse(h,5,null).perdu===0&&h.hp===60&&repousser(h,m)===null;h.states=[];
      o.perte=encaisse(h,5,m).perdu===5&&h.hp===55;donne(m,'enracine');const x=m.x;o.enracine=repousser(m,h)===null&&m.x===x&&infligeEtat(m,'Au sol')==='immunise';
      m.talents=[];o.pousse=Array.isArray(repousser(m,h))&&m.x!==x;m.x=50;m.y=50;
-     appliqueNecrose(h,10);h.hp=0;setState(h,'Coma',true);const g0=applyHeal(h,h.max+14,true);o.soin=g0>0&&!hasState(h,'Coma')&&!necroseDe(h)&&radianceDe(h)>0&&h.hp===h.max;h.vie-=vieAffichee(h);h.hp=0;o.mort=applyHeal(h,5)===0&&h.hp===0;
+     appliqueNecrose(h,10);h.hp=0;setState(h,'Coma',true);const g0=applyHeal(h,h.max+14,true);o.soin=g0>0&&!hasState(h,'Coma')&&!necroseDe(h)&&radianceDe(h)>0&&h.hp===h.max;
      donne(h,'centyeux');setState(h,'Surpris',true);o.surpris=!hasState(h,'Surpris')&&infligeEtat(h,'Surpris')==='immunise';
      h.talents=[];h.devoreur=true;o.des=desAttaque(h,{white:1}).red===1&&desAttaque(h,null)===null;delete h.devoreur}
     finally{[...J.children].forEach(l=>{if(!lignes.has(l))l.remove()});mode=gm;catalog.talents.length=nt;actors.splice(0,actors.length,...g.map(x=>JSON.parse(x)));selected=se;render()}return o});
-   dit(Object.keys(r).length===10&&Object.values(r).every(Boolean),'états, dégâts, poussées et soins : ce qui les refuse et ce qui les suit',JSON.stringify(r))}
+   dit(Object.keys(r).length===9&&Object.values(r).every(Boolean),'états, dégâts, poussées et soins : ce qui les refuse et ce qui les suit',JSON.stringify(r))}
   /* v1.577 : ce qu'un seuil déclenche se joue une fois, sur l'appareil qui tient la partie, jamais chez un joueur ; la table porte les témoins.
      Puis une frappe et un passage de tour joués : ce que chacun consomme, ce que chacun rend. */
   {const r=await p.evaluate(async()=>{const o={},g=actors.map(a=>JSON.stringify(a)),gm=mode,gn=numeroCombat,gr=round,sp=spectateur,nt=catalog.talents.length,se=selected,J=document.getElementById('journal'),lignes=new Set(J.children),pause=()=>new Promise(ok=>setTimeout(ok,30));
@@ -1554,7 +1553,13 @@ try{
  {const t=await p.evaluate(()=>trM.temps);await p.waitForTimeout(300);dit(await p.evaluate(t=>trM.temps===t&&!$('tr-bandeau').hidden,t),'espace met en pause : tout se fige')}
  await p.evaluate(()=>{const i=document.createElement('input');i.id='essai-champ';document.querySelector('.map-panel').append(i);i.focus()});await p.keyboard.type('a b');
  dit(await p.evaluate(()=>{const i=$('essai-champ'),ok=trM.enPause&&i.value==='a b';i.remove();return ok}),'une espace dans un champ de texte ne touche pas à la pause');
- await p.evaluate(()=>{trM.reprend();$('end-combat').click()});
+ // v1.634 : la troupe à terre, le MJ relance le combat ; tous à leurs PV, vaincus compris, sans repos court de pris.
+ {await p.evaluate(()=>{trM.reprend();const l=actors.filter(a=>!a.hero&&trIds.has(a.id));if(l.length>1){l[0].hp=0;setState(l[0],'Coma',true)}window.__avant=$('relance-combat').hidden;window.__cb=numeroCombat;actors.forEach(a=>{if(a.hero&&!a.horsCarte){a.hp=0;setState(a,'Coma',true)}});window.__repos=actors.map(a=>a.reposCourts);render()});
+  const vu=await p.waitForFunction(()=>!trM&&!$('relance-combat').hidden&&$('tr-bandeau').textContent==='TROUPE À TERRE'&&!$('tr-bandeau').hidden,null,{timeout:4000}).then(()=>true,()=>false);
+  const r=await p.evaluate(()=>{$('relance-combat').click();const l=actors.filter(a=>!a.horsCarte&&!a.orbeStatique);return {avant:__avant,combat:enCombat()&&numeroCombat===__cb+1&&round===1,pv:l.every(a=>a.hp===a.max&&!hasState(a,'Coma')&&!a.comaVie),repos:actors.every((a,i)=>a.reposCourts===__repos[i]),cache:$('relance-combat').hidden}});
+  const part=await p.waitForFunction(()=>!!trM&&trM.actif,null,{timeout:6000}).then(()=>true,()=>false);
+  dit(vu&&part&&Object.values(r).every(Boolean),'troupe à terre : « ⚔ Relancer » relève tout le monde et repart au tour 1',JSON.stringify({vu,part,...r}))}
+ await p.evaluate(()=>$('end-combat').click());
  dit(await p.waitForFunction(()=>!trM&&actors.every(a=>!a.pvTR&&(a.hero||a.max===a.pvAvant)),null,{timeout:4000}).then(()=>true,()=>false),'la fin du combat rend leurs PV aux adversaires');
  // v1.621 : on sélectionne dans les colonnes ; sur la carte, un token devient la cible et le sol fait marcher, sans rien désélectionner.
  {const r=await p.evaluate(async()=>{const h=actors.findIndex(a=>prendPartAventure(a)&&!a.horsCarte&&alive(a)),o=actors.findIndex((a,i)=>i!==h&&a.hero&&!a.horsCarte&&alive(a)&&document.querySelector('.ga[data-index="'+i+'"]')),v={};if(h<0)return {absent:true};

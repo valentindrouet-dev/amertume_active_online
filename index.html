@@ -151,7 +151,7 @@ body.sombre{color-scheme:dark;--bg:#10171a;--panel:#182226;--panel-2:#131d21;--f
 <link rel="stylesheet" href="./habillage.css?v=1.632"><link rel="stylesheet" href="./refonte.css?v=1.632"><link rel="stylesheet" href="./frappe.css?v=1.632"></head><body class="sans-journal sans-combattants"><div id="busy-cover">Chargement de la partie enregistrée…</div><script>/* v1.488 : chez tous, MJ compris, la carte reste voilée jusqu'à ce que la partie enregistrée soit posée (finish, editor.js) : plus d'image fantôme de la scène par défaut au rechargement. */document.body.classList.add('partie-attendue');setTimeout(()=>document.body.classList.remove('partie-attendue'),15000);/* v1.365 : chez un joueur qui revient à sa table, la carte est voilée dès la première ligne de la page, avant tout rendu : la scène par défaut ne se montre plus un instant. live.js reprend le voile et le lève au premier état de la table. */try{if(localStorage.getItem('aao-mj-appareil')!=='1'&&(new URL(location.href).searchParams.get('table')||localStorage.getItem('aao-table'))){document.body.classList.add('table-attendue');document.body.classList.add('joueur-en-ligne')}}catch(e){}</script>
 <div class="decor-ao ao ao-scene" aria-hidden="true"><div class="ao-atmosphere" aria-hidden="true"></div></div><header><div class="brand"><span class="brand-ligne"><span class="brand-nom">Amertüme</span><span class="ver">v1.632</span></span><span class="brand-online">Active Online</span></div><div class="view-controls"><label for="view">Vue</label><select id="view" autocomplete="off"><option value="mj">Maître du jeu</option><option value="player">Joueur</option></select><label id="owner-label" for="owner" hidden>Mon aventurier</label><select id="owner" hidden><option value="0">Éla</option><option value="1">Kaël</option></select><button id="plus" type="button" popovertarget="autres-rubriques" aria-label="Autres rubriques">•••</button></div><div id="autres-rubriques" popover aria-label="Autres rubriques"></div></header>
 <div class="intro" hidden><h1>Les ruines du passage</h1></div>
-<main class="layout"><aside class="stack left"><div id="groupe-adverses"></div><section class="panel"><div class="turn-head"><div class="eyebrow" id="titre-tour">Tour de combat</div><div class="turn" id="round">01</div></div><div id="bloc-activation" hidden><h2>Activation</h2><div class="checks"><label><input type="checkbox" id="action"> Action</label><label><input type="checkbox" id="move"> Mvt / Analyse</label><label><input type="checkbox" id="item"> Objet</label></div><div class="divider"></div></div><div class="turn-actions"><button class="full" id="next">Tour suivant →</button><button id="reset-round" title="Revenir au tour 1 : activations, cibles, états et analyses remis à zéro, adversaires à nouveau inconnus" aria-label="Réinitialiser le tour de combat">↺</button></div><div class="side-actions"><button id="start-combat" class="primary" hidden>⚔ Début du combat</button><button id="tour-ennemi" hidden>Tour ennemi</button><button id="end-combat" hidden>Fin du combat</button></div></section><section class="panel"><h2>COMBATTANTS</h2><div id="actors"></div><button type="button" class="ajout-camp" id="new-hero" title="Ajouter un aventurier à la scène" aria-label="Ajouter un aventurier à la scène" hidden>+</button><button type="button" class="ajout-camp" id="new-monster" title="Ajouter un adversaire à la scène" aria-label="Ajouter un adversaire à la scène" hidden>+</button></section><section class="panel pv-panel" id="pv-panel" hidden><div class="eyebrow">Points de vie</div><div class="hp-buttons" id="hp-buttons"></div><button type="button" id="sortir-combat" class="sortir-combat" hidden></button></section></aside>
+<main class="layout"><aside class="stack left"><div id="groupe-adverses"></div><section class="panel"><div class="turn-head"><div class="eyebrow" id="titre-tour">Tour de combat</div><div class="turn" id="round">01</div></div><div id="bloc-activation" hidden><h2>Activation</h2><div class="checks"><label><input type="checkbox" id="action"> Action</label><label><input type="checkbox" id="move"> Mvt / Analyse</label><label><input type="checkbox" id="item"> Objet</label></div><div class="divider"></div></div><div class="turn-actions"><button class="full" id="next">Tour suivant →</button><button id="reset-round" title="Revenir au tour 1 : activations, cibles, états et analyses remis à zéro, adversaires à nouveau inconnus" aria-label="Réinitialiser le tour de combat">↺</button></div><div class="side-actions"><button id="start-combat" class="primary" hidden>⚔ Début du combat</button><button id="tour-ennemi" hidden>Tour ennemi</button><button id="relance-combat" class="primary" title="Relancer le combat : la troupe et les adversaires, vaincus compris, retrouvent tous leurs PV ; le combat reprend au tour 1" hidden>⚔ Relancer</button><button id="end-combat" hidden>Fin du combat</button></div></section><section class="panel"><h2>COMBATTANTS</h2><div id="actors"></div><button type="button" class="ajout-camp" id="new-hero" title="Ajouter un aventurier à la scène" aria-label="Ajouter un aventurier à la scène" hidden>+</button><button type="button" class="ajout-camp" id="new-monster" title="Ajouter un adversaire à la scène" aria-label="Ajouter un adversaire à la scène" hidden>+</button></section><section class="panel pv-panel" id="pv-panel" hidden><div class="eyebrow">Points de vie</div><div class="hp-buttons" id="hp-buttons"></div><button type="button" id="sortir-combat" class="sortir-combat" hidden></button></section></aside>
 <div class="stack"><section class="panel map-panel"><div class="mapbar"><div class="mapbar-h1"><strong id="carte-titre">CARTE TACTIQUE</strong><button class="icon-btn toggle-portees" id="portees">◎</button><button class="icon-btn toggle-portees" id="fouilles-vue">🔍</button><button class="icon-btn toggle-portees" id="distances-vue">📏</button><button class="icon-btn toggle-portees" id="coffres-bulles" hidden>🧰</button><button class="icon-btn toggle-portees" id="redim-panneaux" type="button" title="Redimensionner les panneaux" aria-label="Redimensionner les panneaux" aria-pressed="false">⇔</button><div class="zoom-bar"><button id="zoom-out" aria-label="Dézoomer">−</button><span id="zoom-label">100 %</span><button id="zoom-in" aria-label="Zoomer">+</button><button id="zoom-reset" title="Ajuster la carte au cadre">Ajuster</button><button id="zoom-centre" title="Centrer sur le token sélectionné" aria-label="Centrer sur le token sélectionné">Centrer</button><button id="zoom-zone" title="Cadrer la zone du token sélectionné" aria-label="Cadrer la zone du token sélectionné">Zone</button></div></div><div class="mapbar-h2" hidden><label class="file"><button id="upload">Importer une carte</button><input class="sr" type="file" id="mapfile" accept="image/png,image/jpeg,image/webp"></label><button class="icon-btn" id="reset-map" title="Retirer la carte de fond" aria-label="Retirer la carte de fond">🗑</button></div></div><div class="map" id="map" aria-label="Carte tactique. Déplacez les tokens par glissement ou avec les flèches du clavier."><div id="map-view"><svg class="plan" viewBox="0 0 800 480" preserveAspectRatio="none" aria-hidden="true"><g class="walls" fill="#172326" stroke="#57635c" stroke-width="3"></g><g fill="#9da797" font-family="AaoTexte,system-ui" font-size="12" letter-spacing="4"><text x="305" y="130">COUR INTÉRIEURE</text><text x="318" y="462">ENTRÉE SUD</text></g></svg><svg id="map-shapes" aria-hidden="true"></svg><svg id="map-coffres" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><canvas id="fog" aria-hidden="true"></canvas><svg id="map-doors" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><svg id="murs-elem" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="contact-ring" hidden></div><svg id="aim" aria-hidden="true"><defs><marker id="shot-ok" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#3f7bc0"/></marker><marker id="shot-no" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#e0483c"/></marker><marker id="shot-done" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#8b969b"/></marker><marker id="shot-mvt" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#cf9152"/></marker></defs><path id="aim-mouvement" class="aim-fleche mvt" marker-end="url(#shot-mvt)"/><path id="aim-arrow" class="aim-fleche"/></svg><div id="marquee" hidden aria-hidden="true"></div><div id="floaters" aria-hidden="true"></div></div><div id="barre-mouvement" hidden aria-hidden="true"></div></div><div id="calque-frappes"></div></section>
 <div class="actions-rangee"><section class="panel attack-card"><p class="attack-info" id="multi-note" hidden>Plusieurs combattants sélectionnés.</p><div class="targets" id="targets"></div><div class="choix-attaques" id="attack-choices"></div><div class="attack-row" id="attack-row"><div class="etat-actions" id="etat-actions"></div><button class="btn-action btn-analyse rond" id="reveal" hidden>🔍</button><button class="btn-action btn-repos rond" id="repos" hidden>⛺</button><button class="btn-action btn-crier rond" id="crier" hidden>📢</button><button class="btn-action btn-tests rond" id="tests-comp" hidden>🎲</button><button class="btn-action btn-fouiller rond" id="fouiller" hidden>🔦</button><button class="btn-action btn-crocheter rond" id="crocheter" hidden>🗝</button><button class="btn-action btn-mvt rond" id="echanger" hidden>🤝</button><button class="btn-action btn-mvt rond" id="changer-armes" hidden>🗡</button></div><p class="attack-info" id="target-info" aria-live="polite"></p></section><section class="panel piste-des" id="piste-des"><div class="des-combattant" id="des-combattant" hidden></div><div id="dice-tray" aria-hidden="true"></div></section></div></div>
 <aside class="stack right"><div id="groupe-actif"></div><section class="panel sheet" id="sheet"><div class="sheet-head"><span class="avatar sheet-logo" id="sheet-logo" hidden></span><h1 id="name"></h1><span class="sheet-class" id="kind"></span><button type="button" class="sheet-class" id="pnj-camp" hidden></button></div><p class="muted" id="class"></p><div class="chips" id="sheet-chips"></div><div class="stat-row" id="stats"></div><div class="lifebar big" id="hpbar"><span class="lifebar-fill" id="hpfill"></span><span class="lifebar-text" id="hp"></span></div><div class="comp-ronds" id="skills" hidden></div><details class="bloc-replie" id="bloc-talents" open><summary><span class="bloc-titre">Talents</span><span class="compte" id="talents-compte"></span></summary><div id="sheet-talents"></div></details><div class="bloc-fixe" id="bloc-gear"><div class="bloc-tete"><span class="bloc-titre">Objets</span><span class="compte" id="gear-compte"></span></div><div id="gear"></div></div><div class="divider" hidden></div></section><section class="panel"><h2 class="journal-title"><span aria-hidden="true">📜</span> Journal de combat<button type="button" id="journal-session" class="journal-vider journal-session" hidden title="Nouvelle session : le journal repart de zéro, ici et chez les joueurs, et rien d’avant ne revient au chargement">Nouvelle session</button><button type="button" id="journal-vider" class="journal-vider" hidden title="Vider le journal, ici et chez les joueurs de la table">Vider</button></h2><ol class="journal" id="journal" aria-live="polite"></ol><form id="journal-chat" class="journal-chat" autocomplete="off"><input id="journal-texte" maxlength="300" placeholder="Dire quelque chose…" aria-label="Écrire au journal"><button type="submit" title="Envoyer">➤</button></form></section></aside></main>
@@ -315,10 +315,9 @@ function bilanDuCombat(){const l=actors.filter(a=>a&&!a.horsCarte&&(a.hero||acti
  return {tours:round,...(duree?{duree}:{}),liste:[...l.map(ligneBilan),...bilanPartis.filter(x=>!ids.has(x.id))].slice(0,60)}}
 function notePartisBilan(liste){if(!enCombat())return;(liste||[]).forEach(a=>{if(actifBilan(a)){bilanPartis=bilanPartis.filter(x=>x.id!==a.id);bilanPartis.push(ligneBilan(a))}})}
 /* v1.579 — Un soin, d'où qu'il vienne, d'un seul tenant et dans l'ordre. Il lève la Nécrose ; radiant — case du talent ou de l'objet —,
-   son surplus devient des PV max et des PV en plus. Un mort ne regagne rien. */
+   son surplus devient des PV max et des PV en plus. */
 const soinBrut=applyHeal;
 applyHeal=function(a,montant,radiant){if(!a)return 0;const m=Math.max(0,Math.trunc(Number(montant))||0);
- if(a.hero===true&&a.vie!==undefined&&a.vie!==null&&vieAffichee(a)<=0)return 0;
  const coma=a.hp<=0||hasState(a,'Coma'),rad=radiant===true||!!(talentEnCours&&talentEnCours.talent&&talentEnCours.talent.radiant===true);
  if(m>0)leveNecrose(a);let g=soinBrut(a,m);if(g>0)ajouteBilan(a,'soin',g);
  if(rad&&m>g){const extra=m-g,avant={nec:necroseDe(a),rad:radianceDe(a)};a.radiance=avant.rad+extra;majPVMax(a,avant);a.hp=Math.min(a.max,a.hp+extra);if(a.hp>0)setState(a,'Coma',false);g+=extra}
@@ -987,6 +986,9 @@ function iconeSoinCamp(b){const cle=(typeof catalog!=='undefined'&&catalog.logos
  const ic=cle&&typeof logoBonus==='function'?logoBonus({carac:'soin'}):null;b.dataset.logo=cle;
  if(ic){ic.classList.remove('logo-bonus');if(ic.tagName==='IMG'){ic.alt='';ic.draggable=false}b.replaceChildren(ic);return}
  const im=document.createElement('img');im.src=imgUrl('ONDE.png');im.alt='';im.draggable=false;b.replaceChildren(im)}
+function remetDAplomb(a){leveArmureNecrose(a);const rendu=a.hp<a.max;a.hp=a.max;setState(a,'Coma',false);
+ if(typeof reposer==='function')reposer(a,'long');else a.usages={};   // l'Onde vaut un repos long : toutes les charges reviennent
+ const leve=statesOf(a).length>0;if(leve){a.states=[];a.bleed=0;a.cumuls={}}return {rendu,leve}}
 function remettreCamp(hero){if(view!=='mj')return;
  const nom=hero==='neutre'?'neutre(s)':hero?'aventurier(s)':'adversaire(s)';
  /* Remettre à 100 %, c'est remettre d'aplomb : les états s'en vont avec les blessures,
@@ -998,9 +1000,7 @@ function remettreCamp(hero){if(view!=='mj')return;
  // v1.523 : soigner tout un camp d'adversaires ou de neutres se confirme (le bouton jouxte celui qui retire les vaincus).
  if(hero!==true){const v=soignes.filter(a=>a.hp<=0).length;if(!confirm('Remettre '+soignes.length+' '+nom+' à 100 % de leurs PV'+(v?', dont '+v+' vaincu'+(v>1?'s':'')+' qui se relève'+(v>1?'nt':''):'')+' ?'))return}
  let leves=0,rendus=0;
- soignes.forEach(a=>{leveArmureNecrose(a);if(a.hp<a.max)rendus++;a.hp=a.max;setState(a,'Coma',false);
-  if(typeof reposer==='function')reposer(a,'long');else a.usages={};   // l'Onde vaut un repos long : toutes les charges reviennent
-  if(statesOf(a).length){a.states=[];a.bleed=0;a.cumuls={};leves++}});
+ soignes.forEach(a=>{const r=remetDAplomb(a);if(r.rendu)rendus++;if(r.leve)leves++});
  render();log(soignes.length+' '+nom+' remis d’aplomb'+(rendus?' : PV au complet':'')+(leves?(rendus?', ':' : ')+'états levés':'')+'.',{ton:'soin'});scheduleSave()}
 // Le groupe des adversaires cachés se déplie à la demande, et se replie au rechargement.
 let cachesOuverts=false;
@@ -4535,6 +4535,7 @@ function majMode(){const combat=enCombat(),mj=view==='mj';
  const barre=document.querySelector('.turn-actions');if(barre)barre.hidden=!combat;
  const d=$('start-combat');if(d)d.hidden=combat||!mj;
  const f=$('end-combat');if(f)f.hidden=!combat||!mj;
+ const rc=$('relance-combat');if(rc)rc.hidden=!mj||!troupeATerre();
  // v1.472 : « Tour ennemi » lance à la main le tour de l'IA des adversaires (ia-tour.js), s'il ne part pas de lui-même.
  const te=$('tour-ennemi');if(te)te.hidden=!combat||!mj;
  document.body.classList.toggle('exploration',!combat)}
@@ -4616,28 +4617,15 @@ function changeDeMode(neuf,annonce){const finit=mode==='combat'&&neuf!=='combat'
  if(commence&&!spect)actors.forEach(rageDeDepart);
  render();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'));
  if(annonce)annonceFlottante(enCombat()?'⚔ Début du combat !':'🕊 Fin du combat')}
-/* Le coma d'un aventurier, en combat : tombé à 0 PV, il perd une VIE pour de bon — ses PV
-   max baissent d'autant — et il reviendra à lui à la fin du combat, comme après un repos
-   court (1d6 + Endu), sans pouvoir en prendre d'autre avant la fin du combat suivant. La
-   marque « comaVie » retient que la VIE de cette chute est déjà prise ; relevé entre-temps
-   par un soin, il la perd, et une nouvelle chute coûte une nouvelle VIE. Chez le MJ seul. */
+/* v1.634 — Le coma d'un aventurier, en combat : à 0 PV il est hors jeu, sans rien perdre d'autre, et revient à lui à la fin du
+   combat (1d6 + Endu, un repos court de pris). « comaVie » marque la chute en cours, jusqu'au soin ou au réveil. Chez le MJ seul. */
 function comaAventuriers(){if(!enCombat()||(typeof loading!=='undefined'&&loading)||(typeof spectateur==='function'&&spectateur()))return;
  actors.forEach(a=>{if(!a||!a.hero)return;const tombe=a.hp<=0&&hasState(a,'Coma');
   if(a.enduranceAttente)return;
-  if(tombe&&!a.comaVie){a.comaVie=true;const avant=vieAffichee(a);if(avant>0)a.vie=(Math.trunc(Number(a.vie))||0)-1;const reste=vieAffichee(a);
-   if(typeof recalculerPV==='function')recalculerPV(a);
-   /* v0.889 — Étreinte de la mort (Ressuscité) : sa VIE à 0 ne le tue pas, il reviendra à lui ; mais un coma à VIE 0
-      le fait tomber en poussière, pour toujours. */
-   const etreinte=typeof porteEffet==='function'&&typeof talentsCodes==='function'&&porteEffet(talentsCodes(a),'etreintemort');
-   if(etreinte&&avant<=0){a.poussiere=true;poseCibles(a,[]);floatNumber(a,'Poussière','perte');log(nomNum(a)+' tombe en poussière.',{ton:'degats'});if(typeof scheduleSave==='function')scheduleSave();return}
-   floatNumber(a,'−1 VIE','perte');
-   /* Plus une VIE : il est mort. Sa fiche reste, grisée ; seul le MJ le ressuscite. */
-   if(reste<=0&&!etreinte){poseCibles(a,[]);log(nomNum(a)+' n’a plus de VIE : il est mort.',{ton:'degats'})}
-   else log(nomNum(a)+' tombe dans le coma : −1 VIE, pour de bon ('+reste+' restante'+(reste>1?'s':'')+'). Il reviendra à lui à la fin du combat.',{ton:'degats'});
-   if(typeof scheduleSave==='function')scheduleSave()}
+  if(tombe&&!a.comaVie){a.comaVie=true;log(nomNum(a)+' tombe dans le coma. Il reviendra à lui à la fin du combat.',{ton:'degats'});if(typeof scheduleSave==='function')scheduleSave()}
   else if(!tombe&&a.comaVie&&a.hp>0)a.comaVie=false})}
-// Un aventurier sans VIE est mort : sa fiche demeure, grise, et seul le MJ y touche encore. La VIE est celle qu'on lit, bonus compris (v1.622).
-function estMort(a){return !!a&&a.hero===true&&(a.poussiere===true||a.vie!==undefined&&a.vie!==null&&vieAffichee(a)<=0&&!(typeof porteEffet==='function'&&typeof talentsCodes==='function'&&porteEffet(talentsCodes(a),'etreintemort')))}
+// shortcut: v1.634, plus rien ne tue un aventurier ; ce qui servait aux morts (crâne, « Ressusciter ») reste en place sans jamais s'afficher, à retirer si la règle ne revient pas.
+function estMort(){return false}
 // À la fin d'un combat, qui est encore dans le coma revient à lui : 1d6 + Endu, et son repos est pris.
 // Revenir à lui lui coûte un de ses repos courts. Qui est retourné au domaine attend le repos long.
 function reveilDuComa(a){if(!a||!a.hero||a.horsCarte||estMort(a)||!(a.comaVie||(a.hp<=0&&hasState(a,'Coma'))))return;
@@ -4675,6 +4663,17 @@ if(typeof passifsPortes==='function'){const pp0=passifsPortes;passifsPortes=func
    Le dernier coup se lit d'abord — une seconde — puis la fin s'annonce. */
 let combatEngage=false,finCombatPrevue=0,finCombatDepuis=0;
 function adversairesDebout(){return actors.filter(a=>campDe(a)==='adverse'&&a.vu&&alive(a)&&!a.orbeStatique).length}
+/* v1.634 — La troupe à terre : tous les aventuriers et alliés de la carte à 0 PV, un adversaire encore debout. */
+function troupeATerre(){const l=actors.filter(a=>a&&!a.horsCarte&&!a.orbeStatique&&duCoteTroupe(a));return enCombat()&&l.length>0&&!l.some(alive)&&adversairesDebout()>0}
+/* Le combat perdu se ferme pour de bon (bilan, Inventions, Armure…), chacun est remis d'aplomb, vaincus compris, puis un combat neuf commence.
+   Le réveil du coma ne coûte alors aucun repos court, et un boss qui se relève ne paie pas. */
+function relanceCombat(){if(view!=='mj'||!troupeATerre())return;
+ const l=actors.filter(a=>a&&!a.horsCarte&&!a.orbeStatique&&(duCoteTroupe(a)||campDe(a)==='adverse')),repos=l.map(a=>a.reposCourts);
+ if(typeof bossVaincuCombat!=='undefined')bossVaincuCombat=0;
+ basculerMode('exploration',false);
+ l.forEach((a,i)=>{remetDAplomb(a);a.comaVie=false;if(a.hero)a.reposCourts=repos[i]});
+ log('La troupe et ses adversaires se relèvent, PV au complet : le combat reprend du début.',{ton:'soin'});
+ basculerMode('combat',true)}
 /* Ce qui tient la partie la juge, quelle que soit la vue : le MJ en vue joueur aussi. Seul un joueur en ligne
    attend que le mode lui arrive par la table. */
 function finDeCombatAuto(){if(!enCombat()||(typeof loading!=='undefined'&&loading)||(typeof spectateur==='function'&&spectateur()))return;
@@ -6522,12 +6521,7 @@ function leveNecrose(a){if(!a||(!necroseDe(a)&&!hasState(a,'Nécrose')))return f
 function leveArmureNecrose(a){const arm=armureDe(a)>0;if(arm)delete a.armure;return leveNecrose(a)||arm}
 function perdRadiance(a){if(!a||!radianceDe(a))return false;const avant={nec:necroseDe(a),rad:radianceDe(a)};delete a.radiance;majPVMax(a,avant);return true}
 function appliqueNecrose(a,n){n=Math.max(0,Math.trunc(Number(n))||0);if(!a||!n)return;perdRadiance(a);const avant={nec:necroseDe(a),rad:radianceDe(a)};
- a.necrose=avant.nec+n;setStateBrut(a,'Nécrose',true);majPVMax(a,avant);{const c=couleurFlottant;couleurFlottant='#bfc65e';try{floatNumber(a,String(n),'perte')}finally{couleurFlottant=c}}
- /* v0.901 : tombé à 0 PV sous la Nécrose, il ne peut plus remonter : il est mort. Un aventurier perd toute sa VIE ; sous
-    Étreinte de la mort (Ressuscité), il tombe en poussière. */
- if(a.hp<=0&&a.hero&&!estMort(a)){const etreinte=porteEffet(talentsCodes(a),'etreintemort');a.vie-=vieAffichee(a);a.comaVie=true;if(etreinte)a.poussiere=true;
-  if(typeof poseCibles==='function')poseCibles(a,[]);floatNumber(a,etreinte?'Poussière':'Mort','perte');
-  log(nomNum(a)+(etreinte?' tombe en poussière, rongé par la Nécrose.':' succombe à la Nécrose : il est mort.'),{ton:'degats'})}}
+ a.necrose=avant.nec+n;setStateBrut(a,'Nécrose',true);majPVMax(a,avant);{const c=couleurFlottant;couleurFlottant='#bfc65e';try{floatNumber(a,String(n),'perte')}finally{couleurFlottant=c}}}
 function donneArmure(a,n){n=Math.max(0,Math.trunc(Number(n))||0);if(!a||!n)return;a.armure=armureDe(a)+n;floatNumber(a,'+'+n+' Armure','gain')}
 /* v1.579 — Mettre ou ôter un état, d'un seul tenant (huit couches). Ôter la Nécrose d'un clic (menu des états) la lève pour de bon ; la fin
    d'un combat ne la lève pas. Surpris ne prend pas sur Pas de feuille, Cent yeux, ni sous le répulsif. */
@@ -7301,6 +7295,7 @@ function demanderNombre(texte,max,ok){return new Promise(res=>{let d=$('combien'
  $('combien-non').onclick=()=>fin(0);$('combien-tout').onclick=()=>fin(max);$('combien-oui').onclick=()=>fin(lu());d.onclose=()=>fin(0);
  champ.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fin(lu())}};
  d.showModal();champ.focus();champ.select()})}
+$('relance-combat').onclick=relanceCombat;
 $('end-combat').onclick=()=>{if(view!=='mj')return;toleresHorsCombat=new Set(adversairesRevelesDebout().map(o=>o.id));basculerMode('exploration',true)};
 /* Revenir au tour 1 : les créatures analysées redeviennent des inconnues, sans numéro, et
    chacun perd ses états — Feu, Saignée, Blindage, tout — la rencontre repart entière.

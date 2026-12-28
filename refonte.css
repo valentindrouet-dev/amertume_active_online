@@ -286,9 +286,9 @@ body.ui-refonte main.layout .turn-head .eyebrow{border:0;padding:0;margin:0}
 body.ui-refonte main.layout .divider{background:var(--rf-filet)}
 
 /* ---------- Exploration et combat : le bouton de phase a du caractère, les autres boutons suivent ---------- */
-body.ui-refonte main.layout #debuter-combat,body.ui-refonte main.layout #start-combat{border:1px solid transparent;border-image:var(--k-bouton-or);
+body.ui-refonte main.layout #debuter-combat,body.ui-refonte main.layout #start-combat,body.ui-refonte main.layout #relance-combat{border:1px solid transparent;border-image:var(--k-bouton-or);
  background:none;color:var(--on-accent);font:700 15px/1 'Killam',Georgia,serif;letter-spacing:.8px;text-transform:uppercase;box-shadow:none;text-shadow:0 1px 0 #ffffff59}
-body.ui-refonte main.layout #debuter-combat:hover,body.ui-refonte main.layout #start-combat:hover{filter:brightness(1.07)}
+body.ui-refonte main.layout #debuter-combat:hover,body.ui-refonte main.layout #start-combat:hover,body.ui-refonte main.layout #relance-combat:hover{filter:brightness(1.07)}
 body.ui-refonte main.layout .turn-actions button,body.ui-refonte main.layout #end-combat,body.ui-refonte main.layout .sortir-combat{border:1px solid transparent;border-image:var(--k-bouton);background:none;color:var(--rf-encre);box-shadow:none}
 body.ui-refonte main.layout .turn-actions button:hover,body.ui-refonte main.layout #end-combat:hover{filter:brightness(1.05)}
 body.ui-refonte main.layout #round{color:var(--rf-encre);font-family:'Killam',Georgia,serif}

@@ -2589,9 +2589,9 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  enduranceinattendue:{cle:'enduranceinattendue',nom:'Endurance Inattendue',type:'reac',espece:true,
   aide:'Réaction, une fois par tour : quand le porteur subit des dégâts supérieurs à 33 % de ses PV max, il peut les diviser par 2.',
   params:[],phrase(){return 'Quand vous subissez des dégâts supérieurs à <b>33 %</b> de vos PV max, vous pouvez diviser les dégâts subis par <b>2</b>.'}},
- etreintemort:{cle:'etreintemort',nom:'Étreinte de la mort',type:'pass',espece:true,
-  aide:'Passif : le porteur ne meurt pas quand sa VIE tombe à 0 ; s’il tombe ensuite dans le coma à VIE 0, il tombe en poussière, pour toujours.',
-  params:[],phrase(){return 'Vous ne mourez pas quand votre <b>VIE</b> tombe à 0. Si vous tombez dans le coma à <b>VIE 0</b>, vous tombez en poussière.'}},
+ etreintemort:{cle:'etreintemort',nom:'Étreinte de la mort',type:'pass',espece:true,retire:true,
+  aide:'Sans effet : plus aucun aventurier ne meurt, à 0 PV il est dans le coma jusqu’à la fin du combat.',
+  params:[],phrase(){return 'Sans effet : à 0 PV, un aventurier est dans le coma jusqu’à la fin du combat, il ne meurt plus.'}},
  immarcescible:{cle:'immarcescible',nom:'Immarcescible',type:'pass',espece:true,
   aide:'Passif : le porteur est insensible au Poison et au Sommeil.',
   params:[],phrase(){return 'Vous êtes insensible au <b>Poison</b> et au <b>Sommeil</b>.'}},
@@ -3481,8 +3481,7 @@ function applyDamage(a,montant){if(Math.trunc(montant)>0&&hasState(a,'Blindage')
  let m=Math.max(0,Math.trunc(montant)||0);{const arm=Math.max(0,Math.trunc(Number(a.armure))||0);if(arm&&m){const pris=Math.min(arm,m);a.armure=arm-pris;if(!a.armure)delete a.armure;m-=pris}}
  const perdu=Math.min(a.hp,m);
  a.hp=Math.max(0,a.hp-perdu);if(a.hp===0)setState(a,'Coma',true);return perdu}
-// Un aventurier mort ne se soigne plus, d'aucune façon : seul le MJ le ressuscite.
-function applyHeal(a,montant){if(a&&a.hero===true&&a.vie!==undefined&&a.vie!==null&&(typeof vieAffichee==='function'?vieAffichee(a):Math.trunc(Number(a.vie)))<=0)return 0;const gagne=Math.min(Math.max(0,a.max-a.hp),Math.max(0,Math.trunc(montant)||0));
+function applyHeal(a,montant){const gagne=Math.min(Math.max(0,a.max-a.hp),Math.max(0,Math.trunc(montant)||0));
  a.hp+=gagne;if(a.hp>0)setState(a,'Coma',false);return gagne}
 /* ---------- Caractéristiques corrigées à la main ---------- */
 /* Chaque caractéristique a ses bornes, les mêmes que dans le formulaire de fiche.
