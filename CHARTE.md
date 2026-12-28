@@ -520,6 +520,8 @@ Il reprend l'ossature du § 12 bis (mêmes boîtes, mêmes découpes, mêmes mes
 
 - **Aventuriers** (`#groupe-actif`) : ceux cochés pour l'aventure et présents sur la carte.
 - **Adversaires** (`#groupe-adverses`), contre le bord gauche, **au MJ seul** : les révélés encore debout, boss d'abord. Taille : standard et PNJ 70 %, solitaire et élite 100 %, boss 130 %. Leur numéro en haut à gauche du portrait quand ils sont plusieurs du même nom.
+- **Au bas de chaque colonne** (`.ga-outils`), au MJ seul, deux ronds de 38 px qui restent à l'écran quand elle défile : « + » (ajouter un combattant) et le soin de tout le camp ; fond bleu nuit pour les aventuriers, rouge sombre pour les adversaires.
+- **PV à la main**, au MJ seul : le bout des PV se tire, sur une ligne des colonnes ou sur la grande jauge du combattant actif (curseur ↔, bout clair `.prise-pv`). La valeur paraît au-dessus du pointeur (`.pv-tenus` : « 3 / 6 (−3) ») et ne s'applique qu'au relâchement ; Échap renonce.
 
 **Combattants et Points de vie cachés** : la classe `sans-combattants` de `<body>` cache ces deux blocs ; l'ôter les ramène. Le **Tour de combat** flotte alors (200 px, entre la carte et le groupe actif) ; on le déplace, il ne se range dans aucune colonne, un double clic sur sa barrette le remet à sa place.
 
