@@ -4,7 +4,7 @@ body.vue-joueur .cat-tools,body.vue-joueur .pose-nombre,body.vue-joueur #hero-ad
 body.vue-joueur #bestiary-add,body.vue-joueur .cat-actions{display:none!important}
 /* La coche d'un modèle analysé, dans sa vignette : un petit rond vert devant le nom. */.cat-pill .coche-modele{flex:none;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 AaoTexte,system-ui;color:#fff;background:var(--green);cursor:pointer}.cat-pill .coche-modele:hover{filter:brightness(1.1)}
 /* La table en ligne : son lien se lit d'un coup d'oeil et se copie d'un clic. */
-#live-lien{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin-top:6px}
+#live-lien{font:13px/1.5 AaoTexte,system-ui;margin-top:6px}
 #live-sieges{display:flex;flex-direction:column;gap:2px;margin-top:4px}
 #live-sieges .pick-ligne:disabled{opacity:.55}
 #open-live.has-news{border-color:var(--green);color:var(--green)}
@@ -14,12 +14,12 @@ body.vue-joueur #bestiary-add,body.vue-joueur .cat-actions{display:none!importan
 .banni{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
 .joueurs-bulle{grid-template-columns:1fr;min-width:200px;padding:4px 2px}.bulle.bulle-joueurs{background:var(--panel);border:1px solid var(--line-strong);border-radius:10px;padding:8px 12px;box-shadow:0 6px 18px #00000033}#joueurs-liste{min-width:min(360px,80vw)}
 .joueur-connecte{display:flex;align-items:center;gap:9px}.point-connecte{flex:none;width:8px;height:8px;border-radius:50%;background:#3fae5a;box-shadow:0 0 0 3px color-mix(in srgb,#3fae5a 22%,transparent)}
-.joueur-avatar{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--panel-2);border:2px solid var(--line-strong);font:700 16px Georgia,serif;color:var(--ink)}
+.joueur-avatar{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--panel-2);border:2px solid var(--line-strong);font:700 16px 'Killam',Georgia,serif;color:var(--ink)}
 .joueur-avatar img{width:100%;height:100%;object-fit:cover}.joueur-texte{display:flex;flex-direction:column;min-width:0}.joueur-texte small{color:var(--muted)}
 .mj-tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 28px}.mj-tools button{font-size:14px}dialog{color:var(--ink);background:var(--panel);border:1px solid var(--line-strong);border-radius:12px;width:min(840px,94vw);max-height:90dvh;padding:22px;overflow:auto}dialog::backdrop{background:#0007}
 /* La boîte d'une question : étroite, une phrase, deux boutons. */
 dialog.demande{width:min(440px,94vw)}dialog.demande p{margin:4px 0 0;font-size:15px;line-height:1.5}
-dialog.demande .combien-champ{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:15px}dialog.demande .combien-champ input{width:84px;margin:0}dialog h2{font:26px Georgia;letter-spacing:0}dialog .dialog-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px}.edit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}/* Quatre champs d'identité tiennent une seule ligne : nom, classe, type, niveau. */.edit-grid.quatre{grid-template-columns:repeat(4,minmax(0,1fr))}
+dialog.demande .combien-champ{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:15px}dialog.demande .combien-champ input{width:84px;margin:0}dialog h2{font:26px 'Killam',Georgia,serif;letter-spacing:0}dialog .dialog-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px}.edit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}/* Quatre champs d'identité tiennent une seule ligne : nom, classe, type, niveau. */.edit-grid.quatre{grid-template-columns:repeat(4,minmax(0,1fr))}
 /* Le prix et les ressources d'un objet : leur propre ligne, sous la rareté. */
 .edit-grid.prix-ressources{margin-top:12px}dialog label{display:block;font-size:14px;color:var(--muted)}dialog input:not([type=checkbox]),dialog textarea{width:100%;border:1px solid var(--line);background:var(--field);border-radius:5px;color:var(--ink);padding:9px;margin-top:5px}dialog select{margin-top:5px}dialog textarea{resize:vertical;min-height:65px}.span-all{grid-column:1/-1}.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}.attack-card,.catalog-row{border:1px solid var(--line);border-radius:7px;padding:12px;margin:10px 0}.catalog-row{display:flex;justify-content:space-between;gap:12px;align-items:center}.catalog-row p{font-size:14px;color:var(--muted)}.catalog-row .toolbar{flex-shrink:0}/* L'intitulé d'un bloc de pastilles se lit comme l'intitulé d'un champ : même taille,
    même encre. Ce n'est pas un chapitre, c'est une étiquette. */
@@ -122,7 +122,7 @@ body.page-maps .intro,body.page-maps .mj-tools,body.page-maps main.layout,body.p
 .shape.door.secret{background:#b06fd01f;border-color:#b06fd0;border-style:dashed;border-width:3px}.shape.door.keyed::before{content:'🔑';position:absolute;left:1px;top:0;font-size:10px}
 .shape.door.open{background:#c98a4b14;border-style:dashed}/* La poignée ronde d'une porte, au-dessus de son centre : on la tire pour la faire pivoter. */.grip.rot{left:calc(50% - 5px / var(--z));top:calc(-22px / var(--z));width:calc(10px / var(--z));height:calc(10px / var(--z));border-radius:50%;cursor:grab}.grip.rot:active{cursor:grabbing}
 .shape.start{background:#8bbd9c26;border:2px dashed #8bbd9c}
-.shape.foe{width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#6d443c;border:2px solid #d29180;display:grid;place-items:center;font:bold 14px Georgia;color:#f6e2dc;box-shadow:0 3px 8px #0007}
+.shape.foe{width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#6d443c;border:2px solid #d29180;display:grid;place-items:center;font:bold 14px 'Killam',Georgia,serif;color:#f6e2dc;box-shadow:0 3px 8px #0007}
 .shape.foe.hidden-foe{opacity:.55;border-style:dashed}
 /* L'illustration du bestiaire tient tout le socle, comme sur la table de jeu. */
 /* v1.595 : un portrait haut ou large ne déforme plus son rond : la case de la grille garde la taille du rond, pas celle de l'image. */
@@ -624,7 +624,7 @@ button.comp-rond{cursor:pointer}button.comp-rond:hover{background:rgba(var(--tin
  background:var(--panel);border:1.5px solid rgb(var(--tint));color:var(--ink);font:800 11.5px/1 AaoTexte,system-ui;letter-spacing:-.3px;z-index:2}
 .comp-val.haute{color:light-dark(#2f7d45,#84d395);border-color:#4f9a5a;background:light-dark(#e8f4e6,#31422e)}
 .comp-rond.reglable{cursor:pointer;user-select:none}.comp-rond.reglable:hover{background:rgba(var(--tint),.36)}
-.bulle.bulle-comp{width:auto;min-width:0}.bulle-comp .cat-detail.bulle-comp-corps{margin:0;gap:2px;border-color:rgba(var(--tint),.55);background:linear-gradient(rgba(var(--tint),.12),rgba(var(--tint),.12)),var(--panel)}.bulle-comp-corps p{margin:0}.bulle-comp-nom{font:600 15px Georgia,serif;color:rgb(var(--tint))}.bulle-comp-val{font:600 13px AaoTexte,system-ui;color:var(--ink)}
+.bulle.bulle-comp{width:auto;min-width:0}.bulle-comp .cat-detail.bulle-comp-corps{margin:0;gap:2px;border-color:rgba(var(--tint),.55);background:linear-gradient(rgba(var(--tint),.12),rgba(var(--tint),.12)),var(--panel)}.bulle-comp-corps p{margin:0}.bulle-comp-nom{font:600 15px 'Killam',Georgia,serif;color:rgb(var(--tint))}.bulle-comp-val{font:600 13px AaoTexte,system-ui;color:var(--ink)}
 .hero-card .skill-chip:hover{background:rgba(var(--tint),.13)}
 .hero-card .sheet-class{align-self:center}
 .hero-kit{margin:0;font-size:13px}
@@ -1616,7 +1616,7 @@ body.sans-noms :is(#armory-page,#talents-page,#bestiary-page,#heroes-page) .nom-
 .best-carre .jeton-rond.plein{width:100%;height:100%;border:0;font-size:28px}
 .cat-pill.best-carre .coche-modele{position:absolute;top:-6px;left:-6px;box-shadow:0 0 0 2px var(--panel)}
 .bulle.bulle-modele{width:min(340px,92vw)}.bulle-modele .cat-detail{margin:0;width:100%;box-sizing:border-box}
-.bulle-modele .best-bulle-nom{margin:0;font:600 16px Georgia,serif;color:var(--ink)}.bulle-modele p{margin:0}
+.bulle-modele .best-bulle-nom{margin:0;font:600 16px 'Killam',Georgia,serif;color:var(--ink)}.bulle-modele p{margin:0}
 .bulle-modele .stat-row{width:100%}
 /* Dans la bulle d'un modèle, des tuiles resserrées : la bulle se lit d'un coup d'œil. */
 .bulle-modele .stat-row{grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}
@@ -1628,7 +1628,7 @@ body.sans-noms :is(#armory-page,#talents-page,#bestiary-page,#heroes-page) .nom-
 .bulle-modele .stat-tile .ecu{width:20px;height:24px;margin:2px auto 0}.bulle-modele .stat-tile .ecu b{font-size:11px}
 .bulle-talents{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .bulle-inventaire{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
-/* Ce qui reste inconnu d'un adversaire, et l'invitation à l'analyser. */.bulle-inconnu{margin:5px 0 0;font:600 12px AaoTexte,system-ui;color:var(--muted)}.bulle-inconnu b{font:700 15px Georgia,serif;color:var(--ink)}.bulle-analyse{margin:7px 0 0!important;font:italic 12px/1.35 Georgia,serif;color:var(--accent)}
+/* Ce qui reste inconnu d'un adversaire, et l'invitation à l'analyser. */.bulle-inconnu{margin:5px 0 0;font:600 12px AaoTexte,system-ui;color:var(--muted)}.bulle-inconnu b{font:700 15px 'Killam',Georgia,serif;color:var(--ink)}.bulle-analyse{margin:7px 0 0!important;font:italic 12px/1.35 'Killam',Georgia,serif;color:var(--accent)}
 /* La bulle d'un combattant au survol de son token : son image en grand à gauche, nom, vie et PV à côté. */.bulle-comb-tete{display:flex;align-items:center;gap:10px}.bulle-comb-vie{margin:4px 0 2px;width:100%;flex:1 1 100%;align-self:stretch}.bulle-comb-vie .lifebar{display:flex;align-items:center;width:100%;height:18px;margin:0}.bulle-comb-vie .lifebar-text{font:700 12px/1 AaoTexte,system-ui}.bulle-combattant .stat-row.en-icones{display:flex;margin:8px 0 4px}
 /* Une pièce au journal, surlignée comme à l'Armurerie : la teinte de sa rareté, son logo, son nom. */
 /* Sur la ligne du texte : la pastille garde la ligne de base des mots autour, le logo s'y cale. */
@@ -2353,7 +2353,7 @@ button.btn-action.rond:disabled img,button.btn-action.rond.inerte img{filter:gra
 .talents-cadre{padding:10px;border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--classe,#8a7a63) 24%,transparent),color-mix(in srgb,var(--classe,#8a7a63) 9%,transparent));border:1px solid color-mix(in srgb,var(--classe,#8a7a63) 50%,transparent)}
 .talents-cadre.cliquable{cursor:pointer}
 /* Les flèches vers l'arbre de la classe voisine, au dehors des bords de la fenêtre. */
-#arbres .arbres-fleche{position:fixed;z-index:5;width:44px;height:72px;margin:-36px 0 0;padding:0;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel);color:var(--encre,var(--ink));font:700 38px/1 Georgia,serif;cursor:pointer;box-shadow:0 4px 14px #0005}
+#arbres .arbres-fleche{position:fixed;z-index:5;width:44px;height:72px;margin:-36px 0 0;padding:0;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel);color:var(--encre,var(--ink));font:700 38px/1 'Killam',Georgia,serif;cursor:pointer;box-shadow:0 4px 14px #0005}
 #arbres .arbres-fleche:hover{background:color-mix(in srgb,var(--encre,var(--ink)) 14%,var(--panel))}
 /* Le cadre des chiffres prend la couleur de la classe de l'aventurier. */
 .hero-card .cadre-chiffres,.arbres-tete .cadre-chiffres{padding:8px 6px;border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--classe,#cf6a5a) 24%,transparent),color-mix(in srgb,var(--classe,#cf6a5a) 9%,transparent));border:1px solid color-mix(in srgb,var(--classe,#cf6a5a) 50%,transparent)}
@@ -2701,7 +2701,7 @@ body.page-accueil .intro,body.page-accueil .mj-tools,body.page-accueil main.layo
 #accueil-page .accueil-versions{margin:0 0 6px;font-size:12px}
 #accueil-page #accueil-actifs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 #accueil-page .accueil-heros{display:flex;align-items:center;gap:10px}
-#accueil-page .accueil-avatar{--teinte:#8a7a5a;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--teinte) 22%,light-dark(#fff,#25355a));border:2px solid var(--teinte);font:700 17px Georgia,serif;color:var(--teinte)}
+#accueil-page .accueil-avatar{--teinte:#8a7a5a;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--teinte) 22%,light-dark(#fff,#25355a));border:2px solid var(--teinte);font:700 17px 'Killam',Georgia,serif;color:var(--teinte)}
 #accueil-page .accueil-avatar img{width:100%;height:100%;object-fit:cover}
 #accueil-page .accueil-heros-texte{display:flex;flex-direction:column;min-width:0}#accueil-page .accueil-heros-texte small{color:var(--muted)}
 @media (max-width:900px){#accueil-page{padding:14px}#accueil-page .accueil-grille{grid-template-columns:1fr}}
@@ -2720,7 +2720,7 @@ body.page-accueil .intro,body.page-accueil .mj-tools,body.page-accueil main.layo
 #creation-aventurier .creation-recap{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}#creation-aventurier .creation-recap dt{color:var(--muted)}#creation-aventurier .creation-recap dd{margin:0;font-weight:600}
 /* La création : la fiche de la classe choisie, les points à dépenser. */
 #creation-aventurier .creation-fiche-classe{--teinte:#8a7a5a;border-left:4px solid var(--teinte);background:color-mix(in srgb,var(--teinte) 8%,var(--panel));border-radius:8px;padding:10px 14px}
-#creation-aventurier .creation-fiche-classe h3{margin:0 0 6px;color:var(--teinte);font:700 18px Georgia,serif}
+#creation-aventurier .creation-fiche-classe h3{margin:0 0 6px;color:var(--teinte);font:700 18px 'Killam',Georgia,serif}
 #creation-aventurier .creation-description{margin:0 0 8px;font-style:italic}
 #creation-aventurier .creation-bonus{display:flex;flex-wrap:wrap;gap:6px}#creation-aventurier .creation-talents{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #objet-depart{max-width:420px}#objet-depart .objet-depart-corps{display:flex;justify-content:center;padding:6px 0 2px}#creation-aventurier .creation-pastille{font-weight:700;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
@@ -2743,7 +2743,7 @@ body.page-accueil .intro,body.page-accueil .mj-tools,body.page-accueil main.layo
 #creation-aventurier .creation-kit{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:10px}#creation-aventurier div.creation-kit{cursor:default}
 #creation-aventurier .creation-piece{display:flex;flex-direction:column;align-items:center;gap:3px;max-width:96px;text-align:center}#creation-aventurier .creation-piece small{color:var(--ink)}
 #creation-aventurier .creation-piece.manque small{opacity:.55;text-decoration:line-through}
-#creation-aventurier .creation-alea{display:grid;place-items:center;font:800 22px Georgia,serif}
+#creation-aventurier .creation-alea{display:grid;place-items:center;font:800 22px 'Killam',Georgia,serif}
 #creation-aventurier .creation-kits{display:flex;flex-wrap:wrap;gap:8px}#creation-aventurier .creation-kit{width:auto;padding:8px 10px;gap:8px;align-items:center;flex-wrap:nowrap}
 #creation-aventurier .creation-kit-nu{display:flex;padding:2px 0;border:0;background:none}
 #creation-aventurier .creation-kit .cat-pill.gear-carre{width:36px;min-width:36px;height:36px;min-height:36px;padding:2px;gap:0;border-radius:8px;justify-content:center;cursor:default}
@@ -2769,7 +2769,7 @@ body.page-accueil .intro,body.page-accueil .mj-tools,body.page-accueil main.layo
 body.table-sans-heros main.layout{visibility:hidden}
 #verrou-page{display:none}body.site-verrouille #verrou-page{display:grid;place-items:center;min-height:60vh;padding:24px}
 body.site-verrouille>main:not(#verrou-page),body.site-verrouille nav.tabs,body.site-verrouille .view-controls{display:none!important}
-.verrou-carte{max-width:420px;text-align:center;display:grid;gap:12px;justify-items:center;padding:26px 30px}.verrou-carte h2{margin:0;font:700 26px Georgia,serif}
+.verrou-carte{max-width:420px;text-align:center;display:grid;gap:12px;justify-items:center;padding:26px 30px}.verrou-carte h2{margin:0;font:700 26px 'Killam',Georgia,serif}
 #compte-joueur form{display:grid;gap:10px;min-width:min(320px,80vw)}#compte-joueur label{display:grid;gap:4px}#compte-joueur .compte-ou{display:flex;justify-content:center;border-top:1px solid var(--line);padding-top:10px}
 .sheet-origine{flex:none;display:inline-flex;align-items:center;gap:4px;font:600 13px AaoTexte,system-ui;color:var(--muted);white-space:nowrap}.origine-genre{font-size:15px;line-height:1}.hero-card .sheet-origine{align-self:center}#sheet .sheet-head>.sheet-origine{margin-left:auto;margin-right:-4px}
 /* Une caractéristique relevée pour un temps, la Rage dans les dégâts : son chiffre en orange doré clair. */
@@ -2923,7 +2923,7 @@ body.sombre #accueil-page .accueil-v2 .accueil-bloc{background:var(--panel);bord
  border:1px solid #e6d9bf;border-top:3px solid var(--teinte);border-radius:12px;background:light-dark(#fffdf7,#25345a);box-shadow:0 1px 3px #0000000f;font:inherit;color:inherit}
 :is(#accueil-page .accueil-v2,#hero-grid) .accueil-heros:hover{box-shadow:0 2px 10px #00000017;border-color:color-mix(in srgb,var(--teinte) 50%,#e6d9bf)}
 :is(#accueil-page .accueil-v2,#hero-grid) .accueil-avatar{flex:none;width:124px;height:124px;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:4px solid var(--teinte);
- box-shadow:0 0 0 3px #fffdf7,0 0 0 5px color-mix(in srgb,var(--teinte) 45%,transparent);background:color-mix(in srgb,var(--teinte) 20%,light-dark(#fff,#25355a));font:700 48px Georgia,serif;color:var(--teinte)}
+ box-shadow:0 0 0 3px #fffdf7,0 0 0 5px color-mix(in srgb,var(--teinte) 45%,transparent);background:color-mix(in srgb,var(--teinte) 20%,light-dark(#fff,#25355a));font:700 48px 'Killam',Georgia,serif;color:var(--teinte)}
 :is(#accueil-page .accueil-v2,#hero-grid) .accueil-avatar img{width:100%;height:100%;object-fit:cover}
 :is(#accueil-page .accueil-v2,#hero-grid) .accueil-heros-texte{display:flex;flex-direction:column;gap:10px;min-width:0}
 :is(#accueil-page .accueil-v2,#hero-grid) .accueil-heros-texte b{font:700 26px/1.1 'Killam',Georgia,serif;color:var(--teinte);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3769,7 +3769,7 @@ h3.cg-qui{display:flex;align-items:center;gap:8px;flex:0 1 auto;cursor:default}h
 .gear-detail .gear-puce{display:flex;align-items:flex-start;gap:7px;margin:0 0 3px;line-height:1.45}.gear-detail .gear-puce>.gear-losange{flex:none;margin:calc((1.45em - 12px) / 2) 0 0;vertical-align:0;transform:none}
 /* v1.053 — La saisie du code d'un coffre : une case par chiffre ; le mot de passe, sur une ligne. */
 .code-cases{display:flex;gap:8px;justify-content:center;margin:4px 0 12px}
-.code-cases input{width:2.2em;height:2.6em;padding:0;text-align:center;font:700 22px/1 ui-monospace,Menlo,monospace}
+.code-cases input{width:2.2em;height:2.6em;padding:0;text-align:center;font:700 22px/1 'Killam',Georgia,serif}
 #code-coffre .code-mot{width:100%;box-sizing:border-box;margin:4px 0 12px;font-size:18px}
 /* v1.056 — Réordonner les cartes et les lieux : là où la carte ou le lieu glissé se posera, un trait au-dessus. */
 .map-row.avant,.map-lieu-tete.avant{box-shadow:0 -3px 0 var(--line-strong)}

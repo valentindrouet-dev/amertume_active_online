@@ -668,7 +668,7 @@ try{
      v.forEach((u,i)=>v.forEach((w,j)=>{if(i<j&&w.c-u.c<(u.f+w.f)/2)croise=croise||i+'/'+j+' à '+Math.round(performance.now()-t0)}))}
     const l=[...document.querySelectorAll('.floater')].filter(x=>/^−/.test(x.textContent)),b=l.map(x=>x.getBoundingClientRect()),o={lames:lames.size,reste:document.querySelectorAll('.entaille').length,croise,dit:l.map(x=>x.textContent).join(),crit:l.map(x=>+x.classList.contains('critique')).join(''),fs:l.map(x=>parseFloat(x.style.fontSize)),
      milieu:(z=>b.every(u=>Math.abs((u.left+u.right-z.left-z.right)/2)<3))(document.querySelector('#map-view .token[data-id="'+CSS.escape(m.id)+'"]').getBoundingClientRect()),
-     bas:b.every((u,i)=>i===3||u.bottom<b[3].bottom),police:document.fonts.check("italic 900 22px 'Noto Sans Chiffres'"),
+     bas:b.every((u,i)=>i===3||u.bottom<b[3].bottom),police:document.fonts.check("italic 900 22px AaoTexte")&&[...document.fonts].filter(f=>/AaoTexte|Killam/.test(f.family)).length===4,
      touche:b.some((u,i)=>b.some((v,j)=>i<j&&Math.abs((u.top+u.bottom-v.top-v.bottom)/2)<(l[i].style.fontSize.slice(0,-2)*1+l[j].style.fontSize.slice(0,-2)*1)/2*u.height/l[i].offsetHeight*.95))};
     l.forEach(x=>x.remove());pilesFlottants.clear();Object.assign(m,av);if(av.armure===undefined)delete m.armure;render();return o});
    dit(r.dit==='−10,−10,−500,−200'&&r.crit==='0001'&&Math.abs(r.fs[2]/r.fs[0]-1.6/1.012)<.01&&r.fs[3]>r.fs[0]&&!r.touche&&r.lames===5&&!r.reste&&!r.croise&&r.milieu&&r.bas&&r.police,'Chiffres : un par coup, sans somme ; la taille suit le coup, le critique est à part ; le dernier en bas pousse les autres, une lame par coup, deux au critique, rien ne se croise',JSON.stringify(r))}

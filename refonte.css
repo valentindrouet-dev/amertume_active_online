@@ -752,7 +752,6 @@ body.ui-refonte #accueil-page .accueil-v2 #accueil-creer{border-color:#FFF1B4;ba
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>:is(.pa-billes,.cellule-plasma){z-index:2;left:calc(82*var(--u));bottom:calc(82*var(--u));top:auto;scale:calc(var(--e,1)*.8)}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>.pa-pv{position:absolute;box-sizing:border-box;translate:none;transform-origin:0 100%;scale:var(--e,1);left:calc(148*var(--u));bottom:calc(30*var(--u));width:210px}
  /* Les chiffres au milieu de la hauteur de la jauge, le cœur compris. */
- body.ui-refonte main.layout .barre-actions.manette>.portrait-actif .pa-pv :is(.lifebar-text,.pv-rad-val,.pv-arm-val,.pv-nec-val){translate:0 -1px!important}
  body.ui-refonte main.layout .barre-actions.manette>.portrait-actif .pa-pv .lifebar-text .pv-ico{translate:0 1px}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>.pa-chiffres{position:absolute;translate:none;transform-origin:0 100%;scale:var(--e,1);left:calc(160*var(--u));bottom:calc(74*var(--u))}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>.pa-chiffres.pa-def{left:calc(300*var(--u))}
@@ -781,7 +780,7 @@ body.sans-journal main.layout .journal-panel{display:none!important}
  /* Les blocs Combattants et Points de vie sont cachés, pas retirés (« sans-combattants » de <body>) ; le Tour de combat flotte, entre la carte et le groupe actif. */
  body.ui-refonte.sans-combattants main.layout>.stack>:is(.panel:has(#actors),#pv-panel){display:none!important}
  body.ui-refonte.carte-pleine.sans-combattants main.layout>.stack>.panel:has(#round):not(.flottante){position:fixed;z-index:3;top:calc(var(--haut-table) + 12px);right:calc(188px*var(--e,1) + 12px);width:200px;margin:0}
- body.ui-refonte.carte-pleine.sans-combattants main.layout>.stack>.panel:has(#round) #next{padding-inline:2px;white-space:nowrap;font-size:14px}
+ body.ui-refonte.carte-pleine.sans-combattants main.layout>.stack>.panel:has(#round) #next{padding-inline:2px;white-space:nowrap;font-size:13px}
  body.ui-refonte.carte-pleine main.layout :is(#groupe-actif,#groupe-adverses){flex:0 1 auto;min-height:0;max-height:100%;width:max-content;display:flex;flex-direction:column;align-items:flex-end;align-self:flex-end;gap:calc(3px*var(--e,1));margin-right:-12px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#C9B98F transparent;pointer-events:auto}
  body.ui-refonte.carte-pleine main.layout #groupe-adverses{align-items:flex-start;align-self:flex-start;margin:0 0 0 -12px}
  /* --k : la taille selon le type. */
