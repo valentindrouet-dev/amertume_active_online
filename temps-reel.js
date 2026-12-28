@@ -1,11 +1,11 @@
 /* ---------- v1.618 — Le combat en temps réel ----------
-   Le pont entre la table et moteur-temps-reel.js (copié tel quel, à ne pas modifier). Le moteur dit QUAND et QUI ; la table garde
+   Le pont entre la table et moteur-temps-reel.js (copié tel quel, sauf « pont.traverse », v1.619). Le moteur dit QUAND et QUI ; la table garde
    ses dés, sa DEF, ses états, ses talents et son journal. Le moteur compte en mètres et en secondes : la conversion est ici, et ici
    seulement. Réglage « Temps réel » (Paramètres du MJ) : éteint, le tour par tour revient tel qu'avant. */
 'use strict';
 const TR_CLES={on:'aao-temps-reel',bonus:'aao-temps-reel-bonus',pv:'aao-temps-reel-pv'};
 const trLu=(k,d)=>{try{return localStorage.getItem(TR_CLES[k])??d}catch(e){return d}},trEcrit=(k,v)=>{try{localStorage.setItem(TR_CLES[k],v)}catch(e){}};
-let trOn=trLu('on','1')==='1',trBonus=trLu('bonus','0')==='1',trPvX=trLu('pv','3')==='4'?4:3;
+let trOn=trLu('on','1')==='1',trBonus=trLu('bonus','1')==='1',trPvX=trLu('pv','3')==='4'?4:3;
 /* « trM » : le moteur du combat en cours. « trQui » : le combattant pour qui la table joue un geste, déjà payé. « trDedans » : le moteur
    ou un de ses gestes tourne, l'affichage attend. « trAttend » : un talent payé qui attend un choix sur la carte. */
 let trM=null,trDim=null,trCarteId=null,trMurs=null,trCarteCle='',trQui=null,trDedans=false,trSale=false,trAttend=null,trPaye=false,trPlein=false,trCoupe=null,trBattement=false,trBas=false,trQuitte=null;
@@ -22,7 +22,7 @@ const trFois=(a,nom)=>!enTempsReel()||!a||!trM.lire(a.id)||trM.uneFoisParTour(a.
 function trDans(fn){const av=trDedans;trDedans=true;try{return fn()}finally{trDedans=av}}
 function trAvec(a,fn){const i=actors.indexOf(a);if(i<0)return;const st=window.setTimeout,sel=actors[selected]?actors[selected].id:null,marques=marked,qui=trQui;
  selected=i;marked=new Set([a.id]);trQui=a;
- window.setTimeout=(f,d,...x)=>st(typeof f==='function'?()=>enTempsReel()?trAvec(a,()=>f(...x)):f(...x):f,d);
+ window.setTimeout=(f,d,...x)=>st(typeof f==='function'?()=>trAvec(a,()=>f(...x)):f,d);
  try{return trDans(fn)}
  finally{window.setTimeout=st;trQui=qui;const k=sel===null?-1:actors.findIndex(o=>o&&o.id===sel);selected=k<0?null:k;marked=marques;trSale=true}}
 
@@ -43,6 +43,7 @@ function trRef(a){const at=trArme(a),dice=at&&at.dice||{},n=Object.values(dice).
   rayon:tokenOf(a)/tokenPx()/2-.11,type:a.hero?'':a.type==='alpha'?'élite':a.type||'standard',rapide:a.rapide===true||porteTalent(a,'rapide'),
   paParTour:trP.pointsMax(a,'action'),pmParTour:trP.pointsMax(a,'mouvement'),paMax:Math.max(3,trP.pointsMax(a,'action')+1),pmMax:Math.max(2,trP.pointsMax(a,'mouvement')+1),
   arme:at&&!tenu&&{mains,distance:!marche&&trSorte(at)==='distance',lourde:(Number(dice.red)||0)>0,legere:mains===1,desDouble:n>1,petit:!a.hero&&(a.type||'standard')==='standard'&&a.socle==='small'},
+  nuee:porteEffet(talentsCodes(a),'nuee'),glissant:porteEffet(talentsCodes(a),'glissant'),
   mode:a.hero||!adverse?trModes.get(a.id)||(a.hero?undefined:'poursuite'):undefined}}
 function trFiche(id){if(trEstBalise(id))return {camp:'heros',pv:1,def:0,mouvement:0,rayon:-.45,arme:null,mode:'manuel'};
  const a=trActeur(id);if(!a)return null;let f=trFiches.get(id);const t=performance.now();if(!f||t-f.t>250){f={t,v:trRef(a)};trFiches.set(id,f)}
@@ -95,6 +96,8 @@ const trPont={fiche:trFiche,carte:trCarte,vue:trVue,talent:trTalent,
  // Début et fin de tour, toutes les 6 s : la même suite d'effets que « Tour suivant ».
  battement(){trDans(()=>{trBattement=true;try{tourSuivant()}finally{trBattement=false}})},
  position(id,x,y){const a=trActeur(id);if(!a||trEnMain(a))return;a.x=trPx(x);a.y=trPy(y);trPos.set(id,{x:a.x,y:a.y});trBouge.add(id)},
+ // Nuée passe sur tout le monde ; on passe sur un adversaire Glissant. Comme au tour par tour (soclesOccupes).
+ traverse(id,autre){const a=trFiche(id),b=trFiche(autre);return !!a&&!!b&&(!!a.nuee||!!b.glissant&&a.camp!==b.camp)},
  peutOpportunite:(id,cible)=>!trEstBalise(cible)&&!trEstBalise(id)&&peutFrapperOpportunite(trActeur(id)),
  finEtat(id,nom){const a=trActeur(id),s=trEtats.get(id);if(a&&s)trDans(()=>TR_ETATS.forEach(([e,n])=>{if(n===nom&&s.delete(e)&&hasState(a,e))setState(a,e,false)}))},
  /* Le Focus de la fiche, celui de l'IA au tour par tour. Une cible qu'il n'atteint pas (sa place est prise) cède à la suivante. */
@@ -146,29 +149,30 @@ function trVeille(){const page=!loading&&mapSize().width>0;
  trIds.forEach(id=>{const a=trActeur(id);if(!a)return;[['paBonus','pa'],['mvtBonus','pm']].forEach(([k,q])=>{const n=Math.trunc(Number(a[k]))||0;if(n>0){a[k]=0;trM.gagne(id,q,n)}})})}
 
 /* ---------- Les pas : ce que la table règle d'ordinaire quand on lâche un socle ---------- */
-function trPasse(id){const a=trActeur(id),d=trPas.get(id);if(!a||!d)return;const m=metres(d,a,mapSize(),tokenPx()),bouge=trM.lire(id)?.enMouvement;if(m<.05||bouge&&m<1)return;
+function trPasse(id){const a=trActeur(id),d=trPas.get(id);if(!a||!d)return;const m=metres(d,a,mapSize(),tokenPx()),bouge=trM.lire(id)?.enMouvement;if(!bouge)glissade(a);if(m<.05||bouge&&m<1)return;
  trPas.set(id,{x:a.x,y:a.y});compteDistance(a,d);reveleEnBougeant(a);bruitDePas(a,[d,{x:a.x,y:a.y}]);passeMurs(a,[d,{x:a.x,y:a.y}]);
  const h=alive(a)&&piegeAuPassage(a,d);if(h&&!h.bloque){a.x=h.x;a.y=h.y;trM.ordre({type:'stop',id});declenchePiege(h.p,a,h.contact)}
  if(!bouge&&alive(a)){if(typeof quetesAuContact==='function')quetesAuContact(a);if(trM.uneFoisParTour(id,'arrivee'))afterMove(a)}
  trSale=true}
-// Arriver au contact : Dévorant, Épines, Glissant, et Coupure, chacun une fois par tour.
+// Arriver au contact : Dévorant, Épines et Coupure, chacun une fois par tour.
 function trContact(h,b){[[h,b],[b,h]].forEach(([i,j])=>{const a=trActeur(i),o=trActeur(j);if(!a||!o||!alive(a)||!alive(o)||!trM.lire(i)?.enMouvement)return;
  if(trM.uneFoisParTour(i,'contact|'+j))contactsNouveaux(a,[o]);
- // Glissade attend un socle posé sur l'autre, ce que le moteur interdit : on la juge comme s'il y était.
- if(porteEffet(talentsCodes(o),'glissant')&&trM.uneFoisParTour(i,'glissade')){const p={x:a.x,y:a.y};a.x=o.x;a.y=o.y;try{glissade(a)}finally{a.x=p.x;a.y=p.y}}
  if(talentDe(a,'lamevent')&&a.coupureTour!==round){a.contactsDepart={tour:round,ids:contactsDe(a).filter(x=>x!==o).map(x=>x.id)};a.lameventPret=round;trCoupe=a;try{trAvec(a,()=>afterMove(a))}finally{trCoupe=null}}})}
 // Un socle que la table a déplacé (bond, poussée, main du MJ) rejoint la place libre la plus proche ; son chargement est coupé.
 function trRecale(){trIds.forEach(id=>{const a=trActeur(id),p=trPos.get(id);if(!a||!p||trEnMain(a)||Math.abs(a.x-p.x)+Math.abs(a.y-p.y)<1e-6)return;trM.interrompt(id);trM.saute(id,trX(a.x),trY(a.y));trPas.set(id,{x:a.x,y:a.y})})}
 
 /* ---------- La boucle ---------- */
 const trRetenu=()=>loading||!triaSurTable()||triaFenetre()||!!placementEnCours||!!fermeFormesMur||!!choixCourse;
-let trAvant=0,trT300=0,trT100=0,trRendu=0,trGeste=0;
+let trAvant=0,trReste=0,trT300=0,trT100=0,trRendu=0,trGeste=0;
 function trImage(ts){requestAnimationFrame(trImage);const dt=(ts-trAvant)/1000;trAvant=ts;if(!trOn&&!trM)return;
+ // Le combat fini, plus un coup : le suivant le relancerait.
+ if(trM&&!enCombat())trVeille();
  if(ts-trT300>300){trT300=ts;tente(trVeille,'temps réel, veille')}if(!trM)return;
  if(trAttend&&!placementEnCours&&!fermeFormesMur&&!choixCourse){const x=trAttend;trAttend=null;if(!x.paye)x.rend()}
  if(!trRetenu()&&trM.actif)tente(()=>trDans(()=>{
   trIds.forEach(id=>{const l=trM.lire(id);if(l&&l.enAttente&&trTalent(id,l.enAttente).fonce){const a=trActeur(id);trElan.set(id,{x:a.x,y:a.y})}});
-  trM.avance(dt);if(interventionAttente)trRepond();
+  // Des pas entiers de 1/60 s : sur un reste infime, le moteur croirait à l'arrêt celui qui marche.
+  trReste=Math.min(.25,trReste+dt);const n=Math.round(trReste*60);trReste-=n/60;if(n)trM.avance(n/60);if(interventionAttente)trRepond();
   [...trBouge].forEach(trPasse);trRecale();
   trBalises.forEach((b,id)=>{if(trM.auContact(id,b)||!trIds.has(id))trOteBalise(id)})}),'temps réel');
  if(!trM)return;if(trBouge.size)figeCadre(trPose);
@@ -255,7 +259,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&trM)trM.pa
 const trDO=degatsOpportunite,trOT=opportuniteAuTir;degatsOpportunite=function(...x){if(!enTempsReel())return trDO(...x)};opportuniteAuTir=function(...x){if(!enTempsReel())return trOT(...x)};
 {const c=contactsDe;contactsDe=function(a){const l=c(a);return trQuitte&&trQuitte.includes(a)?l.filter(o=>!trQuitte.includes(o)):l}}
 // L'Attaque du bouton : un ordre, sur la cible désignée ou la plus proche.
-{const at=attack;attack=function(o={}){const a=actors[selected];if(!enTempsReel()||trQui||o.sansAction||o.talentCtx||talentEnCours||!a||!trIds.has(a.id))return at(o);
+{const at=attack;attack=function(o={}){const a=actors[selected];if(trQui&&!enCombat())return;if(!enTempsReel()||trQui||o.sansAction||o.talentCtx||talentEnCours||!a||!trIds.has(a.id))return at(o);
  const j=(o.vises||ciblesDe(a)).find(k=>actors[k]&&hostiles(actors[k],a)),b=j!==undefined?actors[j]:actors.filter(x=>trIds.has(x.id)&&alive(x)&&hostiles(x,a)&&!hasState(x,'Invisible')).sort((x,y)=>trM.distance(a.id,x.id)-trM.distance(a.id,y.id))[0];if(b)trAttaque(b)}}
 /* Les PA et les PM sont ceux du moteur ; les Objets restent à la table. Un geste déjà payé (« trQui ») ne se repaie pas : la table y voit
    des points pleins, et ce qu'elle dépense est seulement noté. Tout dépenser (Muraille, Illusionniste) vide vraiment la réserve. */

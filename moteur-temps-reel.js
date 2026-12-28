@@ -85,7 +85,8 @@ function creer(pont, reglages) {
   const vue = (a, b) => { if (pont.vue) return pont.vue(a, b); const n = Math.ceil(dist(a, b) / .15); for (let k = 1; k < n; k++) if (carte.mur(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n)) return false; return true; };
 
   /* ----- Tokens solides : ni superposition, ni traversée ----- */
-  const mini = (a, b) => a.r + b.r + R.jeu;
+  // AAO v1.619 : pont.traverse(id, autre), facultatif : vrai si « id » passe sur « autre » et peut s'y arrêter (Nuée, Glissant).
+  const mini = (a, b) => pont.traverse && pont.traverse(a.id, b.id) ? -Infinity : a.r + b.r + R.jeu;
   const gene = (e, x, y) => U.find(u => { if (u === e || !vivant(u)) return false; const d = Math.hypot(u.x - x, u.y - y); return d < mini(e, u) && d < dist(e, u) - 1e-9; }) || null;
   const murOK = (e, x, y) => { const c = degage(x, y); return c >= e.r - .05 || c > degage(e.x, e.y); };
   const passe = (e, x, y) => murOK(e, x, y) && !gene(e, x, y);

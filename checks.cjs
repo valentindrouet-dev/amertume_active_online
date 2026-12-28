@@ -6780,4 +6780,8 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  m.entre('h',4,5);m.entre('a',5.2,5);m.demarre();const pa0=m.lire('h').pa;for(let i=0;i<300;i++)m.avance(1/60);
  assert.ok(coups.length>=2&&coups.every(c=>c[1]==='continue')&&Math.abs(coups[1][0]-coups[0][0]-2)<.03&&m.lire('h').pa===pa0,'temps réel : un coup toutes les 2 s, sans PA');
  m.pause();const t=m.temps;m.avance(1);assert.equal(m.temps,t,'temps réel : la pause fige l’horloge');
+ // Nuée, Glissant : pont.traverse laisse passer sur un combattant et s'y arrêter ; sans lui, on s'arrête avant.
+ {const va=traverse=>{const x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:id==='h'?9:0,rayon:.39,arme:null,mode:'manuel'}),carte:()=>({largeur:10,hauteur:10,mur:()=>false}),attaque(){},talent:()=>({}),joueTalent(){},traverse},{jeu:.28});
+   x.entre('h',3,5);x.entre('a',6,5);x.demarre();x.ordre({type:'marche',id:'h',x:6,y:5});for(let i=0;i<240;i++)x.avance(1/60);return x.distance('h','a')};
+  assert.ok(va(i=>i==='h')<.15&&va(()=>false)>1,'temps réel : Nuée et Glissant laissent passer, les autres non')}
  const tr=fs.readFileSync('temps-reel.js','utf8');assert.ok([...tr.matchAll(/:'(aao[a-z-]*)'/g)].length===3&&!/localStorage\.\w+\('(?!aao)/.test(tr),'temps réel : ses clés commencent par « aao »')}
