@@ -1140,7 +1140,7 @@ VEILLE.push(()=>{if(enCombat())return;let n=0;actors.forEach(a=>{if(a&&a.hero&&a
  if(f&&enCombat()&&typeof annonceVerrouBuild==='function')annonceVerrouBuild();return f}}
 let verrouAnnonce=0;
 function annonceVerrouBuild(){if(performance.now()-verrouAnnonce<1500)return;verrouAnnonce=performance.now();
- const hote=document.querySelector('dialog[open]')||document.body,el=document.createElement('div');el.className='annonce-flottante annonce-info';el.setAttribute('role','status');
+ const hote=document.querySelector('dialog:modal')||document.body,el=document.createElement('div');el.className='annonce-flottante annonce-info';el.setAttribute('role','status');
  el.textContent='Votre aventurier est au cœur de l’action : ses talents se modifient une fois le combat fini.';
  el.style.left='50%';el.style.top='32%';el.addEventListener('animationend',()=>el.remove());hote.append(el)}
 // v1.368 : « Talents libres », ouvert par le MJ : ni combat, ni Actif, ni repos n'empêchent le joueur de rendre ou racheter ses talents.

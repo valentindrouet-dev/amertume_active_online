@@ -1528,7 +1528,7 @@ assert.ok(src.includes('let gearOuvert=null;')&&!src.includes('gearOuverts')&&sr
    avec la classe, elles se placent dans l'arbre comme tout talent. */
 assert.ok(src.includes("function sousTitre(texte,titre,fn,glyphe='+')")&&src.includes("mien?()=>openArbres(a):null,'⚙');")
  &&!src.includes("openPicker(a,'talents')")&&src.includes("const arbresDialog=dialog('arbres','Arbres de talents','<p class=\"muted\" id=\"arbres-note\"></p><div id=\"arbres-corps\"></div>');")
- &&src.includes('function openArbres(a){a=acteurCourant(a);if(!peutVoirArbres(a))return;arbresActeur=a;arbresClasse=null;')&&src.includes("const classe=classeDuHeros(a),toutes=talentFamilies();")
+ &&src.includes('function openArbres(a){a=acteurCourant(a);if(!peutVoirArbres(a))return;if(surPageHeros()){poseFiche(a,arbresOnglet);return}logeFiche(false);arbresActeur=a;arbresClasse=null;')&&src.includes("const classe=classeDuHeros(a),toutes=talentFamilies();")
  &&!src.includes('assureMaitrises')&&!src.includes('maitrisesDe')&&!src.includes('arbre-maitrises')&&!feuille.includes('arbre-maitrises')
  &&src.includes("t.voie=typeof t.voie==='string'?t.voie.trim().slice(0,60):'';")&&!src.includes("+sel('Spécialisation','voie'")
  &&src.includes("else if(talentFamily(avant)!==talentFamily(t)){t.voie='';t.prerequis='';delete t.pos;delete t.liens}")
@@ -1729,7 +1729,7 @@ assert.ok(src.includes('function acteurCourant(a){if(!a||actors.includes(a))retu
  &&src.includes("function peutVoirArbres(a){a=acteurCourant(a);return !!a&&!!a.hero&&(tientAventurier(a)||view!=='mj')}")
  &&src.includes(' if(arbresActeur)arbresActeur=acteurCourant(arbresActeur);')
  &&fs.readFileSync('shared.js','utf8').includes("if(typeof renderCatalogPages==='function')renderCatalogPages();")
- &&src.includes('function openArbres(a){a=acteurCourant(a);if(!peutVoirArbres(a))return;arbresActeur=a;arbresClasse=null;')
+ &&src.includes('function openArbres(a){a=acteurCourant(a);if(!peutVoirArbres(a))return;if(surPageHeros()){poseFiche(a,arbresOnglet);return}logeFiche(false);arbresActeur=a;arbresClasse=null;')
  &&src.includes("if(a){a.talents??=[];if(!peutVoirArbres(a)){arbresDialog.close();return}")
  &&src.includes("const mien=view==='mj'||actors.indexOf(a)===owner;")
  &&src.includes("const titreTal=sousTitre('Talents','Arbres de talents de '+a.name,mien?()=>openArbres(a):null,'⚙');")
@@ -1818,7 +1818,7 @@ assert.ok(page.includes('#pv-layer .pv{position:absolute;transform:translate(-50
    sans combattant, nul n'y porte rien, le clic sur un talent le corrige, et la Provocation
    ne pose plus de bandeau en travers de la carte. */
 assert.ok(src.includes('let arbresActeur=null,arbresClasse=null,arbreGlisse=null,arbresVueJoueur=false;')
- &&src.includes("function openArbresClasse(famille){if(view!=='mj'||!aUnArbre(famille))return;arbresActeur=null;arbresClasse=famille||GENERIQUES;")
+ &&src.includes("function openArbresClasse(famille){if(view!=='mj'||!aUnArbre(famille))return;logeFiche(false);arbresActeur=null;arbresClasse=famille||GENERIQUES;")
  &&src.includes("function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&&!arbresClasse))return;if(view==='mj'&&tarifeBonus())scheduleSave();queueMicrotask(gardeDefilement(arbresDialog));corps.replaceChildren();")
  &&src.includes("const classeBase=a?classeDuHeros(a):arbresClasse;")&&src.includes("const porte=t=>!!a&&a.talents.includes(t.id);")
  &&src.includes("el.onclick=()=>{if(!a){if(mj)openTalent(catalog.talents.indexOf(t),renderArbres);return}")
@@ -1828,7 +1828,7 @@ assert.ok(src.includes('let arbresActeur=null,arbresClasse=null,arbreGlisse=null
  /* Le nom de la classe ouvre le même arbre, un clic hors de la fenêtre la referme, et ni
     l'intitulé ni la notice d'édition ne paraissent sur l'arbre d'une classe. */
  &&src.includes("h.onclick=()=>openArbresClasse(famille)}")
- &&src.includes("arbresDialog.addEventListener('click',e=>{if(e.target===arbresDialog)arbresDialog.close()});")
+ &&src.includes("arbresDialog.addEventListener('click',e=>{if(e.target===arbresDialog&&!fichePosee())arbresDialog.close()});")
  &&src.includes("titre.textContent='Arbres de talents — '+(a?a.name:classe);titre.hidden=true;")&&!src.includes("$('arbres-note').hidden=!a;")&&src.includes("function noteArbres(texte){const n=$('arbres-note');n.textContent=texte||'';n.hidden=!texte}")
  &&!src.includes('NOTE_ARBRES')&&feuille.includes('.arbre-noeud.modele{cursor:pointer}')
  &&feuille.includes('.cat-col>h3 .ico.plus.rouage{')
@@ -2763,7 +2763,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  const ctxL={};vm.createContext(ctxL);vm.runInContext(fs.readFileSync('planches.js','utf8').match(/const estIconePlanche=[^\n]*/)[0]+'\n'+src.match(/const estLogoDossier=[^\n]*/)[0]+'\n'+src.slice(src.indexOf('const NOMS_LOGOS='),src.indexOf('// Un menu de logos en familles'))+';this.nomLogo=nomLogo;',ctxL);
  assert.deepEqual(['BLINDAGE INITIAL','SAIGNEE','DEF 3','weapon_cape_elfique','DEGATS','weapon_cuir_epais','talents/brise_glace.png'].map(ctxL.nomLogo),['Blindage initial','Saignée','DEF 3','Cape elfique','Dégâts','Cuir épais','Brise glace']);
  assert.ok(src.includes("const d=bulleNoeud(t,verrou,b.noteBulle);")&&src.includes("   ouvrirBulle(b,d,'bulle-talent'")&&!src.includes("b.title=t.name+' — '+[talentType(t)[2]")
-  &&src.includes("(ancre.closest('dialog[open]')||document.body).append(bulleEl);")&&feuille.includes(".talent-bulle-nom b{font:700 14px 'Killam'"),'l’arbre décrit ses talents au survol, dans sa fenêtre');}
+  &&src.includes("(ancre.closest('dialog:modal')||document.body).append(bulleEl);")&&feuille.includes(".talent-bulle-nom b{font:700 14px 'Killam'"),'l’arbre décrit ses talents au survol, dans sa fenêtre');}
 /* v0.281 — La bulle d'un nœud de l'arbre n'écrit jamais la nature du talent. Chaque objet porte
    deux ressources et un prix en or, saisis à l'armurerie et lus nulle part ailleurs. */
 {const src=fs.readFileSync('editor.js','utf8');
@@ -3359,8 +3359,8 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
 {const src=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');
  assert.ok(src.includes("types.forEach(k=>{const lot=ordre.filter(([t])=>talentType(t)[0]===k);if(!lot.length)return;")
   &&css.includes('.talent-rangee{flex-basis:100%;display:flex;flex-wrap:wrap;')&&css.includes('.talent-rangee .cat-carte{width:auto;min-width:0}'),'une rangée par type de talent');
- assert.ok(src.includes("let nomsCaches=false;try{nomsCaches=localStorage.getItem('aao-noms')==='0'}catch(e){}")&&src.includes("[armoryPage,talentsPage,bestiaryPage,heroesPage].forEach(p=>{const a=p.querySelector('.cat-actions');if(a)a.prepend(boutonNoms())});")
-  &&css.includes('body.sans-noms :is(#armory-page,#talents-page,#bestiary-page,#heroes-page) .nom-carte{display:none}'),'un bouton Noms commun aux quatre pages');}
+ assert.ok(src.includes("let nomsCaches=false;try{nomsCaches=localStorage.getItem('aao-noms')==='0'}catch(e){}")&&src.includes("[armoryPage,talentsPage,bestiaryPage].forEach(p=>{const a=p.querySelector('.cat-actions');if(a)a.prepend(boutonNoms())});")
+  &&css.includes('body.sans-noms :is(#armory-page,#talents-page,#bestiary-page) .nom-carte{display:none}'),'un bouton Noms commun aux trois pages de catalogue');}
 /* v0.339 — Les planches Armures 1 à 5, en tête pour l'icône d'une armure ; les Restes en tête aussi
    pour une ressource. Un reste vaut 25 % de ce que ses composants rapportent, arrondi en dessous. */
 {const src=fs.readFileSync('editor.js','utf8');
@@ -3520,8 +3520,6 @@ assert.ok(page.includes('button.ajout-camp{margin-left:auto;flex:none;box-sizing
 /* v0.772 — Le Mystique n'est plus que de Feu : Gel et Foudre jouent le Feu, le choix ne propose que lui. */
 {const C=require('./combat.js');assert.equal(C.elementDe({hero:true,role:'Mystique',element:'gel'}).cle,'feu');assert.equal(C.elementDe({hero:true,role:'Mystique · niveau 2'}).cle,'feu');
  assert.equal(C.elementDe({hero:true,role:'Gardien'}),null);assert.ok(fs.readFileSync('editor.js','utf8').includes("const ELEMENTS=[elementDe({hero:true,element:'feu'})];"));}
-/* v0.771 — Onglet Aventuriers : un clic sur le token d'une fiche la replie dans la rangée des repliés, un clic l'y déplie. */
-{const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("const HEROS_REPLIES_CLE='aao-heros-replies';")&&ed.includes("rang.className='heros-replies';")&&ed.includes("b.onclick=()=>replieHeros(a.id,false);"));}
 /* v0.770 — La jauge d'XP de l'arbre se remplit de ce qui est payé. */
 {assert.ok(fs.readFileSync('editor.js','utf8').includes("const paye=Math.max(0,total-dispo),pct=total?Math.max(0,Math.min(100,Math.round(paye/total*100))):0,texte=paye+' / '+texteMarques(total);"));}
 /* v0.769 — Hors combat, les PV du moment suivent les PV max ; en combat, ils ne bougent pas. */
@@ -3729,16 +3727,14 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function synchronisePV()
 assert.ok(fs.readFileSync('index.html','utf8').includes("[SOIN_CAMP.hero,SOIN_CAMP.foe,SOIN_CAMP.neutre].forEach(iconeSoinCamp);return SOIN_CAMP}"),'icône du soin du camp');
 /* v0.725 — Seul l'appareil du MJ enregistre la partie : un joueur n'en garde plus de copie. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(typeof mjIci==='function'&&!mjIci())return;"),'pas de copie chez les joueurs');
-/* v0.724 — La barre des Aventuriers sur une ligne. */
-assert.ok(fs.readFileSync('editor.css','utf8').includes("#heroes-page .cat-actions{flex-wrap:nowrap;align-items:center}"),'barre des Aventuriers');
 /* v0.723 — L'ordre des fiches d'aventuriers : libre, glissé par la poignée, ou par nom, niveau, classe, XP. */
 {const ed=fs.readFileSync('editor.js','utf8');
- assert.ok(ed.includes("const TRIS_HEROS=['libre','nom','niveau','classe','xp'];")&&ed.includes("const heros=trieHeros(troupe.filter(")&&ed.includes("function deplaceFiche(x,cible,apres){")
-  &&ed.includes("poignee.draggable=true;")&&ed.includes("if(!(Number.isInteger(a.rangFiche)&&a.rangFiche>=0&&a.rangFiche<10000))delete a.rangFiche;"),'ordre des fiches');}
+ assert.ok(ed.includes("const TRIS_HEROS=['libre','nom','niveau','classe','xp'];")&&ed.includes("trieHeros(actors.filter(a=>a&&a.hero&&herosDeLaPage(a)))")&&ed.includes("function deplaceFiche(x,cible,apres){")
+  &&ed.includes("if(triHeros()==='libre'){c.draggable=true;")&&ed.includes("if(!(Number.isInteger(a.rangFiche)&&a.rangFiche>=0&&a.rangFiche<10000))delete a.rangFiche;"),'ordre des fiches');}
 /* v0.722 — La troupe se redessine sans remonter la page ; « hors combat » se juge pour l'aventurier ; les joueurs connectés au
    survol ; l'image que le MJ donne à l'aventurier d'un joueur part par la table. */
 {const ed=fs.readFileSync('editor.js','utf8'),vv=fs.readFileSync('live.js','utf8');
- assert.ok(ed.includes("function renderHeroes(){gardeLaPage(dessineTroupe);")&&ed.includes("function enCombatPour(a){")
+ assert.ok(ed.includes("function renderHeroes(){dessineTroupe();majFichePage();")&&ed.includes("function enCombatPour(a){")
   &&ed.includes("if(draft.hero&&draft.joueur){const j=await imagePourTable(url);")&&vv.includes("const jetonAvant=a.imageJeton;")&&vv.includes("surveille(joueursButton,()=>{"),'défilement, hors combat, survol, image du MJ');}
 /* v0.721 — L'image d'un joueur allégée pour voyager par la table (Safari écrit du PNG, trop lourd) ; celle qui n'était pas
    partie repart de chez son joueur. */
@@ -4486,7 +4482,6 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
  assert.ok(page.includes("log(enCombat()?'⚔ Le combat commence.':bilan?'Fin du combat :':'Fin du combat.',bilan?{bilan}:undefined);")&&!page.includes("Le combat commence. Tour 1."),'le journal ne redit plus Tour 1');
  assert.ok(vif.includes("if(modeConnu&&avant!==mode&&typeof annonceFlottante==='function')annonceFlottante(mode==='combat'?'⚔ Début du combat !':'🕊 Fin du combat');modeConnu=true}")
   &&vif.includes(" modeConnu=ongletConnu=false;ongletVu=null;envoiOnglet=null;"),'le combat qui commence ou finit s’annonce chez les joueurs');
- assert.ok(src.includes(" grille.classList.toggle('une-fiche',heros.length===1);")&&css.includes(".hero-grid.une-fiche{grid-template-columns:minmax(0,880px)!important}"),'une fiche seule prend la place');
  assert.ok(vif.includes("function envoyerOnglet(p){if(!estMJ()||!enLigne||!p)return;envoiOnglet={page:String(p),pn:Date.now()};pousserPlusTard()}")
   &&vif.includes("if(ongletConnu&&pn!==null&&pn!==ongletVu&&typeof showPage==='function')showPage(String(d.fogReset.page||'table'));ongletVu=pn;ongletConnu=true}")
   &&carto.includes("const montre=!!b&&!b.closest('#autres-rubriques')&&view==='mj'&&typeof estMJ==='function'&&estMJ()&&typeof enLigne!=='undefined'&&enLigne&&ongletsJoueurs().includes(p);")
@@ -4508,7 +4503,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
   &&page.includes("floatNumber(a,'Plus de Mouvement','nul',true)")&&carto.includes("floatNumber(a,'Action déjà dépensée','nul',true)"),'les mots flottants partagés, les refus gardés');
  assert.ok(vif.includes("const GLISSE_RETARD=220,glissements=new Map();")&&vif.includes("  if(glissements.has(a.id)){const v=glissements.get(a.id).cible;e.x=v.x;e.y=v.y}")
   &&vif.indexOf("aGlisser.forEach(a=>{const e=d.actors[a.id];glisseVers(a,e.x,e.y)});")<vif.indexOf("  base=etatVivant();\n  const change=complet"),'les socles reçus glissent, la vraie position repart');
- assert.ok(src.includes("const troupe=actors.filter(a=>a.hero&&herosDeLaPage(a));")&&src.includes(" $('bloc-sauvegarde-globale').hidden=view!=='mj';"),'un joueur assis : son aventurier seul, pas de sauvegarde globale');
+ assert.ok(src.includes("const troupeVisible=()=>trieHeros(actors.filter(a=>a&&a.hero&&herosDeLaPage(a)));")&&src.includes(" $('bloc-sauvegarde-globale').hidden=view!=='mj';"),'un joueur assis : son aventurier seul, pas de sauvegarde globale');
  // Le flou à la main : une marche devient une pente, et l'encre ne se perd pas.
  const ctxF={};vm.createContext(ctxF);vm.runInContext(carto.slice(carto.indexOf('function boiteFlou('),carto.indexOf('// Dessine « src » flouté')),ctxF);
  const w=40,h=3,a=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=20;x<w;x++)a[y*w+x]=255;const total=a.reduce((s,v)=>s+v,0);
@@ -5484,8 +5479,8 @@ assert.ok(fs.existsSync('img/planches/ESPECES.webp')&&fs.readFileSync('planches.
 /* v1.188 — Le sphérier et la Tour Mystique n'écrivent rien au journal du combat. */
 {const ed=fs.readFileSync('editor.js','utf8'),dm=fs.readFileSync('domaine.js','utf8');assert.ok(!ed.includes("' infuse les Sphères : '")&&!ed.includes("' désacheté : '")&&!dm.includes("apprend de l’Arcaniste")&&dm.includes(" const fini=()=>apresMagasin();"),'v1.188');}
 /* v1.187 — L'aventurier en onglets : Stats, classe, Bonus, espèce, métier, Inventaire ; le prix du talent lu sans aventurier ; le sac en cinq catégories. */
-{const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("l=a?[['stats','Caractéristiques',''],['inventaire','Inventaire',''],['classe','Talents',teinteClasse(classe)]]:[['classe',classe||'Classe',teinteClasse(classe)]];")&&ed.includes("['statistiques','Statistiques','']);")
- &&ed.includes("else if(arbresOnglet==='stats'&&a){g.classList.add('arbres-stats');g.append(ficheOnglet(a))}")&&ed.includes("if(t.flottant!==true){const prix=coutPalier(t,1),dispoT=a?xpDisponible(a,catalog.talents):Infinity;")
+{const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("l=a?[...(fichePosee()?[['profil','Profil','']]:[]),['stats','Caractéristiques',''],['inventaire','Inventaire',''],['classe','Talents',teinteClasse(classe)]]:[['classe',classe||'Classe',teinteClasse(classe)]];")&&ed.includes("['statistiques','Statistiques','']);")
+ &&ed.includes("else if(arbresOnglet==='stats'&&a){g.classList.add('arbres-stats');g.append(fichePosee()?ficheDePage(a):ficheOnglet(a))}")&&ed.includes("if(t.flottant!==true){const prix=coutPalier(t,1),dispoT=a?xpDisponible(a,catalog.talents):Infinity;")
  &&ed.includes("const CATEGORIES_SAC=[['armes','Armes',o=>['weapon','ammo'].includes(o.category)],['equipement','Équipements',o=>o.category==='armor'],")&&!ed.includes("dialog('inventaire'")&&!css.includes("#inventaire{")&&css.includes(".inv-fenetre .sac-carte .nom-sac{display:none}"),'v1.187');}
 /* v1.215 — Ni « Réinitialiser l'arbre » ni « Redimensionner » dans l'en-tête d'une fiche d'aventurier. */
 assert.ok(fs.readFileSync('editor.css','utf8').includes("#arbres.fiche-aventurier .dialog-head>#arbres-reset,#arbres.fiche-aventurier .dialog-head>.arbres-redim-btn{display:none!important}"),'v1.215');
@@ -5495,8 +5490,6 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("document.addEventListene
 assert.ok(fs.readFileSync('editor.js','utf8').includes("val.className='sphere-val cout-saisie'"),'v1.213');
 /* v1.212 — L'onglet Versions : une carte par publication, une ligne par modification, chacune sa case ; publie.sh tient versions.json à jour. */
 assert.ok(fs.existsSync('versions.json')&&fs.readFileSync('publie.sh','utf8').includes("f='versions.json'")&&fs.readFileSync('editor.js','utf8').includes("function chargeVersions(){"),'v1.212');
-/* v1.211 — La pastille Classe / niveau sous le portrait des vignettes ; plus de saut au survol des boutons. */
-assert.ok(fs.readFileSync('editor.js','utf8').includes("pc.className='vignette-classe'")&&fs.readFileSync('editor.css','utf8').includes('#hero-grid .fiche-icone,#hero-grid .fiche-icone:hover{transform:none;'),'v1.211');
 /* v1.210 — Les sphères réglables d'un clic dans les Richesses ; l'onglet MAJ, chez le MJ. */
 {const ed=fs.readFileSync('editor.js','utf8'),mp=fs.readFileSync('maps.js','utf8');assert.ok(ed.includes("function sphereEnPlus(a,k,pas){")&&ed.includes("function renderMaj(){")&&mp.includes('<button data-page="maj">Versions</button>')&&mp.includes("'settings','maj'];"),'v1.210');}
 /* v1.209 — Le coût en Marques d'un talent et de ses améliorations se règle d'un clic dans le panneau de l'arbre. */
@@ -5514,12 +5507,12 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("const r=el('div','vie-st
 /* v1.204 — Les boutons des vignettes au look des cases d'équipement, et leur icône réglable. */
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("+'<h3 class=\"reglage-titre icones-titre\">Boutons des aventuriers</h3>'")&&ed.includes("const l=(catalog.iconesFiche||{})[k];if(l&&typeof poseLogo==='function')"),'v1.204');assert.ok(fs.readFileSync('editor.css','utf8').includes('.corps .place.p-bourse .bourse-lignes .or-corps b{position:absolute;'),'v1.204 or');}
 /* v1.203 — Le portrait pâle d'un aventurier retiré de la table le ramène d'un clic, chez le MJ. */
-assert.ok(fs.readFileSync('editor.js','utf8').includes("av.onclick=e=>{e.stopPropagation();ramenerSurLaTable(a);renderHeroes()};"),'v1.203');
+assert.ok(fs.readFileSync('editor.js','utf8').includes("bouton('Ramener sur la table',false,()=>{ramenerSurLaTable(a);renderHeroes()})"),'v1.203');
 /* v1.202 — Le total des sphères aux Stats de Combat ; six icônes par vignette d'aventurier ; les en-têtes ornés de l'onglet Caractéristiques. */
-{const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("t.className='stats-sph-total';t.textContent='= '+n;")&&ed.includes("function iconesFiche(a){")&&ed.includes("t.append(n,iconesFiche(a));")
+{const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("t.className='stats-sph-total';t.textContent='= '+n;")
  &&css.includes(".fiche-onglet .fiche-titre{display:flex;align-items:center;justify-content:center;gap:12px;"),'v1.202');}
 /* v1.201 — La silhouette de l'inventaire en haut ; Actifs / Inactifs sur la page Aventuriers ; l'icône « Or » des planches partout. */
-{const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("[['Actifs',heros.filter(a=>a.enAventure===true)],['Inactifs',heros.filter(a=>a.enAventure!==true)]]")&&ed.includes("function majIconeOr(){")
+{const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("[['Actifs',heros.filter(a=>a.enAventure===true),'actifs'],['Réserve',heros.filter(a=>a.enAventure!==true),'reserve']]")&&ed.includes("function majIconeOr(){")
  &&css.includes(".inv-schema .corps .silhouette{object-position:center top}")&&css.includes(":root.icone-or :is(.piece-or,.richesse-or .piece){background:var(--icone-or) center / contain no-repeat;"),'v1.201');}
 /* v1.200 — L'en-tête d'arbre tout caché d'un Mystique ne laisse plus d'espace sous les onglets. */
 assert.ok(fs.readFileSync('editor.css','utf8').includes("#arbres.v2 .arbres-tete.v2:not(:has(>:not([hidden]))){display:none}"),'v1.200');
@@ -5543,7 +5536,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes("#arbres.v2 .arbres-tete
   &&!/\.src=imgUrl\(iconeGemme\(/.test(ed+gm+fs.readFileSync('domaine.js','utf8'))&&ed.includes("iconesGemmes:structuredClone(catalog.iconesGemmes||{})"),'v1.195');}
 /* v1.194 — Flèches entre aventuriers, schéma en haut, bourse en quatre lignes, sac à huit colonnes, place qui brille, vignettes, carte Sphères. */
 {const ed=fs.readFileSync('editor.js','utf8'),pl=fs.readFileSync('planches.js','utf8'),css=fs.readFileSync('editor.css','utf8');
- assert.ok(ed.includes("const herosVoisins=()=>{if(view!=='mj')return [];const l=trieHeros(actors.filter(a=>a&&a.hero&&herosDeLaPage(a)&&peutVoirArbres(a)));")&&ed.includes("grille.classList.add('en-vignettes');")&&ed.includes("l.forEach(a=>grille.append(vignetteHeros(a,heros.indexOf(a))))")
+ assert.ok(ed.includes("const herosVoisins=()=>{if(view!=='mj')return [];const l=trieHeros(actors.filter(a=>a&&a.hero&&herosDeLaPage(a)&&peutVoirArbres(a)));")&&ed.includes("g.append(...l.map(a=>vignetteHeros(a,a===choisi)))")
   &&ed.includes("rang.className='bourse-corps bourse-lignes';")&&ed.includes("if(boite)boite.dataset.brille=placeDe(o)")&&pl.includes("const CARTE_SPHERES='__spheres';")
   &&css.includes(".inv-fenetre .sac .sac-ligne{grid-template-columns:repeat(8,minmax(0,1fr));")&&!ed.includes("if(boite)boite.className='corps-sac'"),'v1.194');}
 /* v1.193 — L'onglet Caractéristiques en deux blocs de vignettes, les talents centrés dessous, sans le bloc Inventaire. */
@@ -5583,7 +5576,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes("#arbres.v2 .arbres-tete
 assert.ok(fs.readFileSync('editor.js','utf8').includes("if(n.tagName.toLowerCase()==='svg'||n.classList.contains('arbre-noeud'))return;"),'v1.182');
 /* v1.181 — Tous les onglets des arbres ont la taille de l'onglet Bonus, verrouillée. */
 {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("const fixe=arbresOnglet!=='bonus'?(aBonus&&arbresHB?arbresHB.h:arbresTaille.h):arbresTaille.h;")
- &&ed.includes("const h=D.querySelector('.spherier .sphere-noeud')?Math.ceil(Math.min(arbresTaille.h,bas)):arbresTaille.h;arbresHB={h,cle};pose(h)}")&&css.includes("#arbres .arbres-v2 .arbres-detail{min-height:0}"),'v1.181 (v1.564 : sphérier vide, taille commune)');}
+ &&ed.includes("const h=!fichePosee()&&D.querySelector('.spherier .sphere-noeud')?Math.ceil(Math.min(arbresTaille.h,bas)):arbresTaille.h;arbresHB={h,cle};pose(h)}")&&css.includes("#arbres .arbres-v2 .arbres-detail{min-height:0}"),'v1.181 (v1.564 : sphérier vide, taille commune)');}
 /* v1.180 — Un rond de remplissage se supprime depuis son choix ; celui du centre se clique aussi. */
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("function supprimeRondVide(v){")&&ed.includes("x.textContent='🗑 Supprimer ce rond';")&&ed.includes("type:'act',centreGroupe:true,remplace:centre.id})};"),'v1.180');}
 /* v1.179 — L'arbre d'une colonne prend toute la place de son bloc ; la fenêtre remonte jusqu'au dernier rond, dans chaque onglet. */
@@ -6480,7 +6473,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
 /* v0.356 — La bulle de valeur plus bas, verte au-dessus de 1 ; les talents sous les compétences ;
    plus de double trait au-dessus des fiches ; deux arbres par classe au lieu de trois. */
 {const src=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');
- assert.ok(src.includes('const VOIES_MAX=2;')&&css.includes('#heroes-page .cat-head{border-bottom:0;padding-bottom:6px}')&&css.includes('.comp-val.haute{color:light-dark(#2f7d45,#84d395);'),'deux arbres, un seul trait, le vert');}
+ assert.ok(src.includes('const VOIES_MAX=2;')&&css.includes('.comp-val.haute{color:light-dark(#2f7d45,#84d395);'),'deux arbres, un seul trait, le vert');}
 /* v0.357, puis v0.361 — Les bonus de caractéristique se posent au milieu des lignes de l'arbre :
    optionnels, à leur prix, activables dès que le talent d'où part la ligne est pris ; ils tombent
    avec lui, et quittent l'arbre avec leur ligne. */

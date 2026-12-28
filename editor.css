@@ -126,7 +126,7 @@ body.page-maps .intro,body.page-maps .mj-tools,body.page-maps main.layout,body.p
 .shape.foe.hidden-foe{opacity:.55;border-style:dashed}
 /* L'illustration du bestiaire tient tout le socle, comme sur la table de jeu. */
 /* v1.595 : un portrait haut ou large ne déforme plus son rond : la case de la grille garde la taille du rond, pas celle de l'image. */
-.avatar,#hero-grid.en-vignettes .accueil-avatar,.jeton-cible{grid-template:100%/100%}:is(#hero-grid.en-vignettes .accueil-avatar,.jeton-cible) img{object-position:50% 0}
+.avatar,.jeton-cible{grid-template:100%/100%}.jeton-cible img{object-position:50% 0}
 .shape.foe>.portrait{width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:50%;pointer-events:none;display:block}
 /* Le contour de sélection épouse la forme : décalé, il doublait chaque trait à l'écran. */
 .shape.selected{outline:calc(2px / var(--z)) solid var(--accent);outline-offset:0;z-index:2}
@@ -298,8 +298,6 @@ body.sas-attente main.layout{visibility:hidden}
 .joueur-connecte .fragment-ame{margin-left:auto;font:600 11px AaoTexte,system-ui;padding:2px 8px;color:light-dark(#7a5cb8,#c5aeff);border-color:#c4b4e0}
 .joueur-connecte .accepter+.fragment-ame,.joueur-connecte .fragment-ame+.exclure{margin-left:6px}
 .joueur-connecte .fragment-ame,.joueur-connecte .renommer{flex:none;white-space:nowrap}.joueurs-connectes:has(.fragment-ame,.renommer){grid-template-columns:1fr}
-#hero-grid .hero-vignette label.vignette-talents-libres{display:flex;align-items:center;gap:5px;margin:6px 0 0;font:600 12px AaoTexte,system-ui;color:var(--muted);cursor:pointer}
-#hero-grid .hero-vignette label.vignette-talents-libres input{margin:0;width:15px;height:15px;accent-color:var(--accent)}
 .joueur-connecte.en-attente .point-connecte{background:#d9a13b}
 #open-joueurs.attente{position:relative}#open-joueurs.attente::after{content:'';position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#d9a13b;box-shadow:0 0 0 2px var(--panel,#fff)}
 /* Chez un joueur, les actions d'un aventurier qu'il ne commande pas ne paraissent pas. */
@@ -308,12 +306,6 @@ body.actions-autrui .map-panel>.barre-actions{display:none}
 .accueil-creer .manque-fragment{margin:8px 0 0;font-weight:700;color:light-dark(#8a5a2b,#e8b180)}
 /* Un message plus long au milieu de l'écran, sur plusieurs lignes. */
 .annonce-flottante.annonce-info{white-space:normal;max-width:min(560px,86vw);text-align:center;font-size:clamp(17px,2vw,22px);line-height:1.35}
-/* Les fiches repliées : une rangée de tokens au-dessus des fiches ouvertes ; un token de fiche se clique pour la replier. */
-.heros-replies{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;padding:2px 0 4px}
-.heros-replies .heros-replie{width:52px;height:52px;padding:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;cursor:pointer;font:700 20px 'Killam',Georgia,serif;box-shadow:0 2px 6px #0003}
-.heros-replies .heros-replie img{width:100%;height:100%;object-fit:cover;display:block}
-.heros-replies .heros-replie:hover{transform:translateY(-1px);box-shadow:0 4px 10px #0004}
-.hero-card .hero-head .avatar.repliable{cursor:pointer}
 /* Une version plus récente en ligne : un bandeau en haut de l'écran, et son bouton pour recharger. */
 .bandeau-version{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:300;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;
  border-radius:12px;background:#0C1A32;color:#FFF8E9;border:1px solid #E6C27A;box-shadow:0 10px 28px #0007;font:600 14px AaoTexte,system-ui;max-width:calc(100vw - 32px)}
@@ -373,7 +365,6 @@ body.page-bestiary .intro,body.page-bestiary .mj-tools,body.page-bestiary main.l
 .cat-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 /* Au-dessus des fiches d'aventuriers, le trait de l'en-tête doublait le bord haut des fiches, collé
    dessous : l'en-tête s'en passe, et les fiches prennent un peu d'air. */
-#heroes-page .cat-head{border-bottom:0;padding-bottom:6px}
 .cat-head h2{margin:0;flex:1}
 .cat-actions{display:flex;gap:8px}
 .cat-filters{display:flex;gap:10px;margin:12px 0 18px;flex-wrap:wrap}
@@ -593,9 +584,6 @@ button.btn-analyse[hidden]{display:none}
 .pose-nombre button{margin:0}
 /* Une fiche d'aventurier par carte : portrait, chiffres et équipement d'un coup d'œil. */
 #hero-search{flex:0 1 340px}
-.hero-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}
-/* Une fiche seule — celle du joueur à la table — prend la place, sans s'étirer à l'infini. */
-.hero-grid.une-fiche{grid-template-columns:minmax(0,880px)!important}
 .hero-card{background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:14px 15px 13px}
 .hero-head{display:flex;align-items:center;gap:11px}
 .hero-id{flex:1;min-width:0}
@@ -952,7 +940,7 @@ button.choix-attaque.on:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,2
 .die-ajout:hover{border-color:var(--accent);color:var(--accent)}
 .best-attaque .die-sq,.best-attaque .pips .etat-inflige{cursor:pointer;padding:0}
 .best-notes{margin:0;font-size:13px;white-space:pre-wrap}
-@media (max-width:900px){#heroes-page,#talents-page,#armory-page,#bestiary-page{padding:14px}.cat-cols,#talent-cols,.hero-grid{grid-template-columns:1fr}}
+@media (max-width:900px){#heroes-page,#talents-page,#armory-page,#bestiary-page{padding:14px}.cat-cols,#talent-cols{grid-template-columns:1fr}}
 
 /* ---------- Les améliorations et leurs prérequis ---------- */
 /* Une amélioration porte le nom de son socle en étiquette verte, et se range sous lui,
@@ -1541,7 +1529,7 @@ button.dom-construire:hover:not(:disabled){background:light-dark(#fff,#25355a)}b
    talents se serrent, sans la large marge d'une pièce de l'Armurerie. */
 .talent-rangee .cat-carte{width:auto;min-width:0}.talent-rangee .cat-carte .nom-carte{max-width:76px}
 /* « Noms » : sans eux, les cartes ne gardent que leur image. */
-body.sans-noms :is(#armory-page,#talents-page,#bestiary-page,#heroes-page) .nom-carte{display:none}
+body.sans-noms :is(#armory-page,#talents-page,#bestiary-page) .nom-carte{display:none}
 .bouton-noms.on{border-color:var(--accent);color:var(--accent)}
 /* Sur les fiches, les noms sous l'inventaire et les talents ne paraissent que sur la page des
    Aventuriers, et seulement quand « Noms » est allumé ; ailleurs, l'image seule. */
@@ -1564,7 +1552,7 @@ body.sans-noms :is(#armory-page,#talents-page,#bestiary-page,#heroes-page) .nom-
 .sac .cat-pill.gear-carre .gear-bas,.sac .cat-pill.gear-carre .pips,.sac .cat-pill.gear-carre .marque-porte{display:none}
 .sac .cat-pill.gear-carre .exemplaires{position:absolute;top:auto;right:-6px;bottom:-6px;left:auto;width:auto;min-width:0;height:auto;min-height:0;padding:0 3px;
  font:700 9px/13px AaoTexte,system-ui;color:var(--ink);border-radius:6px;background:var(--panel);border:1px solid var(--line)}
-#heroes-page .sac .sac-carte .nom-sac,.sac .sac-carte .nom-sac{display:none}
+.sac .sac-carte .nom-sac{display:none}
 .sac .retirer-sac{width:16px;height:16px;top:-6px;right:-6px;font-size:9px}
 /* Les talents d'une fiche d'aventurier : six par ligne sur toute la largeur, dans une boîte claire. */
 .hero-card .talent-grille{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center;align-items:start;gap:10px 4px;
@@ -1573,9 +1561,8 @@ body.sans-noms :is(#armory-page,#talents-page,#bestiary-page,#heroes-page) .nom-
 .hero-card .talent-grille .cat-pill.gear-carre.talent-carre{width:100%;max-width:62px;height:auto;aspect-ratio:1}
 .hero-card .talent-grille .cat-pill.gear-carre.talent-carre .logo-equip{width:66%;height:66%}
 .hero-card .talent-grille>.muted{grid-column:1/-1;justify-self:start}
-/* Sous un rond de talent, pas de nom — sur la table comme ailleurs ; la page Aventuriers seule le montre, « Noms » allumé. */
+/* Sous un rond de talent, pas de nom. */
 .cat-carte.talent-carte .nom-carte.nom-rond,.sac-carte .nom-sac{display:none}
-#heroes-page .talent-carte .nom-rond,#heroes-page .sac-carte .nom-sac{display:flex;max-width:72px;min-height:0;font:600 10.5px/1.15 AaoTexte,system-ui;text-align:center;justify-content:center;color:var(--ink);overflow-wrap:break-word}
 .cat-carte{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:84px}
 .cat-carte .nom-carte{font:600 11px/1.2 AaoTexte,system-ui;text-align:center;color:var(--ink);max-width:84px;overflow-wrap:anywhere;min-height:2.4em;display:flex;align-items:center;justify-content:center}
 /* L'inventaire à remplir, en icônes : les carrés de l'armurerie, coche verte pour ce qu'on possède, « − » pour en retirer un. */
@@ -2745,11 +2732,6 @@ body.page-accueil .intro,body.page-accueil .mj-tools,body.page-accueil main.layo
 .hero-card.en-attente{outline:2px dashed #c08a4e;outline-offset:-2px}.hero-attente{display:flex;gap:8px;align-items:center;justify-content:center;padding:8px;font:700 13px AaoTexte,system-ui;color:light-dark(#a5672b,#f2ad71)}
 .hero-poignee{flex:none;cursor:grab;color:var(--muted);font-size:18px;line-height:1;padding:2px 2px;user-select:none;touch-action:none}.hero-poignee:active{cursor:grabbing}
 .hero-card.fiche-glissee{opacity:.45}.hero-card.cible-avant{box-shadow:inset 4px 0 0 var(--accent)}.hero-card.cible-apres{box-shadow:inset -4px 0 0 var(--accent)}
-#hero-tri{font:600 13px AaoTexte,system-ui}
-/* La barre des Aventuriers tient sur une ligne : chaque bouton s'allonge, son icône à côté du texte, le tri à sa largeur. */
-#heroes-page .cat-actions{flex-wrap:nowrap;align-items:center}
-#heroes-page .cat-actions>button{display:inline-flex;flex-direction:row;align-items:center;gap:6px;white-space:nowrap;flex:none;width:auto;height:auto;min-height:0;padding:7px 12px}
-#heroes-page .cat-actions>button>*{margin:0}#heroes-page .cat-actions>select{width:auto;flex:none;min-width:0;max-width:150px}
 body.table-sans-heros main.layout{visibility:hidden}
 #verrou-page{display:none}body.site-verrouille #verrou-page{display:grid;place-items:center;min-height:60vh;padding:24px}
 body.site-verrouille>main:not(#verrou-page),body.site-verrouille nav.tabs,body.site-verrouille .view-controls{display:none!important}
@@ -2883,18 +2865,6 @@ body.sombre .arbres-v2 .arbres-detail{background:var(--panel);border-color:var(-
 .arbres-v2 .arbres-detail .detail-bonus-ico>:is(img,svg,.bonus-lettres){width:100%;height:100%;object-fit:contain}
 /* ---------- L'Accueil (v0.811) : un titre, la ville en filigrane, « Créer un aventurier » à droite ; les aventuriers en cartes,
    les actualités à côté ; les joueurs connectés et les hauts faits dessous. ---------- */
-#hero-grid.en-vignettes .accueil-heros{--teinte:#8a7a5a;position:relative;display:flex;align-items:center;gap:18px;min-height:170px;padding:18px 40px 18px 16px;text-align:left;cursor:pointer;
- border:1px solid #e6d9bf;border-top:3px solid var(--teinte);border-radius:12px;background:light-dark(#fffdf7,#25345a);box-shadow:0 1px 3px #0000000f;font:inherit;color:inherit}
-#hero-grid.en-vignettes .accueil-heros:hover{box-shadow:0 2px 10px #00000017;border-color:color-mix(in srgb,var(--teinte) 50%,#e6d9bf)}
-#hero-grid.en-vignettes .accueil-avatar{flex:none;width:124px;height:124px;border-radius:50%;display:grid;place-items:center;overflow:hidden;border:4px solid var(--teinte);
- box-shadow:0 0 0 3px #fffdf7,0 0 0 5px color-mix(in srgb,var(--teinte) 45%,transparent);background:color-mix(in srgb,var(--teinte) 20%,light-dark(#fff,#25355a));font:700 48px 'Killam',Georgia,serif;color:var(--teinte)}
-#hero-grid.en-vignettes .accueil-avatar img{width:100%;height:100%;object-fit:cover}
-#hero-grid.en-vignettes .accueil-heros-texte{display:flex;flex-direction:column;gap:10px;min-width:0}
-#hero-grid.en-vignettes .accueil-heros-texte b{font:700 26px/1.1 'Killam',Georgia,serif;color:var(--teinte);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#hero-grid.en-vignettes .accueil-heros-texte small{font:400 16px AaoTexte,system-ui;color:color-mix(in srgb,var(--ink) 72%,transparent)}
-#hero-grid.en-vignettes .accueil-lieu{display:flex;align-items:center;gap:10px;margin-top:6px}
-#hero-grid.en-vignettes .accueil-lieu svg{flex:none;width:26px;height:26px;fill:none;stroke:#a07a45;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#hero-grid.en-vignettes .accueil-fleche{position:absolute;right:16px;bottom:12px;font:400 30px/1 AaoTexte,system-ui;color:color-mix(in srgb,var(--ink) 60%,transparent)}
 /* ---------- Arbre v2 (v0.812) : le panneau garde sa hauteur, le talent se prend par sa tête, les bonus en demi-cartouches. ---------- */
 .arbres-v2{align-items:stretch}
 .arbres-v2 .arbres-detail{position:relative;padding:0;min-height:620px;overflow:hidden}
@@ -4191,24 +4161,7 @@ body.page-gemmes .intro,body.page-gemmes .mj-tools,body.page-gemmes main.layout,
 .hero-card.fiche-onglet .talent-grille>*{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;width:auto;grid-column:auto}
 .fiche-onglet .talent-case-vide{display:none}
 .hero-card.fiche-onglet .talent-grille>*{width:100%}.hero-card.fiche-onglet .talent-grille>*>*{flex:0 0 calc((100% - 140px) / 6);min-width:0}
-/* v1.194 — Les vignettes de la page Aventuriers ; le schéma de l'inventaire, sa bourse en quatre lignes, son sac à huit colonnes. */
-#hero-grid.en-vignettes{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-#hero-grid.en-vignettes.une-fiche{grid-template-columns:minmax(0,420px)!important}
-#hero-grid.en-vignettes .accueil-heros{min-height:120px;gap:14px;padding:14px 36px 14px 14px}
-#hero-grid.en-vignettes .accueil-avatar{position:relative;width:88px;height:88px;font-size:34px;overflow:visible}
-#hero-grid.en-vignettes .accueil-avatar img{border-radius:50%}
-#hero-grid.en-vignettes .accueil-avatar.hors-table{opacity:.5;filter:grayscale(1);cursor:pointer}#hero-grid.en-vignettes .accueil-avatar.hors-table:hover{opacity:.8}
-#hero-grid.en-vignettes .accueil-avatar .crane{position:absolute;right:-4px;bottom:-4px;font-size:22px}
-#hero-grid.en-vignettes .accueil-heros-texte{gap:6px}
-#hero-grid.en-vignettes .accueil-heros-texte b{font-size:21px}
-#hero-grid.en-vignettes .accueil-heros-texte small{font-size:14px}
-#hero-grid.en-vignettes .accueil-lieu svg{width:20px;height:20px}
-#hero-grid .hero-vignette.mort{filter:grayscale(1)}
-#hero-grid .hero-vignette .hero-aventure{position:absolute;top:8px;left:8px;margin:0}
-#hero-grid .hero-vignette.en-attente{flex-wrap:wrap}
-#hero-grid .hero-vignette .hero-attente{flex-basis:100%}
-#hero-grid .hero-vignette.cible-avant{box-shadow:-4px 0 0 var(--accent)}#hero-grid .hero-vignette.cible-apres{box-shadow:4px 0 0 var(--accent)}
-#hero-grid .hero-vignette.fiche-glissee{opacity:.5}
+/* v1.194 — Le schéma de l'inventaire, sa bourse en quatre lignes, son sac à huit colonnes. */
 .inv-schema .corps :is(.p-dos,.p-tete,.p-amulette,.p-munitions,.p-anneau,.p-mains,.p-bottes) .vide{width:50px;height:50px}
 .inv-schema .corps :is(.p-dos,.p-tete,.p-amulette,.p-munitions,.p-anneau,.p-mains,.p-bottes) .cat-pill.gear-carre,.inv-schema .corps :is(.p-dos,.p-tete,.p-amulette,.p-munitions,.p-anneau,.p-mains,.p-bottes) .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){min-width:50px;width:50px;height:50px;min-height:50px;padding:3px}
 .inv-schema .corps :is(.p-dos,.p-tete,.p-amulette,.p-munitions,.p-anneau,.p-mains,.p-bottes) .cat-pill.gear-carre .logo-equip{width:34px;height:34px}
@@ -4222,7 +4175,6 @@ body.page-gemmes .intro,body.page-gemmes .mj-tools,body.page-gemmes main.layout,
 .corps-sac.inv-fenetre .sac .sac-carte .cat-pill.gear-carre :is(.logo-equip,.glyphe){width:72%;height:72%}
 .corps-sac[data-brille="main"] .place.p-main :is(.vide,.gear-carre),.corps-sac[data-brille="torse"] .place.p-torse :is(.vide,.gear-carre),.corps-sac[data-brille="dos"] .place.p-dos :is(.vide,.gear-carre),.corps-sac[data-brille="tete"] .place.p-tete :is(.vide,.gear-carre),.corps-sac[data-brille="anneau"] .place.p-anneau :is(.vide,.gear-carre),.corps-sac[data-brille="amulette"] .place.p-amulette :is(.vide,.gear-carre),.corps-sac[data-brille="bottes"] .place.p-bottes :is(.vide,.gear-carre),.corps-sac[data-brille="mains"] .place.p-mains :is(.vide,.gear-carre),.corps-sac[data-brille="munitions"] .place.p-munitions :is(.vide,.gear-carre){outline:2px solid var(--green);outline-offset:2px;opacity:1;box-shadow:0 0 14px 4px color-mix(in srgb,var(--green) 55%,transparent)}
 .icone-case .gem-ico{width:100%;height:100%;object-fit:contain}.planche-vignette .gem-ico{width:100%;height:100%;object-fit:contain}.icone-nom.sphere-nom{display:block;text-align:center;font:600 12px/1.2 AaoTexte,system-ui;border:0;background:none}
-#hero-grid .hero-vignette:has(>.hero-aventure){padding-left:32px}
 .gemmes-icones .gemmes-icone-choix{display:inline-grid;place-items:center;width:52px;height:52px;padding:4px;border:1px solid var(--line-strong);border-radius:10px;background:var(--panel-2);cursor:pointer}.gemmes-icones .gemmes-icone-choix:hover:not(:disabled){border-color:var(--accent)}.gemmes-icones .gemmes-icone-choix .gem-ico{width:40px;height:40px;object-fit:contain}.gemmes-icones .gemmes-icone-choix:disabled{cursor:default}
 /* v1.196 — La Bibliothèque ; « Ouvrir la Carte » dans la fenêtre d'un bâtiment. */
 .biblio-portrait{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--accent) 18%,var(--panel-2));border:2px solid color-mix(in srgb,var(--accent) 50%,transparent);font:700 26px 'Killam',Georgia,serif;color:var(--ink)}
@@ -4252,32 +4204,15 @@ body.page-gemmes .intro,body.page-gemmes .mj-tools,body.page-gemmes main.layout,
 /* v1.200 — L'en-tête de l'arbre dont tout est caché (le choix d'élément d'un Mystique, masqué) ne prend pas de place : les onglets se raccordent comme pour les autres classes. */
 #arbres.v2 .arbres-tete.v2:not(:has(>:not([hidden]))){display:none}
 .inv-schema .corps .silhouette{object-position:center top}
-/* v1.201 — Les deux groupes de la page Aventuriers ; l'icône de l'or des planches. */
-#hero-grid .heros-groupe-titre{grid-column:1 / -1;display:flex;align-items:center;gap:10px;margin:6px 0 -4px;font:600 10px/1 AaoTexte,system-ui;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
-#hero-grid .heros-groupe-titre::after{content:'';flex:1;height:1px;background:var(--line)}
+/* v1.201 — L'icône de l'or des planches. */
 :root.icone-or :is(.piece-or,.richesse-or .piece){background:var(--icone-or) center / contain no-repeat;border-radius:0;box-shadow:none}
-/* v1.202 — Le total des sphères ; les six icônes d'une vignette ; les en-têtes ornés de l'onglet Caractéristiques. */
+/* v1.202 — Le total des sphères ; les en-têtes ornés de l'onglet Caractéristiques. */
 .stats-sph .stats-sph-total{margin-left:6px;font:700 15px/1 'Killam',Georgia,serif;color:var(--ink);white-space:nowrap}
-#hero-grid .fiche-icones{display:grid;grid-template-columns:repeat(3,38px);gap:7px;margin-top:4px}
-#hero-grid .fiche-icone{--teinte:var(--accent);display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:11px;cursor:pointer;
- border:1px solid color-mix(in srgb,var(--teinte) 70%,var(--ink));background:linear-gradient(155deg,color-mix(in srgb,var(--teinte) 55%,#fff),var(--teinte) 62%,color-mix(in srgb,var(--teinte) 75%,var(--ink)));
- box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent),0 2px 4px color-mix(in srgb,var(--ink) 30%,transparent);transition:transform .12s,box-shadow .12s,filter .12s}
-#hero-grid .fiche-icone svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--ink) 55%,transparent))}
-#hero-grid .fiche-icone:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent),0 4px 9px color-mix(in srgb,var(--ink) 35%,transparent);filter:brightness(1.06)}
-#hero-grid .fiche-icone.absente{filter:grayscale(.85);opacity:.45}
 .fiche-onglet .fiche-titre{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 4px;font:700 26px/1 'Killam',Georgia,serif;font-variant:small-caps;letter-spacing:1.2px;text-transform:none;color:color-mix(in srgb,var(--classe,var(--accent)) 55%,var(--ink));text-shadow:0 1px 0 color-mix(in srgb,#fff 60%,transparent)}
 .fiche-onglet .page-droite .fiche-titre{color:color-mix(in srgb,var(--accent) 45%,var(--ink))}
 .fiche-onglet .fiche-titre::before,.fiche-onglet .fiche-titre::after{content:'';flex:0 1 120px;height:12px;
  background:radial-gradient(circle,var(--accent) 0 2.6px,transparent 3.2px) right center / 12px 12px no-repeat,linear-gradient(90deg,transparent,var(--accent)) left center / calc(100% - 16px) 1.5px no-repeat}
 .fiche-onglet .fiche-titre::after{background:radial-gradient(circle,var(--accent) 0 2.6px,transparent 3.2px) left center / 12px 12px no-repeat,linear-gradient(90deg,var(--accent),transparent) right center / calc(100% - 16px) 1.5px no-repeat}
-/* v1.204 — Les boutons d'une vignette au look des cases d'équipement : fond clair teinté, ombre douce, l'icône en couleur. */
-#hero-grid .fiche-icones{grid-template-columns:repeat(3,44px);gap:8px}
-#hero-grid .fiche-icone{width:44px;height:44px;border-radius:9px;border:1px solid color-mix(in srgb,var(--teinte) 40%,color-mix(in srgb,var(--ink) 15%,transparent));
- background:color-mix(in srgb,var(--teinte) 20%,var(--panel-2));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 36%,transparent),0 2px 5px color-mix(in srgb,var(--ink) 30%,transparent)}
-#hero-grid .fiche-icone svg{width:24px;height:24px;stroke:color-mix(in srgb,var(--teinte) 80%,var(--ink));stroke-width:1.8;filter:none}
-#hero-grid .fiche-icone img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--ink) 35%,transparent))}
-#hero-grid .fiche-icone:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 36%,transparent),0 4px 9px color-mix(in srgb,var(--ink) 32%,transparent);filter:none}
-#hero-grid .fiche-icone.absente{filter:grayscale(.9);opacity:.5}
 /* v1.204 — Dans la bourse, le montant d'or s'écrit sur sa pièce, comme le nombre d'une sphère. */
 .corps .place.p-bourse .bourse-lignes .or-corps{position:relative;display:inline-block;margin-right:4px}
 .corps .place.p-bourse .bourse-lignes .or-corps .piece-or{display:block;width:34px;height:34px;vertical-align:0}
@@ -4361,23 +4296,10 @@ body.page-maj .intro,body.page-maj .mj-tools,body.page-maj main.layout,body.page
 /* v1.210 — Le trait sous le nom de chaque caractéristique et compétence revient ; seule la nature était de trop. */
 .fiche-onglet .vignette-texte>:is(.vignette-desc,.vignette-puces){margin-top:3px;padding-top:4px;border-top:1px solid var(--line)}
 .fiche-onglet .vignette-texte>.vignette-puces{padding-left:16px}
-#hero-grid .fiche-icones{grid-template-columns:repeat(4,44px)}
-/* v1.211 — Vignette : le portrait remonté, sa pastille Classe / niveau dessous ; plus de saut au survol des boutons (traces d'affichage). */
-#hero-grid.en-vignettes .accueil-heros{align-items:flex-start;contain:paint}
-#hero-grid .vignette-gauche{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;margin-top:-4px}
-#hero-grid .vignette-classe{--teinte:var(--accent);display:flex;flex-direction:column;align-items:center;gap:1px;min-width:84px;padding:4px 10px 5px;border-radius:10px;border:1px solid color-mix(in srgb,var(--teinte) 55%,transparent);background:color-mix(in srgb,var(--teinte) 14%,var(--panel));color:var(--teinte);text-align:center}
-#hero-grid .vignette-classe b{font:700 10.5px/1.15 AaoTexte,system-ui;letter-spacing:1.6px;text-transform:uppercase}
-#hero-grid .vignette-classe span{font:600 11px/1.1 AaoTexte,system-ui}
-#hero-grid .fiche-icone,#hero-grid .fiche-icone:hover{transform:none;transition:box-shadow .12s,border-color .12s}
-#hero-grid .fiche-icone:hover{border-color:color-mix(in srgb,var(--teinte) 70%,var(--ink))}
 .die-pick.cout-pick .cout-saisie{width:3.2ch;padding:2px 2px;border:1px solid color-mix(in srgb,var(--teinte) 45%,transparent);border-radius:6px;background:var(--panel);font:700 15px/1 AaoTexte,system-ui;color:var(--ink);text-align:center;-moz-appearance:textfield;appearance:textfield}
 .die-pick.cout-pick .cout-saisie::-webkit-inner-spin-button,.die-pick.cout-pick .cout-saisie::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 /* v1.215 — L'en-tête d'une fiche d'aventurier sans « Réinitialiser l'arbre » ni « Redimensionner ». */
 #arbres.fiche-aventurier .dialog-head>#arbres-reset,#arbres.fiche-aventurier .dialog-head>.arbres-redim-btn{display:none!important}
-/* v1.216 — Vignette : colonne portrait + pastille de largeur fixe, les boutons ne bougent plus quel que soit le nom de la classe. */
-#hero-grid .vignette-gauche{width:100px;min-width:100px;max-width:100px}
-#hero-grid .vignette-classe{box-sizing:border-box;width:100%;min-width:0;padding:4px 5px 5px}
-#hero-grid .vignette-classe b{max-width:100%;overflow:hidden;letter-spacing:.7px}
 /* v1.217 — Fenêtre des Versions (Ctrl + Alt + V), par-dessus tout le site. */
 #versions-fenetre{width:min(1100px,92vw);max-width:none;height:86vh;max-height:none;padding:14px 18px;overflow:auto;border:1px solid var(--line-strong);border-radius:18px;background:var(--bg)}
 #versions-fenetre .maj-panel{max-width:none;margin:0}
@@ -4392,7 +4314,6 @@ body.page-maj .intro,body.page-maj .mj-tools,body.page-maj main.layout,body.page
 .hero-card.fiche-onglet .talent-grille>*{gap:10px 14px}
 .hero-card.fiche-onglet .talent-grille>*>*{flex:0 0 62px;width:62px;min-width:0}
 .hero-card.fiche-onglet .talent-grille>:is(.rang-moyens,.talent-ameliorations)>*{flex-basis:44px;width:44px}
-#hero-grid.en-vignettes .accueil-avatar{box-shadow:none}
 /* v1.219 — Richesses, chez le MJ : le « + » reste sur la ligne de sa taille, même avec les cinq couleurs — six colonnes égales
    par ligne, les sphères de chaque taille alignées en colonnes. */
 .corps .place.p-bourse .bourse-lignes .bourse-items{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center;gap:12px 4px;padding:2px 4px 4px 0}
@@ -4654,16 +4575,11 @@ li>span.puce-ico.marque-glyphe{width:auto;height:auto;vertical-align:baseline}
 #arbres .arbres-v2>.spheres-detail{position:static;display:block;height:auto;min-height:0;border:0;background:none;box-shadow:none}
 #arbres .arbres-v2>.especes-detail{position:static;display:block;height:auto;min-height:0;border:0;background:none;box-shadow:none}
 #arbres .arbres-v2>.especes-detail>.especes-place{position:static;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;min-height:0;height:auto;border:1px solid var(--line);border-radius:14px;padding:12px 14px 18px;background:var(--panel-2);gap:6px}
-/* v1.269 — Vignette d'aventurier : six boutons (sans Espèce), deux lignes de trois. */
-#hero-grid .fiche-icones{grid-template-columns:repeat(3,44px)}
 /* v1.270 — Arbre des Bonus : le fond du rond dit son état. Acquis, vert pâle (celui d'une amélioration acquise) ; achetable, or jaune ;
    atteignable mais trop cher, le rose des PV éclairci ; inaccessible, inchangé (gris, pâli). */
 .sphere-noeud.acquis .sphere-rond{background:light-dark(#d3e5cd,#293f22)!important}
 .sphere-noeud.dispo:not(.acquis):not(.cher) .sphere-rond{background:color-mix(in srgb,#f2c14e 50%,var(--panel))!important}
 .sphere-noeud.dispo.cher:not(.acquis) .sphere-rond{background:color-mix(in srgb,rgb(214,86,118) 28%,var(--panel))!important}
-/* v1.271 — Vignettes : actif, portrait en couleur ; inactif, portrait gris. Hors de la table ne grise plus rien ; le contour reste coloré. */
-#hero-grid.en-vignettes .accueil-avatar.hors-table,#hero-grid.en-vignettes .accueil-avatar.hors-table:hover{opacity:1;filter:none}
-#hero-grid.en-vignettes .accueil-avatar.inactif>img{filter:grayscale(1);opacity:.5}
 /* v1.273 — Les liens du sphérier à la couleur du fond des ronds : entre deux bonus acquis, le vert pâle ; vers un bonus achetable,
    l'or jaune ; vers un bonus trop cher, le rose ; vers un bonus inaccessible, gris comme avant. */
 .spherier-lien.pris{stroke:#d3e5cd;stroke-opacity:1}
@@ -4857,8 +4773,6 @@ table.gemmes.spheres-fiche thead td,table.gemmes.spheres-fiche tbody th{width:11
 #sheet-talents .talent-grille.deux-rangs>.rang-petits .cat-pill.gear-carre.talent-carre{width:40px;max-width:40px}
 #gear .cat-pill.gear-carre,#gear .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){width:39px;min-width:39px;height:39px;min-height:39px}
 #gear .cat-pill.gear-carre .glyphe{font-size:20px}
-/* v1.363 — Sur la vignette d'un aventurier, chez le MJ en ligne : le menu de son joueur. */
-.hero-vignette select.vignette-joueur{display:block;width:100%;max-width:180px;margin:6px 0 0;padding:3px 6px;font:600 12px AaoTexte,system-ui}
 /* v1.364 — Le nom du joueur connecté, en haut à droite, devant ses options en ligne. */
 #nom-joueur{align-self:center;margin-right:10px;font:700 16px 'Killam',Georgia,serif;color:var(--ink);white-space:nowrap}
 /* v1.365 — Tant que la table n'a pas envoyé son premier état, la carte elle-même ne se montre pas, voile posé ou non. */
@@ -4870,13 +4784,7 @@ body.table-attendue #map-view{visibility:hidden}
  body.joueur-en-ligne>header>.brand{grid-column:1;justify-self:start}
  body.joueur-en-ligne>header>nav.tabs{grid-column:2;justify-self:center}
  body.joueur-en-ligne>header>.view-controls{grid-column:3;justify-self:end;flex-wrap:nowrap;min-width:0}}
-/* v1.366 — Chez un joueur : sous chaque aventurier, le nom de son joueur ; le sien, en vert, et sa vignette cerclée de vert. */
 .hero-vignette .vignette-proprio{display:inline-block;margin-top:6px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel-2);font:700 11px AaoTexte,system-ui;letter-spacing:.4px;color:var(--muted)}
-.hero-vignette .vignette-proprio.a-moi{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--panel));color:var(--green)}
-.hero-vignette.a-moi{box-shadow:0 0 0 2px var(--green)}
-#hero-grid .hero-vignette small.vignette-proprio{display:inline-block;align-self:flex-start;width:auto;max-width:100%;margin:6px 0 0;padding:1px 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel-2);font:700 11px/1.5 AaoTexte,system-ui;letter-spacing:.4px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#hero-grid .hero-vignette small.vignette-proprio.a-moi{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--panel));color:var(--green)}
-#hero-grid .hero-vignette.a-moi{outline:2px solid var(--green);outline-offset:-2px}
 .maps-bar .field-check.map-sans-brisures,.maps-bar .field-check.map-jcj{white-space:nowrap}.maps-bar .map-sans-brisures input{width:auto;margin:0 6px 0 0}
 
 /* v1.378 — Stats de Combat en deux colonnes : les camps à gauche, les distinctions à droite. */
@@ -5047,7 +4955,6 @@ body.journal-translucide .journal-panel .journal-chat input{background:var(--fie
 .portrait-actif .pa-token.enemy{border-color:var(--red-mat);color:var(--red-mat)}
 .portrait-actif .pa-token img{width:100%;height:100%;object-fit:cover}
 @media(max-width:700px){.portrait-actif .pa-token{position:static;width:56px;height:56px;font-size:26px;border-width:3px}}
-#hero-grid .vignette-niv{padding:1px 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--panel-2);font:600 14px/1.4 AaoTexte,system-ui;color:var(--ink)}
 /* v1.428 — Dans le bandeau de la barre d'action : les points d'Action et de Mouvement restants, en pastilles, entre les PV et les états. */
 .barre-onglets .pa-pilule{position:static;display:flex;align-items:center;gap:4px;pointer-events:auto}
 .barre-onglets .pa-pilule:empty{display:none}
@@ -5110,8 +5017,6 @@ body:not(.ui-refonte) .portrait-actif>.pa-chiffres{display:none}
 #map-view[data-genre-vise=passif] .token.vise-survol::after{background-image:url(img/ui/kit-vise-passif.webp)}
 @keyframes vise-fleche{from{transform:translate(-50%,-7px)}to{transform:translate(-50%,2px)}}
 @media (prefers-reduced-motion:reduce){#map-view .token.vise-survol::after{animation:none}}
-/* v1.451 : la carte d'un aventurier à la largeur de ce qu'elle porte — plus de place vide à droite de ses derniers boutons. */
-#hero-grid>.hero-vignette{justify-self:start;width:max-content;max-width:100%}
 /* v1.451 — L'arbre en frise, chez le MJ : + et − au bout des rangées, ✕ au coin d'un talent (au survol). */
 .arbre-roue.arbre-frise>.frise-place-btn{position:absolute;z-index:3;transform:translate(-50%,-50%);width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:700 14px/20px AaoTexte,system-ui;cursor:pointer;opacity:.7}
 .arbre-roue.arbre-frise>.frise-place-btn:hover{opacity:1;border-color:#c99a3c}
@@ -5123,12 +5028,6 @@ body:not(.ui-refonte) .portrait-actif>.pa-billes{display:none}
 .portrait-actif>.pa-billes>.pt.mvt{background:url(img/points/pm.webp) center/contain no-repeat}
 /* v1.453 — Vignettes de la page Aventuriers : portrait et nom centrés en hauteur, même jour à droite qu'à gauche ; le symbole de la classe devant son nom ;
    la case « Talents libres » générale, dans la barre du haut. */
-#hero-grid.en-vignettes .accueil-heros{align-items:center;padding-top:26px;padding-right:16px}
-#hero-grid.en-vignettes .accueil-heros-texte>b{margin-top:4px}
-#hero-grid .vignette-classe.avec-logo{flex-direction:row;justify-content:center;gap:5px}
-#hero-grid .vignette-classe .vignette-classe-logo{flex:none;width:18px;height:18px;object-fit:contain}
-#heroes-page .hero-talents-libres{display:inline-flex;align-items:center;gap:6px;font:600 13px AaoTexte,system-ui;cursor:pointer;white-space:nowrap}
-#heroes-page .hero-talents-libres input{margin:0;width:15px;height:15px;accent-color:var(--accent)}
 /* v1.453 : le repère d'un palier, sur la ligne de la frise : le niveau qui l'ouvre. */
 .arbre-roue>.pastille-palier.palier-niveau{display:inline-flex;align-items:baseline;gap:3px;padding:3px 10px;border:2px solid #c99a3c;border-radius:999px;background:light-dark(#F3E7D3,#202f54);color:var(--ink);box-shadow:0 1px 3px #0003}
 .arbre-roue>.pastille-palier.palier-niveau small{font:700 11px/1 AaoTexte,system-ui;letter-spacing:.3px}
@@ -5278,8 +5177,6 @@ body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>n
 @media (prefers-reduced-motion:reduce){.arbres-onglets .vit-onglet.marques-a-depenser{animation:none;filter:drop-shadow(0 0 4px color-mix(in srgb,#f2a53a 70%,transparent))}}
 /* v1.497 — Plus de Marque à dépenser : la grosse icône au-dessus de l'arbre est grisée. */
 .arbres-pt.marques-dispo.sans-marque .marque-ico{filter:grayscale(1) drop-shadow(0 1px 2px color-mix(in srgb,var(--ink) 50%,transparent));opacity:.6}
-/* v1.499 — Le niveau sous la classe : le portrait remonte d'autant, le bloc reste centré dans la vignette, qui garde sa hauteur. */
-#hero-grid .vignette-gauche{margin-top:-13px}
 /* v1.501 — Le talent qui attend sa réponse, au-dessus de l'aventurier : une bulle à pointe au cadre de son type, l'icône dans son carré, la pointe sur la tête. */
 #pv-layer .debut-bouton,#pv-layer .debut-marque.bulle-reaction{position:relative;width:calc(var(--token)*.335);height:calc(var(--token)*.39);min-width:16px;min-height:19px;max-width:27px;max-height:31px;padding:0;border:0;border-radius:0;
  background:url(img/ui/kit-reaction-reaction.webp) center/100% 100% no-repeat;box-shadow:none;overflow:visible;animation:bulle-reaction-rayonne 1.1s ease-in-out infinite}
@@ -5356,11 +5253,6 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-
 @keyframes ping-onde{0%{transform:scale(.15);opacity:0}15%{opacity:1}60%{opacity:.85;filter:brightness(1.4)}100%{transform:scale(1.15);opacity:0}}
 @media(prefers-reduced-motion:reduce){#floaters .ping-carte>i{animation:ping-fixe 2.4s linear 1 forwards}@keyframes ping-fixe{0%,80%{opacity:.9;transform:scale(.8)}100%{opacity:0}}}
 
-/* v1.551 — Le cœur qui ressuscite un aventurier mort, chez le MJ, au coin de sa vignette ; hors de la carte grisée, il garde sa couleur. */
-#hero-grid>.vignette-rez-porte{justify-self:start;max-width:100%;position:relative;display:grid}
-.vignette-rez-porte>.hero-vignette{width:max-content;max-width:100%}
-.vignette-rez-porte>.vignette-rez{position:absolute;top:6px;right:6px;z-index:2;font-size:20px;padding:4px 6px;color:var(--red-mat)}
-.vignette-rez-porte>.vignette-rez img{display:block;width:30px;height:30px;object-fit:contain}
 /* v2.002 : les dés en pastilles teintées (.die-pick, comme l'objet) ; Dégâts, Vitesse, PV, DEF, Blocage en pastilles pâles à leur icône,
    un mot dessous ; la couleur de DEF en trois écus, le choisi cerclé d'or. */
 /* v2.008 — Une armure dans le sac, comme portée : son logo à 86 % du carré, centré, l'écu de DEF devant. */
