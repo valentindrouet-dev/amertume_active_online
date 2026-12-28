@@ -1163,10 +1163,9 @@ button.choix-attaque .logo-equip{width:30px;height:30px;margin:0;filter:drop-sha
 /* Les cartes de combat d'un bâtiment, au MJ, sur sa fiche du domaine. */
 .dom-cartes-bat{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 /* La Forge : ses blocs, la table des affixes, l'aperçu du générateur ; le loot forgé d'un adversaire. */
-#forge-editor{width:min(820px,94vw)}#forge-corps{max-height:76vh;overflow:auto}.forge-bloc{margin-bottom:14px}
+#forge-page{display:none}body.page-forge #forge-page{display:block}
+body.page-forge :is(.intro,.mj-tools,main.layout,#save-status,footer){display:none!important}
 .forge-reglages{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end}.forge-reglages label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.forge-reglages input[type=number]{width:70px}
-.forge-table{width:100%;border-collapse:collapse;font-size:13px}.forge-table th{text-align:left;font-size:11px;color:var(--muted);padding:3px 6px}.forge-table td{padding:4px 6px;border-top:1px solid var(--line)}
-.forge-ligne{cursor:pointer}.forge-ligne:hover td,.forge-ligne:focus td{background:var(--panel-2)}
 .forge-apercu{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;margin-top:10px}.forge-apercu .gear-detail{position:static;display:block;max-width:360px}.forge-donner{display:flex;gap:6px;align-items:center;width:100%}
 .forge-adv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0;font-size:12px}.forge-adv-titre{font-weight:700;color:var(--muted)}.forge-adv label{display:flex;align-items:center;gap:4px}.forge-adv input{width:64px}
 .gear-detail .gear-affixe{font-size:12px}
@@ -2373,10 +2372,6 @@ button.btn-action.rond:disabled img,button.btn-action.rond.inerte img{filter:gra
 .biblio-table tr.biblio-groupe th{padding:9px 10px 7px;text-align:left;cursor:pointer;user-select:none;font:700 11px AaoTexte,system-ui;letter-spacing:1.6px;text-transform:uppercase;
  color:var(--encre,var(--muted));background:color-mix(in srgb,var(--encre,#8a7a63) 12%,var(--panel));border-top:1px solid color-mix(in srgb,var(--encre,#8a7a63) 40%,transparent);border-bottom:1px solid color-mix(in srgb,var(--encre,#8a7a63) 30%,transparent)}
 /* La Forge : les affixes par groupe, chaque bandeau repliable. */
-.forge-plis{display:flex;gap:6px;justify-content:flex-end;margin:0 0 6px}.forge-plis button{font:600 12px AaoTexte,system-ui;padding:3px 9px}
-.forge-table tr.forge-groupe-tete th{padding:9px 10px 6px;text-align:left;cursor:pointer;user-select:none;font:700 11px AaoTexte,system-ui;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
-.forge-table tr.forge-groupe-tete th::before{content:'▾';display:inline-block;width:14px;transition:transform .12s}.forge-table tbody.replie tr.forge-groupe-tete th::before{transform:rotate(-90deg)}
-.forge-table tr.forge-groupe-tete .biblio-n{margin-left:8px}.forge-table tbody.replie tr.forge-ligne{display:none}
 .biblio-table tr.biblio-groupe th::before{content:'▾';display:inline-block;width:14px;font-size:12px;transition:transform .12s;color:var(--encre,var(--muted))}
 .biblio-table tbody.replie:not(.filtre) tr.biblio-groupe th::before{transform:rotate(-90deg)}
 .biblio-table tbody.replie:not(.filtre) tr.effet-ligne{display:none}
@@ -2628,19 +2623,10 @@ button.j-stats{padding:0;border:0;background:none;font:inherit;font-weight:800;c
 .arbre-noeud.cache-mj{opacity:.55}.arbre-chemins .chemin.cache-mj{opacity:.45}
 .arbre-cacher{position:absolute;z-index:3;transform:translate(16px,-50%);display:flex;align-items:center;gap:3px;padding:1px 5px 1px 2px;border-radius:9px;background:var(--panel);border:1px solid var(--line);font:600 10px AaoTexte,system-ui;color:var(--muted);cursor:pointer;white-space:nowrap}
 .arbre-cacher input{margin:0;width:12px;height:12px}.arbre-cacher.on{color:light-dark(#b06fd0,#daa6f4);border-color:#b06fd0}
-/* Les familles d'un affixe : sous les armes de mêlée et à distance, leurs types, en retrait. */
-#affixe-editor .coffre-cases{display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0}
-#affixe-editor .affixe-cascade{flex-basis:100%;display:flex;flex-direction:column;gap:2px}
-#affixe-editor .affixe-sous{display:flex;flex-wrap:wrap;gap:2px 14px;padding-left:22px}
 /* Un affixe de classe, dans la bulle d'une pièce : le losange des bonus d'objet à la couleur de la rareté, le texte sans gras ;
    le talent, la classe et l'état en gras. */
 .gear-detail .gear-affixe.de-classe{color:light-dark(#2b2620,#f4ecdc);font-weight:400}.gear-detail .gear-affixe.de-classe b{font-weight:700}
 .gear-detail .gear-losange{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;background:color-mix(in srgb,var(--rarete,#7d7a74) 85%,#000);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1Q13.6 10.4 23 12Q13.6 13.6 12 23Q10.4 13.6 1 12Q10.4 10.4 12 1Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1Q13.6 10.4 23 12Q13.6 13.6 12 23Q10.4 13.6 1 12Q10.4 10.4 12 1Z'/%3E%3C/svg%3E") center/contain no-repeat}
-/* Une valeur d'affixe selon la rareté : de tant à tant, pour chacune, à sa couleur. */
-#affixe-editor .affixe-echelle-ligne{grid-column:1/-1}#affixe-editor .affixe-echelle{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
-#affixe-editor .echelle-rang{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600}
-#affixe-editor .echelle-rang.r-inhabituel>span:first-child{color:light-dark(#4f8a52,#91d093)}#affixe-editor .echelle-rang.r-rare>span:first-child{color:light-dark(#4d7fb0,#8ec3f9)}#affixe-editor .echelle-rang.r-mystique>span:first-child{color:light-dark(#7a5fc0,#c1b0fd)}#affixe-editor .echelle-rang.r-epique>span:first-child{color:light-dark(#c26a2f,#fba774)}
-#affixe-editor .echelle-paire{display:flex;align-items:center;gap:5px;font-weight:400}#affixe-editor .echelle-paire input{width:100%;min-width:0}
 /* Sur mesure : la base, puis chaque affixe et sa valeur. */
 .forge-mesure{flex-wrap:wrap}.forge-mesure .mesure-affixe{display:inline-flex;gap:4px;align-items:center}.forge-mesure .mesure-affixe select{max-width:280px}.forge-mesure .mesure-affixe input{width:64px}
 /* La Chambre forte : une ligne par pièce, son carré, son nom à la couleur de sa rareté, où elle est, à qui la donner. */

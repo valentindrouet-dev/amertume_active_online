@@ -2076,7 +2076,7 @@ assert.ok(src.includes("function reposer(a,type='long'){")&&src.includes("if(typ
    la sauvegarde qui l'emporte. Le domaine ne se publie pas et ne va pas à la table. */
 {const fief=fs.readFileSync('domaine.js','utf8'),partage=fs.readFileSync('shared.js','utf8');
  assert.ok(page.includes('<script src="./maps.js?v=')&&/maps\.js\?v=[\d.]+"><\/script><script src="\.\/domaine\.js\?v=/.test(page),'domaine.js se charge après maps.js');
- assert.ok(cartes.includes("const PAGES=['accueil','table','maps','domaine','heroes','talents','armory','bestiary','icones','gemmes','regles','settings','maj'];")
+ assert.ok(cartes.includes("const PAGES=['accueil','table','maps','domaine','heroes','talents','armory','bestiary','forge','icones','gemmes','regles','settings','maj'];")
   &&cartes.includes('<button data-page="domaine">Domaine</button>')&&cartes.includes("else if(p==='domaine')renderDomaine();")
   &&cartes.includes("if(typeof domaineEdite!=='undefined'&&domaineEdite){renderMapList();renderDomaineEditeur()}")
   &&cartes.includes("const editeDomaine=()=>typeof domaineEdite!=='undefined'&&domaineEdite;")
@@ -3923,7 +3923,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(ty
  assert.deepEqual(C18.affixesDe(o3,A).map(x=>[x.id,x.valeur,x.variable]),[['r',9,false],['d',3,false],['e',2,false]]);
  assert.ok(page.includes("if(partis&&toucheTombe)apresTouche(a);")&&page.includes("if(!r.failed&&r.hit)toucheTombe=true;")&&page.includes("bonus+=dominationContre(a,b);")
   &&page.includes("+bonusReaction(a,ctxT&&ctxT.talent));")&&page.includes("const bonusOrbe=bonusOrbes(a)+bonusReaction(a,talent)+(opts.deluge?bonusDeluge(a):0);")&&page.includes("Object.entries(effetsForge(o).epines).forEach(([e,n])=>{")
-  &&ed.includes("if(!c.semisForge.includes('affixes-combat')){")&&ed.includes("sel('Valeur','mode',v.variable?'echelle':'fixe',[['fixe','Fixe'],['echelle','Selon la rareté']])"),'affixes de combat câblés');}
+  &&ed.includes("if(!c.semisForge.includes('affixes-combat')){")&&ed.includes("sel('Valeur','mode',v.variable?'echelle':'fixe',[['fixe','Fixe'],['echelle','Intervalle']])"),'affixes de combat câblés');}
 /* v0.689 — La ligne d'un affixe de classe : losange, talent à sa couleur, classe en gras, « Vos Orbes infligent Poison 1. » */
 {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');
  assert.ok(ed.includes("c.append(b(nom,teinte),' (',b(x.classe),') : Vos ',b(nom,teinte),' infligent ',b(x.etat+' '+x.valeur,TEINTE_ETAT_MOT[x.etat]),'.');p.append(los,c);return p}")
@@ -3954,7 +3954,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(ty
 {const C16=require('./combat.js');const A=C16.normaliseAffixes([{id:'g',nom:'gros',place:'avant'},{id:'l',nom:'lourd',place:'prefixe'},{id:'v',nom:'vieux',place:'avant'},{id:'s',nom:'du Loup',place:'suffixe'}]);
  const n=(name,ids)=>C16.nomForge({name},ids.map(i=>A.find(x=>x.id===i)));
  assert.deepEqual([n('Épée',['g','l']),n('Arc',['v','s']),n('Marteau',['v']),n('Bottes',['g','l'])],['Grosse Épée lourde','Vieil Arc du Loup','Vieux Marteau','Grosses Bottes lourdes']);
- assert.equal(A[0].place,'avant');assert.ok(fs.readFileSync('editor.js','utf8').includes("['avant','Avant la base : « Grosse épée »']"),'place avant la base');}
+ assert.equal(A[0].place,'avant');assert.ok(fs.readFileSync('editor.js','utf8').includes("['avant','Avant la base']"),'place avant la base');}
 /* v0.686 — Les armures en cascade, comme les armes : le groupe Armures réunit corps, boucliers, casques, capes, anneaux,
    amulettes et bottes. */
 {const C15=require('./combat.js'),ed=fs.readFileSync('editor.js','utf8');
@@ -3963,7 +3963,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(ty
  assert.deepEqual([C15.affixeVaSur(A[0],bottes,0),C15.affixeVaSur(A[0],casque,0),C15.affixeVaSur(A[0],ep,0),C15.affixeVaSur(A[1],bottes,0),C15.affixeVaSur(A[1],casque,0)],[true,true,false,true,false]);
  assert.ok(ed.includes("sousDe=g=>CASCADE_AFFIXE[g]||[];")&&ed.includes("armure:'Armures'})[f]"),'cascade des armures');}
 /* v0.685 — Un affixe se duplique depuis la liste de la Forge. */
-{const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("const copie=normaliseAffixe({...structuredClone(x),id:idDomaine(),nom:(x.nom+' (copie)').slice(0,40)});"),'affixe dupliqué');}
+{const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("const copie=normaliseAffixe({...structuredClone(v),id:idDomaine(),nom:(v.nom+' (copie)').slice(0,40)});"),'affixe dupliqué');}
 /* v0.684 — Le lexique de l'accord : féminins irréguliers, pluriels en -eus et -als, compléments invariables ;
    les raretés se nomment Inhabituel, Rare, Épique, Légendaire. */
 {const C14=require('./combat.js'),F=(nom,a)=>C14.formeAffixe({nom,place:'prefixe'},a);
@@ -4008,7 +4008,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(ty
 /* v0.680 — Les familles d'un affixe en cascade : mêlée et distance, leurs types cochés dessous, décochables un à un. */
 {const ed=fs.readFileSync('editor.js','utf8');
  assert.ok(ed.includes("par.onchange=()=>{sous.forEach(s=>{s.checked=par.checked});par.indeterminate=false};")&&ed.includes("return on.length===sous.length?[e.value]:on.map(s=>s.value)}))")
-  &&fs.readFileSync('editor.css','utf8').includes('#affixe-editor .affixe-sous{'),'familles en cascade');}
+  &&fs.readFileSync('refonte.css','utf8').includes('.affixe-sous{'),'familles en cascade');}
 /* v0.679 — Maj tenu redresse le trait des cartes, parfaitement horizontal ou vertical ; la bulle d'un objet tait sa rareté ;
    une étoile à quatre branches devant ses bonus. */
 {const mp=fs.readFileSync('maps.js','utf8'),css=fs.readFileSync('editor.css','utf8');
@@ -5410,7 +5410,7 @@ assert.ok(fs.existsSync('img/points/pa.webp')&&fs.existsSync('img/points/pm.webp
  assert.equal(C.normaliseAffixe({effet:'necrotique',enDes:true,valeur:2}).enDes,true);assert.equal(C.normaliseAffixe({effet:'vampire',enDes:true}).enDes,undefined);
  assert.equal(C.phraseAffixe({effet:'armure',enDes:true,valeur:2}),'+2d6 d’Armure à chaque attaque');
  assert.ok(ix.includes("...(activeAttack(a).gear&&effetsForge(a).necrose>0?['Nécrose']:[])")&&ix.includes("let necDit='';")&&ix.includes("rad=f.radiance+de(f.radianceDes),arm=f.armure+de(f.armureDes)")
-  &&ed.includes("c.semisForge.push('affixes-necrose')")&&ed.includes("enDes:!!f.forme&&f.forme.value==='des'"),'v0.903');}
+  &&ed.includes("c.semisForge.push('affixes-necrose')")&&ed.includes("enDes:f.forme.value==='des'"),'v0.903');}
 /* v0.902 — Les Talents d'Espèce du Goliath : Solide comme un Roc, Carrure Imposante, Poigne, Forme de Géant. */
 {const C=require('./combat.js'),ix=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8'),lv=fs.readFileSync('live.js','utf8');
  ['solideroc','carrure','poigne','formegeant'].forEach(k=>assert.ok(C.TALENTS_CODES[k]&&C.TALENTS_CODES[k].espece,k));assert.ok(C.TALENTS_CODES.formegeant.gratuit&&C.TALENTS_CODES.poigne.attaque);
@@ -5441,7 +5441,7 @@ assert.ok(fs.existsSync('img/points/pa.webp')&&fs.existsSync('img/points/pm.webp
   &&ed.includes("function departDefautClasse(){return {fixes:[],groupes:[{nom:'Armes',lots:structuredClone(ARMES_DEPART)},{nom:'Armure',lots:structuredClone(ARMURES_DEPART)}]}}")
   &&ed.includes("if(view==='mj'&&classeDe(catalog.classes,famille)){h.classList.add('cliquable');")&&ed.includes("sep.onclick=e=>{if(e.target.closest('input,label'))return;openReglagesEspece(id)}")
   &&ed.includes('if(typeof appliqueReglages===\'function\')appliqueReglages(c)')&&ed.includes('function blocMesure(m,{rerender,armesSeules=false,apres})')
-  &&ed.includes("s.append(...blocMesure(mesureForge,{rerender:renderForge,")&&ed.includes("if(soi!==true)piecesUniques(a,soi);")&&ed.includes("fromMonster(catalog.monsters[template],true)")
+  &&ed.includes("s.append(...blocMesure(mesureForge,{rerender:renderFicheForge,")&&ed.includes("if(soi!==true)piecesUniques(a,soi);")&&ed.includes("fromMonster(catalog.monsters[template],true)")
   &&css.includes('.depart-lot{'),'v0.898');}
 /* v0.897 — Le Fielsang : deux tailles, Gageur, Déguisement, Mimétisme, Maléfice. */
 {const C=require('./combat.js'),ix=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8'),lv=fs.readFileSync('live.js','utf8'),mp=fs.readFileSync('maps.js','utf8');const f=C.ESPECES.find(e=>e.id==='fielsang');

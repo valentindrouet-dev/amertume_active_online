@@ -1769,13 +1769,13 @@ const tabs=document.createElement('nav');tabs.className='tabs';
 tabs.innerHTML='<button data-page="accueil">Accueil</button><button data-page="table" class="on">Table</button><button data-page="maps">Cartes</button>'
  +'<button data-page="heroes">Aventuriers</button><button data-page="talents">Talents</button><button data-page="armory">Armurerie</button><button data-page="bestiary">Bestiaire</button><button data-page="regles">Règles</button>';
 /* v1.611 — Derrière « ••• » : les autres rubriques, puis les outils de l'en-tête (Conversion, Partager, Table en ligne, Joueurs connectés s'y ajoutent). */
-const autresRubriques=$('autres-rubriques');autresRubriques.insertAdjacentHTML('afterbegin','<span>Autres rubriques</span><button data-page="domaine">Domaine</button>'
+const autresRubriques=$('autres-rubriques');autresRubriques.insertAdjacentHTML('afterbegin','<span>Autres rubriques</span><button data-page="domaine">Domaine</button><button data-page="forge">Forge</button>'
  +'<button data-page="icones">Icônes</button><button data-page="gemmes">Sphères</button><button data-page="settings">Paramètres</button><button data-page="maj">Versions</button><i aria-hidden="true"></i>');
 tabs.append(autresRubriques);
 // Un choix fait, le panneau se referme ; ailleurs et Échap, le navigateur s'en charge.
 autresRubriques.addEventListener('click',e=>{if(e.target.closest('button'))autresRubriques.hidePopover()});
 document.querySelector('.view-controls').before(tabs);
-const PAGES=['accueil','table','maps','domaine','heroes','talents','armory','bestiary','icones','gemmes','regles','settings','maj'];
+const PAGES=['accueil','table','maps','domaine','heroes','talents','armory','bestiary','forge','icones','gemmes','regles','settings','maj'];
 /* Sous l'onglet ouvert, chez le MJ seul et pendant une table en ligne : un petit viseur. Un clic envoie tous les joueurs
    connectés sur cet onglet, s'il leur est ouvert. */
 const envoiOngletBtn=document.createElement('button');envoiOngletBtn.type='button';envoiOngletBtn.className='envoi-onglet';envoiOngletBtn.textContent='⌖';envoiOngletBtn.hidden=true;let envoiOngletPage=null;
@@ -1822,6 +1822,7 @@ function ouvrePage(p,retenir=true){if(!ongletsJoueurs().includes(p)&&view!=='mj'
  else if(p==='talents')renderTalents();
  else if(p==='armory')renderArmory();
  else if(p==='bestiary')renderBestiary();
+ else if(p==='forge')renderForge();
  else if(p==='icones')renderIcones();
  else if(p==='settings')renderSettings();
  // v0.924 : les Règles, tirées du moteur à chaque ouverture.

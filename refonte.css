@@ -310,7 +310,7 @@ body.vue-joueur .troupe-bas{display:none}
 .livre-ligne.on b{color:inherit}
 .livre-corps{overflow:auto;min-width:0;padding:6px 12px 12px 4px;scroll-padding-top:6px}
 /* Armurerie et Bestiaire (v1.638) : les catégories et, sous elles, les outils du MJ ; les vignettes ; la fiche de la vignette choisie. */
-.livre-tete .accueil-compte{display:inline-block;padding:7px 17px;background:var(--ao-img-ressource) center/100% 100% no-repeat;font:500 16px/1.2 var(--ac-police);vertical-align:middle;color:#FFE4A9;text-shadow:none}
+.livre :is(.livre-tete,h2) .accueil-compte{display:inline-block;padding:7px 17px;background:var(--ao-img-ressource) center/100% 100% no-repeat;font:500 16px/1.2 var(--ac-police);vertical-align:middle;color:#FFE4A9;text-shadow:none}
 .livre-outils .ao-btn{white-space:nowrap}
 .livre-cote{display:flex;flex-direction:column;min-width:0;min-height:0}
 .livre-cote>.livre-liste{flex:1;min-height:0}
@@ -349,6 +349,111 @@ body.ui-refonte .livre :is(.cat-carte,.livre-image) .cat-pill.gear-carre{width:v
 .livre-lignes b p{font:inherit;color:inherit}
 .livre-boutons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
 .livre-fiche :is(.gear-detail,.cat-detail){width:auto;min-width:0;margin:16px 0 0;padding:0;border:0;border-image:none;background:none;box-shadow:none;color:inherit;font:400 .94em/1.4 var(--ac-police);text-align:left}
+/* La Forge (v1.639) : le tirage, les affixes par groupe, la fiche de l'affixe choisi. */
+#forge-page .livre-tete h1{display:flex;align-items:center;gap:12px}
+#forge-page .livre-tete .ao-separateur{flex:1;width:auto}
+.forge-embleme{box-sizing:border-box;width:54px;height:54px;margin:-4px 0;padding:8px;border:2px solid #D5C492;border-radius:50%;background:#101B38;box-shadow:0 4px 11px #0A162F87}
+#forge-page .livre-cols{grid-template-columns:clamp(240px,21.9%,400px) minmax(0,1fr) minmax(0,1.37fr);gap:clamp(16px,1.7vw,34px);padding-bottom:26px;box-sizing:border-box}
+#forge-page .livre-cols>:first-child{border:0}
+#forge-page .livre-fiche{align-self:stretch;padding:clamp(14px,1.35vw,26px);text-align:left}
+#forge-page h2{margin:0;font:500 clamp(22px,1.7vw,32px)/1.13 var(--ac-police);letter-spacing:0;text-transform:none;color:inherit}
+#forge-page .accueil-titre{margin:13px 0 8px}
+.livre h2 .accueil-compte{margin-left:4px}
+#forge-page .accueil-titre h3{font-size:.96em}
+#forge-page :is(input:not([type=checkbox],[type=range]),select){box-sizing:border-box;width:100%;min-width:0;min-height:36px;margin:0;padding:.3em .6em;border:1px solid #89B3E288;border-radius:4px;background-color:#0D1D41B8;color:#FFF8E9;font:400 .96em/1.2 var(--ac-police)}
+#forge-page.livre select{padding-right:1.9em;text-overflow:ellipsis}
+#forge-page input::placeholder{color:#A9C0DC;opacity:1}
+#forge-page input:disabled{opacity:.6}
+#forge-page .livre-fiche .ao-btn{min-height:40px;padding-inline:.9em}
+.forge-tete{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px}
+.forge-lien,.forge-groupe,.forge-affixe{min-height:0;margin:0;border:0;border-image:none;border-radius:0;background:none;box-shadow:none;color:#FFF8E9;font:400 var(--ac-corps)/1.2 var(--ac-police);text-align:left;text-shadow:inherit}
+.forge-lien{padding:0;color:#F6CB73;font-size:.94em;text-decoration:underline;text-underline-offset:4px}
+.forge-lien:hover{color:var(--clair)}
+#forge-page .forge-note{margin:8px 0 0;font-size:.87em;color:#D3E4F5}
+/* Le tirage. */
+#forge-tirage,#affixe-form{display:flex;flex-direction:column}
+#forge-tirage>*{flex:none}
+#affixe-form{height:100%}
+.affixe-corps{flex:1;min-height:0;overflow:auto}
+.forge-chance{display:flex;align-items:center;gap:8px;margin:14px 0 10px}
+.forge-chance span{flex:1}
+#forge-page .forge-chance input{width:70px;text-align:center;font-size:1.25em;font-weight:500;color:#FFE4A9}
+.forge-chance b{color:#F6CB73;font-size:1.15em;font-weight:500}
+#forge-tirage [type=range]{appearance:none;width:100%;height:8px;min-height:0;margin:8px 0;padding:0;border:0;border-radius:4px;background:linear-gradient(90deg,#F6CB73 var(--p),#0A1330 0);box-shadow:0 0 0 1px #E6EBFF26}
+#forge-tirage [type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border:0;border-radius:0;background:var(--ao-img-losange-or) center/contain no-repeat;box-shadow:none;cursor:pointer}
+#forge-tirage [type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:0;background:var(--ao-img-losange-or) center/contain no-repeat;cursor:pointer}
+:is(.forge-parts i,.forge-part,.echelle-rang).r-inhabituel{--part:#91D093}
+:is(.forge-parts i,.forge-part,.echelle-rang).r-rare{--part:#8EC3F9}
+:is(.forge-parts i,.forge-part,.echelle-rang).r-mystique{--part:#C1B0FD}
+:is(.forge-parts i,.forge-part,.echelle-rang).r-epique{--part:#FBA774}
+.forge-parts{display:flex;gap:2px;height:14px;padding:2px;border-radius:5px;background:#0A1330;box-shadow:0 0 0 1px #B4D7FF55}
+.forge-parts i{flex:0 1 0;border-radius:2px;background:var(--part)}
+#forge-page .forge-entete{display:flex;justify-content:space-between;margin:14px 0 4px;font-size:.87em;color:#D3E4F5}
+.forge-part{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #B4D7FF33}
+.forge-part::before{content:'';width:8px;height:8px;margin-left:3px;transform:rotate(45deg);background:var(--part)}
+.forge-part span{flex:1}
+.forge-part b{font-weight:500;color:var(--part)}
+#forge-page .forge-part input{width:64px;text-align:center}
+#forge-page .forge-bilan{margin:12px 0 0;padding:9px 10px}
+.forge-bilan b{color:#FFE4A9}
+.forge-boutons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:auto;padding-top:14px}
+#forge-tirage .forge-boutons .ao-btn{flex:1 1 40%}
+#affixe-suppr{margin-right:auto}
+/* Les affixes. */
+.forge-liste{display:flex;flex-direction:column;min-width:0;min-height:0;padding-top:8px}
+#forge-page #forge-cherche{flex:none;margin:12px 0 8px}
+.forge-plis{display:flex;justify-content:space-between;padding-bottom:10px}
+#forge-affixes{flex:1;min-height:0;overflow:auto;padding:0 3px 3px 0}
+.forge-groupe{display:flex;align-items:center;gap:12px;width:100%;padding:10px 6px;border-bottom:1px solid #B4D7FF40;font-size:.94em;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+.forge-groupe::before{content:'';width:6px;height:6px;margin:0 3px;border:solid #FFE4A9;border-width:2px 2px 0 0;transform:rotate(45deg);transition:transform .12s}
+.forge-groupe[aria-expanded=true]{color:var(--clair)}
+.forge-groupe[aria-expanded=true]::before{transform:translateY(-2px) rotate(135deg)}
+.forge-groupe span{flex:1}
+.forge-groupe b{font-weight:500}
+:is(.forge-groupe,.forge-affixe):hover{filter:brightness(1.13)}
+.forge-affixe{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;margin:6px 0;padding:11px 12px;border:1px solid #B4D7FF2B;border-radius:5px;background:#0D1A3B87}
+.forge-affixe.choisi{border-color:#28FFCE;box-shadow:inset 3px 0 #28FFCE;background:linear-gradient(110deg,#0E6E7299,#0C3E6399)}
+.forge-affixe.choisi .forge-dit b{color:#86FFE3}
+.forge-ico{display:grid;place-items:center;flex:none;box-sizing:border-box;width:46px;height:46px;border:1px solid #89B3E288;border-radius:5px;background:#101B38}
+.forge-ico>*{width:34px;height:34px;object-fit:contain}
+.forge-dit{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+.forge-dit b{font-size:1.09em;font-weight:500}
+.forge-dit span::first-letter{text-transform:uppercase}
+.forge-dit span,:is(.forge-dit,.forge-cotes) small{font-size:.87em}
+:is(.forge-dit,.forge-cotes) small{color:#C3D6E5}
+.forge-cotes{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}
+.forge-cotes b{font-size:.92em;font-weight:500;color:#FFE4A9}
+/* La fiche d'un affixe. */
+.forge-apercu-affixe{display:flex;align-items:center;gap:14px;margin-top:14px;padding:10px 12px}
+.forge-apercu-affixe [hidden]{display:none}
+#affixe-image{--case:64px;flex:none}
+body.ui-refonte #affixe-image .cat-pill.gear-carre{width:var(--case);min-width:0;height:var(--case);min-height:0}
+.forge-apercu-affixe p{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;margin:0}
+.forge-apercu-affixe small{font-size:.78em;letter-spacing:.08em;text-transform:uppercase;color:#C3D6E5}
+.forge-apercu-affixe b{font-size:1.25em;font-weight:500;color:#FFD98C}
+.forge-apercu-affixe p span::first-letter{text-transform:uppercase}
+#forge-page #affixe-base{flex:none;width:auto;max-width:36%}
+.affixe-grille{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px 10px;align-items:end}
+.affixe-grille span:is([data-effet],[data-mode],[data-categorie]){display:contents}
+.affixe-grille span[data-mode=echelle]{display:grid;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.affixe-grille span[hidden]{display:none}
+.affixe-grille label{grid-column:span 3;margin:0;color:#D3E4F5;font:400 .87em/1.2 var(--ac-police)}
+.affixe-grille label>:is(input,select){margin-top:4px!important}
+.affixe-grille label:has(>[name=groupe]),.affixe-grille label:has(>[name=effet]){grid-column:span 6}
+.affixe-grille .echelle-rang{grid-column:auto}
+.echelle-rang>span:first-child{color:var(--part);font-weight:500}
+.echelle-paire{display:flex;align-items:center;gap:5px;margin-top:4px}
+#forge-page .echelle-paire input{padding-inline:.3em;text-align:center}
+.affixe-familles{margin-top:12px;border:solid #B4D7FF40;border-width:1px 0}
+.affixe-familles summary{display:flex;align-items:center;gap:8px;padding:9px 0;cursor:pointer;list-style:none;color:#FFE4A9;font-weight:500}
+.affixe-familles summary::before{content:'▸'}
+.affixe-familles[open] summary::before{content:'▾'}
+.affixe-familles summary span{flex:1}
+.affixe-familles summary b{max-width:60%;font-size:.87em;font-weight:400;color:#FFF8E9;text-align:right}
+.affixe-cascade{margin-bottom:8px}
+.affixe-sous{display:flex;flex-wrap:wrap;gap:2px 16px;padding-left:24px}
+#forge-fiche>.forge-reglages{margin-top:16px}
+
 /* Les Règles : une page encadrée par section, ses fiches en colonnes ; la teinte ne reste que sur le nom de ce qui en a une. */
 .rg-section{margin-bottom:18px;padding:18px 22px 24px;border:1px solid #AAD7FD47;border-radius:8px;background:linear-gradient(106deg,#0E214999,#0D224950)}
 #regles-page .accueil-titre{margin-bottom:12px}

@@ -4910,13 +4910,23 @@ $('delete-talent').onclick=()=>{if(talentIndex===null)return;
 /* ---------- La Forge : les affixes, le tirage, le générateur ----------
    Au MJ, depuis l'Armurerie. Les affixes s'écrivent ici ; le tirage se règle ici ; et le générateur forge une pièce de n'importe
    quelle rareté, pour la voir, puis la donner à un aventurier. */
-const forgeDialog=dialog('forge-editor','Forge','<div id="forge-corps"></div>');
-const affixeDialog=dialog('affixe-editor','Affixe','<form id="affixe-form"><div id="affixe-fields"></div><div class="form-actions"><button type="button" id="affixe-suppr">Supprimer</button><button class="primary">Enregistrer</button></div></form>');
+const forgePage=document.createElement('main');forgePage.id='forge-page';forgePage.className='livre';
+forgePage.innerHTML='<div class="livre-tete"><h1><img class="forge-embleme" src="./img/ui/marteau.webp" alt="">Forge</h1><i class="ao-separateur" aria-hidden="true"></i><div class="livre-outils"><button id="forge-generateur" type="button" class="ao-btn">Générateur</button><button id="forge-mesure" type="button" class="ao-btn">Sur mesure</button><button id="forge-retour" type="button" class="ao-btn">‹ Armurerie</button></div></div>'
+ +'<div class="livre-cols"><aside class="livre-fiche ao-panneau"><div id="forge-tirage"></div></aside>'
+ +'<section class="forge-liste"><div class="forge-tete"><h2>Affixes <span class="accueil-compte" id="forge-compte"></span></h2><button id="forge-ajout" type="button" class="ao-btn" data-ao-ton="or">+ Affixe</button></div>'
+ +'<input id="forge-cherche" type="search" placeholder="Rechercher un affixe, un effet…" aria-label="Rechercher un affixe">'
+ +'<div class="forge-plis"><button id="forge-deplie" type="button" class="forge-lien">Tout déplier</button><button id="forge-replie" type="button" class="forge-lien">Tout replier</button></div><div id="forge-affixes"></div></section>'
+ +'<aside class="livre-fiche ao-panneau"><div id="forge-fiche"></div></aside></div>';
+document.querySelector('main.layout').after(forgePage);
+// La fiche de droite : un affixe (son identifiant, vide pour un nouveau), le générateur ou la pièce sur mesure.
+let forgeVue='affixe',affixeOuvert='';
 let forgeApercu=null,forgeBase='',forgeNombre='',forgeNiveau=1;
 // La pièce sur mesure en cours : sa base, ses quatre places d'affixe, les valeurs choisies.
 let mesureForge={id:'forge-'+crypto.randomUUID(),base:'',affixes:['','','',''],valeurs:{}};
 function sauveForge(){scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))}
-function openForge(){if(view!=='mj')return;renderForge();forgeDialog.showModal()}
+// v1.639 : la Forge est une page, derrière « ••• » ; elle s'ouvre aussi depuis l'Armurerie.
+function openForge(){if(view==='mj')showPage('forge')}
+$('forge-retour').onclick=()=>showPage('armory');['generateur','mesure'].forEach(k=>{$('forge-'+k).onclick=()=>{forgeVue=k;renderFicheForge()}});$('forge-ajout').onclick=()=>openAffixe(null);$('forge-cherche').oninput=()=>renderAffixes();
 /* Le nom du groupe d'un affixe, dans la Forge : celui que le MJ a écrit ; sinon celui de son effet, en clair. */
 function nomGroupeAffixe(x){if(x.groupe)return x.groupe;const eff=(EFFETS_AFFIXE.find(([k])=>k===x.effet)||[])[1]||x.effet;
  if(x.effet==='carac')return (CARACS_AFFIXE.find(([k])=>k===x.carac)||[])[1]||x.carac;if(x.effet==='comp')return x.comp==='*'?'Compétence au hasard':COMPETENCES[+x.comp]||'Compétence';
@@ -4924,43 +4934,49 @@ function nomGroupeAffixe(x){if(x.groupe)return x.groupe;const eff=(EFFETS_AFFIXE
 // Les groupes repliés de la Forge : l'appareil s'en souvient.
 let forgePlis=new Set();try{forgePlis=new Set(JSON.parse(localStorage.getItem('aao-forge-plis')||'[]'))}catch(e){}
 const gardeForgePlis=()=>{try{localStorage.setItem('aao-forge-plis',JSON.stringify([...forgePlis]))}catch(e){}};
-function renderForge(){const corps=$('forge-corps');if(!corps)return;corps.replaceChildren();catalog.affixes=normaliseAffixes(catalog.affixes);catalog.forge=normaliseReglageForge(catalog.forge);
- const h=t=>{const x=document.createElement('h3');x.className='reglage-titre';x.textContent=t;return x};
- const bloc=t=>{const s=document.createElement('section');s.className='forge-bloc';s.append(h(t));corps.append(s);return s};
- // Le tirage : la chance, puis la part de chaque nombre d'affixes.
- {const s=bloc('Tirage'),g=catalog.forge,ligne=document.createElement('div');ligne.className='forge-reglages';
-  const nb=(lab,v,fn)=>{const l=document.createElement('label');const i=document.createElement('input');i.type='number';i.min='0';i.max='100';i.value=String(v);i.onchange=()=>fn(i.value);l.append(lab+' ',i);ligne.append(l)};
-  nb('Chance qu’une pièce qui tombe soit forgée, en %',g.chance,v=>{catalog.forge=normaliseReglageForge({...g,chance:v});sauveForge();renderForge()});
-  ['1 affixe','2 affixes','3 affixes','4 affixes'].forEach((lab,i)=>nb(lab,g.repartition[i],v=>{const r=[...g.repartition];r[i]=v;catalog.forge=normaliseReglageForge({...g,repartition:r});sauveForge();renderForge()}));
-  const n=document.createElement('p');n.className='muted';n.textContent='Les parts se lisent l’une par rapport aux autres : 60, 25, 10, 5 font 60 % d’Inhabituels. Un adversaire ou un coffre peut avoir sa chance et ses bornes.';
-  s.append(ligne,n)}
- // Les affixes : une ligne chacun ; un clic l'ouvre.
- {const s=bloc('Affixes · '+catalog.affixes.length);
-  if(catalog.affixes.length){const t=document.createElement('table');t.className='forge-table';const tete=t.createTHead().insertRow();
-   ['Mot','Place','Familles','Effet','Poids','Niv.','Or',''].forEach(x=>{const th=document.createElement('th');th.textContent=x;tete.append(th)});
-   /* Rangés par groupe : un bandeau par groupe, qui se replie d'un clic ; deux boutons replient ou déplient tout. */
-   const groupes=new Map();[...catalog.affixes].sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).forEach(x=>{const g=nomGroupeAffixe(x);if(!groupes.has(g))groupes.set(g,[]);groupes.get(g).push(x)});
-   const noms=[...groupes.keys()].sort((x,y)=>x.localeCompare(y,'fr'));
-   const tout=document.createElement('div');tout.className='forge-plis';
-   [['Tout replier',true],['Tout déplier',false]].forEach(([txt,plie])=>{const b=document.createElement('button');b.type='button';b.textContent=txt;
-    b.onclick=()=>{if(plie)noms.forEach(n=>forgePlis.add(n));else forgePlis.clear();gardeForgePlis();renderForge()};tout.append(b)});s.append(tout);
-   noms.forEach(g=>{const corpsT=t.createTBody();corpsT.className='forge-groupe'+(forgePlis.has(g)?' replie':'');
-    const rg=corpsT.insertRow();rg.className='forge-groupe-tete';const th=document.createElement('th');th.colSpan=8;th.scope='rowgroup';
-    const nom=document.createElement('span');nom.textContent=g;const n=document.createElement('span');n.className='biblio-n';n.textContent=groupes.get(g).length;th.append(nom,n);rg.append(th);
-    th.onclick=()=>{if(forgePlis.has(g))forgePlis.delete(g);else forgePlis.add(g);gardeForgePlis();corpsT.classList.toggle('replie',forgePlis.has(g))};
-   groupes.get(g).forEach(x=>{const r=corpsT.insertRow();r.className='forge-ligne';r.tabIndex=0;
-    [x.nom,({suffixe:'suffixe',avant:'avant'})[x.place]||'préfixe',x.familles.length?x.familles.map(f=>({melee:'Mêlée',ranged:'Distance',armure:'Armures'})[f]||(FAMILLES_AFFIXE.find(([k])=>k===f)||[])[1]||f).join(', '):'toutes',phraseAffixe(x),x.poids,x.niveau,orAffixe(x)].forEach(v=>{r.insertCell().textContent=String(v)});
-    r.onclick=()=>openAffixe(x.id);r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAffixe(x.id)}};
-    // Dupliquer : une copie juste à côté, à corriger.
-    const double=document.createElement('button');double.type='button';double.className='ico';double.textContent='⧉';double.title='Dupliquer';double.setAttribute('aria-label','Dupliquer '+x.nom);
-    double.onclick=e=>{e.stopPropagation();const copie=normaliseAffixe({...structuredClone(x),id:idDomaine(),nom:(x.nom+' (copie)').slice(0,40)});
-     catalog.affixes.splice(catalog.affixes.indexOf(x)+1,0,copie);sauveForge();renderForge()};
-    double.onkeydown=e=>e.stopPropagation();r.insertCell().append(double)})});
-   s.append(t)}
-  else{const p=document.createElement('p');p.className='muted';p.textContent='Aucun affixe : rien ne se forge encore.';s.append(p)}
-  const add=document.createElement('button');add.type='button';add.className='dom-ajout';add.textContent='+ Affixe';add.onclick=()=>openAffixe(null);s.append(add)}
- // Le générateur : une base, un nombre d'affixes, un niveau ; la pièce, pour la voir, puis la donner.
- {const s=bloc('Générateur'),ligne=document.createElement('div');ligne.className='forge-reglages';
+function renderForge(){if(view!=='mj')return;catalog.affixes=normaliseAffixes(catalog.affixes);catalog.forge=normaliseReglageForge(catalog.forge);renderTirage();renderFicheForge()}
+// Le tirage : la chance, puis le poids de chaque nombre d'affixes ; rien ne s'enregistre avant « Appliquer ».
+function renderTirage(){const s=$('forge-tirage'),g=catalog.forge,rangs=['inhabituel','rare','mystique','epique'],nom=i=>(i+1)+' affixe'+(i?'s':'');
+ s.innerHTML='<h2>Tirage</h2><label class="forge-chance"><span>Chance par pièce</span><input type="number" min="0" max="100" value="'+g.chance+'"><b>%</b></label><input type="range" min="0" max="100" aria-label="Chance par pièce, en %">'
+  +titreAccueil('Répartition','')+'<div class="forge-parts" aria-hidden="true">'+rangs.map(r=>'<i class="r-'+r+'"></i>').join('')+'</div><p class="forge-entete"><span>Affixes par pièce</span><span>Poids</span></p>'
+  +rangs.map((r,i)=>'<label class="forge-part r-'+r+'"><span>'+nom(i)+'</span><b></b><input type="number" min="0" max="100" value="'+g.repartition[i]+'" aria-label="Poids : '+nom(i)+'"></label>').join('')
+  +'<p class="forge-bilan ao-incruste"></p><p class="forge-note">Les poids sont relatifs. Chaque coffre ou adversaire peut avoir ses propres limites.</p>'
+  +'<div class="forge-boutons"><button type="button" class="ao-btn">Appliquer le tirage</button></div>';
+ const chance=s.querySelector('.forge-chance input'),curseur=s.querySelector('[type=range]'),poids=[...s.querySelectorAll('.forge-part input')],appliquer=s.querySelector('.forge-boutons button');
+ const lit=()=>normaliseReglageForge({chance:chance.value,repartition:poids.map(i=>i.value)});
+ // Tous les poids à zéro, le moteur donne un affixe (tireNombreAffixes).
+ const montre=()=>{const v=lit(),total=v.repartition.reduce((a,b)=>a+b,0),part=v.repartition.map((p,i)=>total?p/total:i?0:1);curseur.value=v.chance;curseur.style.setProperty('--p',v.chance+'%');
+  s.querySelectorAll('.forge-parts i').forEach((x,i)=>{x.style.flexGrow=part[i]});s.querySelectorAll('.forge-part b').forEach((x,i)=>{x.textContent=Math.round(part[i]*100)+' %'});
+  s.querySelector('.forge-bilan').innerHTML='Sur 100 pièces, <b>'+v.chance+'</b> forgées en moyenne, dont <b>'+Math.round(v.chance*part[0])+'</b> avec 1 affixe.';
+  appliquer.disabled=JSON.stringify(v)===JSON.stringify(catalog.forge)};
+ curseur.oninput=()=>{chance.value=curseur.value;montre()};[chance,...poids].forEach(i=>{i.oninput=montre});montre();
+ appliquer.onclick=()=>{catalog.forge=lit();sauveForge();renderTirage()}}
+// L'image d'un affixe : son état, son dé, le bonus qu'il donne ; à défaut, les dégâts.
+function iconeAffixe(x){if(x.effet==='de'){const d=document.createElement('i');d.className='die-sq';d.style.setProperty('--face',dieFace(DICE_KEYS.indexOf(x.de)));return d}
+ if(['etat','confere','orbesEtat','domination','epinesEtat'].includes(x.effet))return logoBonus({carac:'etat',etat:x.etat});
+ return logoBonus({carac:{carac:x.carac,comp:'comp',mouvement:'metres',acceleration:'metres',vampire:'pv',radiance:'pv',soinActif:'pv',xpVaincu:'xp',armure:'armure'}[x.effet]||'dmg',comp:x.comp})}
+/* Les affixes, rangés par groupe : un bandeau par groupe, qui se replie d'un clic ; une recherche les déplie. Un clic ouvre l'affixe à droite. */
+function renderAffixes(){const boite=$('forge-affixes'),mot=sansAccents($('forge-cherche').value),groupes=new Map();$('forge-compte').textContent=catalog.affixes.length;
+ [...catalog.affixes].sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).forEach(x=>{const g=nomGroupeAffixe(x);if(mot&&!sansAccents(x.nom+' '+phraseAffixe(x)+' '+g).includes(mot))return;if(!groupes.has(g))groupes.set(g,[]);groupes.get(g).push(x)});
+ const noms=[...groupes.keys()].sort((x,y)=>x.localeCompare(y,'fr')),el=(tag,cls,...k)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...k);return e};
+ const plie=tout=>{noms.forEach(n=>forgePlis[tout?'add':'delete'](n));gardeForgePlis();renderAffixes()};$('forge-replie').onclick=()=>plie(true);$('forge-deplie').onclick=()=>plie(false);
+ boite.replaceChildren(...noms.flatMap(g=>{const ouvert=!!mot||!forgePlis.has(g),tete=el('button','forge-groupe',el('span','',g),el('b','',String(groupes.get(g).length)));tete.type='button';tete.setAttribute('aria-expanded',String(ouvert));
+  tete.onclick=()=>{if(forgePlis.has(g))forgePlis.delete(g);else forgePlis.add(g);gardeForgePlis();renderAffixes()};
+  return [tete,...(ouvert?groupes.get(g):[]).map(x=>{const icone=iconeAffixe(x),place={suffixe:'Suffixe',avant:'Avant la base'}[x.place]||'Après la base',
+    familles=x.familles.length?x.familles.map(f=>({melee:'Mêlée',ranged:'Distance',armure:'Armures'})[f]||(FAMILLES_AFFIXE.find(([k])=>k===f)||[])[1]||f).join(' · '):'Toutes familles';
+   const c=el('button','forge-affixe'+(x.id===affixeOuvert?' choisi':''),el('span','forge-ico',...(icone?[icone]:[])),el('span','forge-dit',el('b','',x.nom),el('span','',phraseAffixe(x)),el('small','',place+' · '+familles+(x.classe?' · '+x.classe:''))),
+    el('span','forge-cotes',el('b','',orAffixe(x)+' or'),el('small','','Niv. '+x.niveau),el('small','','Poids '+x.poids)));
+   c.type='button';c.setAttribute('aria-pressed',String(x.id===affixeOuvert));c.onclick=()=>openAffixe(x.id);return c})]}));
+ if(!noms.length)boite.append(el('p','forge-note',mot?'Aucun affixe ne porte ce mot.':'Aucun affixe : rien ne se forge encore.'))}
+function renderFicheForge(){const s=$('forge-fiche');
+ if(forgeVue==='affixe'){const x=catalog.affixes.find(a=>a.id===affixeOuvert)||[...catalog.affixes].sort((a,b)=>nomGroupeAffixe(a).localeCompare(nomGroupeAffixe(b),'fr'))[0];openAffixe(x?x.id:null);return}
+ affixeOuvert='';renderAffixes();s.innerHTML='<div class="forge-tete"><h2>'+(forgeVue==='mesure'?'Sur mesure':'Générateur')+'</h2><button type="button" class="forge-lien">Fermer</button></div>';
+ s.querySelector('button').onclick=()=>{forgeVue='affixe';renderFicheForge()};
+ // Sur mesure : la pièce de base choisie, chacun de ses affixes, chaque valeur ; elle entre dans la Chambre forte.
+ if(forgeVue==='mesure')s.append(...blocMesure(mesureForge,{rerender:renderFicheForge,apres:()=>{mesureForge={id:'forge-'+crypto.randomUUID(),base:mesureForge.base,affixes:['','','',''],valeurs:{}};syncForges();sauveForge();renderFicheForge();openChambre()}}));
+ else ficheGenerateur(s)}
+// Le générateur : une base, un nombre d'affixes, un niveau ; la pièce, pour la voir, puis la donner.
+function ficheGenerateur(s){const ligne=document.createElement('div');ligne.className='forge-reglages';
   // v1.026 : seules les pièces de base, grises (Communes), se forgent.
   const bases=(catalog.items||[]).filter(o=>o&&!o.forge&&(o.category==='weapon'||o.category==='armor')&&rareteDe(o)==='commun').sort((x,y)=>x.name.localeCompare(y.name,'fr'));
   const base=document.createElement('select');base.setAttribute('aria-label','Pièce de base');base.replaceChildren(new Option('Tirage au sort',''),...bases.map(o=>new Option(o.name+' · '+(o.category==='weapon'?(o.ranged?'à distance':'mêlée'):NOM_EMPLACEMENT(emplacementDe(o))),o.id)));base.value=forgeBase;base.onchange=()=>{forgeBase=base.value};
@@ -4973,7 +4989,7 @@ function renderForge(){const corps=$('forge-corps');if(!corps)return;corps.repla
    // La donner : à un aventurier, dans son sac.
    const heros=actors.filter(a=>a&&a.hero);if(!heros.length)return;const qui=document.createElement('select');qui.setAttribute('aria-label','À qui');heros.forEach(a=>qui.add(new Option(a.name,a.id)));
    const donner=document.createElement('button');donner.type='button';donner.textContent='Donner';donner.onclick=()=>{const a=heros.find(x=>x.id===qui.value);if(!a)return;
-    a.forges=[...(a.forges||[]),forgeApercu];a.inventaire??=[];a.inventaire.push(forgeApercu.id);syncForges();forgeApercu=null;renderHeroes();render();sauveForge();renderForge()};
+    a.forges=[...(a.forges||[]),forgeApercu];a.inventaire??=[];a.inventaire.push(forgeApercu.id);syncForges();forgeApercu=null;renderHeroes();render();sauveForge();renderFicheForge()};
    const l=document.createElement('div');l.className='forge-donner';l.append(qui,donner);apercu.append(l)};
   // Au tirage, une base que l'un au moins des affixes existants peut toucher, à ce niveau.
   forger.onclick=()=>{const possibles=bases.filter(o=>catalog.affixes.some(x=>!x.classe&&affixeVaSur(x,o,forgeNiveau)));
@@ -4981,9 +4997,6 @@ function renderForge(){const corps=$('forge-corps');if(!corps)return;corps.repla
    const n=nombre.value===''?tireNombreAffixes(catalog.forge,{chance:100,min:1,max:4}):Math.trunc(Number(nombre.value));
    forgeApercu={id:'forge-'+crypto.randomUUID(),base:b.id,affixes:tireAffixes(b,n,catalog.affixes,forgeNiveau)};montre()};
   [base,nombre,niveau,forger].forEach(x=>ligne.append(x));s.append(ligne,apercu);montre()}
- // Sur mesure : la pièce de base choisie, chacun de ses affixes, chaque valeur ; elle entre dans la Chambre forte.
- /* Le bloc Sur mesure (v0.898 : blocMesure, partagé avec la forge de l'éditeur d'adversaire). */
- {const s=bloc('Sur mesure');s.append(...blocMesure(mesureForge,{rerender:renderForge,apres:()=>{mesureForge={id:'forge-'+crypto.randomUUID(),base:mesureForge.base,affixes:['','','',''],valeurs:{}};syncForges();sauveForge();renderForge();openChambre()}}))}}
 /* Forger sur mesure : une base, jusqu'à trois affixes et un de classe, leurs valeurs ; « apres » reçoit la pièce, déjà
    rangée à la Chambre forte. */
 function blocMesure(m,{rerender,armesSeules=false,apres}){const bases=(catalog.items||[]).filter(o=>o&&!o.forge&&(o.category==='weapon'||(!armesSeules&&o.category==='armor'))&&rareteDe(o)==='commun').sort((x,y)=>x.name.localeCompare(y.name,'fr'));
@@ -5081,8 +5094,8 @@ function renderChambre(){const corps=$('chambre-corps');if(!corps)return;corps.r
 // La valeur en or d'un affixe : un nombre, ou de tant à tant quand sa valeur se tire selon la rareté.
 function orAffixe(x){const g=normaliseGuidePrix(catalog.guidePrix);if(!x.variable)return String(valeurAffixe(x,g));
  const a=valeurAffixe({...x,variable:false,valeur:x.echelle[0][0]},g),b=valeurAffixe({...x,variable:false,valeur:x.echelle[3][1]},g);return a===b?String(a):a+'–'+b}
-function openAffixe(id){const x=id?catalog.affixes.find(a=>a.id===id):null,v=normaliseAffixe(x||{});
- affixeDialog.querySelector('h2').textContent=x?x.nom:'Nouvel affixe';
+/* La fiche d'un affixe, à droite : l'aperçu sur une pièce, son nom, son effet et son tirage, les familles qu'il touche. */
+function openAffixe(id){const x=id?catalog.affixes.find(a=>a.id===id):null,v=normaliseAffixe(x||{});forgeVue='affixe';affixeOuvert=x?x.id:'';renderAffixes();
  /* Les familles en cascade : cocher les armes de mêlée coche tous leurs types dessous ; en décocher un raréfie l'affixe.
     Tous cochés, l'affixe garde la famille entière. */
  const coche=(k,n,attr,on)=>'<label class="field-check"><input type="checkbox" name="famille" value="'+k+'"'+attr+(on?' checked':'')+'>'+esc(n)+'</label>';
@@ -5090,12 +5103,17 @@ function openAffixe(id){const x=id?catalog.affixes.find(a=>a.id===id):null,v=nor
  const cases=FAMILLES_AFFIXE.filter(([k])=>!Object.values(CASCADE_AFFIXE).flat().includes(k)).map(([k,n])=>{const sous=sousDe(k);if(!sous.length)return coche(k,n,'',v.familles.includes(k));
   const tout=v.familles.includes(k);return '<div class="affixe-cascade">'+coche(k,n,' data-parent="'+k+'"',tout||sous.some(s=>v.familles.includes(s)))
    +'<div class="affixe-sous">'+sous.map(s=>coche(s,nomFam(s),' data-de="'+k+'"',tout||v.familles.includes(s))).join('')+'</div></div>'}).join('');
- $('affixe-fields').innerHTML='<div class="edit-grid">'+field('Mot, au masculin','nom',x?v.nom:'','text','required maxlength="40" placeholder="tranchant, du Loup…"')
-  +'<span data-place="prefixe avant">'+field('Au féminin','nomF',v.nomF,'text','maxlength="40"')+field('Au masculin pluriel','nomMP',v.nomMP,'text','maxlength="40"')+field('Au féminin pluriel','nomFP',v.nomFP,'text','maxlength="40"')+'</span>'
-  +sel('Place dans le nom','place',v.place,[['avant','Avant la base : « Grosse épée »'],['prefixe','Après la base : « Épée tranchante »'],['suffixe','En suffixe : « Épée du Loup »']])
+ const chiffres='carac comp de mouvement lumiere orbesEtat vampire acceleration domination reaction epines epinesEtat xpVaincu fouille orKill necrotique radiance armure anti soinActif';
+ $('forge-fiche').innerHTML='<form id="affixe-form"><div class="affixe-corps"><div class="forge-tete"><h2>'+(x?'Modifier l’affixe':'Nouvel affixe')+'</h2>'+(x?'<button type="button" class="forge-lien" id="affixe-double">Dupliquer</button>':'')+'</div>'
+  +'<div class="forge-apercu-affixe ao-incruste"><span id="affixe-image"></span><p><small></small><b></b><span></span></p><select id="affixe-base" aria-label="Pièce de l’aperçu"></select></div>'
+  +titreAccueil('Nom de l’objet','')+'<div class="affixe-grille">'+field('Masculin','nom',x?v.nom:'','text','required maxlength="40"')
+  +field('Féminin','nomF',v.nomF,'text','maxlength="40"')+field('Masc. pluriel','nomMP',v.nomMP,'text','maxlength="40"')+field('Fém. pluriel','nomFP',v.nomFP,'text','maxlength="40"')
+  +sel('Position','place',v.place,[['avant','Avant la base'],['prefixe','Après la base'],['suffixe','Suffixe']])
   +sel('Catégorie','categorie',v.classe?'classe':'',[['','Commune'],['classe','Classe']])
   +'<span data-categorie="classe">'+sel('Classe','classe',v.classe,(catalog.classes||[]).map(c=>[c.name,c.name]))+'</span>'
-  +sel('Effet','effet',v.effet,EFFETS_AFFIXE)
+  +field('Groupe','groupe',v.groupe,'text','maxlength="40"')+'</div>'
+  +titreAccueil('Effet et tirage','')+'<div class="affixe-grille">'+sel('Effet','effet',v.effet,EFFETS_AFFIXE)
+  +'<span data-effet="'+chiffres+'">'+sel('Valeur','mode',v.variable?'echelle':'fixe',[['fixe','Fixe'],['echelle','Intervalle']])+'</span>'
   +'<span data-effet="carac">'+sel('Caractéristique','carac',v.carac,CARACS_AFFIXE)+'</span>'
   +'<span data-effet="comp">'+sel('Compétence','comp',v.comp,[['*','Au hasard, à la génération'],...COMPETENCES.map((n,k)=>[String(k),n])])+'</span>'
   // v1.076 : Anti-famille — la famille visée, puis ce qu'il fait contre elle.
@@ -5104,39 +5122,46 @@ function openAffixe(id){const x=id?catalog.affixes.find(a=>a.id===id):null,v=nor
   +'<span data-effet="etat orbesEtat domination epinesEtat anti" data-anti="etat">'+sel('État','etat',v.effet==='confere'?'Feu':v.etat,ETATS_JEU.map(e=>[e,e]))+'</span>'
   +'<span data-effet="confere">'+sel('État conféré','etatConfere',v.effet==='confere'?v.etat:'Blindage',ETATS_POSITIFS.map(e=>[e,e]))+sel('Usage','usage',v.usage,USAGES_AFFIXE)+'</span>'
   +'<span data-effet="necrotique radiance armure">'+sel('Forme','forme',v.enDes?'des':'pv',[['pv','Points'],['des','d6']])+'</span>'
-  +'<span data-effet="carac comp de mouvement lumiere orbesEtat vampire acceleration domination reaction epines epinesEtat xpVaincu fouille orKill necrotique radiance armure anti soinActif">'+sel('Valeur','mode',v.variable?'echelle':'fixe',[['fixe','Fixe'],['echelle','Selon la rareté']])
-   +'<span data-mode="fixe">'+field('Valeur fixe','valeur',v.valeur,'number','min="1" max="99"')+'</span></span>'
-   // Selon la rareté : de tant à tant, pour chaque rareté, sur toute la largeur ; la pièce tire sa valeur dans l'échelle de la sienne.
-   +'<span class="affixe-echelle-ligne" data-effet="carac comp de mouvement lumiere orbesEtat vampire acceleration domination reaction epines epinesEtat xpVaincu fouille orKill necrotique radiance armure anti soinActif"><span data-mode="echelle" class="affixe-echelle">'+['Inhabituel','Rare','Épique','Légendaire'].map((r,i)=>'<label class="echelle-rang r-'+['inhabituel','rare','mystique','epique'][i]+'"><span>'+r+'</span><span class="echelle-paire"><input type="number" name="e'+i+'a" min="1" max="99" value="'+v.echelle[i][0]+'"> à <input type="number" name="e'+i+'b" min="1" max="99" value="'+v.echelle[i][1]+'"></span></label>').join('')+'</span></span>'
-  +field('Poids au tirage','poids',v.poids,'number','min="1" max="100"')+field('Niveau minimum','niveau',v.niveau,'number','min="1" max="20"')+field('Valeur en or','prix','','text','readonly tabindex="-1"')
-  +field('Groupe','groupe',v.groupe,'text','maxlength="40" placeholder="vide : celui de l’effet"')+'</div>'
-  +'<p class="muted">Familles d’équipement qu’il peut toucher ; aucune cochée, toutes.</p><div class="coffre-cases">'+cases+'</div>';
- const f=$('affixe-form').elements,lit=()=>normaliseAffixe({cible:f.cible.value,antiMode:f.antiMode.value,nom:f.nom.value,place:f.place.value,effet:f.effet.value,carac:f.carac.value,comp:f.comp.value,de:f.de.value,etat:f.effet.value==='confere'?f.etatConfere.value:f.etat.value,usage:f.usage.value,valeur:f.valeur.value,enDes:!!f.forme&&f.forme.value==='des',variable:f.mode.value==='echelle',echelle:[0,1,2,3].map(i=>[f['e'+i+'a'].value,f['e'+i+'b'].value]),nomF:f.nomF.value,nomMP:f.nomMP.value,nomFP:f.nomFP.value});
+  // Un intervalle : de tant à tant, pour chaque rareté ; la pièce tire sa valeur dans celui de la sienne.
+  +'<span data-effet="'+chiffres+'"><span data-mode="echelle">'+['Inhabituel','Rare','Épique','Légendaire'].map((r,i)=>'<label class="echelle-rang r-'+['inhabituel','rare','mystique','epique'][i]+'"><span>'+r+'</span><span class="echelle-paire"><input type="number" name="e'+i+'a" min="1" max="99" value="'+v.echelle[i][0]+'" aria-label="'+r+', minimum"> à <input type="number" name="e'+i+'b" min="1" max="99" value="'+v.echelle[i][1]+'" aria-label="'+r+', maximum"></span></label>').join('')+'</span>'
+  +'<span data-mode="fixe">'+field('Valeur fixe','valeur',v.valeur,'number','min="1" max="99"')+'</span></span>'
+  +field('Poids','poids',v.poids,'number','min="1" max="100"')+field('Niv. min.','niveau',v.niveau,'number','min="1" max="20"')+field('Valeur en or','prix','','text','readonly tabindex="-1"')+'</div>'
+  +'<details class="affixe-familles"><summary><span>Familles d’équipement</span><b></b></summary><div class="coffre-cases">'+cases+'</div></details></div>'
+  +'<div class="forge-boutons"><button type="button" class="ao-btn" data-ao-ton="rouge" id="affixe-suppr">Supprimer</button><button type="button" class="ao-btn" id="affixe-annule">Annuler</button><button class="ao-btn" data-ao-ton="or">Enregistrer</button></div></form>';
+ const form=$('affixe-form'),f=form.elements,tous=s=>[...form.querySelectorAll(s)],image=$('affixe-image'),choix=$('affixe-base'),dit=form.querySelector('.forge-apercu-affixe p').children,touche=form.querySelector('.affixe-familles b');
+ const familles=()=>(c=>c.filter(e=>!e.dataset.de&&(e.dataset.parent||e.checked)).flatMap(e=>{if(!e.dataset.parent)return [e.value];const sous=c.filter(s=>s.dataset.de===e.value),on=sous.filter(s=>s.checked);
+    return on.length===sous.length?[e.value]:on.map(s=>s.value)}))(tous('input[name="famille"]'));
+ const lit=()=>normaliseAffixe({cible:f.cible.value,antiMode:f.antiMode.value,id:x?x.id:undefined,nom:f.nom.value,place:f.place.value,effet:f.effet.value,carac:f.carac.value,comp:f.comp.value,de:f.de.value,etat:f.effet.value==='confere'?f.etatConfere.value:f.etat.value,usage:f.usage.value,valeur:f.valeur.value,enDes:f.forme.value==='des',variable:f.mode.value==='echelle',echelle:[0,1,2,3].map(i=>[f['e'+i+'a'].value,f['e'+i+'b'].value]),poids:f.poids.value,niveau:f.niveau.value,prix:x?x.prix:0,groupe:f.groupe.value,nomF:f.nomF.value,nomMP:f.nomMP.value,nomFP:f.nomFP.value,
+   classe:f.categorie.value==='classe'?f.classe.value:'',familles:familles()});
  // Les formes vides montrent celle qui sera tirée du masculin ; la valeur en or se lit au guide des prix.
- const montre=()=>{$('affixe-fields').querySelectorAll('[data-effet]').forEach(s=>{s.hidden=!s.dataset.effet.split(' ').includes(f.effet.value)||(f.effet.value==='anti'&&!!s.dataset.anti&&s.dataset.anti!==f.antiMode.value)});
-  $('affixe-fields').querySelectorAll('[data-place]').forEach(s=>{s.hidden=!s.dataset.place.split(' ').includes(f.place.value)});
-  $('affixe-fields').querySelectorAll('[data-mode]').forEach(s=>{s.hidden=s.dataset.mode!==f.mode.value});
+ const montre=()=>{tous('[data-effet]').forEach(s=>{s.hidden=!s.dataset.effet.split(' ').includes(f.effet.value)||(f.effet.value==='anti'&&!!s.dataset.anti&&s.dataset.anti!==f.antiMode.value)});
+  tous('[data-mode]').forEach(s=>{s.hidden=s.dataset.mode!==f.mode.value});
   // Un affixe de classe choisit sa classe, et seul il peut armer les orbes ; un affixe commun ne le peut pas.
   // Une compétence au hasard : le mot peut rester vide, il vaudra « de Compétence », remplacé par celle tirée.
   const auHasard=f.effet.value==='comp'&&f.comp.value==='*';f.nom.required=!auHasard;f.nom.placeholder=auHasard?'de Compétence':'tranchant, du Loup…';if(auHasard&&!f.nom.value.trim())f.place.value='suffixe';
-  const deClasse=f.categorie.value==='classe';$('affixe-fields').querySelectorAll('[data-categorie]').forEach(s=>{s.hidden=!deClasse});
+  const deClasse=f.categorie.value==='classe';tous('[data-categorie]').forEach(s=>{s.hidden=!deClasse});
   [...f.effet.options].forEach(o=>{o.hidden=o.value==='orbesEtat'&&!deClasse});if(f.effet.value==='orbesEtat'&&!deClasse){f.effet.value='carac';montre();return}
   const l=lit();
-  f.nomF.placeholder=formeAffixe({...l,nomF:''},'fs');f.nomMP.placeholder=formeAffixe({...l,nomMP:''},'mp');f.nomFP.placeholder=formeAffixe({...l,nomFP:''},'fp');
-  f.prix.value=orAffixe(l)};
- $('affixe-form').oninput=montre;$('affixe-form').onchange=montre;montre();
- affixeDialog.querySelectorAll('input[data-parent]').forEach(par=>{const sous=[...affixeDialog.querySelectorAll('input[data-de="'+par.value+'"]')];
+  // Un suffixe ne s'accorde pas : une seule forme.
+  [['nomF','fs'],['nomMP','mp'],['nomFP','fp']].forEach(([k,acc])=>{f[k].disabled=l.place==='suffixe';f[k].placeholder=l.place==='suffixe'?'Identique':f.nom.value.trim()?formeAffixe({...l,[k]:''},acc):''});
+  f.groupe.placeholder=nomGroupeAffixe({...l,groupe:''});f.prix.value=orAffixe(l);touche.textContent=l.familles.map(nomFam).join(', ')||'Toutes';
+  const bases=(catalog.items||[]).filter(o=>o&&!o.forge&&rareteDe(o)==='commun'&&affixeVaSur(l,o,0)),avant=choix.value;choix.replaceChildren(...bases.map(o=>new Option(o.name,o.id)));if(bases.some(o=>o.id===avant))choix.value=avant;
+  const base=bases.find(o=>o.id===choix.value);choix.hidden=!base;image.hidden=!base;if(base){const c=gearCarre(base,1,0);c.classList.remove('dispo');c.removeAttribute('role');c.removeAttribute('title');c.tabIndex=-1;image.replaceChildren(c)}
+  dit[0].textContent='Aperçu · '+(l.classe||'Commune');dit[1].textContent=base?nomForge(base,[l]):l.nom;dit[2].textContent=base?phraseAffixe(l):'Aucune pièce commune ne peut le recevoir.'};
+ tous('input[data-parent]').forEach(par=>{const sous=tous('input[data-de="'+par.value+'"]');
   const etat=()=>{const n=sous.filter(s=>s.checked).length;par.checked=n>0;par.indeterminate=n>0&&n<sous.length};etat();
   par.onchange=()=>{sous.forEach(s=>{s.checked=par.checked});par.indeterminate=false};sous.forEach(s=>{s.onchange=etat})});
+ form.oninput=montre;form.onchange=montre;montre();
  $('affixe-suppr').hidden=!x;
- $('affixe-form').onsubmit=e=>{e.preventDefault();
-  const n=normaliseAffixe({cible:f.cible.value,antiMode:f.antiMode.value,id:x?x.id:undefined,nom:f.nom.value,place:f.place.value,effet:f.effet.value,carac:f.carac.value,comp:f.comp.value,de:f.de.value,etat:f.effet.value==='confere'?f.etatConfere.value:f.etat.value,usage:f.usage.value,valeur:f.valeur.value,enDes:!!f.forme&&f.forme.value==='des',variable:f.mode.value==='echelle',echelle:[0,1,2,3].map(i=>[f['e'+i+'a'].value,f['e'+i+'b'].value]),poids:f.poids.value,niveau:f.niveau.value,prix:x?x.prix:0,groupe:f.groupe.value,nomF:f.nomF.value,nomMP:f.nomMP.value,nomFP:f.nomFP.value,
-   classe:f.categorie.value==='classe'?f.classe.value:'',familles:(c=>c.filter(e=>!e.dataset.de&&(e.dataset.parent||e.checked)).flatMap(e=>{if(!e.dataset.parent)return [e.value];const sous=c.filter(s=>s.dataset.de===e.value),on=sous.filter(s=>s.checked);
-    return on.length===sous.length?[e.value]:on.map(s=>s.value)}))([...affixeDialog.querySelectorAll('input[name="famille"]')])});
-  if(x)Object.assign(x,n);else catalog.affixes.push(n);affixeDialog.close();sauveForge();renderForge()};
- $('affixe-suppr').onclick=()=>{if(!x||!confirm('Supprimer l’affixe « '+x.nom+' » ? Les pièces forgées qui le portent le perdent.'))return;
-  catalog.affixes=catalog.affixes.filter(a=>a!==x);affixeDialog.close();sauveForge();renderForge()};
- affixeDialog.showModal()}
+ form.onsubmit=e=>{e.preventDefault();
+  // Cherché à nouveau : le catalogue a pu se relire pendant l'édition.
+  const n=lit(),deja=catalog.affixes.find(a=>a.id===n.id);if(deja)Object.assign(deja,n);else catalog.affixes.push(n);forgePlis.delete(nomGroupeAffixe(n));gardeForgePlis();sauveForge();openAffixe(n.id)};
+ $('affixe-annule').onclick=()=>{if(x)openAffixe(x.id);else renderFicheForge()};
+ // Dupliquer : une copie juste à côté, à corriger.
+ if(x)$('affixe-double').onclick=()=>{const copie=normaliseAffixe({...structuredClone(v),id:idDomaine(),nom:(v.nom+' (copie)').slice(0,40)});
+  catalog.affixes.splice(catalog.affixes.findIndex(a=>a.id===v.id)+1,0,copie);sauveForge();openAffixe(copie.id)};
+ $('affixe-suppr').onclick=()=>{if(!confirm('Supprimer l’affixe « '+v.nom+' » ? Les pièces forgées qui le portent le perdent.'))return;
+  catalog.affixes=catalog.affixes.filter(a=>a.id!==v.id);sauveForge();renderFicheForge()}}
 /* ---------- Les pièces forgées, au catalogue le temps de jouer ----------
    Chaque aventurier porte ses pièces forgées ; avant chaque rendu, elles se recomposent au catalogue, marquées « forge », pour
    que tout ce qui cherche une pièce par son identifiant les trouve : le sac, les mains, l'attaque. Elles n'y restent pas : ni

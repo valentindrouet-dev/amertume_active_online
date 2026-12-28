@@ -1441,6 +1441,21 @@ try{
    showPage('table');return v});
   dit(Object.values(r).every(o=>Object.values(o).every(Boolean)),'Armurerie et Bestiaire en livre : fiche au clic, éditeur au double clic, catégories, recherche, en masse',JSON.stringify(r))}
 
+ // v1.639 : la Forge, une page — le tirage ne s'enregistre qu'appliqué ; un affixe se crée, se retouche, se duplique, se supprime ; la recherche ; le générateur et la pièce sur mesure ; pas pour un joueur.
+ {const r=await p.evaluate(()=>{const v={},garde=structuredClone([catalog.affixes,catalog.forge]),$=s=>document.querySelector('#forge-page '+s),$$=s=>[...document.querySelectorAll('#forge-page '+s)],saisit=(i,x)=>{i.value=x;i.dispatchEvent(new Event('input',{bubbles:true}))};
+   document.querySelector('#autres-rubriques [data-page=forge]').click();v.page=document.body.classList.contains('page-forge')&&+$('#forge-compte').textContent===catalog.affixes.length;
+   saisit($('.forge-chance input'),'40');saisit($$('.forge-part input')[0],'0');v.attend=catalog.forge.chance===garde[1].chance&&$('.forge-part b').textContent==='0 %';
+   $('#forge-tirage .forge-boutons button').click();v.applique=catalog.forge.chance===40&&catalog.forge.repartition[0]===0;
+   $('#forge-ajout').click();let f=$('#affixe-form').elements;f.effet.value='mouvement';f.mode.value='fixe';f.place.value='prefixe';saisit(f.nom,'zélé');v.apercu=/zélée?$/.test($('.forge-apercu-affixe b').textContent)&&f.nomF.placeholder==='zélée';
+   $$('input[data-parent=armure]')[0].click();$('#affixe-form').requestSubmit();const n=catalog.affixes.at(-1);v.cree=n.nom==='zélé'&&n.effet==='mouvement'&&n.familles.join()==='armure'&&$('.forge-affixe.choisi b').textContent==='zélé'&&!$('#affixe-suppr').hidden;
+   f=$('#affixe-form').elements;saisit(f.poids,'33');$('#affixe-form').requestSubmit();v.retouche=catalog.affixes.find(a=>a.id===n.id).poids===33&&catalog.affixes.length===garde[0].length+1;
+   $('#affixe-double').click();v.double=catalog.affixes.length===garde[0].length+2&&$('[name=nom]').value==='zélé (copie)';$('#affixe-suppr').click();v.supprime=catalog.affixes.length===garde[0].length+1;
+   saisit($('#forge-cherche'),'ZELE');v.cherche=$$('.forge-affixe').length===1;saisit($('#forge-cherche'),'');
+   $('#forge-generateur').click();v.generateur=!!$('#forge-fiche .forge-reglages');$('#forge-mesure').click();v.mesure=!!$('#forge-fiche .forge-mesure');
+   $('.forge-affixe').click();v.retour=!!$('#affixe-form');[catalog.affixes,catalog.forge]=garde;
+   $('#forge-retour').click();v.armurerie=document.body.classList.contains('page-armory');showPage('table');const avant=view;view='player';showPage('forge');v.joueur=!document.body.classList.contains('page-forge');view=avant;showPage('table');return v});
+  dit(Object.values(r).every(Boolean),'La Forge, une page : tirage, affixes, recherche, générateur, sur mesure',JSON.stringify(r))}
+
  /* ---------- 4. Chaque onglet s'ouvre ---------- */
  etape='Onglets';console.log(etape);
  const onglets=await p.evaluate(async()=>{const vus=[];for(const [k] of ONGLETS){showPage(k);await new Promise(r=>setTimeout(r,180));vus.push(k)}showPage('table');return vus});
