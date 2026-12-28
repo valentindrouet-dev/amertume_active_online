@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.631","d":"2026-12-28","t":"rythme d'attaque des adversaires"},
 {"v":"1.630","d":"2026-12-28","t":"vitesse des armes, dégâts moyens dans les infobulles"},
 {"v":"1.629","d":"2026-12-28","t":"Le Feu perd ses charges, niveaux dans la police des dégâts"},
 {"v":"1.628","d":"2026-12-28","t":"sprites stables, morsure calée sur le coup, mort"},
