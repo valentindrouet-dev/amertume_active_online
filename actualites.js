@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.628","d":"2026-12-28","t":"sprites stables, morsure calée sur le coup, mort"},
 {"v":"1.627","d":"2026-12-28","t":"déplacements fiables, Rapidité, premiers sprites animés"},
 {"v":"1.626","d":"2026-12-28","t":"Chiffres de dégâts plus petits"},
 {"v":"1.625","d":"2026-12-28","t":"Profil : les talents se suivent"},
