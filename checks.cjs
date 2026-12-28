@@ -6787,6 +6787,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  {const C=require('./combat.js'),w=(o,id)=>({id,category:'weapon',name:id,dice:{white:1},...o}),l=[w({},'e'),w({hands:2},'h'),w({ranged:true},'a'),w({cadence:2.5},'l'),w({ranged:true,lancer:true},'j')];
   assert.deepEqual(l.map(C.cadenceArme),[1.5,2.5,2,2.5,2]);assert.equal(C.attackChoices({hero:true,weapons:['e','l']},l)[0].cadence,2);
   assert.deepEqual([C.poseCadence({cadence:3},1.5),C.poseCadence({},.1).cadence,C.poseCadence({cadence:3},'')],[{},.5,{}]);
+  assert.deepEqual([{},{lourde:true},{distance:true,lourde:true},{cadence:2.5,lourde:true}].map(arme=>M.cadenceMoyenne({camp:'adversaire',arme})),[1.5,3,2,2.5],'rythme des adversaires');
   const p=C.degatsPoignee({red:2,bone:1},3);assert.deepEqual([p.min,p.max],[6,20]);assert.ok(p.moyenne>12&&p.moyenne<15);assert.equal(C.degatsPoignee({green:1},0),null);
   const c=[],x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:0,rayon:.39,paMax:9,pmMax:9,arme:id==='h'?{cadence:2}:null}),carte:()=>({largeur:10,hauteur:10,mur:()=>false}),attaque:()=>c.push(x.temps),talent:()=>({}),joueTalent(){}},{jeu:.28,contactEntree:.62,contactSortie:.92});
   x.entre('h',4,5);x.entre('a',5.2,5);x.demarre();for(let i=0;i<60*10.1;i++)x.avance(1/60);assert.deepEqual([x.lire('h').pa,x.lire('h').pm],[6,3],'5 PA et 2 PM de plus en 10 s');

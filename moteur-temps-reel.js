@@ -25,7 +25,7 @@ const REGLAGES = {
   entreTalents: 1,                          // délai minimum entre deux talents
   apresInterruption: 2,                     // un chargement coupé bloque les talents
   rechargeBonus: 6, rechargeReaction: 6,
-  cadence: { main1: 1.5, main2: 2.5, distance: 2, adversairePetit: 3, adversaire: 4 },   // AAO v1.630
+  cadence: { contact: 1.5, distance: 2, lourde: 3 },   // AAO v1.631 : attaques de fiche ; une arme d'aventurier apporte sa cadence
   variabilite: .15,                         // chaque coup vient jusqu'à 15 % plus tôt ou plus tard
   facteurCadence: 1,                        // étire ou resserre toutes les cadences
   bonusSurAttaqueContinue: false,           // transmis à pont.attaque : l'appli décide quoi en faire
@@ -60,7 +60,7 @@ const hate = f => 1 + Math.max(0, f.rapidite || 0) / 100;
 // cadence moyenne d'une arme, d'après sa catégorie ; arme.cadence (en secondes) l'emporte si elle existe
 function cadenceMoyenne(f, R = REGLAGES) {
   const a = f.arme || {}, C = R.cadence;
-  const s = a.cadence || (f.camp !== "heros" ? (f.type === "petit" || a.petit ? C.adversairePetit : C.adversaire) : a.distance ? C.distance : a.mains === 2 ? C.main2 : C.main1);
+  const s = a.cadence || (a.distance ? C.distance : a.lourde ? C.lourde : C.contact);
   return s * R.facteurCadence / hate(f);
 }
 

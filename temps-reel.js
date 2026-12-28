@@ -41,8 +41,8 @@ function trRef(a){const at=trArme(a),adverse=!duCoteTroupe(a),marche=trBalises.h
   // Un peu moins que le socle : sur la grille de 0,25 m du moteur, il passe ainsi une porte à sa taille. L'écart entre deux socles (réglage « jeu ») le rend.
   rayon:tokenOf(a)/tokenPx()/2-.11,type:a.hero?'':a.type==='alpha'?'élite':a.type||'standard',rapide:a.rapide===true||porteTalent(a,'rapide'),
   rapidite:rapiditeDe(a),paMax:trP.pointsMax(a,'action')+(trPlus.get(a.id+'pa')||0),pmMax:trP.pointsMax(a,'mouvement')+(trPlus.get(a.id+'pm')||0),
-  // La vitesse de l'arme est celle de sa fiche (cadenceArme, combat.js) ; un adversaire garde son propre rythme.
-  arme:at&&!tenu&&{cadence:adverse?0:at.cadence,distance:!marche&&trSorte(at)==='distance',petit:!a.hero&&(a.type||'standard')==='standard'&&a.socle==='small'},
+  // La vitesse de l'arme est celle de sa fiche (cadenceArme, combat.js) ; un adversaire frappe au rythme de son attaque : contact, distance, ou lourde au contact (un dé Lourd).
+  arme:at&&!tenu&&{cadence:adverse?0:at.cadence,distance:!marche&&trSorte(at)==='distance',lourde:Number(at.dice&&at.dice.red)>0},
   nuee:porteEffet(talentsCodes(a),'nuee'),glissant:porteEffet(talentsCodes(a),'glissant'),
   mode:a.hero||!adverse?trModes.get(a.id)||(a.hero?undefined:'poursuite'):undefined}}
 function trFiche(id){if(trEstBalise(id))return {camp:'heros',pv:1,def:0,mouvement:0,rayon:-.45,arme:null,mode:'manuel'};
