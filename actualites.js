@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.608","d":"2026-12-28","t":"Niveau sans pastille, cible plus petite"},
 {"v":"1.607","d":"2026-12-28","t":"Ajouter, soigner, et tirer les PV à la main"},
 {"v":"1.606","d":"2026-12-28","t":"La police Aspre, partout"},
 {"v":"1.605","d":"2026-12-28","t":"Adversaires contre le bord gauche, Combattants et Points de vie cachés, Tour de combat flottant"},
