@@ -2426,7 +2426,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
    sous le lieu d'un aventurier ; sans bâtiment choisi, la fiche disparaît. */
 {const fief=fs.readFileSync('domaine.js','utf8');
  assert.ok(fief.includes("if(opts.jeu){const presents=actors.filter(a=>a.hero&&lieuDe(a)===b.id);")
-  &&fief.includes("presents.forEach(a=>{const t=jetonRond(a.image,a.name,'mini');t.title=a.name+(agitPour(a)?' — glisser vers un autre bâtiment construit':'');")
+  &&fief.includes("presents.forEach(a=>{const t=jetonRond(a.image,a.name,'mini',a.cadrage);t.title=a.name+(agitPour(a)?' — glisser vers un autre bâtiment construit':'');")
   &&feuille.includes('.dom-etiquette-jetons{position:absolute;top:100%;left:50%;transform:translateX(-50%);display:flex;'),'les jetons des présents sous le nom, sur le plan, sans le soulever');
  assert.ok(fief.includes(" boite.hidden=!b;if(!b)return;")&&!fief.includes('Choisis un bâtiment, dans la liste ou sur la carte')
   &&fief.includes("  g.append(t,l);boite.append(g)})}")&&!fief.includes("notes.placeholder='Note'"),'fiche muette sans bâtiment, lieu sans note');

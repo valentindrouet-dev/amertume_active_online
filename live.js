@@ -703,7 +703,7 @@ function remplitJoueurs(boite,l){if(!boite)return;boite.replaceChildren();
   if(!l.length){const p=document.createElement('p');p.className='muted';p.textContent='Aucun joueur connecté.';boite.append(p);return}
   l.forEach(j=>{const c=document.createElement('div');c.className='joueur-connecte';const h=j.heros&&voitAventurier(j.heros)?j.heros:null;
    const av=document.createElement('span');av.className='joueur-avatar';
-   if(h&&h.image){const im=document.createElement('img');im.src=h.image;im.alt='';av.append(im)}else av.textContent=j.nom.charAt(0).toUpperCase();
+   if(h&&h.image){const im=document.createElement('img');im.src=h.image;im.alt='';poseCadrage(im,h.cadrage);av.append(im)}else av.textContent=j.nom.charAt(0).toUpperCase();
    const t=document.createElement('div');t.className='joueur-texte';const n=document.createElement('b');n.textContent=j.nom;t.append(n);
    if(h){const s=document.createElement('small');s.textContent=h.name;t.append(s)}
    const point=document.createElement('i');point.className='point-connecte';point.setAttribute('aria-hidden','true');c.append(point,av,t);
@@ -732,7 +732,7 @@ function renderSieges(){const boite=$('live-sieges');if(!boite)return;boite.repl
   b.className='actor pick-ligne'+(monSiege===a.id?' selected':'');
   const vignette=document.createElement('span');vignette.className='vignette';
   const socle=document.createElement('span');socle.className='avatar';
-  if(a.image){const im=document.createElement('img');im.src=a.image;im.alt='';im.draggable=false;socle.append(im)}
+  if(a.image){const im=document.createElement('img');im.src=a.image;im.alt='';im.draggable=false;poseCadrage(im,a.cadrage);socle.append(im)}
   else socle.textContent=(a.name||'?')[0].toUpperCase();
   vignette.append(socle);
   const corps=document.createElement('span');corps.className='actor-body';

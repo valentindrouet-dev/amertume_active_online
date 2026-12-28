@@ -161,7 +161,7 @@ function dessineZonesDom(svg,etiquettes,opts){const d=domaine;svg.replaceChildre
   // Sur le plan, les aventuriers qui s'y trouvent : leur jeton sous le nom du bâtiment.
   if(opts.jeu){const presents=actors.filter(a=>a.hero&&lieuDe(a)===b.id);
    if(presents.length){const j=document.createElement('div');j.className='dom-etiquette-jetons';
-    presents.forEach(a=>{const t=jetonRond(a.image,a.name,'mini');t.title=a.name+(agitPour(a)?' — glisser vers un autre bâtiment construit':'');if(agitPour(a))t.classList.add('a-moi');t.onpointerdown=ev=>glisseJetonAventurier(ev,a,t);j.append(t)});e.append(j)}}
+    presents.forEach(a=>{const t=jetonRond(a.image,a.name,'mini',a.cadrage);t.title=a.name+(agitPour(a)?' — glisser vers un autre bâtiment construit':'');if(agitPour(a))t.classList.add('a-moi');t.onpointerdown=ev=>glisseJetonAventurier(ev,a,t);j.append(t)});e.append(j)}}
   if(opts.deplace||opts.clic&&!inerte)rendEtiquetteDeplacable(e,b,etiquettes,opts);etiquettes.append(e)});
  dessineCartouches(etiquettes,opts);
  /* Sur le plan du Domaine, le bâtiment choisi brille : sa zone s'éclaire d'une lueur aux bords
@@ -202,7 +202,7 @@ function glisseJetonAventurier(ev,a,t){if(ev.button!==0||!agitPour(a))return;ev.
   if(b){const z=plan.querySelector('.dom-zone[data-bat="'+domaine.batiments.indexOf(b)+'"]');if(z)z.classList.add('vise')}};
  const suit=m=>{if(m.pointerId!==id)return;
   if(!fantome){if(Math.hypot(m.clientX-depart.x,m.clientY-depart.y)<4)return;
-   fantome=jetonRond(a.image,a.name,'fantome-pose');document.body.append(fantome);plan.classList.add('glisse-jeton');t.classList.add('tire')}
+   fantome=jetonRond(a.image,a.name,'fantome-pose',a.cadrage);document.body.append(fantome);plan.classList.add('glisse-jeton');t.classList.add('tire')}
   fantome.style.left=m.clientX+'px';fantome.style.top=m.clientY+'px';const b=cibleSous(m);fantome.classList.toggle('hors',!b);allume(b)};
  const lache=m=>{if(m&&m.pointerId!==id)return;window.removeEventListener('pointermove',suit);window.removeEventListener('pointerup',lache);window.removeEventListener('pointercancel',lache);
   try{t.releasePointerCapture(id)}catch(_){}
@@ -569,7 +569,7 @@ function blocDeplacements(b){const troupe=actors.filter(a=>a.hero);if(!troupe.le
   const btn=document.createElement('button');btn.type='button';btn.className='dom-deplace'+(ici?' ici':'');
   const nom=document.createElement('span');nom.className='dom-deplace-nom';nom.textContent=a.name;
   const quoi=document.createElement('small');quoi.textContent=ici?'Ici':'S’y déplacer';
-  btn.append(jetonRond(a.image,a.name,'mini'),nom,quoi);btn.disabled=ici||!moi;
+  btn.append(jetonRond(a.image,a.name,'mini',a.cadrage),nom,quoi);btn.disabled=ici||!moi;
   btn.title=ici?a.name+' est ici.':moi?'Déplacer '+a.name+' : '+b.nom:'Seul le joueur de '+a.name+' le déplace.';
   btn.onclick=()=>deplaceAventurier(a,b);out.append(btn)});
  return out}
@@ -596,7 +596,7 @@ function enteteClient(out,b,ici){const presents=actors.filter(a=>a.hero&&lieuDe(
  if(client){
   if(clients.length>1){const choix=document.createElement('select');choix.setAttribute('aria-label','Qui agit ici');
    clients.forEach(a=>choix.add(new Option(a.name,a.id)));choix.value=client.id;choix.onchange=()=>{clientMagasin=choix.value;renderDomaine(true)};tete.append(choix)}
-  else{const n=document.createElement('strong');n.textContent=client.name;tete.append(jetonRond(client.image,client.name,'mini'),n)}
+  else{const n=document.createElement('strong');n.textContent=client.name;tete.append(jetonRond(client.image,client.name,'mini',client.cadrage),n)}
   tete.append(ligneOr(orDe(client),null))}
  else{const p=document.createElement('p');p.className='muted';
   p.textContent=presents.length?'Seul le joueur d’un aventurier présent agit ici.':'Personne '+ici+' : déplace un aventurier ici.';tete.append(p)}
@@ -1000,7 +1000,7 @@ function renderDomAventuriers(){const boite=$('dom-aventuriers');boite.replaceCh
  const groupes=[['',nomLieu('')],...domaine.batiments.filter(b=>batimentConstruit(b)&&troupe.some(a=>lieuVu(a)===b.id)).map(b=>[b.id,b.nom]),['route',nomLieu('route')],['aventure',nomLieu('aventure')],['absent',nomLieu('absent')]];
  groupes.forEach(([k,n])=>{const g=document.createElement('div');g.className='dom-av-groupe';g.dataset.lieu=k;
   const t=document.createElement('h4');t.className='dom-av-groupe-nom';t.textContent=n;const l=document.createElement('div');l.className='dom-av-jetons';
-  troupe.filter(a=>lieuVu(a)===k).forEach(a=>{const j=jetonRond(a.image,a.name,'mini');j.classList.add('dom-av-jeton');j.setAttribute('aria-label',a.name+' — '+nomLieu(lieuVu(a)));
+  troupe.filter(a=>lieuVu(a)===k).forEach(a=>{const j=jetonRond(a.image,a.name,'mini',a.cadrage);j.classList.add('dom-av-jeton');j.setAttribute('aria-label',a.name+' — '+nomLieu(lieuVu(a)));
    if(typeof surveille==='function')surveille(j,()=>{const d=document.createElement('div');d.className='gear-detail large';const p=document.createElement('p');p.className='gear-nom';p.textContent=a.name;
     const q=document.createElement('p');q.className='muted';q.textContent=nomLieu(lieuVu(a));d.append(p,q);ouvrirBulle(j,d,'bulle-gear')});
    if(agitPour(a)){j.classList.add('glissable');j.onpointerdown=ev=>glisseJetonListe(ev,a,j)}l.append(j)});
@@ -1015,7 +1015,7 @@ function glisseJetonListe(ev,a,t){if(ev.button!==0||!agitPour(a))return;ev.stopP
  const allume=c=>{plan.querySelectorAll('.dom-zone.vise').forEach(z=>z.classList.remove('vise'));document.querySelectorAll('.dom-av-groupe.vise').forEach(z=>z.classList.remove('vise'));
   if(c&&c.g)c.g.classList.add('vise');else if(c&&c.b){const z=plan.querySelector('.dom-zone[data-bat="'+domaine.batiments.indexOf(c.b)+'"]');if(z)z.classList.add('vise')}};
  const suit=m=>{if(m.pointerId!==id)return;
-  if(!fantome){if(Math.hypot(m.clientX-depart.x,m.clientY-depart.y)<4)return;fantome=jetonRond(a.image,a.name,'fantome-pose');document.body.append(fantome);t.classList.add('tire')}
+  if(!fantome){if(Math.hypot(m.clientX-depart.x,m.clientY-depart.y)<4)return;fantome=jetonRond(a.image,a.name,'fantome-pose',a.cadrage);document.body.append(fantome);t.classList.add('tire')}
   fantome.style.left=m.clientX+'px';fantome.style.top=m.clientY+'px';const c=cible(m);fantome.classList.toggle('hors',!c);allume(c)};
  const lache=m=>{if(m&&m.pointerId!==id)return;window.removeEventListener('pointermove',suit);window.removeEventListener('pointerup',lache);window.removeEventListener('pointercancel',lache);
   try{t.releasePointerCapture(id)}catch(_){}
@@ -1138,7 +1138,7 @@ function dessineCoffreGroupe(){const a=actors.find(x=>x&&x.id===coffreGroupeDe);
  $('cg-or-coffre').replaceChildren(ligneOrCoffre(c.or,'Retirer',c.or,v=>orAuCoffre(a,v,-1)));
  const comptes=new Map();t.forEach(id=>comptes.set(id,(comptes.get(id)||0)+1));
  sacCoffre($('cg-coffre'),comptes,o=>'Reprendre '+o.name,(o,tous)=>prendreAuCoffre(a,o.id,tous));
- $('cg-qui').replaceChildren(jetonRond(a.image,a.name,'mini'),document.createTextNode(a.name));
+ $('cg-qui').replaceChildren(jetonRond(a.image,a.name,'mini',a.cadrage),document.createTextNode(a.name));
  $('cg-or-sac').replaceChildren(ligneOrCoffre(orDe(a),'Déposer',orDe(a),v=>orAuCoffre(a,v,1)));
  const sac=new Map();(a.inventaire||[]).forEach(id=>sac.set(id,(sac.get(id)||0)+1));
  sacCoffre($('cg-sac'),sac,o=>'Ranger '+o.name,(o,tous)=>deposerAuCoffre(a,o,tous))}
@@ -1394,7 +1394,7 @@ function vitSavoir(corps,client,R){corps.className='vit-corps';const mj=mjDom(),
 /* v1.196 — La Bibliothèque. Le Bestiaire : chaque adversaire que la troupe a analysé, ce qu'elle en sait — le reste se lit « ? ».
    Une grille de portraits ; à droite, celui qu'on regarde. Parchemins et Cartes attendent leur contenu. */
 function bestiaireConnu(){const an=(catalog&&catalog.analyses)||{};return (catalog.monsters||[]).filter(m=>m&&Array.isArray(an[m.id])&&an[m.id].length).sort((x,y)=>String(x.name).localeCompare(String(y.name),'fr'))}
-function portraitBestiaire(m,cls){const p=vitEl('span',cls);if(m.image){const im=vitEl('img');im.src=m.image;im.alt='';im.draggable=false;p.append(im)}else p.textContent=String(m.name||'?').trim().charAt(0).toUpperCase();return p}
+function portraitBestiaire(m,cls){const p=vitEl('span',cls);if(m.image){const im=vitEl('img');im.src=m.image;im.alt='';im.draggable=false;poseCadrage(im,m.cadrage);p.append(im)}else p.textContent=String(m.name||'?').trim().charAt(0).toUpperCase();return p}
 function lignesBestiaire(m){const o={...profilDuModele(m)},eq=typeof equipeAdversaire==='function'?equipeAdversaire(o):o,att=attackChoices(eq,items());
  const nomT=id=>{const t=typeof talent==='function'?talent(id):null;return t?(typeof nomEnClair==='function'?nomEnClair(t.name):t.name):''};
  return {pv:()=>String(Math.trunc(Number(m.pv))||0),def:()=>String(defOf(o)),dmg:()=>'+ '+degatsDe(o),attaques:()=>att.length?att.map(at=>(at.name||'Attaque')+' '+desAuJournal(at.dice)).join(' · '):'aucune',

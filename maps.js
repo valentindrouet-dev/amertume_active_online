@@ -969,7 +969,7 @@ function renderFouilles(){const vue=$('map-view');if(!vue)return;let c=$('fouill
   n.textContent=f.n;n.style.left=f.x+'%';n.style.top=f.y+'%';n.setAttribute('aria-label',f.n+' réussite'+(f.n>1?'s':'')+' — '+f.par.name);
   // Au survol du chiffre, l'icône de l'aventurier qui a fouillé.
   if(typeof surveille==='function')surveille(n,()=>{const d=document.createElement('div');d.className='fouilleur';
-   if(f.par.image){const im=document.createElement('img');im.src=f.par.image;im.alt='';d.append(im)}else d.textContent=(f.par.name||'?')[0].toUpperCase();
+   if(f.par.image){const im=document.createElement('img');im.src=f.par.image;im.alt='';poseCadrage(im,f.par.cadrage);d.append(im)}else d.textContent=(f.par.name||'?')[0].toUpperCase();
    ouvrirBulle(n,d,'bulle-fouilleur')});
   c.append(n)})}
 if($('fouilles-vue')){$('fouilles-vue').onclick=()=>{fouillesOn=!fouillesOn;try{localStorage.setItem('aao-fouilles',fouillesOn?'1':'0')}catch(e){}renderFouilles()};

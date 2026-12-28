@@ -1119,7 +1119,7 @@ function jetonsCibles(a,liste){if(!a||!Array.isArray(liste)||!liste.length||type
  const numeros=typeof nameNumbers==='function'?nameNumbers():new Map(),g=document.createElement('span');g.className='bulle-cibles';
  liste.forEach(j=>{const o=actors[j];if(!o)return;const r=document.createElement('span');r.className='jeton-cible '+(memeCamp(o,a)?'allie':'adverse');
   r.setAttribute('role','img');r.setAttribute('aria-label',typeof nomNum==='function'?nomNum(o):String(o.name||''));
-  if(o.image){const im=document.createElement('img');im.src=o.image;im.alt='';im.draggable=false;r.append(im)}
+  if(o.image){const im=document.createElement('img');im.src=o.image;im.alt='';im.draggable=false;poseCadrage(im,o.cadrage);r.append(im)}
   else r.textContent=String(o.name||'?').charAt(0);
   const rang=numeros.get(o.id);if(rang)r.append(Object.assign(document.createElement('b'),{textContent:rang}));
   g.append(r)});
@@ -1374,7 +1374,7 @@ const DISTINCTIONS=[['inf','⚔','Meilleur combattant','dégâts infligés'],['s
    états ensemble, reste ce que comptent les titres et les scores. */
 const COLONNES_STATS=[['infD','Infligés'],['infEtat','Dégâts d’états'],['sub','Subis'],['soin','Soignés'],['dist','Distance'],['coups','Coups'],['crit','Critiques'],['abat','Mise à Mort']];
 function portraitStats(x){const a=actors.find(o=>o&&o.id===x.id),el=document.createElement('span');el.className='stats-portrait '+x.camp;
- if(a&&a.image){const im=document.createElement('img');im.src=a.image;im.alt='';el.append(im)}else el.textContent=(x.nom||'?').trim().charAt(0).toUpperCase();return el}
+ if(a&&a.image){const im=document.createElement('img');im.src=a.image;im.alt='';poseCadrage(im,a.cadrage);el.append(im)}else el.textContent=(x.nom||'?').trim().charAt(0).toUpperCase();return el}
 function ouvrirStatsCombat(brut){const b=lisBilan(brut);if(!b)return;const corps=$('stats-combat-corps');corps.replaceChildren();
  b.liste.forEach(x=>{x.infD=Math.max(0,x.inf-x.infEtat)});
  const somme=(l,k)=>l.reduce((s,x)=>s+x[k],0),troupe=b.liste.filter(x=>x.camp==='troupe'),adv=b.liste.filter(x=>x.camp!=='troupe');
@@ -1621,9 +1621,9 @@ function champVif(noeud,valeur,poser,titre,classe){if(view!=='mj')return;
  return noeud}
 /* Le portrait d'un combattant, rond comme sur la carte : petit sur une languette
    pour le reconnaître d'un coup d'œil, grand dans la fiche dépliée. */
-function jetonRond(image,nom,taille){const j=document.createElement('span');
+function jetonRond(image,nom,taille,cadrage){const j=document.createElement('span');
  j.className='jeton-rond'+(taille?' '+taille:'');
- if(image){const im=document.createElement('img');im.src=image;im.alt='';im.draggable=false;j.append(im)}
+ if(image){const im=document.createElement('img');im.src=image;im.alt='';im.draggable=false;poseCadrage(im,cadrage);j.append(im)}
  else j.textContent=(String(nom||'?').trim()[0]||'?').toUpperCase();
  return j}
 /* Poser une caractéristique d'aventurier. Le piège : redessiner toute la page à la
@@ -1903,7 +1903,7 @@ function heroCard(a,i){const c=document.createElement('article');c.className='he
  if(part){part.type='checkbox';part.className='hero-aventure';part.checked=a.enAventure===true;part.disabled=view!=='mj';part.setAttribute('aria-label',a.name+' part à l’aventure');
   part.onchange=()=>{if(view!=='mj')return;if(part.checked)a.enAventure=true;else delete a.enAventure;scheduleSave();if(typeof pousserBientot==='function')pousserBientot()}}
  const jeton=document.createElement('span');jeton.className='avatar';
- if(a.image){const im=document.createElement('img');im.src=a.image;im.alt='';jeton.append(im)}
+ if(a.image){const im=document.createElement('img');im.src=a.image;im.alt='';poseCadrage(im,a.cadrage);jeton.append(im)}
  else jeton.textContent=(a.name||'?')[0];
  // Retiré de la table : chez le MJ, son token pâlit, et un clic le ramène dans la zone de départ. Chez un joueur, rien ne pâlit.
  if(a.horsCarte&&view==='mj'){jeton.classList.add('hors-table');{jeton.setAttribute('role','button');jeton.tabIndex=0;jeton.onclick=()=>ramenerSurLaTable(a)}}
@@ -2108,7 +2108,7 @@ function rangeReplies(){const g=$('hero-grid');if(!g)return;
  const rang=document.createElement('div');rang.className='heros-replies';
  cartes.forEach(c=>{const a=actors.find(x=>x&&x.id===c.dataset.heros);c.remove();if(!a)return;
   const b=document.createElement('button');b.type='button';b.className='avatar heros-replie';b.setAttribute('aria-label',a.name);b.dataset.heros=a.id;
-  if(a.image){const im=document.createElement('img');im.src=a.image;im.alt='';b.append(im)}else b.textContent=(a.name||'?')[0];
+  if(a.image){const im=document.createElement('img');im.src=a.image;im.alt='';poseCadrage(im,a.cadrage);b.append(im)}else b.textContent=(a.name||'?')[0];
   if(typeof surveille==='function')surveille(b,()=>{const d=document.createElement('div');d.className='bulle-joueurs';d.textContent=a.name;ouvrirBulle(b,d)});else b.title=a.name;
   b.onclick=()=>replieHeros(a.id,false);rang.append(b)});
  g.prepend(rang);g.classList.toggle('une-fiche',g.querySelectorAll(':scope>:is(.hero-card,.hero-vignette)').length===1)}
@@ -2754,7 +2754,7 @@ function gagesEl(a,champ='gages'){const l=Array.isArray(a&&a[champ])?a[champ]:[]
  const d=document.createElement('div');d.className='detail-bonus-grille detail-gages';
  l.forEach(g=>{const c=document.createElement('div');c.className='detail-amelioration detail-bonus bonus-rond-panneau acquise detail-gage';c.style.setProperty('--tint',champ==='rancunes'?'210,80,10':'201,154,60');
   const s=document.createElement('span');s.className='rond-bonus';const src=typeof imageApparence==='function'?imageApparence(g):'';
-  if(src){const im=document.createElement('img');im.src=src;im.alt='';im.draggable=false;s.append(im)}else{const t=document.createElement('b');t.textContent=String(g&&g.nom||'?').trim().charAt(0).toUpperCase()||'?';s.append(t)}
+  if(src){const im=document.createElement('img');im.src=src;im.alt='';im.draggable=false;poseCadrage(im,cadrageApparence(g));s.append(im)}else{const t=document.createElement('b');t.textContent=String(g&&g.nom||'?').trim().charAt(0).toUpperCase()||'?';s.append(t)}
   if(g&&g.n>0){const n=document.createElement('b');n.className='detail-gage-n';n.textContent=(champ==='rancunes'?'+':'')+g.n;s.append(n)}c.append(s);
   surveille(c,()=>{const b=document.createElement('div');b.className='talent-detail large bulle-teintee';b.style.setProperty('--teinte',champ==='rancunes'?'#d2500a':'#c99a3c');const p=document.createElement('p');p.className='talent-bulle-nom';const n=document.createElement('b');n.textContent=String(g&&g.nom||'?');p.append(n);b.append(p);ouvrirBulle(c,b,'bulle-talent')});
   d.append(c)});return d}
@@ -3748,7 +3748,7 @@ function prioriteDe(a){if(a&&(a.priorite==='contact'||a.priorite==='distance'))r
    ouvre son formulaire. La coche verte dit que la troupe l'a analysé : un clic la lève. */
 function bestiaryRow(m,i){const carte=document.createElement('div');carte.className='cat-carte';const mj=view==='mj';
  const p=document.createElement('span');p.className='cat-pill gear-carre best-carre k-'+(m.type||'standard')+(m.pnj?' al-'+alignementDe(m):'');p.setAttribute('role','button');p.tabIndex=0;
- p.append(jetonRond(m.image,m.name,'plein'));
+ p.append(jetonRond(m.image,m.name,'plein',m.cadrage));
  {const px=pastilleExtension(m.extension);if(px)p.append(px)}
  p.setAttribute('aria-label',(mj?'Modifier ':'')+m.name);
  if(BULLES)surveille(p,()=>ouvrirBulle(p,bulleModele(m),'bulle-modele'));
@@ -3830,7 +3830,7 @@ function noteAnalyse(d){const p=document.createElement('p');p.className='bulle-a
    MJ aussi : la bulle dit ce que la table sait ; sa fiche garde tout pour le MJ. */
 function bulleCombattant(o){const d=document.createElement('div');d.className='cat-detail bulle-modele-corps bulle-combattant-corps'+(o.hero?' heros':' k-'+(o.type||'standard'));
  const sait=k=>typeof connait!=='function'||connait(o,k);
- const tete=document.createElement('div');tete.className='bulle-comb-tete';tete.append(jetonRond(o.image,o.name,'grand'));
+ const tete=document.createElement('div');tete.className='bulle-comb-tete';tete.append(jetonRond(o.image,o.name,'grand',o.cadrage));
  const nom=document.createElement('p');nom.className='best-bulle-nom';nom.textContent=typeof nomNum==='function'?nomNum(o):o.name;tete.append(nom);d.append(tete);
  // Les chiffres comme sur la fiche de la table : chacun devant son icône, PV, DEF, dégâts, XP ; puis la vie sur toute la largeur.
  const chiffres=document.createElement('div');chiffres.className='stat-row en-icones';
@@ -4016,7 +4016,7 @@ function tableMasseBestiaire(boite,liste){
   /* Son jeton : au survol, sa bulle, comme au Bestiaire ; un clic change son image, comme le
      logo d'une pièce dans le tableau de l'Armurerie. */
   const jeton=document.createElement('button');jeton.type='button';jeton.className='masse-jeton';jeton.title='Changer l’image de '+m.name;jeton.setAttribute('aria-label',jeton.title);
-  const pose=()=>jeton.replaceChildren(jetonRond(m.image,m.name,'mini'));pose();
+  const pose=()=>jeton.replaceChildren(jetonRond(m.image,m.name,'mini',m.cadrage));pose();
   surveille(jeton,()=>ouvrirBulle(jeton,bulleModele(m),'bulle-modele'));
   jeton.onclick=()=>{fermerBulle();const f=document.createElement('input');f.type='file';f.accept='image/png,image/jpeg,image/webp';
    f.onchange=()=>{const x=f.files[0];if(x)openImage(x,'token',url=>{m.image=url;delete m.cadrage;pose();sauveBestiaire([m])})};f.click()};
@@ -8071,7 +8071,7 @@ function piecesUniques(a,soi){if(!a||!Array.isArray(a.inventaire))return;const u
  a.inventaire.forEach(id=>{if(tenue(id))a.butin={...(a.butin||{}),[id]:0}})}
 // v0.969 : l'Extension, la Nature et la Forge d'un adversaire passent de sa fiche au modèle, et du modèle à la table.
 /* v1.594 — Ajuster : l'image du token d'un combattant (aventurier compris, v1.614), glissée et agrandie dans son rond. Seul le cadrage se garde (« cadrage »,
-   index.html : poseCadrage) ; l'image reste entière, et la barre d'action continue de la montrer à sa façon. */
+   index.html : poseCadrage) ; l'image reste entière. */
 const cadrageDialog=dialog('cadrage-token','Ajuster le token','<div id="cadrage-corps"><div class="cadre-rond" id="cadrage-rond" tabindex="0" role="group" aria-label="Aperçu du token : les flèches déplacent l’image"><img id="cadrage-image" alt=""></div><div class="cadre-reglages"><label>Zoom<input id="cadrage-zoom" type="range" min="100" max="400" value="100"></label><span id="cadrage-pour-cent">100 %</span><button type="button" id="cadrage-centre">Recentrer</button></div><p class="muted">Glisse l’image dans le rond pour la déplacer ; la molette zoome.</p></div><div class="form-actions"><button type="button" id="cadrage-non">Annuler</button><button type="button" id="cadrage-oui" class="primary">Appliquer</button></div>');
 let cadrageEssai={z:1,x:50,y:0};
 function montreCadrage(){poseCadrage($('draft-image'),draft.cadrage);$('token-cadrage').hidden=!draft.image}
@@ -9024,7 +9024,7 @@ function renderScenePicker(){const corps=$('scene-picker-body');if(!corps)return
   liste.forEach(([m,i])=>corps.append(ligneScene(m.name,m.image,
    (m.pv||0)+' PV · DEF '+(m.def||0)+' · '+(m.family||'sans famille'),
    ()=>poserAdversaire(i,libre(),false,1),(x,y,n)=>poserAdversaire(i,{x,y},true,n),
-   {hero:false,pv:m.pv||0,def:m.def||0,groupe:true})));
+   {hero:false,cadrage:m.cadrage,pv:m.pv||0,def:m.def||0,groupe:true})));
   if(!liste.length)corps.append(videScene(q?'Aucun modèle de ce nom.':'Le bestiaire est vide.'))}
  else{
   // Ceux qui ne sont pas encore sur la carte d'abord : c'est eux qu'on vient chercher.
@@ -9032,7 +9032,7 @@ function renderScenePicker(){const corps=$('scene-picker-body');if(!corps)return
   liste.forEach(([a,i])=>corps.append(ligneScene(a.name,a.image,
    a.hp+' / '+a.max+' PV · '+(a.role||'Aventurier'),
    ()=>placerAventurier(i,libre(),false),(x,y)=>placerAventurier(i,{x,y},true),
-   {hero:true,pv:a.hp,part:ratio(a),def:defAffichee(a)})));
+   {hero:true,cadrage:a.cadrage,pv:a.hp,part:ratio(a),def:defAffichee(a)})));
   if(!liste.length)corps.append(videScene(q?'Aucun aventurier de ce nom.':'La troupe est vide.'))}}
 /* Poser un modèle : au hasard du centre pour un clic, au point exact pour un glissement.
    Dans les deux cas la créature est repoussée hors des murs avant d'apparaître. */
@@ -9120,7 +9120,7 @@ function ligneScene(nom,image,detail,clic,poser,fiche){const f=fiche||{};
  const b=document.createElement('button');b.className='actor pick-ligne'+(f.hero?'':' enemy');
  const vignette=document.createElement('span');vignette.className='vignette';
  const socle=document.createElement('span');socle.className='avatar';
- if(image){const im=document.createElement('img');im.src=image;im.alt='';im.draggable=false;socle.append(im)}
+ if(image){const im=document.createElement('img');im.src=image;im.alt='';im.draggable=false;poseCadrage(im,f.cadrage);socle.append(im)}
  else socle.textContent=(String(nom||'?').trim()[0]||'?').toUpperCase();
  vignette.append(socle);
  const corps=document.createElement('span');corps.className='actor-body';
@@ -10334,7 +10334,7 @@ function vignetteHeros(a,i){const c=document.createElement('div');c.className='a
  const teinte=(typeof actorTint==='function'&&actorTint(a))||'';if(teinte)c.style.setProperty('--teinte',teinte);
  // v1.271 : le portrait se grise si l'aventurier est inactif, et seulement alors ; son contour garde sa couleur.
  const av=document.createElement('span');av.className='accueil-avatar'+(a.horsCarte&&view==='mj'?' hors-table':'')+(a.enAventure!==true?' inactif':'');
- if(a.image){const im=document.createElement('img');im.src=a.image;im.alt='';av.append(im)}else av.textContent=String(a.name||'?').trim().charAt(0).toUpperCase();
+ if(a.image){const im=document.createElement('img');im.src=a.image;im.alt='';poseCadrage(im,a.cadrage);av.append(im)}else av.textContent=String(a.name||'?').trim().charAt(0).toUpperCase();
  const t=document.createElement('span');t.className='accueil-heros-texte';const n=document.createElement('b');n.textContent=a.name;
  const d=document.createElement('small');d.className='accueil-classe';d.textContent=String(a.role||'');
  const lieu=typeof lieuDe==='function'?lieuDe(a):'',nomL=typeof nomLieu==='function'&&typeof lieuDe==='function'?nomLieu(lieu):'';
@@ -10723,8 +10723,8 @@ function sectionsRegles(){if(reglesConnues)return reglesConnues;reglesConnues=[]
 function entreesRecherche(){const out=[],ajoute=(genre,nom,ouvre,icone,cle)=>{if(typeof nom==='string'&&nom.trim())out.push({genre,nom:nom.trim(),cle:sansAccents(nom),ouvre,icone,id:cle})};
  (catalog.talents||[]).forEach((t,i)=>ajoute('Talent',t&&t.name,()=>openTalent(i),()=>typeof logoTalent==='function'?logoTalent(t,'logo-equip'):null,'t'+i));
  (catalog.items||[]).forEach((o,i)=>{if(o&&!o.forge)ajoute('Objet',o.name,()=>openItem(i),()=>typeof logoEquipement==='function'?logoEquipement(o,'logo-equip'):null,'o'+i)});
- (catalog.monsters||[]).forEach((m,i)=>ajoute(m&&m.pnj?'PNJ':'Bestiaire',m&&m.name,()=>openActor(null,false,i),()=>jetonRond(m.image,m.name,'mini'),'m'+i));
- actors.forEach((a,i)=>ajoute(a&&a.hero?'Aventurier':'Sur la carte',a&&(typeof nomNum==='function'?nomNum(a):a.name),()=>openActor(i),()=>jetonRond(a.image,a.name,'mini'),'a'+i));
+ (catalog.monsters||[]).forEach((m,i)=>ajoute(m&&m.pnj?'PNJ':'Bestiaire',m&&m.name,()=>openActor(null,false,i),()=>jetonRond(m.image,m.name,'mini',m.cadrage),'m'+i));
+ actors.forEach((a,i)=>ajoute(a&&a.hero?'Aventurier':'Sur la carte',a&&(typeof nomNum==='function'?nomNum(a):a.name),()=>openActor(i),()=>jetonRond(a.image,a.name,'mini',a.cadrage),'a'+i));
  (maps||[]).forEach(m=>ajoute(typeof estPaysage==='function'&&estPaysage(m)?'Paysage':'Carte',m&&m.name,()=>{showPage('maps');mapDraft=m;mapSel=null;undoStack=[];redoStack=[];measureRatio(m,renderCanvas);renderMapList();renderCanvas()},null,'c'+m.id));
  sectionsRegles().forEach(r=>ajoute('Règles',r.titre,()=>{showPage('regles');requestAnimationFrame(()=>{const e=document.getElementById(r.id);if(e)e.scrollIntoView({block:'start'})})},null,'r'+r.id));
  return out}
