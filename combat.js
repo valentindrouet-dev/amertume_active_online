@@ -153,6 +153,13 @@ function equippedDef(actor,items){const worn=gearOf(actor&&[...armuresDe(actor),
    le bouclier. */
 // v1.026 : une arme à distance tient à deux mains, sauf réglée à une main (les armes de lancer) ; une arme de mêlée, à une, sauf réglée à deux.
 function weaponHands(w){const h=Number(w&&w.hands);return w&&w.ranged===true?(h===1?1:2):(h===2?2:1)}
+/* v1.630 — La vitesse d'une arme, en secondes entre deux coups : celle de sa fiche, sinon celle de sa prise. Plusieurs armes en main
+   frappent ensemble, à leur vitesse moyenne. */
+const VITESSES_ARME={main1:1.5,main2:2.5,distance:2};
+function cadenceDefaut(w){return w&&w.ranged===true?VITESSES_ARME.distance:weaponHands(w)===2?VITESSES_ARME.main2:VITESSES_ARME.main1}
+function cadenceArme(w){const v=Number(w&&w.cadence);return v>=.5&&v<=20?v:cadenceDefaut(w)}
+// Seule une vitesse qui s'écarte de celle de sa prise s'écrit sur la pièce.
+function poseCadence(w,v){v=Number(v);if(Number.isFinite(v)&&v>0)w.cadence=Math.round(Math.min(20,Math.max(.5,v))*100)/100;if(!(v>0)||w.cadence===cadenceDefaut(w))delete w.cadence;return w}
 function poolOfWeapons(armes){const dice={};
  DICE_KEYS.forEach(k=>dice[k]=Math.min(12,armes.reduce((somme,w)=>somme+(Number(w.dice&&w.dice[k])||0),0)));
  return dice}
@@ -181,7 +188,7 @@ function gearAttacks(actor,items){
   if(tire&&DICE_KEYS.includes(mun.munDe))dice[mun.munDe]=Math.min(12,(dice[mun.munDe]||0)+1);
   const etats=[...new Set([...etatsDArmes(lot),...(tire&&mun.etat?[mun.etat]:[])])];
   return {name:[...groupes].map(([w,n])=>w.name+(n>1?' ×'+n:'')).join(' + ')+(tire?' · '+mun.name:''),dice,range,
-   targets:'one',useOwnDamage:!lot.some(w=>w.sansBonusDegats===true),effects:{},etats,typeArme:lot.map(typeArmeDe).find(Boolean)||'',logos:lot.filter(w=>w.logo).map(w=>String(w.logo)).slice(0,2),gear:true,munition:tire?mun.id:null,...(lot.some(w=>w.armeFeu===true)?{armeFeu:true}:{})}};
+   targets:'one',useOwnDamage:!lot.some(w=>w.sansBonusDegats===true),effects:{},etats,cadence:lot.reduce((s,w)=>s+cadenceArme(w),0)/lot.length,typeArme:lot.map(typeArmeDe).find(Boolean)||'',logos:lot.filter(w=>w.logo).map(w=>String(w.logo)).slice(0,2),gear:true,munition:tire?mun.id:null,...(lot.some(w=>w.armeFeu===true)?{armeFeu:true}:{})}};
  /* v0.862 : une Invention du Mécaniste frappe de ses propres dés, seule : elle ne se cumule pas avec les autres armes en main. */
  const inventions=armes.filter(w=>w.invention===true);
  const contact=armes.filter(w=>w.ranged!==true&&w.invention!==true),distance=armes.filter(w=>w.ranged===true&&w.lancer!==true&&w.invention!==true);
@@ -3531,6 +3538,18 @@ function moyennePoignee(poignee,def,essais=1600){const couleurs=[];DICE_KEYS.for
   try{r=resolveAttack({dice,def:Number(def)||0,dmg:0,round:1,criticalColor:crit,roll:d6})}catch(e){continue}
   if(r.hit){touche++;somme+=r.damage}}
  return {moyenne:somme/essais,touche:touche/essais}}
+/* v1.630 — Ce qu'une poignée inflige quand elle touche, bonus compris, avant la DEF : la moyenne (critiques compris), le moins et le plus
+   que ses dés donnent (sans les dés en plus d'un critique, qui n'ont pas de limite). */
+const degatsVus=new Map();
+function degatsPoignee(dice,bonus=0){const n=DICE_KEYS.map(k=>Math.max(0,Number(dice&&dice[k])||0)),couleurs=n.flatMap((x,c)=>Array(x).fill(c));
+ if(!couleurs.length||couleurs.includes(4))return null; // Un dé de Soin ne blesse pas.
+ let v=degatsVus.get(n.join());
+ if(!v){const m=moyennePoignee(dice,0,6000),k=couleurs.length;let min=Infinity,max=0;
+  const essaie=f=>{const r=resolveAttack({dice:couleurs.map((c,i)=>[f(i),c]),def:0,dmg:0,sansCritique:true,roll:()=>1});if(r.hit){min=Math.min(min,r.damage);max=Math.max(max,r.damage)}};
+  // shortcut: au-delà de 5 dés, le moins se cherche parmi les faces 1 à 3 (8 dés au plus) ; à énumérer autrement si de telles armes arrivent.
+  const base=k<=5?6:3;for(let t=0;k<=8&&t<base**k;t++)essaie(i=>Math.floor(t/base**i)%base+1);essaie(()=>6);if(k>8)essaie(i=>i?2:1);
+  v={moyenne:m.touche?m.moyenne/m.touche:0,min,max};degatsVus.set(n.join(),v)}
+ return {moyenne:v.moyenne+bonus,min:v.min+bonus,max:v.max+bonus}}
 function moyenneDesAmertume(couleur,n,def,essais=1600){return moyennePoignee({[couleur]:n},def,essais)}
 // Les dés que la conversion panache : Simple, Léger, Lourd, Mystique, Mortel — ni le Soin, ni la Phase, qui suit le tour.
 const CONVERSION_COULEURS=['white','bone','red','blue','black'];
@@ -4350,7 +4369,7 @@ function deplaceZone(zone,dx,dy){const z=zoneValide(zone);if(!z)return null;
  dx=Math.max(-Math.min(...xs),Math.min(100-Math.max(...xs),Number(dx)||0));
  dy=Math.max(-Math.min(...ys),Math.min(100-Math.max(...ys),Number(dy)||0));
  return z.map(([x,y])=>[x+dx,y+dy])}
-const api={defLancee,dureePerce,metres,normaliseBourse,tireBourse,phraseRichesses,ALIGNEMENTS,alignementDe,campDe,duCoteTroupe,memeCamp,hostiles,dominateurDe,coffrePolygon,montantDegats,degatsPeril,phraseMontant,PARAMS_MONTANT,texteBrut,valeursReglage,variablesPhrase,DEF_MAX,defPlafonnee,passeDef,FACES_DND,lireDegatsDnd,moyennePoignee,moyenneDesAmertume,CONVERSION_COULEURS,conversionDegats,normaliseRecette,rendementReste,recetteDelta,appliqueDelta,manqueRecette,normaliseDepots,fonctionsPosees,lisQte,normaliseReserve,CLE_MATERIAU,visionPolygon,pointLibre,cleanMonster,pointsDuModele,Clipper,matiereDe,migreMatiere,ajouteMatiere,ajoutePolygones,masqueMagenta,polygonesDuMasque,contoursRetraites,poseMasque,portesDuMasque,posePorte,jugePorte,murPeint,etireRecalage,RECALAGE_NEUTRE,matiereTropLourde,retireMatiere,refondMatiere,polygoneContient,matiereSous,boitePolygone,transformePolygone,contoursMatiere,capsulePolygon,trouPorte,doorFrame,doorPolygon,anglePoignee,redimPorteTournee,polyInReach,uncontainPoints,cleanMatiere,ENCRE_TOL,packMaps,readMapsFile,cleanMap,BRUIT_PAS,BRUIT_PAS_PORTE,BRUIT_ATTAQUE,BRUIT_CRI,metresDiscretion,formuleDegats,lisFormuleDegats,tireDegats,cleanPiege,cleanPertes,malusDe,DETECTION_PIEGE,DESAMORCAGE_PIEGE,cleanObjet,TYPES_RESSOURCE_BASE,normaliseTypesRessources,normaliseQuantite,tireQuantite,normaliseRecolte,TAILLES_OBJET,MAP_FORMAT,polyTouchesDisc,rayHitsSegment,contourBox,simplifyClosed,encreDroite,ENCRE_TOL,wallShape,contoursOf,shapeContains,rectInReach,polygonArea,fillPolygonGrid,packMask,unpackMask,maskChars,regridMask,rayHitsRect,reachPolygon,resolveAttack,contactRadius,tokenDistance,inContact,socleFacteur,SOCLE_TAILLES,sightBlockers,hasLineOfSight,crosses,wallsBetween,segmentHitsPolys,
+const api={cadenceDefaut,cadenceArme,poseCadence,degatsPoignee,defLancee,dureePerce,metres,normaliseBourse,tireBourse,phraseRichesses,ALIGNEMENTS,alignementDe,campDe,duCoteTroupe,memeCamp,hostiles,dominateurDe,coffrePolygon,montantDegats,degatsPeril,phraseMontant,PARAMS_MONTANT,texteBrut,valeursReglage,variablesPhrase,DEF_MAX,defPlafonnee,passeDef,FACES_DND,lireDegatsDnd,moyennePoignee,moyenneDesAmertume,CONVERSION_COULEURS,conversionDegats,normaliseRecette,rendementReste,recetteDelta,appliqueDelta,manqueRecette,normaliseDepots,fonctionsPosees,lisQte,normaliseReserve,CLE_MATERIAU,visionPolygon,pointLibre,cleanMonster,pointsDuModele,Clipper,matiereDe,migreMatiere,ajouteMatiere,ajoutePolygones,masqueMagenta,polygonesDuMasque,contoursRetraites,poseMasque,portesDuMasque,posePorte,jugePorte,murPeint,etireRecalage,RECALAGE_NEUTRE,matiereTropLourde,retireMatiere,refondMatiere,polygoneContient,matiereSous,boitePolygone,transformePolygone,contoursMatiere,capsulePolygon,trouPorte,doorFrame,doorPolygon,anglePoignee,redimPorteTournee,polyInReach,uncontainPoints,cleanMatiere,ENCRE_TOL,packMaps,readMapsFile,cleanMap,BRUIT_PAS,BRUIT_PAS_PORTE,BRUIT_ATTAQUE,BRUIT_CRI,metresDiscretion,formuleDegats,lisFormuleDegats,tireDegats,cleanPiege,cleanPertes,malusDe,DETECTION_PIEGE,DESAMORCAGE_PIEGE,cleanObjet,TYPES_RESSOURCE_BASE,normaliseTypesRessources,normaliseQuantite,tireQuantite,normaliseRecolte,TAILLES_OBJET,MAP_FORMAT,polyTouchesDisc,rayHitsSegment,contourBox,simplifyClosed,encreDroite,ENCRE_TOL,wallShape,contoursOf,shapeContains,rectInReach,polygonArea,fillPolygonGrid,packMask,unpackMask,maskChars,regridMask,rayHitsRect,reachPolygon,resolveAttack,contactRadius,tokenDistance,inContact,socleFacteur,SOCLE_TAILLES,sightBlockers,hasLineOfSight,crosses,wallsBetween,segmentHitsPolys,
  rectPolygon,traitPolygon,TRAIT_EPAISSEUR,obstaclesFrom,indexMurs,rayonContre,formesAutour,uncontain,spreadInZone,
  CALQUES_DOMAINE,ETATS_BATIMENT,NOM_ETAT_BATIMENT,calqueDuBatiment,cleanSegments,cleanEtiquettes,traceCoupure,
  etatAdvBonus,segmentsMur,distSegments,dansPolygone,toucheMur,franchitMur,coutParDefaut,coutTalent,XP_PAR_MARQUE,marquesGagnees,marquesDisponibles,NIVEAUX_XP,niveauDeXp,xpDuNiveau,niveauxXpValides,seuilsXp,XP_PALIER_MAX,COMPETENCES,NOM_CARAC,libelleBonus,rapiditePropre,spriteDe,CARACS_AFFIXE,CARACS_POINTS,bonusTalents,bonusDebutCombat,metresBonus,bonusDe,vieDe,enduDe,elusMeneur,bonusDuMeneur,RARETES,rareteDe,NOM_RARETE,CARACS_EQUIP,ETATS_POSITIFS,FORGE_TYPE_ADV,FORGE_MAX_TYPE_ADV,plafondForgeAdv,forgeAdvEffectif,clesAffixes,repetable,ECHELLE_DEFAUT,RANG_RARETE,valeurTexte,valeurTiree,USAGES_AFFIXE,TYPES_ARME,typeArmeDe,ACCORDS,accordDe,formeAffixe,valeurAffixe,normaliseBonusEquip,bonusEquipement,bonusVide,rempliAnneaux,calculeZones,zoneAu,
