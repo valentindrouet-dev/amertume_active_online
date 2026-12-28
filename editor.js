@@ -1027,6 +1027,8 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   o.bonusMouvement=bonusMouvementDe(o);if(!o.bonusMouvement)delete o.bonusMouvement;
   // v0.930 : une arme à feu, seulement à distance.
   if(!(o.category==='weapon'&&o.ranged===true&&o.armeFeu===true))delete o.armeFeu;
+  // v1.630 : sa vitesse, seulement si elle s'écarte de celle de sa prise.
+  if(o.category!=='weapon')delete o.cadence;else if(o.cadence!==undefined)poseCadence(o,o.cadence);
   // Le type d'une arme et le genre d'une pièce, pour les affixes : seulement s'ils sont écrits et valables.
   if(o.typeArme!==undefined&&o.typeArme!==''&&!TYPES_ARME.some(([k])=>k===o.typeArme))delete o.typeArme;if(o.accord!==undefined&&!ACCORDS.some(([k])=>k===o.accord))delete o.accord;
   // Une arme de lancer : à distance, une main, sans munition.
@@ -1104,6 +1106,11 @@ function desEtBonus(dice,bonus,toujours,jeton=true,etat=''){const bas=document.c
 const boutonGrise=b=>!!b&&(b.disabled||b.classList.contains('inerte'));
 /* Les dés de dégâts d'une bulle : sur la ligne du titre, tout à droite. La ligne ne se coupe jamais : trop longue,
    elle élargit la bulle. */
+/* v1.630 — Sous les dés d'une attaque ou d'une arme : ce qu'elle inflige quand elle touche (moyenne, moins, plus), et sa vitesse. */
+function lignesDegats(dice,bonus,cadence){const s=degatsPoignee(dice,bonus),d=document.createElement('p');d.className='bulle-degats';if(!s)return null;
+ const n=v=>String(Math.round(v*100)/100).replace('.',',');
+ [['Moyenne',n(Math.round(s.moyenne*10)/10)],['Min',n(s.min)],['Max',n(s.max)],...(cadence?[['Un coup toutes les',n(Math.round(cadence*10)/10)+' s']]:[])].forEach(([nom,v])=>{
+  const c=document.createElement('span'),b=document.createElement('b');b.textContent=v;c.append(nom,b);d.append(c)});return d}
 function desAuTitre(tete,des){des.classList.add('bulle-des');tete.classList.add('avec-des');tete.append(des)}
 /* Le coût d'un geste en points : un point bleu par point d'Action, un point ocre par point de Mouvement, aux
    couleurs des pastilles des combattants. Rien sans coût. */
@@ -1142,7 +1149,7 @@ function texteRage(n){const p=document.createElement('p');p.className='palier-ef
  const cle=(mot,...autres)=>{const b=document.createElement('b');b.className='mot-cle';b.textContent=mot;b.style.color=[mot,...autres].map(couleur).find(Boolean)||'var(--accent)';return b};
  const x=document.createElement('b');x.textContent='+ '+n;p.append(x,' ');const ic=iconeDegats();if(ic)p.append(ic,' ');else p.append('dégâts ');
  p.append('aux ',cle('Attaques','Attaque'),' ',cle('au contact','contact','Contact'),'.');return p}
-function bulleAction(b,{nom,dit='',riche='',note='',des=null,lignes=null,points=null,a=null,cibles=null,objet=null,descr='',entete=null}){const d=document.createElement('div');d.className='talent-detail large bulle-action'+(boutonGrise(b)?' grisee':'');
+function bulleAction(b,{nom,dit='',riche='',note='',des=null,lignes=null,points=null,a=null,cibles=null,objet=null,descr='',entete=null,degats=null}){const d=document.createElement('div');d.className='talent-detail large bulle-action'+(boutonGrise(b)?' grisee':'');
  const fond=getComputedStyle(b).getPropertyValue('--fond').trim();if(fond)d.style.setProperty('--teinte',fond);
  {const tb=getComputedStyle(b).getPropertyValue('--teinte-bulle').trim();if(tb)d.style.setProperty('--teinte',tb)}
  const tete=document.createElement('p');tete.className='talent-bulle-nom';const n=document.createElement('b');n.textContent=nom;tete.append(n);d.append(tete);
@@ -1151,6 +1158,7 @@ function bulleAction(b,{nom,dit='',riche='',note='',des=null,lignes=null,points=
  // Sous le titre, l'objet en question : son carré, son nom.
  if(objet){const p=document.createElement('p');p.className='bulle-objet';const c=gearCarre(objet,1,false);c.removeAttribute('role');c.tabIndex=-1;
   const nm=document.createElement('span');nm.textContent=objet.name;p.append(c,nm);d.append(p)}
+ if(degats)d.append(degats);
  // Ce que fait l'action, avant ce qui l'améliore.
  if(descr){const p=document.createElement('p');p.className='palier-effet';texteEnrichi(p,descr,null,a);d.append(p)}
  // Une attaque : ce qui l'améliore, une ligne chacun, la pastille à la couleur des actions.
@@ -1259,7 +1267,8 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
   if(typeof surbrillanceCibles==='function'&&typeof ciblesAttaque==='function')surbrillanceCibles(b,()=>ciblesAttaque(a,at.range==='distance'?'distance':'contact'));
   // Sa bulle, celle d'un talent : le nom, les dés et le bonus de dégâts, rien de plus.
   surveille(b,()=>{const ap=antiApercu(a,typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):[]);
-   return bulleAction(b,{nom:libelle,des:voit?desEtBonus(ajouteDes(desAttaque(a,at.dice),ap.dice),bonusDe(at)+(at.useOwnDamage!==false?ap.bonus:0),at.useOwnDamage!==false,false):null,lignes:voit?[...lignesAttaque(a),...ap.lignes]:null,descr:texteAttaque(at),points:enReel?false:{pa:1,pm:0},a,cibles:typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):null,entete:{logo:(l=>l?logoAttaque(l,'talent-ico-img'):Object.assign(document.createElement('span'),{className:'glyphe',textContent:at.range==='distance'?'🏹':'⚔'}))(logosDeAttaque(at)[0]),sous:'Action'}})});
+   const des=ajouteDes(desAttaque(a,at.dice),ap.dice),bonus=bonusDe(at)+(at.useOwnDamage!==false?ap.bonus:0);
+   return bulleAction(b,{nom:libelle,des:voit?desEtBonus(des,bonus,at.useOwnDamage!==false,false):null,degats:voit?lignesDegats(des,bonus,typeof trCadence==='function'?trCadence(a):0):null,lignes:voit?[...lignesAttaque(a),...ap.lignes]:null,descr:texteAttaque(at),points:enReel?false:{pa:1,pm:0},a,cibles:typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):null,entete:{logo:(l=>l?logoAttaque(l,'talent-ico-img'):Object.assign(document.createElement('span'),{className:'glyphe',textContent:at.range==='distance'?'🏹':'⚔'}))(logosDeAttaque(at)[0]),sous:'Action'}})});
   /* Le bouton n'arme plus l'attaque : il la porte. On retient laquelle est partie —
      les dés affichés la suivent — puis le coup part aussitôt. */
   b.onclick=()=>{if(estInerte(b))return;a.activeAttack=i;
@@ -2680,7 +2689,7 @@ function gearDetail(o,a,enJeu){const col=itemColumn(o),d=document.createElement(
  // À distance, la place vide d'une munition à droite des dés ; chez son porteur, son bonus de dégâts ensuite.
  if(col==='melee'||col==='ranged'){const p=document.createElement('p');p.className='gear-des';p.append(dicePips(o.dice,o.etat,col==='ranged'&&!o.lancer));
   if(a&&(a.inventaire||[]).includes(o.id)&&o.sansBonusDegats!==true){const b=document.createElement('b');b.className='bonus';b.textContent='+ '+degatsDe(a);p.append(b);const ico=iconeDegats();if(ico)p.append(ico)}
-  d.append(p)}
+  d.append(p);const l=lignesDegats(o.dice,a&&(a.inventaire||[]).includes(o.id)&&o.sansBonusDegats!==true?degatsDe(a):0,cadenceArme(o));if(l)d.append(l)}
  else if(col==='armor'&&((Number(o.def)||0)>0||['torse','shield'].includes(emplacementDe(o)))){const p=document.createElement('p');p.className='gear-def';p.append(shieldBadge(defPiece(o)));d.append(p)}
  // Une munition : le dé qu'elle ajoute, et l'état qu'elle inflige ; à côté, combien l'aventurier en a.
  if(o.category==='ammo'){const p=document.createElement('p');p.className='gear-des';
@@ -3412,6 +3421,7 @@ function bulleAttaque(a){const at=typeof activeAttack==='function'?activeAttack(
  if(at&&at.dice)desAuTitre(tete,desEtBonus(desAttaque(a,at.dice),bonusAttaque(a,at),at.useOwnDamage!==false,false));
  // Son coût, devant son nom, comme à la table : 1 PA.
  {const c=pointsDeCout({pa:1,pm:0});if(c)tete.prepend(c)}
+ if(at&&at.dice){const l=lignesDegats(desAttaque(a,at.dice),bonusAttaque(a,at),typeof trCadence==='function'?trCadence(a):0);if(l)d.append(l)}
  {const p=document.createElement('p');p.className='palier-effet';texteEnrichi(p,texteAttaque(at),null,a);d.append(p)}
  lignesEnPastilles(d,lignesAttaque(a));return d}
 // Son rond sur la fiche, au logo de l'arme en main droite, comme dans la barre d'Actions.
@@ -3568,7 +3578,8 @@ function tableMasse(boite,liste){
   {cle:'ressource2',nom:'Ressource 2',type:'choix',opts:RESS,pour:faite,tri:o=>nomRess(o.ressource2),lit:o=>ressourceValide(o.ressource2),ecrit:(o,v)=>{o.ressource2=ressourceValide(v)}},
   {cle:'magasin',nom:'Magasin',type:'case',dits:['Mettre en vente au magasin','Retirer du magasin'],lit:o=>o.magasin===true,ecrit:(o,v)=>{o.magasin=!!v}},
   {cle:'tanneur',nom:'Tanneur',type:'case',pour:o=>o.category!=='ressource'&&o.category!=='restes',dits:['Rendre vendu et fabriqué par le tanneur','Retirer de la tannerie'],lit:o=>o.tanneur===true,ecrit:(o,v)=>{o.tanneur=!!v}},
-  {cle:'hands',nom:'Mains',type:'choix',opts:MAINS,pour:o=>arme(o)&&!o.lancer,lit:o=>weaponHands(o),ecrit:(o,v)=>{o.hands=Number(v)===2?2:1}}];
+  {cle:'hands',nom:'Mains',type:'choix',opts:MAINS,pour:o=>arme(o)&&!o.lancer,lit:o=>weaponHands(o),ecrit:(o,v)=>{o.hands=Number(v)===2?2:1}},
+  {cle:'cadence',nom:'Vitesse (s)',type:'nombre',max:20,pas:'0.05',pour:arme,lit:o=>cadenceArme(o),ecrit:(o,v)=>poseCadence(o,v)}];
  const vaut=(c,o)=>!c.pour||c.pour(o);
  /* Trié par une colonne : les pièces qu'elle ne concerne pas, ou vides, restent en bas ; à valeur
     égale, l'ordre de l'Armurerie. */
@@ -3630,7 +3641,7 @@ function tableMasse(boite,liste){
   COLS.forEach(c=>{const td=document.createElement('td');if(!vaut(c,o)){td.className='masse-sans';td.textContent='—';tr.append(td);return}
    if(c.type==='vue'){td.className='masse-vue';td.append(c.montre(o));tr.append(td);return}
    let el;
-   if(c.type==='nombre'){el=document.createElement('input');el.type='number';el.min='0';el.max=String(c.max);el.step='1';el.value=c.lit(o);
+   if(c.type==='nombre'){el=document.createElement('input');el.type='number';el.min='0';el.max=String(c.max);el.step=c.pas||'1';el.value=c.lit(o);
     el.onchange=()=>{c.ecrit(o,Number(el.value)||0);el.value=c.lit(o);sauve()}
     /* À droite du prix : celui que suggère le guide, suivi à chaque changement de la ligne. */
     if(c.cle==='price'){const b=boutonSuggestion(),maj=()=>majSuggestion(b,o,c.lit(o));maj();majLigne.push(maj);
@@ -8743,6 +8754,8 @@ function itemDepuisForm(base){const f=$('item-form').elements,a={...base};
  const c=f.category.value;a.ranged=c==='ranged'||c==='lancer';a.lancer=c==='lancer';a.category=c==='melee'||c==='ranged'||c==='lancer'?'weapon':c;
  // Une arme de lancer se tient d'une main et n'a pas de munition.
  if(a.lancer){a.hands=1;a.usesAmmo=false}
+ // Laissée à la vitesse de sa prise, une arme suit sa nouvelle prise ; changée, elle garde la sienne.
+ if(a.category!=='weapon')delete a.cadence;else if(f.cadence)poseCadence(a,Number(f.cadence.value)===cadenceDefaut(base)?0:f.cadence.value);
  for(const k of ['name','slot','etat','notes'])if(f[k])a[k]=f[k].value.trim();
  if(f.extension){if(extensionValide(f.extension.value))a.extension=f.extension.value;else delete a.extension}
  if(f.typeArme)a.typeArme=f.typeArme.value;if(f.accord)a.accord=f.accord.value;
@@ -8808,6 +8821,7 @@ function dessineItem(){const a=itemDraft,arme=a.category==='weapon',armure=a.cat
   +selGrille(planchesEnTete(a).length?selGroupes('Logo','logo',a.logo||'',groupesLogosItem(a)):sel('Logo','logo',a.logo||'',[['','— aucun —'],...logosItem(a).map(l=>[l,nomLogo(l)])]))
   +(a.category==='ressource'?'':sel('Rareté','rarete',rareteDe(a),RARETES))
   +(arme&&!a.lancer?sel('Mains','hands',weaponHands(a),[[1,'1 main'],[2,'2 mains']]):'')
+  +(arme?field('Vitesse (secondes par coup)','cadence',cadenceArme(a),'number','min="0.5" max="20" step="0.05"'):'')
   +(arme?sel('Type d’arme','typeArme',typeArmeDe(a),[...(a.ranged?[]:[['','—']]),...TYPES_ARME.filter(t=>t[2]===(a.ranged?'ranged':'melee')).map(([k,n])=>[k,n])]):'')
   +(arme&&a.ranged&&!a.lancer?'<label class="field-check"><input name="armeFeu" type="checkbox" '+(a.armeFeu?'checked':'')+'>Arme à feu</label>':'')
   +(arme||armure?sel('Genre','accord',accordDe(a),ACCORDS):'')
@@ -8898,7 +8912,7 @@ function dessineItem(){const a=itemDraft,arme=a.category==='weapon',armure=a.cat
  // L'aperçu passe par poseLogo : une icône de dossier porte déjà son extension (« .png.png » sinon).
  const montre=()=>{const l=menuLogo.value;apercu.hidden=!l;if(l)poseLogo(apercu,l)};
  menuLogo.parentNode.append(apercu);montre();menuLogo.onchange=montre;
- $('item-form').elements.category.onchange=()=>{itemDraft=itemDepuisForm(itemDraft);dessineItem()}}
+ {const f=$('item-form').elements;for(const e of [f.category,f.hands])if(e)e.onchange=()=>{itemDraft=itemDepuisForm(itemDraft);dessineItem()}}}
 /* Les lignes de bonus du formulaire : caractéristique, valeur, et la compétence quand c'en
    est une. Elles se lisent avec le reste du formulaire, et se retirent d'un ✕. */
 function dessineBonusItem(){const boite=$('item-bonus');if(!boite)return;boite.replaceChildren();

@@ -1035,3 +1035,7 @@ body.ui-refonte .ga-points .pt.vide{background:#091328}
 .token.avec-sprite.vise-survol::before{border-color:#ff7a4a;box-shadow:0 0 10px 3px #e2463c8c}
 .sprite-choix{display:flex;align-items:flex-end;gap:18px;margin-top:12px}.sprite-choix>label{flex:0 1 280px}
 .sprite-essai{--token:44px;position:relative;width:88px;height:74px;flex:none}.sprite-essai>.sprite{top:auto!important;bottom:0}
+
+/* ---------- v1.630 — Sous les dés d'une attaque ou d'une arme : moyenne, min, max, vitesse, en colonnes égales. ---------- */
+:is(.talent-detail,.gear-detail) .bulle-degats{display:flex;gap:18px;margin:0 0 8px;font:400 13px/1.2 AaoTexte,system-ui;color:var(--muted);white-space:nowrap}
+.bulle-degats>span{display:grid;gap:2px}.bulle-degats b{font:700 18px/1.1 'Killam',Georgia,serif;color:var(--ink)}

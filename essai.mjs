@@ -1530,8 +1530,8 @@ try{
   basculerMode('combat',true)});
  await p.waitForFunction(()=>!!trM&&__coups.length>12,null,{timeout:15000});
  {const r=await p.evaluate(()=>{const par={};__coups.filter(c=>c[2]==='continue').forEach(([t,id])=>(par[id]??=[]).push(t));
-   const ecart=Object.entries(par).flatMap(([id,l])=>l.slice(1).map((t,i)=>(t-l[i])/trM.lire(id).cadence));return {ecart:Math.min(...ecart),pv:actors.filter(a=>a.pvTR).every(a=>a.max===a.pvAvant*a.pvTR),chev:__chev}});
-  dit(r.ecart>.99,'l’attaque continue suit la cadence de l’arme',r.ecart.toFixed(3));dit(r.pv,'les adversaires entrent avec leurs PV multipliés');dit(!r.chev,'aucun socle ne chevauche un autre',r.chev+'')}
+   const ecart=Object.entries(par).flatMap(([id,l])=>l.slice(1).map((t,i)=>(t-l[i])/trCadence(actors.find(a=>a.id===id))));return {ecart:Math.min(...ecart),pv:actors.filter(a=>a.pvTR).every(a=>a.max===a.pvAvant*a.pvTR),chev:__chev}});
+  dit(r.ecart>.84,'l’attaque continue suit la vitesse de l’arme, à 15 % près',r.ecart.toFixed(3));dit(r.pv,'les adversaires entrent avec leurs PV multipliés');dit(!r.chev,'aucun socle ne chevauche un autre',r.chev+'')}
  // v1.620 : ni la sélection ni la vue ne bougent la carte ; la flèche pointe vers la cible ; sans bonus, 1 PA et 1 PM.
  {const r=await p.evaluate(async()=>{const sel=selected,vus=new Set(),note=async()=>{await new Promise(o=>setTimeout(o,120));const q=$('map-view').getBoundingClientRect();vus.add([q.left,q.top,q.width].map(Math.round).join())};
    for(const i of [null,actors.findIndex(a=>a.hero&&alive(a)),actors.findIndex(a=>!a.hero&&trIds.has(a.id))]){selected=i;render();await note()}

@@ -35,14 +35,14 @@ function trArme(a){const l=attackChoices(a,items());if(!l.length||estMannequin(a
  let k=l.findIndex(at=>trSorte(at)===veut&&trPeutArme(a,at));if(k<0)k=l.findIndex(at=>trPeutArme(a,at));if(k<0)return null;a.activeAttack=k;return l[k]}
 // Les contacts tenus à part, par les événements du moteur : sa fiche ne peut pas les lui demander.
 const trContacts=new Set(),trTouche=id=>[...trContacts].some(k=>k.split('|').includes(id));
-function trRef(a){const at=trArme(a),dice=at&&at.dice||{},n=Object.values(dice).reduce((s,v)=>s+(Number(v)||0),0),adverse=!duCoteTroupe(a),marche=trBalises.has(a.id);
- const armes=at&&at.gear?(a.weapons||[]).map(objetDe).filter(w=>w&&w.category==='weapon'):[],mains=armes.length?Math.max(...armes.map(weaponHands)):1;
+function trRef(a){const at=trArme(a),adverse=!duCoteTroupe(a),marche=trBalises.has(a.id);
  const tenu=adverse&&trModes.get(a.id)==='manuel'&&!marche&&!trOrdres.has(a.id),fige=tenu||gelImmobile(a)||estMannequin(a)||(typeof tenuParPiege==='function'&&!!tenuParPiege(a));
  return {camp:adverse?'adversaire':'heros',pv:0,def:defOf(a),mouvement:fige?0:distanceMouvement(a,items()),
   // Un peu moins que le socle : sur la grille de 0,25 m du moteur, il passe ainsi une porte à sa taille. L'écart entre deux socles (réglage « jeu ») le rend.
   rayon:tokenOf(a)/tokenPx()/2-.11,type:a.hero?'':a.type==='alpha'?'élite':a.type||'standard',rapide:a.rapide===true||porteTalent(a,'rapide'),
-  rapidite:rapiditeDe(a),paParTour:trP.pointsMax(a,'action'),pmParTour:trP.pointsMax(a,'mouvement'),paMax:trP.pointsMax(a,'action')+(trPlus.get(a.id+'pa')||0),pmMax:trP.pointsMax(a,'mouvement')+(trPlus.get(a.id+'pm')||0),
-  arme:at&&!tenu&&{mains,distance:!marche&&trSorte(at)==='distance',lourde:(Number(dice.red)||0)>0,legere:mains===1,desDouble:n>1,petit:!a.hero&&(a.type||'standard')==='standard'&&a.socle==='small'},
+  rapidite:rapiditeDe(a),paMax:trP.pointsMax(a,'action')+(trPlus.get(a.id+'pa')||0),pmMax:trP.pointsMax(a,'mouvement')+(trPlus.get(a.id+'pm')||0),
+  // La vitesse de l'arme est celle de sa fiche (cadenceArme, combat.js) ; un adversaire garde son propre rythme.
+  arme:at&&!tenu&&{cadence:adverse?0:at.cadence,distance:!marche&&trSorte(at)==='distance',petit:!a.hero&&(a.type||'standard')==='standard'&&a.socle==='small'},
   nuee:porteEffet(talentsCodes(a),'nuee'),glissant:porteEffet(talentsCodes(a),'glissant'),
   mode:a.hero||!adverse?trModes.get(a.id)||(a.hero?undefined:'poursuite'):undefined}}
 function trFiche(id){if(trEstBalise(id))return {camp:'heros',pv:1,def:0,mouvement:0,rayon:-.45,arme:null,mode:'manuel'};
@@ -216,6 +216,8 @@ function trHabille(){if(!trM)return;const zones=[];
  const v=$('map-view'),d=[...v.querySelectorAll('.tr-zone')];zones.forEach(([a,r],k)=>{const z=d[k]||v.appendChild(Object.assign(document.createElement('span'),{className:'tr-zone'}));z.style.cssText='left:'+a.x+'%;top:'+a.y+'%;width:'+2*r*tokenPx()+'px;height:'+2*r*tokenPx()+'px'});d.slice(zones.length).forEach(z=>z.remove());
  const a=actors[selected],l=a&&trM.lire(a.id),m=$('tr-mode');m.disabled=!l||!controlled(selected);m.textContent=l?TR_MODES[trModeDe(a)]:TR_MODES.auto;$('tr-courroux').textContent=trM.courroux+' / '+trM.reglages.courroux.max}
 /* v1.622 — La rosace d'un bouton : celle de l'attaque suit la cadence de l'arme ; celle d'un talent, les PA, les PM et la recharge qui lui manquent. */
+// Les secondes entre deux coups, en moyenne : celles de l'arme en main, Rapidité comprise. 0 en tour par tour, ou sans attaque.
+function trCadence(a){const f=trOn&&a?trFiche(a.id):null;return f&&f.arme?MoteurTR.cadenceMoyenne(f):0}
 const trPret=(l,c,genre)=>Math.min(1,c.pa>0?(l.pa+l.paProgres)/c.pa:1,c.pm>0?(l.pm+l.pmProgres)/c.pm:1,genre==='bonus'?1-l.bonusReste/trM.reglages.rechargeBonus:genre==='reaction'?1-l.reactionReste/trM.reglages.rechargeReaction:1);
 function trRosaces(){const a=actors[selected],l=a&&trM&&trM.lire(a.id);if(!l)return;document.querySelectorAll('#attack-choices>.choix-attaque').forEach(b=>{const k=b.dataset.talent;if(b.dataset.objet)return;
  const p=k?trPret(l,trTalent(a.id,k),b.dataset.genre):b.classList.contains('on')&&trFiche(a.id).arme?l.cadenceProgres:1;b.classList.toggle('tr-recharge',p<.995);if(p<.995)trPart(b,'--p',p)})}

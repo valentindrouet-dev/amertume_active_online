@@ -92,6 +92,8 @@ Les chiffres, `xdy` et `%` d'un texte de jeu sont en **gras** (section 4).
 
 **Toujours un fond.** Toute bulle a le fond pâle de sa teinte et son liseré : un talent par sa classe `t-…`, un objet par sa rareté, tout le reste par `.bulle-teintee` et sa `--teinte` (ou une classe dédiée comme `bulle-extension`). Un `.talent-detail` sans teinte ne s'ouvre jamais.
 
+**Dégâts d'une attaque ou d'une arme (v1.630)** (`lignesDegats`, `.bulle-degats`) : sous les dés, en colonnes — « Moyenne », « Min », « Max », « Un coup toutes les » (en secondes) —, le mot en 13 px atténué, le chiffre dessous en Killam 18 px. Quand elle touche, bonus compris, avant la DEF ; le maximum sans les dés en plus d'un critique.
+
 **Interdit** : une bulle en simple texte, un fond blanc ou gris sans liseré, un `title=` du navigateur à la place d'une bulle.
 
 ---

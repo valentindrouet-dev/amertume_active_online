@@ -20,12 +20,13 @@
 const REGLAGES = {
   tour: 6,                                  // durée d'un tour, horloge commune
   vitesse: 1,                               // vitesse générale du jeu
-  pa: { recharge: 6, max: 3, depart: 1 },   // +1 PA toutes les 6 s
-  pm: { recharge: 6, max: 2, depart: 1 },
+  pa: { recharge: 2, max: 3, depart: 1 },   // AAO v1.630 : 1 PA toutes les 2 s, 1 PM toutes les 5 s
+  pm: { recharge: 5, max: 2, depart: 1 },
   entreTalents: 1,                          // délai minimum entre deux talents
   apresInterruption: 2,                     // un chargement coupé bloque les talents
   rechargeBonus: 6, rechargeReaction: 6,
-  cadence: { main1: 2, main1Double: 3, main2: 3, main2Lourde: 3.5, distanceLegere: 2.5, distance: 3.5, distanceLourde: 4, adversairePetit: 3, adversaire: 4 },
+  cadence: { main1: 1.5, main2: 2.5, distance: 2, adversairePetit: 3, adversaire: 4 },   // AAO v1.630
+  variabilite: .15,                         // chaque coup vient jusqu'à 15 % plus tôt ou plus tard
   facteurCadence: 1,                        // étire ou resserre toutes les cadences
   bonusSurAttaqueContinue: false,           // transmis à pont.attaque : l'appli décide quoi en faire
   multiplicateurPV: 3,                      // à appliquer par l'appli aux adversaires, à leur entrée en combat
@@ -53,6 +54,15 @@ const REGLAGES = {
 };
 const copie = o => JSON.parse(JSON.stringify(o));
 function fusion(a, b) { for (const k in b || {}) a[k] = b[k] && typeof b[k] === "object" && !Array.isArray(b[k]) ? fusion(a[k] && typeof a[k] === "object" ? a[k] : {}, b[k]) : b[k]; return a; }
+
+// AAO v1.627 : la Rapidité, en % : attaques et recharge des PA / PM.
+const hate = f => 1 + Math.max(0, f.rapidite || 0) / 100;
+// cadence moyenne d'une arme, d'après sa catégorie ; arme.cadence (en secondes) l'emporte si elle existe
+function cadenceMoyenne(f, R = REGLAGES) {
+  const a = f.arme || {}, C = R.cadence;
+  const s = a.cadence || (f.camp !== "heros" ? (f.type === "petit" || a.petit ? C.adversairePetit : C.adversaire) : a.distance ? C.distance : a.mains === 2 ? C.main2 : C.main1);
+  return s * R.facteurCadence / hate(f);
+}
 
 /* ---------- Moteur ---------- */
 function creer(pont, reglages) {
@@ -141,14 +151,9 @@ function creer(pont, reglages) {
     const p = libreAutour(u, x, y); u.x = p.x; u.y = p.y; u.atk = cadence(u) * .5; emet("entre", { id, x: u.x, y: u.y }); return { x: u.x, y: u.y };
   }
   function sort(id) { U = U.filter(u => u.id !== id); F.delete(id); for (const k of [...contacts]) if (k.split("|").includes(String(id))) contacts.delete(k); }
-  // AAO v1.627 : la Rapidité, en % : attaques et recharge des PA / PM.
-  const hate = f => 1 + Math.max(0, f.rapidite || 0) / 100;
-  // cadence d'une arme, d'après sa catégorie ; arme.cadence (en secondes) l'emporte si elle existe
-  function cadence(u) {
-    const f = fiche(u), a = f.arme || {}, C = R.cadence;
-    const s = a.cadence || (f.camp !== "heros" ? (f.type === "petit" || a.petit ? C.adversairePetit : C.adversaire) : a.distance ? (a.lourde ? C.distanceLourde : a.legere ? C.distanceLegere : C.distance) : a.mains === 2 ? (a.lourde ? C.main2Lourde : C.main2) : a.desDouble ? C.main1Double : C.main1);
-    return s * R.facteurCadence / hate(f);
-  }
+  // celle du prochain coup : son écart se tire à chaque coup porté
+  const ecartCoup = () => 1 + (Math.random() * 2 - 1) * R.variabilite;
+  const cadence = u => cadenceMoyenne(fiche(u), R) * (u.alea ||= ecartCoup());
 
   /* ----- Contact et opportunité ----- */
   const cle = (a, b) => a.camp === "heros" ? a.id + "|" + b.id : b.id + "|" + a.id;
@@ -304,9 +309,9 @@ function creer(pont, reglages) {
       if (u.mort) continue;
       for (const k of ["bonus", "reaction", "entre", "bloqueT", "tenir", "delai"]) if (u[k] > 0) u[k] = Math.max(0, u[k] - dt);
       for (const k in u.etats) if ((u.etats[k].reste -= dt) <= 0) { delete u.etats[k]; if (pont.finEtat) pont.finEtat(u.id, k); emet("finEtat", { id: u.id, nom: k }); }
-      const f = fiche(u), mxA = f.paMax || R.pa.max, mxM = f.pmMax || R.pm.max;       // paParTour : 2 = un PA toutes les 3 s
-      if (u.pa < mxA) { if ((u.paT += dt) >= R.pa.recharge / (f.paParTour || 1) / hate(f)) { u.pa++; u.paT = 0; } } else u.paT = 0;
-      if (u.pm < mxM) { if ((u.pmT += dt) >= R.pm.recharge / (f.pmParTour || 1) / hate(f)) { u.pm++; u.pmT = 0; } } else u.pmT = 0;
+      const f = fiche(u), mxA = f.paMax || R.pa.max, mxM = f.pmMax || R.pm.max;
+      if (u.pa < mxA) { if ((u.paT += dt) >= R.pa.recharge / hate(f)) { u.pa++; u.paT = 0; } } else u.paT = 0;
+      if (u.pm < mxM) { if ((u.pmT += dt) >= R.pm.recharge / hate(f)) { u.pm++; u.pmT = 0; } } else u.pmT = 0;
       if (u.charge) u.charge.t = Math.min(u.charge.duree, u.charge.t + dt);
       if (role === "joueur") { if (u.path.length && !u.charge && !bloque(u)) { u.bouge = true; suit(u, (f.mouvement ?? 9) / R.diviseurMouvement * dt, dt); if (pont.position) pont.position(u.id, u.x, u.y); } u.atk = Math.min(cadence(u), u.atk + dt); continue; }
       if (u.camp === "heros") { cibleHeros(u); if (u.attente && tente(u)) u.attente = null; } else if (!(u.delai > 0) && !bloque(u)) iaAdversaire(u, dt);
@@ -324,7 +329,7 @@ function creer(pont, reglages) {
       if (W.distance && (u.bouge || u.glisse)) continue; u.atk = Math.min(c, u.atk + dt); if (u.atk < c) continue;
       let k = par(u.cible); if (vivant(k) && !W.distance && !auContact(u, k) && u.mode !== "manuel" && !u.etats.provoque) k = autour(u).find(o => !o.etats.invisible) || k;
       if (!vivant(k) || k.etats.invisible || !(W.distance ? vue(u, k) : auContact(u, k))) continue;
-      u.atk = 0; if (W.distance) for (const o of autour(u)) opportunite(o, u); if (u.mort) continue; frappe(u, k, "continue");
+      u.atk = 0; u.alea = ecartCoup(); if (W.distance) for (const o of autour(u)) opportunite(o, u); if (u.mort) continue; frappe(u, k, "continue");
     }
     const h = U.some(u => u.camp === "heros" && !u.mort), a = U.some(u => u.camp !== "heros" && !u.mort);
     if (!h || !a) { actif = false; emet("fin", { victoire: h, duree: t }); }
@@ -333,14 +338,14 @@ function creer(pont, reglages) {
   /* ----- Pour l'affichage et le réseau ----- */
   function lire(id) {
     const u = par(id); if (!u) return null; const f = fiche(u);
-    return { id, x: u.x, y: u.y, pa: u.pa, paMax: f.paMax || R.pa.max, paProgres: u.paT * (f.paParTour || 1) * hate(f) / R.pa.recharge, pm: u.pm, pmMax: f.pmMax || R.pm.max, pmProgres: u.pmT * (f.pmParTour || 1) * hate(f) / R.pm.recharge, cadence: cadence(u), cadenceProgres: u.atk / cadence(u), bonusReste: u.bonus, reactionReste: u.reaction, bloqueReste: u.bloqueT, chargement: u.charge && { talent: u.charge.talent, progres: u.charge.t / u.charge.duree, x: u.charge.x, y: u.charge.y, rayon: u.charge.rayon }, enAttente: u.attente && (u.attente.ruee ? "ruee" : u.attente.talent), mode: u.mode, cible: u.cible, enMouvement: u.bouge, marche: !!u.but && u.but.type === "marche", chemin: u.path.map(p => ({ ...p })), etats: Object.fromEntries(Object.entries(u.etats).map(([k, v]) => [k, v.reste])) };
+    return { id, x: u.x, y: u.y, pa: u.pa, paMax: f.paMax || R.pa.max, paProgres: u.paT * hate(f) / R.pa.recharge, pm: u.pm, pmMax: f.pmMax || R.pm.max, pmProgres: u.pmT * hate(f) / R.pm.recharge, cadence: cadence(u), cadenceProgres: u.atk / cadence(u), bonusReste: u.bonus, reactionReste: u.reaction, bloqueReste: u.bloqueT, chargement: u.charge && { talent: u.charge.talent, progres: u.charge.t / u.charge.duree, x: u.charge.x, y: u.charge.y, rayon: u.charge.rayon }, enAttente: u.attente && (u.attente.ruee ? "ruee" : u.attente.talent), mode: u.mode, cible: u.cible, enMouvement: u.bouge, marche: !!u.but && u.but.type === "marche", chemin: u.path.map(p => ({ ...p })), etats: Object.fromEntries(Object.entries(u.etats).map(([k, v]) => [k, v.reste])) };
   }
   const a2 = n => Math.round(n * 100) / 100;
   // une photo légère, à envoyer par le MJ ; les écrans des joueurs animent entre deux photos
-  const photo = () => ({ t: a2(t), pause: pauseDe, actif, courroux, u: U.map(u => ({ id: u.id, x: a2(u.x), y: a2(u.y), k: a2(u.atk), a: [u.pa, a2(u.paT), u.pm, a2(u.pmT)], r: [a2(u.bonus), a2(u.reaction), a2(u.bloqueT)], c: u.cible, m: u.mode, p: u.path.slice(0, 6).map(p => [a2(p.x), a2(p.y)]), g: u.charge ? { ...u.charge, t: a2(u.charge.t) } : null, w: u.attente, e: Object.fromEntries(Object.entries(u.etats).map(([k, v]) => [k, a2(v.reste)])) })) });
+  const photo = () => ({ t: a2(t), pause: pauseDe, actif, courroux, u: U.map(u => ({ id: u.id, x: a2(u.x), y: a2(u.y), k: a2(u.atk), v: a2(u.alea || 1), a: [u.pa, a2(u.paT), u.pm, a2(u.pmT)], r: [a2(u.bonus), a2(u.reaction), a2(u.bloqueT)], c: u.cible, m: u.mode, p: u.path.slice(0, 6).map(p => [a2(p.x), a2(p.y)]), g: u.charge ? { ...u.charge, t: a2(u.charge.t) } : null, w: u.attente, e: Object.fromEntries(Object.entries(u.etats).map(([k, v]) => [k, a2(v.reste)])) })) });
   function restaure(p) {
     t = p.t; tourVu = Math.floor(t / R.tour) + 1; pauseDe = p.pause; actif = p.actif; courroux = p.courroux; for (const u of [...U]) if (!p.u.some(q => q.id === u.id)) sort(u.id);
-    for (const q of p.u) { let u = par(q.id); if (!u) { entre(q.id, q.x, q.y); u = par(q.id); u.x = q.x; u.y = q.y; } const d = Math.hypot(u.x - q.x, u.y - q.y), k = role === "mj" || d > 1.5 ? 1 : .35; u.x += (q.x - u.x) * k; u.y += (q.y - u.y) * k; u.atk = q.k; [u.pa, u.paT, u.pm, u.pmT] = q.a; [u.bonus, u.reaction, u.bloqueT] = q.r; u.cible = q.c; u.mode = q.m; u.path = q.p.map(([x, y]) => ({ x, y })); u.charge = q.g ? { ...q.g } : null; u.attente = q.w; u.delai = 0; u.etats = Object.fromEntries(Object.entries(q.e).map(([n, s]) => [n, { reste: s }])); }
+    for (const q of p.u) { let u = par(q.id); if (!u) { entre(q.id, q.x, q.y); u = par(q.id); u.x = q.x; u.y = q.y; } const d = Math.hypot(u.x - q.x, u.y - q.y), k = role === "mj" || d > 1.5 ? 1 : .35; u.x += (q.x - u.x) * k; u.y += (q.y - u.y) * k; u.atk = q.k; u.alea = q.v || 1; [u.pa, u.paT, u.pm, u.pmT] = q.a; [u.bonus, u.reaction, u.bloqueT] = q.r; u.cible = q.c; u.mode = q.m; u.path = q.p.map(([x, y]) => ({ x, y })); u.charge = q.g ? { ...q.g } : null; u.attente = q.w; u.delai = 0; u.etats = Object.fromEntries(Object.entries(q.e).map(([n, s]) => [n, { reste: s }])); }
   }
 
   rafraichirCarte();
@@ -364,5 +369,5 @@ function creer(pont, reglages) {
 // transforme une liste de murs [{x1,y1,x2,y2}] (mètres) en fonction mur(x, y) utilisable par pont.carte()
 function mursDepuisSegments(S, epaisseur = .3) { const e = Math.max(epaisseur, .3) / 2; return (x, y) => S.some(s => { const dx = s.x2 - s.x1, dy = s.y2 - s.y1, L = dx * dx + dy * dy, k = L ? Math.max(0, Math.min(1, ((x - s.x1) * dx + (y - s.y1) * dy) / L)) : 0; return Math.hypot(s.x1 + dx * k - x, s.y1 + dy * k - y) <= e; }); }
 
-return { creer, REGLAGES, mursDepuisSegments, version: "1.0" };
+return { creer, REGLAGES, mursDepuisSegments, version: "1.0", cadenceMoyenne };
 });

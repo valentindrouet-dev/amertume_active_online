@@ -4056,7 +4056,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(ty
   &&sh.includes("catalog:(c=>{c.items=(c.items||[]).filter(o=>!(o&&o.forge));(c.monsters||[]).forEach(m=>{if(m&&m.notes)m.notes=''});return c})(structuredClone(catalog)),")&&fs.readFileSync('live.js','utf8').includes("'forges',"),'la Forge câblée');}
 /* v0.676 — Les dés qu'un talent ajoute à une attaque, Coup de Bouclier, se lisent dans ses bulles, comme ils partent au jet. */
 {const idx=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8');
- assert.ok(idx.includes("function poolOf(a){return diceToPool(desAttaque(a,activeAttack(a).dice))")&&ed.includes("des:voit?desEtBonus(ajouteDes(desAttaque(a,at.dice),ap.dice),")&&ed.includes("survol(b,desAttaque(a,at.dice),"),'les dés des talents dans les bulles');}
+ assert.ok(idx.includes("function poolOf(a){return diceToPool(desAttaque(a,activeAttack(a).dice))")&&ed.includes("const des=ajouteDes(desAttaque(a,at.dice),ap.dice),")&&ed.includes("survol(b,desAttaque(a,at.dice),"),'les dés des talents dans les bulles');}
 /* v0.675 — La planche GARDIEN et sa catégorie. */
 assert.ok(fs.existsSync('img/planches/GARDIEN.webp')&&fs.readFileSync('planches.js','utf8').includes("['gardien','Gardien'],['artisanat','Artisanat'],['mecaniste','Mécaniste'],['especes','Espèces'],['etats','États'],['herboristerie','Herboristerie'],['destructeur','Destructeur'],['arcaniste','Arcaniste']]"),'la planche GARDIEN');
 /* v0.674 — Gardien : Boutoir et Coup de Bouclier, avec leurs améliorations. */
@@ -6769,9 +6769,9 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 
 // v1.618 — Le combat en temps réel : une arme à une main frappe toutes les 2 s sans dépenser de PA ; la pause fige l'horloge ; les réglages du pont.
 {const M=require('./moteur-temps-reel.js'),coups=[],m=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:9,rayon:.39,arme:id==='h'?{mains:1}:null}),carte:()=>({largeur:10,hauteur:10,mur:()=>false}),
-  attaque:(id,c,o)=>coups.push([m.temps,o.genre]),talent:()=>({}),joueTalent(){}},{jeu:.28,contactEntree:.62,contactSortie:.92});
+  attaque:(id,c,o)=>coups.push([m.temps,o.genre]),talent:()=>({}),joueTalent(){}},{jeu:.28,contactEntree:.62,contactSortie:.92,variabilite:0,pa:{recharge:99}});
  m.entre('h',4,5);m.entre('a',5.2,5);m.demarre();const pa0=m.lire('h').pa;for(let i=0;i<300;i++)m.avance(1/60);
- assert.ok(coups.length>=2&&coups.every(c=>c[1]==='continue')&&Math.abs(coups[1][0]-coups[0][0]-2)<.03&&m.lire('h').pa===pa0,'temps réel : un coup toutes les 2 s, sans PA');
+ assert.ok(coups.length>=2&&coups.every(c=>c[1]==='continue')&&Math.abs(coups[1][0]-coups[0][0]-1.5)<.03&&m.lire('h').pa===pa0,'temps réel : un coup toutes les 1,5 s, sans PA');
  m.pause();const t=m.temps;m.avance(1);assert.equal(m.temps,t,'temps réel : la pause fige l’horloge');
  // Nuée, Glissant : pont.traverse laisse passer sur un combattant et s'y arrêter ; sans lui, on s'arrête avant.
  {const va=traverse=>{const x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:id==='h'?9:0,rayon:.39,arme:null,mode:'manuel'}),carte:()=>({largeur:10,hauteur:10,mur:()=>false}),attaque(){},talent:()=>({}),joueTalent(){},traverse},{jeu:.28});
@@ -6779,10 +6779,18 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
   assert.ok(va(i=>i==='h')<.15&&va(()=>false)>1,'temps réel : Nuée et Glissant laissent passer, les autres non')}
 /* v1.627 — Rapidité : 100 points doublent la cadence et la recharge ; une marche vers un point muré mène au plus près, et « lire » dit quand elle finit. */
  {const essai=(rapidite,mur)=>{const c=[],x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:9,rayon:.39,rapidite:id==='h'?rapidite:0,mode:mur?'manuel':'auto',arme:id==='h'&&!mur?{mains:1}:null}),carte:()=>({largeur:20,hauteur:10,mur:x=>!!mur&&x>=8}),
-    attaque:()=>c.push(x.temps),talent:()=>({}),joueTalent(){}},{jeu:.28,contactEntree:.62,contactSortie:.92});x.entre('h',4,5);x.entre('a',mur?1:5.2,mur?1:5);x.demarre();return {x,c,va:s=>{for(let i=0;i<s*60;i++)x.avance(1/60)}}};
-  const a=essai(100);a.va(5);assert.ok(Math.abs(a.c[1]-a.c[0]-1)<.03,'Rapidité 100 : un coup par seconde');
+    attaque:()=>c.push(x.temps),talent:()=>({}),joueTalent(){}},{jeu:.28,contactEntree:.62,contactSortie:.92,variabilite:0});x.entre('h',4,5);x.entre('a',mur?1:5.2,mur?1:5);x.demarre();return {x,c,va:s=>{for(let i=0;i<s*60;i++)x.avance(1/60)}}};
+  const a=essai(100);a.va(5);assert.ok(Math.abs(a.c[1]-a.c[0]-.75)<.03,'Rapidité 100 : un coup toutes les 0,75 s');
   const b=essai(0,true);b.x.ordre({type:'marche',id:'h',x:12,y:5});b.va(.3);assert.ok(b.x.lire('h').marche,'marche en cours');b.va(6);assert.ok(b.x.lire('h').x>7&&b.x.lire('h').x<8&&!b.x.lire('h').marche,'marche au plus près, puis finie')}
  {const C=require('./combat.js');assert.deepEqual([C.spriteDe({sprite:'loup'}),C.spriteDe({sprite:'../x'}),C.spriteDe({}),C.spriteDe({sprite:'a"b'})],['loup','','',''],'planche de sprites : un nom de fichier, rien d’autre');}
+ /* v1.630 — Vitesse des armes : celle de la prise, celle de la fiche, la moyenne de deux armes ; l'écart de 15 % ; 1 PA en 2 s, 1 PM en 5 s ; les dégâts d'une poignée. */
+ {const C=require('./combat.js'),w=(o,id)=>({id,category:'weapon',name:id,dice:{white:1},...o}),l=[w({},'e'),w({hands:2},'h'),w({ranged:true},'a'),w({cadence:2.5},'l'),w({ranged:true,lancer:true},'j')];
+  assert.deepEqual(l.map(C.cadenceArme),[1.5,2.5,2,2.5,2]);assert.equal(C.attackChoices({hero:true,weapons:['e','l']},l)[0].cadence,2);
+  assert.deepEqual([C.poseCadence({cadence:3},1.5),C.poseCadence({},.1).cadence,C.poseCadence({cadence:3},'')],[{},.5,{}]);
+  const p=C.degatsPoignee({red:2,bone:1},3);assert.deepEqual([p.min,p.max],[6,20]);assert.ok(p.moyenne>12&&p.moyenne<15);assert.equal(C.degatsPoignee({green:1},0),null);
+  const c=[],x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:0,rayon:.39,paMax:9,pmMax:9,arme:id==='h'?{cadence:2}:null}),carte:()=>({largeur:10,hauteur:10,mur:()=>false}),attaque:()=>c.push(x.temps),talent:()=>({}),joueTalent(){}},{jeu:.28,contactEntree:.62,contactSortie:.92});
+  x.entre('h',4,5);x.entre('a',5.2,5);x.demarre();for(let i=0;i<60*10.1;i++)x.avance(1/60);assert.deepEqual([x.lire('h').pa,x.lire('h').pm],[6,3],'5 PA et 2 PM de plus en 10 s');
+  for(let i=0;i<60*120;i++)x.avance(1/60);const e=c.slice(1).map((t,i)=>t-c[i]);assert.ok(Math.min(...e)>=1.69&&Math.max(...e)<=2.34&&Math.max(...e)-Math.min(...e)>.3,'écart de 15 %')}
  // v1.628 : la grille d'une planche se lit à ses cases carrées ; l'impact ouvre la seconde moitié du geste.
  {const sp=fs.readFileSync('sprites.js','utf8'),f=new Function(sp.match(/const SPRITE_COUP=.*;/)[0]+sp.match(/const grilleSprite=.*;/)[0]+sp.match(/function imageGeste[\s\S]*?\n.*return k<cols\?k:-1\}/)[0]+'return [grilleSprite,imageGeste]')(),g={t:0,impact:350};
   assert.deepEqual([f[0](1152,768),f[0](1536,1024),f[0](3072,1280)],[{rangs:4,cols:6},{rangs:4,cols:6},{rangs:5,cols:12}],'grille des planches');
