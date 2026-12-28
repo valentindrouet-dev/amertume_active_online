@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.626","d":"2026-12-28","t":"Chiffres de dégâts plus petits"},
 {"v":"1.625","d":"2026-12-28","t":"Profil : les talents se suivent"},
 {"v":"1.624","d":"2026-12-28","t":"Aventuriers : la fiche dans la page, sans fenêtre"},
 {"v":"1.623","d":"2026-12-28","t":"Dégâts : la police Frappe AAO et les coups enchaînés"},

@@ -1,10 +1,10 @@
 /* Frappe AAO · nombre de dégâts en pixels CSS. Dépend uniquement de frappe.css.
-   Écarts avec le dossier Frappe-AAO livré : les teintes poison et necrose (hit.tone) ; une nouvelle série repart de zéro sans effacer
+   Écarts avec le dossier Frappe-AAO livré : 30 px au lieu de 60 (v1.626) ; les teintes poison et necrose (hit.tone) ; une nouvelle série repart de zéro sans effacer
    les chiffres encore lisibles d'un autre attaquant ; la ligne HITS se pose au-dessus de tous les chiffres visibles ; height(id) ;
    en mêlée, une pile ne s'écarte de sa voisine que de sa largeur réelle, du côté le plus proche, et garde son écart jusqu'à sa fin. */
 window.FrappeAAO=(()=>{
  'use strict'
- const defaults=Object.freeze({size:60,outline:.18,punch:1.28,rise:20,slide:145,hold:760,fade:275,window:630,heat:10,margin:12})
+ const defaults=Object.freeze({size:30,outline:.18,punch:1.28,rise:12,slide:145,hold:760,fade:275,window:630,heat:10,margin:6})
  const styles={
   normal:['#100f1e','#080714',['#fff','#fff','#eceefa']],
   crit:['#3c0e0b','#270707',['#fff1a7','#ffbe55','#f27a25']],

@@ -213,7 +213,7 @@ try{
    o.socle=+(s.width/(W*.8/100*6)).toFixed(2);o.poignee=Math.round(q.width);o.dehors=q.left>=s.right-1&&q.top>=s.bottom-1;
   }finally{zoomC=1;panCX=panCY=0;applyCanvasZoom();maps.splice(n0);currentMapId=id0;mapDraft=draft;[mapZoom,mapPanX,mapPanY]=vue;Object.assign(a,{x:g.x,y:g.y,horsCarte:g.h});showPage('table');render();applyMapZoom();saveMaps()}return o});
   dit(r.taille===1&&r.bord<.05&&r.centre,'Très grande carte : un petit token garde sa taille, sa place et un bord fin',JSON.stringify(r));
-  dit(r.effets.length===2&&r.effets.every(x=>x<2.2)&&r.chiffre>.3&&r.chiffre<1,'… un effet d’attaque et un mot d’état restent à sa mesure',JSON.stringify(r));
+  dit(r.effets.length===2&&r.effets.every(x=>x<2.2)&&r.chiffre>.2&&r.chiffre<1,'… un effet d’attaque et un mot d’état restent à sa mesure',JSON.stringify(r));
   dit(r.socle===1&&r.poignee===14&&r.dehors,'… le socle témoin se voit en entier, sa poignée reste petite et à côté',JSON.stringify(r))}
  /* ---------- Une porte derrière un mur ne se voit pas, si près soit-elle ; de face, dans son mur ou de biais, oui ; close, elle a sa plaque ---------- */
  etape='Portes et vue';console.log(etape);
