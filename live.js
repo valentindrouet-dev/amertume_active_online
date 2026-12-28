@@ -52,7 +52,7 @@ CHAMPS_VIVANTS.push('maitriseT','maitriseTPrete','eclat');
 CHAMPS_VIVANTS.push('ingenieuxPret','limitesCombat','surBanc');
 // v1.562 : le Grimoire et les Arcanes de l'Arcaniste.
 CHAMPS_VIVANTS.push('grimoire','arcanes','arcanesPrets');
-// v1.594 : le cadrage de l'image d'un adversaire sur son rond, réglé par le MJ.
+// v1.594 : le cadrage de l'image d'un combattant sur son rond, réglé par le MJ.
 CHAMPS_ACTEUR_MJ.push('cadrage');CHAMPS_VIVANTS.push('cadrage');
 // v0.934 : l'Ascension et le Touche-à-Tout de l'Hephosien.
 CHAMPS_VIVANTS.push('ascension','toucheATout');
@@ -1049,7 +1049,7 @@ function verifieVersion(){if(typeof IMG_V!=='string'||typeof fetch!=='function')
  fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(o=>{const v=o&&typeof o.v==='string'?o.v:'';
   if(!v||!(parseFloat(v)>parseFloat(IMG_V)))return;let b=$('bandeau-version');
   if(!b){b=document.createElement('div');b.id='bandeau-version';b.className='bandeau-version';b.setAttribute('role','status');
-   const t=document.createElement('span'),r=document.createElement('button');r.type='button';r.textContent='Recharger';b.append(t,r);document.body.append(b);
+   const t=document.createElement('span'),r=document.createElement('button');r.type='button';r.className='primary';r.textContent='Recharger';b.append(t,r);document.body.append(b);
    // v1.113 : dans la couche du dessus, comme les fenêtres : au-dessus de l'arbre, des éditeurs, de tout ce qui s'ouvre.
    if(typeof b.showPopover==='function'){b.setAttribute('popover','manual');try{b.showPopover()}catch(e){}
     new MutationObserver(()=>{if(!b.isConnected||!b.matches(':popover-open'))return;const ouvertes=document.querySelectorAll('dialog[open]').length;

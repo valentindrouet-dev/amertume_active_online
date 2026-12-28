@@ -243,10 +243,15 @@ try{
    o.style=im().style.transform+' '+im().style.clipPath;const l=structuredClone(catalog);normalizeCatalog(l);o.relu=JSON.stringify(l.monsters.find(x=>x.id==='aj-spectre').cadrage);
    openActor(null,false,catalog.monsters.indexOf(m2));document.getElementById('token-cadrage').click();document.getElementById('cadrage-centre').click();document.getElementById('cadrage-oui').click();document.getElementById('actor-form').requestSubmit();
    const v2=actors.find(x=>x.id==='aj-1');o.retour=!('cadrage' in v2)&&!catalog.monsters.find(x=>x.id==='aj-spectre').cadrage&&!im().style.transform;
+   // v1.614 : le token d'un aventurier s'ajuste aussi, sur la carte comme dans la colonne du groupe.
+   const hi=actors.findIndex(x=>x.hero),h=actors[hi]=structuredClone(actors[hi]),jeton=()=>document.querySelector('.token[data-id="'+h.id+'"]>.portrait');h.image=image;h.horsCarte=false;h.enAventure=true;delete h.cadrage;
+   const regle=async f=>{openActor(hi,true);const t=document.getElementById('token-cadrage'),vu=!t.hidden;t.click();await document.getElementById('cadrage-image').decode();f();document.getElementById('cadrage-oui').click();document.getElementById('actor-form').requestSubmit();render();return vu};
+   o.heros=[await regle(()=>zoomeCadrage(2)),actors[hi].cadrage&&actors[hi].cadrage.z,poseCadrageVu(jeton()),poseCadrageVu(visageDe(actors[hi],'x').firstChild),actors[hi].image===image];
+   await regle(()=>document.getElementById('cadrage-centre').click());o.herosRetour=!actors[hi].cadrage;function poseCadrageVu(i){return i&&i.style.transform}
   }finally{if(cadrageDialog.open)cadrageDialog.close();if(actorDialog.open)actorDialog.close();catalog=garde;actors.splice(0,actors.length,...avant);maps.splice(n0);mapDraft=draftCarte;renderCatalogPages();render();saveMaps()}return o});
   dit(r.plein==='cover'&&r.bouton&&r.haut.y===25&&r.haut.x===50&&r.bord.x===100&&r.bord.y===33.33&&r.pasEncore,'Ajuster un token : l’image remplit le rond ; glissée et zoomée, elle garde son centre et ses bords, et rien ne change avant d’enregistrer',JSON.stringify(r));
   dit(r.rond[0]>20&&r.rond[0]===r.rond[1]&&r.rond[1]===r.rond[2],'… dans « Ajouter un adversaire », sa vignette reste ronde',JSON.stringify(r.rond));
-  dit(r.garde.every(x=>x===JSON.stringify(r.bord))&&r.relu===r.garde[0]&&r.image&&r.style.startsWith('scale(2)')&&r.style.includes('circle(25%')&&r.retour,'… le réglage gagne le Bestiaire, la table et les cartes, l’image reste la même ; « Recentrer » l’efface',JSON.stringify(r))}
+  dit(r.garde.every(x=>x===JSON.stringify(r.bord))&&r.relu===r.garde[0]&&r.image&&r.style.startsWith('scale(2)')&&r.style.includes('circle(25%')&&r.retour&&r.heros.join()==='true,2,scale(2),scale(2),true'&&r.herosRetour,'… le réglage gagne le Bestiaire, la table et les cartes, l’image reste la même ; « Recentrer » l’efface ; pareil pour un aventurier',JSON.stringify(r))}
  /* ---------- Importer sur la carte ouverte : les poses entrent, le reste ne bouge pas, deux fois n'ajoute rien, ⌘Z reprend tout ---------- */
  etape='Importer sur cette carte';console.log(etape);
  {const r=await p.evaluate(async()=>{const garde={catalog:structuredClone(catalog),notes:structuredClone(notesMJ),draft:mapDraft},o={},n0=maps.length;try{
