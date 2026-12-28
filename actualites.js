@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.613","d":"2026-12-28","t":"Tri par classe sur l'Accueil"},
 {"v":"1.612","d":"2026-12-28","t":"Survol des onglets et cartes de l'Accueil"},
 {"v":"1.611","d":"2026-12-28","t":"L'Accueil et l'en-tête à la maquette"},
 {"v":"1.610","d":"2026-12-28","t":"Ordinateur seulement"},

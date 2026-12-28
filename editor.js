@@ -1565,10 +1565,10 @@ bestiaryPage.innerHTML='<section class="cat-panel panel">'
 const accueilPage=document.createElement('main');accueilPage.id='accueil-page';
 // v1.611 — La maquette « Amertume-Refonte » : le titre et la ville, les aventuriers dix par ligne, puis Actualités et Accès rapides.
 const titreAccueil=(t,fin)=>'<div class="accueil-titre"><h3>'+t+'</h3><i aria-hidden="true"></i>'+fin+'</div>';
-accueilPage.innerHTML='<section class="accueil"><div class="accueil-tete"><div class="accueil-ville" aria-hidden="true"></div><div><h2>Accueil</h2><p>Vos aventuriers et les nouvelles de votre campagne.</p></div>'
+accueilPage.innerHTML='<section class="accueil"><div class="accueil-tete"><div><h2>Accueil</h2><p>Vos aventuriers et les nouvelles de votre campagne.</p></div>'
  +'<div class="accueil-creer"><button id="accueil-creer" type="button" class="ao-btn" data-ao-ton="or">+ Créer un aventurier</button></div></div>'
  +'<div class="accueil-filtres">'+titreAccueil('Vos aventuriers','<b class="accueil-compte" id="accueil-compte"></b>')
- +'<select id="accueil-tri" aria-label="Tri"><option value="groupe">Groupe</option><option value="niveau">Niveau</option><option value="nom">Nom</option></select>'
+ +'<select id="accueil-tri" aria-label="Tri"><option value="classe">Classe</option><option value="groupe">Groupe</option><option value="niveau">Niveau</option><option value="nom">Nom</option></select>'
  +'<input id="accueil-cherche" type="search" autocomplete="off" placeholder="Rechercher…" aria-label="Rechercher un aventurier"></div>'
  +'<div id="accueil-actifs"></div>'
  +'<div class="accueil-bas"><section class="ao-panneau">'+titreAccueil('Dernières actualités','<button type="button" class="accueil-version" id="accueil-version" title="Toutes les versions"></button>')+'<div id="accueil-actus"></div></section>'
@@ -5152,8 +5152,8 @@ function iconeLieuAccueil(lieu,nom){const ns='http://www.w3.org/2000/svg',svg=do
   :/taverne|auberge/i.test(nom||'')?'<path d="M5 7h10v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"/><path d="M15 10h2.5a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H15"/><path d="M5 7c0-2 1.5-3 3-3 .8-1.2 3.4-1.2 4.2 0 1.6 0 2.8 1 2.8 3"/><path d="M8.5 11v7M11.5 11v7"/>'
   :'<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>';return svg}
 // v1.611 : le tri et la recherche des aventuriers de l'Accueil ; le tri reste sur l'appareil. « Groupe » : le groupe actif d'abord, puis l'ordre de la page Aventuriers.
-const ACCUEIL_CLE='aao-accueil';let accueilTri='groupe',accueilCherche='';
-try{const t=JSON.parse(localStorage.getItem(ACCUEIL_CLE)||'{}').tri;if(t==='niveau'||t==='nom')accueilTri=t}catch(e){}
+const ACCUEIL_CLE='aao-accueil';let accueilTri='classe',accueilCherche='';
+try{const t=JSON.parse(localStorage.getItem(ACCUEIL_CLE)||'{}').tri;if(['groupe','niveau','nom'].includes(t))accueilTri=t}catch(e){}
 const normeAccueil=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const niveauAccueil=a=>{const m=/niveau\s*(\d+)/i.exec(String(a.role||''));return m?+m[1]:(+a.level||1)};
 function renderActifs(){const boite=$('accueil-actifs');if(!boite)return;
@@ -5161,7 +5161,8 @@ function renderActifs(){const boite=$('accueil-actifs');if(!boite)return;
  $('accueil-cherche').oninput=e=>{accueilCherche=e.target.value;renderActifs()};
  const q=normeAccueil(accueilCherche.trim()),classeDeA=a=>String(a.role||'').split('·')[0].trim();
  const l=actors.filter(a=>a&&a.hero&&voitAventurier(a)&&(!q||normeAccueil(a.name+' '+classeDeA(a)).includes(q)));
- l.sort(accueilTri==='nom'?(x,y)=>String(x.name||'').localeCompare(String(y.name||''),'fr'):accueilTri==='niveau'?(x,y)=>niveauAccueil(y)-niveauAccueil(x):(x,y)=>(y.enAventure===true)-(x.enAventure===true));
+ const parNom=(x,y)=>String(x.name||'').localeCompare(String(y.name||''),'fr');
+ l.sort(accueilTri==='nom'?parNom:accueilTri==='classe'?(x,y)=>classeDeA(x).localeCompare(classeDeA(y),'fr')||parNom(x,y):accueilTri==='niveau'?(x,y)=>niveauAccueil(y)-niveauAccueil(x):(x,y)=>(y.enAventure===true)-(x.enAventure===true));
  $('accueil-compte').textContent=l.length;
  if(!l.length){const p=document.createElement('p');p.className='muted';p.textContent='Aucun aventurier.';boite.replaceChildren(p);return}
  // Une carte par aventurier : portrait au cadre de sa classe, niveau dans le coin, nom, classe, joueur. Un clic ouvre sa fiche ; celle d'un autre, l'onglet Aventuriers.
