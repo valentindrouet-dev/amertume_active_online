@@ -180,7 +180,8 @@ let trAvant=0,trReste=0,trT300=0,trT100=0,trRendu=0,trGeste=0;
 function trPasEntiers(dt){trReste=Math.min(.25,trReste+dt);const n=Math.round(trReste*60);trReste-=n/60;return n}
 function trImage(ts){requestAnimationFrame(trImage);const dt=(ts-trAvant)/1000;trAvant=ts;if(trExplo)tente(()=>trExploPas(dt),'marche');
  if(trOn||trM)trTemps(ts,dt);
- if(trSale&&(trM||!enCombat())&&!trBas&&!champsOuverts&&ts-trRendu>250){trSale=false;render();trRendu=performance.now();trHabille();if(trBouge.size)figeCadre(()=>trPose(trM||trExplo))}
+ // v1.635 : même sans moteur, sinon le coup qui met la troupe à terre l'éteint avant d'être dessiné.
+ if(trSale&&!trBas&&!champsOuverts&&ts-trRendu>250){trSale=false;render();trRendu=performance.now();trHabille();if(trBouge.size)figeCadre(()=>trPose(trM||trExplo))}
  if(trButs.size)trSuitButs(trM||trExplo)}
 function trTemps(ts,dt){
  // Le combat fini, plus un coup : le suivant le relancerait.
