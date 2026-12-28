@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.635","d":"2026-12-28","t":"PV des adversaires, ceux de leur fiche"},
 {"v":"1.634","d":"2026-12-28","t":"0 PV : le coma, sans perte de VIE ni mort ; relancer un combat perdu"},
 {"v":"1.633","d":"2026-12-28","t":"échec critique sur un triple 1, dégâts sous les dés"},
 {"v":"1.632","d":"2026-12-28","t":"Le Poison blesse à chaque attaque et perd ses charges"},

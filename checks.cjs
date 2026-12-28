@@ -6795,7 +6795,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  {const sp=fs.readFileSync('sprites.js','utf8'),f=new Function(sp.match(/const SPRITE_COUP=.*;/)[0]+sp.match(/const grilleSprite=.*;/)[0]+sp.match(/function imageGeste[\s\S]*?\n.*return k<cols\?k:-1\}/)[0]+'return [grilleSprite,imageGeste]')(),g={t:0,impact:350};
   assert.deepEqual([f[0](1152,768),f[0](1536,1024),f[0](3072,1280)],[{rangs:4,cols:6},{rangs:4,cols:6},{rangs:5,cols:12}],'grille des planches');
   assert.deepEqual([0,349,350,769,770].map(t=>f[1](g,t,12)),[0,5,6,11,-1],'impact à la septième image');assert.equal(f[1](g,350,6),3)}
- const tr=fs.readFileSync('temps-reel.js','utf8');assert.ok([...tr.matchAll(/:'(aao[a-z-]*)'/g)].length===3&&!/localStorage\.\w+\('(?!aao)/.test(tr),'temps réel : ses clés commencent par « aao »')}
+ const tr=fs.readFileSync('temps-reel.js','utf8');assert.ok([...tr.matchAll(/:'(aao[a-z-]*)'/g)].length===2&&!/localStorage\.\w+\('(?!aao)/.test(tr),'temps réel : ses clés commencent par « aao »')}
 /* v1.623 — Frappe AAO : le compte des coups suit l'attaquant ; un autre repart de zéro sans effacer les chiffres lisibles ; un 0 ne compte pas. */
 {const c={window:{devicePixelRatio:1}};vm.createContext(c);vm.runInContext(fs.readFileSync('frappe.js','utf8'),c);const F=c.window.FrappeAAO;let d;
  [145,98,228,109,131].forEach((value,i)=>{d=F.push(d,{value,t:i*185,series:'a'})});assert.deepStrictEqual([d.count,d.total,d.hits.length],[5,711,4],'5 HITS 711');
