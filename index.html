@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e9e3d5"><meta name="color-scheme" content="only light"><meta name="description" content="Amertume Online — prototype de table virtuelle pour les Héros du Cataclysme."><title>Amertüme · Table de jeu</title>
-<style>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e9e3d5"><meta name="color-scheme" content="only light"><meta name="description" content="Amertume Active Online — prototype de table virtuelle pour les Héros du Cataclysme."><title>Amertüme Active · Table de jeu</title>
+<script src="./separe.js?v=1.599"></script><style>
 /* Killam Bold, fournie par Valentin, pour les chiffres des caractéristiques. Sous-ensemble
    latin en WOFF2 : 48 Ko au lieu des 188 Ko du TTF d'origine, qui reste dans fonts/. */
 @font-face{font-family:'Killam';src:url('./fonts/killam-bold.woff2?v=1.599') format('woff2');
@@ -148,8 +148,8 @@ body.sombre{color-scheme:dark;--bg:#10171a;--panel:#182226;--panel-2:#131d21;--f
 .vfx-choc .onde{fill:none;stroke:#fff6dc;stroke-width:7}.vfx-choc svg{filter:drop-shadow(0 0 min(1px,calc(var(--token)*.036)) #000d) drop-shadow(0 0 min(5px,calc(var(--token)*.18)) #ffc85acc)}.vfx-etincelles .gerbe{stroke:#fff6dc;stroke-width:4.5;stroke-linecap:round}.vfx-etincelles svg{filter:drop-shadow(0 0 min(1px,calc(var(--token)*.036)) #000d) drop-shadow(0 0 min(4px,calc(var(--token)*.14)) #ffc85acc)}.vfx-fleche{transform:none}.vfx-foudre{transform:none;background:center/100% 100% no-repeat}.vfx-foudre-impact{background:center/contain no-repeat}.vfx-fleche .hampe-ombre{stroke:#000a;stroke-width:5;fill:none}.vfx-fleche .hampe{stroke:#f1e4c8;stroke-width:2.6;fill:none}.vfx-fleche .plume{fill:#b8452e;stroke:#0009;stroke-width:1}.vfx-fleche .pointe{fill:#e9eef2;stroke:#000b;stroke-width:1.2}.vfx-fleche svg{filter:drop-shadow(0 0 3px #fff8)}/* Le balayage d'un coup au contact : un arc d'air, clair au bord, qui tourne autour de l'attaquant. *//* La parole : le socle de qui parle, puis ses mots. */.j-chat{display:flex;align-items:flex-start;gap:8px;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:7px;padding:4px 8px;margin:2px 0}.j-avatar{flex:none;width:24px;height:24px;border-radius:50%;overflow:hidden;background:#d9cfbd;color:#2a2118;display:grid;place-items:center;font:700 12px 'Killam',Georgia,serif}.j-avatar img{width:100%;height:100%;object-fit:cover;display:block}.j-avatar.mj{background:var(--accent);color:#fff}.j-corps{min-width:0}.j-texte{white-space:pre-wrap;overflow-wrap:anywhere}.journal-vider{margin-left:auto;font:600 11px system-ui;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}.journal-vider:hover{color:var(--ink);border-color:var(--ink)}.journal-session+.journal-vider{margin-left:6px}.journal-title:has(.journal-session:not([hidden])){flex-wrap:wrap;white-space:nowrap;row-gap:6px}.journal-title .journal-vider{white-space:nowrap;flex:none}.journal-title .journal-session{letter-spacing:.5px}.journal-chat{display:flex;gap:6px;margin-top:8px;flex:none}.journal-chat input{flex:1;min-width:0;font:14px system-ui;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}.journal-chat button{flex:none;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--accent);cursor:pointer;font-size:14px}/* Un cartouche léger, de la couleur de l'action : bleu pour un coup, violet pour un talent, une analyse ou un orbe, vert pour un soin, rouge pour une perte, ambre pour un état, or pour une révélation, brun pour la carte. */.j-entry.ton{--ton:#3f7bc0;border:1px solid color-mix(in srgb,var(--ton) 30%,transparent);background:color-mix(in srgb,var(--ton) 7%,transparent);border-radius:7px;padding:3px 8px;margin:2px 0}.j-entry.ton-attaque{--ton:#3f7bc0}.j-entry.ton-talent{--ton:#8a63c9}.j-entry.ton-competence{--ton:#2f7d45}.j-entry.ton-soin{--ton:#2f8a63}.j-entry.ton-degats{--ton:#b8483a}.j-entry.ton-etat{--ton:#a2691f}.j-entry.ton-reveal{--ton:#9d7b1e}.j-entry.ton-carte{--ton:#8a6d3b}.ton-butin{--ton:#a8832c}.j-turn{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin:5px 0 1px}.j-turn::before,.j-turn::after{content:"";flex:1;height:1px;background:var(--line)}.j-name{font-weight:700}.j-key{font-weight:700}.j-num{font-weight:800;color:var(--ink)}.j-num.j-perte{color:#b4553a}.j-num.j-tresor{color:#9d7b1e}.j-num.j-pv{color:#3d7f4b}.j-num.j-ok{color:#2e8b3e}.j-num.j-ko{color:#b8402d}.j-dice{opacity:.7}/* La ligne d'attaque : le logo de l'arme entre les deux noms, les dégâts cliquables, le détail des dés dessous. */.j-attaque .logo-equip{width:20px;height:20px;vertical-align:-5px;margin:0 1px;filter:drop-shadow(0 1px 1px #0006)}.j-degats{font-weight:800;color:#b4553a}.j-degats.cliquable{cursor:pointer;border-bottom:1px dashed currentColor}.j-degats.cliquable:hover,.j-degats.ouvert{color:#d0644a}.j-detail{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px}.j-de{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;font:800 12px/1 system-ui;color:#1b2124;background-color:var(--die);background-image:linear-gradient(158deg,#ffffff66,#ffffff00 42%,#0000002e);box-shadow:inset 0 1px 0 #ffffff8c,inset 0 -2px 3px #00000026,0 2px 4px #0000005e}.j-de.dark{color:#f4f6f2}.j-de.barre{opacity:.35;filter:grayscale(1);box-shadow:none}.j-de.relance{margin-left:8px}.j-plus{font:600 12px system-ui;color:var(--muted)}.j-plus.total{font-weight:800;color:var(--ink)}.j-badge{display:inline-block;background:#8d3b32;color:#ffe6df;border-radius:5px;padding:1px 7px;font-weight:700;font-size:12px}
 /* Le socle qui arrive du réseau glisse jusqu'à sa place. */.token.glisse{transition:left .18s linear,top .18s linear}/* v0.951 : le pointeur du Bond Féroce, vert où il retombe, rouge barré où il ne peut pas. */.bond-visee{position:absolute;z-index:7;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed #2e9b5f;background:rgba(46,155,95,.25);pointer-events:none;display:grid;place-items:center;font:bold 28px system-ui;color:#c0392b}.bond-visee.non{border-color:#c0392b;background:rgba(192,57,43,.22)}.bond-visee[hidden]{display:none}/* L'orbe en vol : une bille lumineuse de la couleur de ses dés. */.orbe-vol{position:absolute;will-change:transform,opacity;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:5;background:radial-gradient(circle at 35% 35%,#fff9,var(--orbe) 55%,transparent 72%);box-shadow:0 0 min(14px,calc(var(--token)*.5)) min(5px,calc(var(--token)*.18)) var(--orbe),0 0 min(44px,calc(var(--token)*1.57)) min(16px,calc(var(--token)*.57)) color-mix(in srgb,var(--orbe) 55%,transparent)}/* L'orbe de feu : un cœur blanc, une écorce d'ambre et une flamme qui bat autour. Seuls
    transform et opacity s'animent — le compositeur mène le vol sans le fil principal. */.orbe-vol.feu{background:radial-gradient(circle at 38% 34%,#fff6e0 0 16%,#ffce5e 36%,var(--orbe) 62%,transparent 74%);box-shadow:0 0 min(16px,calc(var(--token)*.57)) min(6px,calc(var(--token)*.21)) var(--orbe),0 0 min(46px,calc(var(--token)*1.64)) min(18px,calc(var(--token)*.64)) #ff5a1e5c}.orbe-vol.feu::after{content:'';position:absolute;inset:-22%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 50% 66%,#ffb14ab3,#ff5a1e4d 45%,transparent 72%);animation:flamme .26s ease-in-out infinite alternate}@keyframes flamme{from{transform:scale(.86) rotate(-9deg);opacity:.7}to{transform:scale(1.2) rotate(10deg);opacity:1}}@media(prefers-reduced-motion:reduce){.orbe-vol.feu::after{animation:none}}/* Un envoi refusé se voit sur le bouton de la table. */#open-live[data-souci]{color:#b8483a;border-color:#b8483a}</style><link rel="stylesheet" href="./editor.css?v=1.599">
-<link rel="stylesheet" href="./refonte.css?v=1.599"></head><body><div id="busy-cover">Chargement de la partie enregistrée…</div><script>/* v1.488 : chez tous, MJ compris, la carte reste voilée jusqu'à ce que la partie enregistrée soit posée (finish, editor.js) : plus d'image fantôme de la scène par défaut au rechargement. */document.body.classList.add('partie-attendue');setTimeout(()=>document.body.classList.remove('partie-attendue'),15000);/* v1.365 : chez un joueur qui revient à sa table, la carte est voilée dès la première ligne de la page, avant tout rendu : la scène par défaut ne se montre plus un instant. live.js reprend le voile et le lève au premier état de la table. */try{if(localStorage.getItem('amertume-mj-appareil')!=='1'&&(new URL(location.href).searchParams.get('table')||localStorage.getItem('amertume-table'))){document.body.classList.add('table-attendue');document.body.classList.add('joueur-en-ligne')}}catch(e){}</script>
-<header><div class="brand"><span class="brand-ligne"><span class="brand-nom">Amertüme</span><span class="ver">v1.599</span></span><span class="brand-online">ONLINE</span></div><div class="view-controls"><label for="view">Vue</label><select id="view" autocomplete="off"><option value="mj">Maître du jeu</option><option value="player">Joueur</option></select><label id="owner-label" for="owner" hidden>Mon aventurier</label><select id="owner" hidden><option value="0">Éla</option><option value="1">Kaël</option></select></div></header>
+<link rel="stylesheet" href="./refonte.css?v=1.599"></head><body><div id="busy-cover">Chargement de la partie enregistrée…</div><script>/* v1.488 : chez tous, MJ compris, la carte reste voilée jusqu'à ce que la partie enregistrée soit posée (finish, editor.js) : plus d'image fantôme de la scène par défaut au rechargement. */document.body.classList.add('partie-attendue');setTimeout(()=>document.body.classList.remove('partie-attendue'),15000);/* v1.365 : chez un joueur qui revient à sa table, la carte est voilée dès la première ligne de la page, avant tout rendu : la scène par défaut ne se montre plus un instant. live.js reprend le voile et le lève au premier état de la table. */try{if(localStorage.getItem('aao-mj-appareil')!=='1'&&(new URL(location.href).searchParams.get('table')||localStorage.getItem('aao-table'))){document.body.classList.add('table-attendue');document.body.classList.add('joueur-en-ligne')}}catch(e){}</script>
+<header><div class="brand"><span class="brand-ligne"><span class="brand-nom">Amertüme</span><span class="ver">v1.599</span></span><span class="brand-online">ACTIVE ONLINE</span></div><div class="view-controls"><label for="view">Vue</label><select id="view" autocomplete="off"><option value="mj">Maître du jeu</option><option value="player">Joueur</option></select><label id="owner-label" for="owner" hidden>Mon aventurier</label><select id="owner" hidden><option value="0">Éla</option><option value="1">Kaël</option></select></div></header>
 <div class="intro" hidden><h1>Les ruines du passage</h1></div>
 <main class="layout"><aside class="stack left"><section class="panel"><div class="turn-head"><div class="eyebrow" id="titre-tour">Tour de combat</div><div class="turn" id="round">01</div></div><div id="bloc-activation" hidden><h2>Activation</h2><div class="checks"><label><input type="checkbox" id="action"> Action</label><label><input type="checkbox" id="move"> Mvt / Analyse</label><label><input type="checkbox" id="item"> Objet</label></div><div class="divider"></div></div><div class="turn-actions"><button class="full" id="next">Tour suivant →</button><button id="reset-round" title="Revenir au tour 1 : activations, cibles, états et analyses remis à zéro, adversaires à nouveau inconnus" aria-label="Réinitialiser le tour de combat">↺</button></div><div class="side-actions"><button id="start-combat" class="primary" hidden>⚔ Début du combat</button><button id="tour-ennemi" hidden>Tour ennemi</button><button id="end-combat" hidden>Fin du combat</button></div></section><section class="panel"><h2>COMBATTANTS</h2><div id="actors"></div><button type="button" class="ajout-camp" id="new-hero" title="Ajouter un aventurier à la scène" aria-label="Ajouter un aventurier à la scène" hidden>+</button><button type="button" class="ajout-camp" id="new-monster" title="Ajouter un adversaire à la scène" aria-label="Ajouter un adversaire à la scène" hidden>+</button></section><section class="panel pv-panel" id="pv-panel" hidden><div class="eyebrow">Points de vie</div><div class="hp-buttons" id="hp-buttons"></div><button type="button" id="sortir-combat" class="sortir-combat" hidden></button></section></aside>
 <div class="stack"><section class="panel map-panel"><div class="mapbar"><div class="mapbar-h1"><strong id="carte-titre">CARTE TACTIQUE</strong><button class="icon-btn toggle-portees" id="portees">◎</button><button class="icon-btn toggle-portees" id="fouilles-vue">🔍</button><button class="icon-btn toggle-portees" id="distances-vue">📏</button><button class="icon-btn toggle-portees" id="coffres-bulles" hidden>🧰</button><button class="icon-btn toggle-portees" id="redim-panneaux" type="button" title="Redimensionner les panneaux" aria-label="Redimensionner les panneaux" aria-pressed="false">⇔</button><div class="zoom-bar"><button id="zoom-out" aria-label="Dézoomer">−</button><span id="zoom-label">100 %</span><button id="zoom-in" aria-label="Zoomer">+</button><button id="zoom-reset" title="Ajuster la carte au cadre">Ajuster</button><button id="zoom-centre" title="Centrer sur le token sélectionné" aria-label="Centrer sur le token sélectionné">Centrer</button><button id="zoom-zone" title="Cadrer la zone du token sélectionné" aria-label="Cadrer la zone du token sélectionné">Zone</button></div></div><div class="mapbar-h2" hidden><label class="file"><button id="upload">Importer une carte</button><input class="sr" type="file" id="mapfile" accept="image/png,image/jpeg,image/webp"></label><button class="icon-btn" id="reset-map" title="Retirer la carte de fond" aria-label="Retirer la carte de fond">🗑</button></div></div><div class="map" id="map" aria-label="Carte tactique. Déplacez les tokens par glissement ou avec les flèches du clavier."><div id="map-view"><svg class="plan" viewBox="0 0 800 480" preserveAspectRatio="none" aria-hidden="true"><g class="walls" fill="#172326" stroke="#57635c" stroke-width="3"></g><g fill="#9da797" font-family="system-ui" font-size="12" letter-spacing="4"><text x="305" y="130">COUR INTÉRIEURE</text><text x="318" y="462">ENTRÉE SUD</text></g></svg><svg id="map-shapes" aria-hidden="true"></svg><svg id="map-coffres" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><canvas id="fog" aria-hidden="true"></canvas><svg id="map-doors" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><svg id="murs-elem" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="contact-ring" hidden></div><svg id="aim" aria-hidden="true"><defs><marker id="shot-ok" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#3f7bc0"/></marker><marker id="shot-no" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#e0483c"/></marker><marker id="shot-done" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#8b969b"/></marker><marker id="shot-mvt" markerUnits="userSpaceOnUse" viewBox="0 0 19 17" markerWidth="19" markerHeight="17" refX="16" refY="8.5" orient="auto"><path d="M0 .9 19 8.5 0 16.1 5.6 8.5Z" fill="#cf9152"/></marker></defs><path id="aim-mouvement" class="aim-fleche mvt" marker-end="url(#shot-mvt)"/><path id="aim-arrow" class="aim-fleche"/></svg><div id="marquee" hidden aria-hidden="true"></div><div id="floaters" aria-hidden="true"></div></div><div id="barre-mouvement" hidden aria-hidden="true"></div></div></section>
@@ -168,7 +168,7 @@ window.addEventListener('error',e=>{const c=document.getElementById('busy-cover'
  c.textContent='Le chargement a échoué : '+(e.message||'erreur inconnue')+ou+'. Recharge la page ; si ça se reproduit, transmets ce message.'});
 /* v1.398 — Le journal des erreurs de l'appareil. Une erreur qui sortait sans bruit ne laissait aucune trace : les cinquante dernières
    sont gardées ici (heure, endroit, message, version), et se lisent dans les Paramètres. Deux fois la même de suite : un compte. */
-const ERREURS_CLE='amertume-erreurs',ERREURS_MAX=50;let erreursVues=[];
+const ERREURS_CLE='aao-erreurs',ERREURS_MAX=50;let erreursVues=[];
 try{const l=JSON.parse(localStorage.getItem(ERREURS_CLE)||'[]');if(Array.isArray(l))erreursVues=l.filter(x=>x&&typeof x.m==='string').slice(-ERREURS_MAX)}catch(e){}
 function signaleErreur(e,ou){try{const m=String((e&&e.message)||e||'erreur inconnue').slice(0,300),o=String(ou||'').slice(0,80),d=erreursVues[erreursVues.length-1];
   if(d&&d.m===m&&d.o===o){d.n=(d.n||1)+1;d.t=Date.now()}
@@ -226,15 +226,15 @@ function invitEnLigne(){if(typeof spectateur==='function')return spectateur();
 function voitAventurier(a){return !invitEnLigne()||aMoi(a)}
 /* Le site entier est au MJ : son compte reconnu, ou cet appareil où il l'a déjà été. Un autre visiteur n'a que la table où son
    lien le mène ; hors d'une table, une page fermée. Rien n'est effacé : seul l'accès change. */
-function mjIci(){if(typeof admin!=='undefined'&&admin===true)return true;try{return localStorage.getItem('amertume-mj-appareil')==='1'}catch(e){return false}}
+function mjIci(){if(typeof admin!=='undefined'&&admin===true)return true;try{return localStorage.getItem('aao-mj-appareil')==='1'}catch(e){return false}}
 function siteVerrouille(){return !mjIci()&&!invitEnLigne()}
 function appliqueVerrou(){const v=siteVerrouille();document.body.classList.toggle('site-verrouille',v);if(!v||document.getElementById('verrou-page'))return;
  const m=document.createElement('main');m.id='verrou-page';
- m.innerHTML='<section class="panel verrou-carte"><h2>Amertüme Online</h2><p>Pour jouer, ouvre le lien de table que ton MJ t’a envoyé.</p>'
+ m.innerHTML='<section class="panel verrou-carte"><h2>Amertüme Active Online</h2><p>Pour jouer, ouvre le lien de table que ton MJ t’a envoyé.</p>'
   +'<button type="button" id="verrou-mj">Connexion MJ</button><p class="muted" id="verrou-statut" role="status"></p><p class="muted" id="verrou-exclu" hidden>Le MJ t’a exclu de cette table.</p></section>';
  document.querySelector('main.layout').before(m);
  // Exclu d'une table par le MJ : la page fermée le dit.
- try{if(sessionStorage.getItem('amertume-exclu')){sessionStorage.removeItem('amertume-exclu');m.querySelector('#verrou-exclu').hidden=false}}catch(e){}
+ try{if(sessionStorage.getItem('aao-exclu')){sessionStorage.removeItem('aao-exclu');m.querySelector('#verrou-exclu').hidden=false}}catch(e){}
  m.querySelector('#verrou-mj').onclick=()=>{m.dataset.demande='1';if(typeof connexionMJ==='function'){connexionMJ();return}const b=document.getElementById('shared-login');if(b)b.click()}}
 function tientAventurier(a){return view==='mj'||(invitEnLigne()?aMoi(a):!!a&&actors.indexOf(a)===owner)}
 function controlled(i){return view==="mj"||(invitEnLigne()?aMoi(actors[i]):i===owner)}
@@ -306,7 +306,7 @@ const actifBilan=a=>!!a&&!!a.bilan&&Object.values(a.bilan).some(v=>Number(v)>0);
 // Ceux du combat : la troupe, les adversaires que la troupe a vus, et quiconque a compté — même retiré entre-temps.
 /* v1.381 — La durée réelle du combat, chronométrée chez le MJ : de son début à sa fin, gardée sur l'appareil (une page rechargée
    en plein combat la retrouve). Le bilan la porte en secondes ; chaque aventurier du combat l'ajoute à son temps en combat. */
-const CLE_CHRONO='amertume-combat-chrono';
+const CLE_CHRONO='aao-combat-chrono';
 function chronoCombat(){try{const c=JSON.parse(localStorage.getItem(CLE_CHRONO)||'null');return c&&c.cb===numeroCombat&&Number.isFinite(c.t)?c.t:null}catch(e){return null}}
 function dureeLisible(s){s=Math.max(0,Math.round(Number(s)||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60,d=n=>String(n).padStart(2,'0');
  return h?h+' h '+d(m)+' min':m?m+' min '+d(r)+' s':r+' s'}
@@ -617,7 +617,7 @@ function rangeOf(a){return porteeForcee&&a&&porteeForcee.id===a.id?porteeForcee.
 function defOf(a){if(a&&a.orbeStatique)return 0;const d=defenseOf(a,items())+bonusFiche(a).def+auraMeneur(a,'def');return defPlafonnee(a&&a.defBrisee>0?d-a.defBrisee:d)}
 /* v2.001 — Combat v2 (bêta) : un interrupteur du MJ (Paramètres) pour la DEF lancée.
    Éteint, rien ne change. Les joueurs le reçoivent de la table (combat-v2.js). */
-let combatV2=(()=>{try{return localStorage.getItem('amertume:combat-v2')==='1'}catch(e){return false}})();
+let combatV2=(()=>{try{return localStorage.getItem('aao:combat-v2')==='1'}catch(e){return false}})();
 const blocageDe=o=>Math.max(0,Math.min(20,Math.trunc(Number(o&&o.blocage))||0));
 // La couleur de la DEF d'une pièce ou d'une fiche : « » (blanche), « rouge », « noire » (v2.002).
 const couleurDef=o=>o&&o.defNoire===true?'noire':o&&o.defRouge===true?'rouge':'';
@@ -815,7 +815,7 @@ function reachableTargets(portee){const a=actors[selected];if(!a||!alive(a))retu
    un archer menace le contact autour de lui comme un autre, et c'est ce qu'il faut lire
    pour les attaques d'opportunité. Le bouton Contacts les montre tous d'un coup — les
    aventuriers et les adversaires révélés, comme s'ils étaient tous sélectionnés. */
-let porteesOn=localStorage.getItem('amertume-portees')==='1';
+let porteesOn=localStorage.getItem('aao-portees')==='1';
 /* Ce qu'un joueur regarde sans le contrôler : un identifiant, jamais un rang, pour
    survivre aux allées et venues de la liste. Null : il ne regarde que son actif. */
 let inspecteId=null;
@@ -1291,7 +1291,7 @@ function poseTour(j,n){const sep=document.createElement('li');sep.className='j-t
    rebâtir (« _rec » : du texte et des chiffres, comme pour la table en ligne) ; les lignes à
    l'écran se gardent sur l'appareil sous « amertume-journal », et se rejouent quand la partie est
    chargée — devant ce qui aurait déjà été écrit. Une ligne propre à l'appareil ne se garde pas. */
-const JOURNAL_CLE='amertume-journal';let rejeuJournal=false,journalGardeTimer=0,sourcesButin=null,journalRejoue=false;
+const JOURNAL_CLE='aao-journal';let rejeuJournal=false,journalGardeTimer=0,sourcesButin=null,journalRejoue=false;
 const ficheJournal=o=>({id:o&&o.id||null,name:String(o&&o.name||'?').slice(0,60),hero:!!(o&&o.hero),mj:!!(o&&o.mj)});
 function garderJournalBientot(){if(rejeuJournal)return;clearTimeout(journalGardeTimer);journalGardeTimer=setTimeout(garderJournal,300)}
 /* Le journal ne se garde que sur l'appareil du MJ : un joueur reçoit celui de la table, que le MJ vide pour tous. Sa vieille
@@ -1928,9 +1928,9 @@ if(typeof ResizeObserver==='function'&&$('map'))new ResizeObserver(majTailleSocl
    geste : son départ, sa limite et son chemin en pixels, la dernière position permise (« sur ») et la dernière hors d'une
    embrasure (« dedans »). */
 let mouvementClavier=null;
-let mouvementLimiteExplo=(()=>{try{return localStorage.getItem('amertume-mouvement-limite')==='1'}catch(e){return false}})();
+let mouvementLimiteExplo=(()=>{try{return localStorage.getItem('aao-mouvement-limite')==='1'}catch(e){return false}})();
 // Le bruit, que le MJ coupe ou rétablit pour toute la table : coupé, ni pas, ni cri, ni coup ne s'entendent.
-let bruitCoupe=(()=>{try{return localStorage.getItem('amertume-bruit-coupe')==='1'}catch(e){return false}})();
+let bruitCoupe=(()=>{try{return localStorage.getItem('aao-bruit-coupe')==='1'}catch(e){return false}})();
 function mouvementBorne(a){return !!a&&(enCombat()||(mouvementLimiteExplo&&!!a.hero))}
 // Ce qui reste, en mètres, du mouvement payé ce tour-ci : rien hors combat, rien d'un autre tour.
 function resteMouvement(a){return enCombat()&&a&&a.mvtTour===round&&pointsUses(a,'mouvement')>0?Math.max(0,Number(a.mvtReste)||0):0}
@@ -5561,7 +5561,7 @@ let diceTimer;
 /* v1.582 — Dés en relief (Paramètres › Apparence, réglage de l'appareil, éteint par défaut) : chaque jet roule sur la Table, et ce qui en dit
    le résultat — chiffre, ligne du journal, barre de PV, éclat du critique, état posé — attend que les dés s'arrêtent. Les règles, elles, sont
    déjà jouées : seul l'affichage attend. Un clic ou une touche arrête les dés aussitôt. */
-const DES_RELIEF_CLE='amertume-des-relief',desRelief=()=>{try{return localStorage.getItem(DES_RELIEF_CLE)==='1'}catch(e){return false}};
+const DES_RELIEF_CLE='aao-des-relief',desRelief=()=>{try{return localStorage.getItem(DES_RELIEF_CLE)==='1'}catch(e){return false}};
 let jetEnRelief=null;
 // Le chiffre se dit souvent avant que le jet parte, dans le même geste : la microtâche attend de savoir s'il y a des dés.
 function apresDes(fn){if(!desRelief()){fn();return}queueMicrotask(()=>{if(jetEnRelief)jetEnRelief.file.push(fn);else fn()})}
@@ -7378,7 +7378,7 @@ const GESTES=[['select','Sélection','Choisir un combattant'],
 const TOUCHES=[['','Aucune (clic nu)'],['shift','Maj'],['alt','Alt'],['ctrl','Ctrl'],['meta','Cmd']];
 const RACCOURCIS_DEFAUT={select:'',target:'shift',multi:'meta',autoattack:'alt',analyse:'ctrl',vue:'m',decible:'espace',versions:'v'};
 let raccourcis={...RACCOURCIS_DEFAUT};
-function loadShortcuts(){try{const brut=JSON.parse(localStorage.getItem('amertume-raccourcis')||'{}');
+function loadShortcuts(){try{const brut=JSON.parse(localStorage.getItem('aao-raccourcis')||'{}');
  raccourcis={...RACCOURCIS_DEFAUT};
  GESTES.forEach(([cle])=>{if(TOUCHES.some(([v])=>v===brut[cle]))raccourcis[cle]=brut[cle]});
  // La touche de la vue : une lettre ou un chiffre, ou rien pour la couper.
@@ -7388,7 +7388,7 @@ function loadShortcuts(){try{const brut=JSON.parse(localStorage.getItem('amertum
  // v1.218 : celle qui ouvre et referme la fenêtre des Versions, chez le MJ seul : une lettre, un chiffre, ou rien.
  if(typeof brut.versions==='string'&&/^[a-z0-9]?$/i.test(brut.versions))raccourcis.versions=brut.versions.toLowerCase()}
  catch(e){raccourcis={...RACCOURCIS_DEFAUT}}}
-function saveShortcuts(){try{localStorage.setItem('amertume-raccourcis',JSON.stringify(raccourcis))}catch(e){}render()}
+function saveShortcuts(){try{localStorage.setItem('aao-raccourcis',JSON.stringify(raccourcis))}catch(e){}render()}
 // Quel geste un clic demande : le premier geste dont la touche est enfoncée, la
 // sélection nue en dernier recours.
 function gestureOf(e){const tenues={shift:e.shiftKey,alt:e.altKey,ctrl:e.ctrlKey,meta:e.metaKey};
@@ -7399,19 +7399,19 @@ loadShortcuts();
 const NOM_TOUCHE={'':'Clic',shift:'Maj + clic',alt:'Alt + clic',ctrl:'Ctrl + clic',meta:'Cmd + clic'};
 /* Le thème clair est la règle, dès la première connexion : seul le joueur passe au sombre, dans ses Paramètres. La page se dit
    claire seulement — « only light » —, pour qu'un navigateur réglé en mode nuit ne l'assombrisse pas de lui-même. */
-function applyTheme(){let sombre=false;try{sombre=localStorage.getItem('amertume-theme')==='sombre'}catch(e){}
+function applyTheme(){let sombre=false;try{sombre=localStorage.getItem('aao-theme')==='sombre'}catch(e){}
  document.body.classList.toggle('sombre',sombre);
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=sombre?'#11191c':'#e9e3d5';
  const s=document.querySelector('meta[name="color-scheme"]');if(s)s.content=sombre?'dark':'only light'}
 /* La bascule vit dans les Paramètres ; ce n'est plus qu'une fonction, plus un bouton caché. */
 function toggleTheme(){
- try{localStorage.setItem('amertume-theme',document.body.classList.contains('sombre')?'clair':'sombre')}catch(e){}
+ try{localStorage.setItem('aao-theme',document.body.classList.contains('sombre')?'clair':'sombre')}catch(e){}
  applyTheme();if(typeof renderSettings==='function')renderSettings()}
 try{applyTheme()}catch(e){}
 /* La vue choisie est un réglage d'appareil, comme l'onglet ouvert : recharger la page la rend telle
    quelle. Un appareil qui en a choisi une n'est plus jamais jeté en vue joueur faute de compte reconnu. */
-function vueChoisie(){try{const v=localStorage.getItem('amertume-vue');return v==='mj'||v==='player'?v:null}catch(e){return null}}
-function retiensVue(v){try{localStorage.setItem('amertume-vue',v)}catch(e){}}
+function vueChoisie(){try{const v=localStorage.getItem('aao-vue');return v==='mj'||v==='player'?v:null}catch(e){return null}}
+function retiensVue(v){try{localStorage.setItem('aao-vue',v)}catch(e){}}
 $('view').value=view;
 $('view').onchange=()=>{saveChecks();savePool();view=$('view').value;retiensVue(view);if(view==='player')selected=owner;render();
  // v1.043 : l'onglet ouvert se redessine aussi dans la vue choisie — Aventuriers, Talents… : ce qui est au MJ paraît ou s'en va.
@@ -7539,14 +7539,14 @@ $('zoom-reset').onclick=resetMapZoom;$('zoom-centre').onclick=centrerSurSelectio
 $('map').addEventListener('pointerleave',hideAim);
 /* Les distances sur les flèches de ciblage : affichées ou non, au choix de chacun, MJ comme joueurs ; le choix vaut
    pour l'appareil. */
-let distancesOn=true;try{distancesOn=localStorage.getItem('amertume-distances')!=='0'}catch(e){}
+let distancesOn=true;try{distancesOn=localStorage.getItem('aao-distances')!=='0'}catch(e){}
 function majDistances(){const b=$('distances-vue');$('aim').classList.toggle('sans-distances',!distancesOn);if(!b)return;
  b.classList.toggle('on',distancesOn);b.setAttribute('aria-pressed',String(distancesOn));
  b.title=distancesOn?'Masquer les distances sur les flèches de ciblage':'Afficher les distances sur les flèches de ciblage';b.setAttribute('aria-label',b.title)}
-$('distances-vue').onclick=()=>{distancesOn=!distancesOn;try{localStorage.setItem('amertume-distances',distancesOn?'1':'0')}catch(e){}majDistances()};
+$('distances-vue').onclick=()=>{distancesOn=!distancesOn;try{localStorage.setItem('aao-distances',distancesOn?'1':'0')}catch(e){}majDistances()};
 majDistances();
 $('portees').onclick=()=>{porteesOn=!porteesOn;
- localStorage.setItem('amertume-portees',porteesOn?'1':'0');majPortees();updateRing()};
+ localStorage.setItem('aao-portees',porteesOn?'1':'0');majPortees();updateRing()};
 majPortees();
 window.addEventListener('resize',()=>{updateRing();showAim();renderCombat()});
 /* ---------- v1.010 — Le combat commence et finit pour tout le monde ----------

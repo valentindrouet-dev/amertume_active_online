@@ -72,7 +72,7 @@ CHAMPS_VIVANTS.push('perceIntangible');
    cleTour) ; le MJ écarte ce qui arrive daté d'un tour révolu. Au début, à la fin d'un combat et à chaque tour, le joueur reprend
    ces champs tels que le MJ les a remis, sans garder ce qu'il avait encore en route. */
 const CHAMPS_TOUR=['checks','mvtReste','mvtTour','talentsJoues','orbes','orbesGardes','garde','garde2','plasma','plasmaPose','plasmaTour','lameventPret','opportunitesSubies'];
-const TABLE_CLE='amertume-table';
+const TABLE_CLE='aao-table';
 let tableId=null,salleRef=null,siegesRef=null,enLigne=false,appliquantDistant=false;
 let dernierPousse=null,poussePret=false,pousseTimer=null,docPrecedent=null,renduDiffere=null,dernierRefus='';
 let monUid=null,monSiege=null,sieges={},quitteSalle=null,quitteSieges=null,dernierDoc=null;
@@ -352,8 +352,8 @@ function appliquerSalleSeule(d,complet){if(!d)return;const docAvantIci=docPreced
    /* Une version plus récente chez le MJ : la page du joueur se recharge, une fois par version, pour prendre le code à jour —
       ses correctifs compris. */
    {const v=d.fogReset&&typeof d.fogReset.v==='string'?d.fogReset.v:'';
-    if(v&&typeof IMG_V==='string'&&parseFloat(v)>parseFloat(IMG_V)){let deja='';try{deja=sessionStorage.getItem('amertume-recharge')||''}catch(e){}
-     if(deja!==v){try{sessionStorage.setItem('amertume-recharge',v)}catch(e){}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}}}
+    if(v&&typeof IMG_V==='string'&&parseFloat(v)>parseFloat(IMG_V)){let deja='';try{deja=sessionStorage.getItem('aao-recharge')||''}catch(e){}
+     if(deja!==v){try{sessionStorage.setItem('aao-recharge',v)}catch(e){}const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}}}
    // Les onglets que le MJ ouvre aux joueurs, tels qu'il les a cochés à l'instant.
    if(d.fogReset&&Array.isArray(d.fogReset.ong)&&typeof catalog!=='undefined'&&catalog&&typeof ONGLETS!=='undefined'){
     const l=d.fogReset.ong.filter(k=>typeof k==='string'&&ONGLETS.some(([x])=>x===k));
@@ -849,7 +849,7 @@ function ecouterBannis(){if(!bannisRef)return;
  if(estMJ())quitteBannis=bannisRef.onSnapshot(s=>{bannis={};s.forEach(d=>bannis[d.id]=d.data());renderBannis();renderJoueursConnectes()},()=>{});
  else if(monUid)quitteMonBan=bannisRef.doc(monUid).onSnapshot(d=>{if(d.exists)exclu()},()=>{})}
 // Exclu : la table se ferme ici, la page repart sans son lien, et dit pourquoi.
-function exclu(){debrancherTable();try{localStorage.removeItem(TABLE_CLE);sessionStorage.setItem('amertume-exclu','1')}catch(e){}
+function exclu(){debrancherTable();try{localStorage.removeItem(TABLE_CLE);sessionStorage.setItem('aao-exclu','1')}catch(e){}
  const u=new URL(location.href);u.searchParams.delete('table');location.replace(u.toString())}
 async function exclureJoueur(uid,nom){if(!estMJ()||!bannisRef||!uid||uid===monUid)return;
  if(!confirm('Exclure '+nom+' de la table ? Il ne pourra plus la voir ni y jouer, même en revenant par le lien.'))return;
@@ -1114,7 +1114,7 @@ function majActionsAutrui(){document.body.classList.toggle('actions-autrui',invi
    L'objet inhabituel de départ se tire une fois par compte et par classe, et se garde : recréer un aventurier ne le relance pas.
    Seul le MJ supprime un aventurier ; un joueur qui a déjà le sien lit pourquoi il n'en crée pas d'autre. */
 {const tireSansGarde=tirePieceDepart;tirePieceDepart=function(role,tirage){const uid=!tirage&&invitEnLigne()&&monUid?monUid:null;if(!uid)return tireSansGarde.apply(this,arguments);
- const cle='amertume-tirage-depart',k=uid+'|'+role;let t={};try{t=JSON.parse(localStorage.getItem(cle)||'{}')||{}}catch(e){}
+ const cle='aao-tirage-depart',k=uid+'|'+role;let t={};try{t=JSON.parse(localStorage.getItem(cle)||'{}')||{}}catch(e){}
  const g=t[k];if(g&&typeof g.base==='string'&&Array.isArray(g.affixes)&&(catalog.items||[]).some(o=>o&&o.id===g.base))return {id:'forge-'+crypto.randomUUID(),base:g.base,affixes:structuredClone(g.affixes)};
  const r=tireSansGarde(role);if(r){t[k]={base:r.base,affixes:r.affixes};try{localStorage.setItem(cle,JSON.stringify(t))}catch(e){}}return r}}
 {const supprimerSansCompte=supprimerAventurier;supprimerAventurier=function(){if(invitEnLigne()&&!(typeof mjIci==='function'&&mjIci()))return 'Seul le MJ peut supprimer un aventurier.';return supprimerSansCompte.apply(this,arguments)}}

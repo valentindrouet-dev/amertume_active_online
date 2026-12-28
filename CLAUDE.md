@@ -1,5 +1,7 @@
 # Consignes de travail
 
+Ce dépôt est **Amertume Active Online** (AAO), copie indépendante d'Amertume Online (dépôt `amertume_online`), faite à sa v1.599. Les deux sites partagent la même adresse, donc le même stockage de navigateur : toute clé `localStorage` ou base `indexedDB` d'AAO commence par `aao` (voir `separe.js`), et son Firebase (`firebase-config.js`) n'est jamais celui d'Amertume Online. Ne rien pousser dans l'autre dépôt depuis ici.
+
 Avant toute modification d'interface (bulle, bouton, cartouche, couleur, texte affiché), lire **CHARTE.md** et s'y conformer. Les contrôles de `checks.cjs` (§ 13 de la charte) font échouer la publication en cas d'écart.
 
 Toute modification d'une règle du jeu (dés, attaque, dégâts, états, espèces, classes, talents, adversaires, objets, exploration) met à jour, dans la même version, la page **Règles** : `regles.js`. Ce qui se lit dans le moteur (états, espèces, classes, dés…) s'y affiche tout seul ; le texte écrit à la main (`REGLES_DES`, `REGLES_ETATS`, `REGLES_SECTIONS`) se corrige à chaque changement.

@@ -60,9 +60,9 @@ blocCampagnes.innerHTML='<div class="divider"></div><h3 class="reglage-titre">Ca
 const noteCampagne=t=>{$('campagne-erreur').textContent=t||''};
 const dateCampagne=t=>t?new Date(t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
 // La campagne ouverte est un repère d'appareil, comme l'onglet : elle ne voyage pas.
-function retientCampagne(id){campagneOuverte=id||null;try{if(id)localStorage.setItem('amertume-campagne',id);else localStorage.removeItem('amertume-campagne')}catch(e){}}
+function retientCampagne(id){campagneOuverte=id||null;try{if(id)localStorage.setItem('aao-campagne',id);else localStorage.removeItem('aao-campagne')}catch(e){}}
 async function chargeCampagnes(){try{const l=await lireCampagneCle(CLE_CAMPAGNES);campagnes=Array.isArray(l)?l.filter(c=>c&&typeof c.id==='string'&&typeof c.nom==='string'):[]}catch(e){campagnes=[]}
- let id=null;try{id=localStorage.getItem('amertume-campagne')}catch(e){}
+ let id=null;try{id=localStorage.getItem('aao-campagne')}catch(e){}
  campagneOuverte=id&&campagnes.some(c=>c.id===id)?id:null;renderCampagnes()}
 function renderCampagnes(){const liste=$('campagne-liste');if(!liste)return;liste.replaceChildren();
  const ouverte=campagnes.find(c=>c.id===campagneOuverte)||null;

@@ -12,7 +12,7 @@ if(typeof appliquerSalleSeule==='function'){const as=appliquerSalleSeule;appliqu
    à ranger dans la partie si le MJ change d'appareil en cours de campagne. */
 {const blocPerf=$('bloc-perf');if(blocPerf){const r=document.createElement('div');r.className='reglage';r.id='bloc-combat-v2';r.hidden=true;
  r.innerHTML='<div><strong>Combat v2 (bêta)</strong> : DEF lancée</div><button id="combat-v2-switch"></button>';blocPerf.after(r);
- $('combat-v2-switch').onclick=()=>{if(view!=='mj')return;combatV2=!combatV2;rafraichitEcus();try{localStorage.setItem('amertume:combat-v2',combatV2?'1':'0')}catch(e){}
+ $('combat-v2-switch').onclick=()=>{if(view!=='mj')return;combatV2=!combatV2;rafraichitEcus();try{localStorage.setItem('aao:combat-v2',combatV2?'1':'0')}catch(e){}
   renderSettings();render();if(typeof renderHeroes==='function')renderHeroes();scheduleSave()}}
  const rs=renderSettings;renderSettings=function(...x){const r=rs.apply(this,x),b=$('bloc-combat-v2');
   if(b){b.hidden=view!=='mj';$('combat-v2-switch').textContent=combatV2?'Désactiver':'Activer';$('combat-v2-switch').classList.toggle('primary',combatV2)}return r}}

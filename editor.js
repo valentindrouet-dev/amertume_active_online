@@ -208,7 +208,7 @@ const ONGLETS=[['accueil','Accueil'],['table','Table'],['maps','Cartes'],['domai
 const ONGLETS_JOUEURS_DEFAUT=['table','domaine','heroes','bestiary','settings'];
 /* La page d'accueil des joueurs. Au premier chargement d'une session de navigation, un joueur arrive sur l'onglet que le MJ
    a choisi, dès que le contenu publié est là ; recharger la page garde l'onglet en cours. Le MJ n'est jamais déplacé. */
-let accueilAFaire=false;try{accueilAFaire=!sessionStorage.getItem('amertume-session');sessionStorage.setItem('amertume-session','1')}catch(e){}
+let accueilAFaire=false;try{accueilAFaire=!sessionStorage.getItem('aao-session');sessionStorage.setItem('aao-session','1')}catch(e){}
 function accueilDeSession(){if(!accueilAFaire)return;
  if(typeof adminConnu!=='undefined'&&!adminConnu){document.addEventListener('amertume-mj-change',accueilDeSession,{once:true});return}
  const cat=typeof remote!=='undefined'&&remote&&remote.catalog?remote.catalog:catalog;if(!cat)return;accueilAFaire=false;
@@ -1537,12 +1537,12 @@ talentsPage.innerHTML='<section class="cat-panel panel">'
 /* Les noms sous les cartes — talents, pièces, équipement, adversaires — se montrent ou se cachent
    d'un seul bouton « Noms », le même sur l'Armurerie, les Talents, le Bestiaire et les
    Aventuriers : l'un bascule, tous suivent. Le choix vaut pour l'appareil. */
-let nomsCaches=false;try{nomsCaches=localStorage.getItem('amertume-noms')==='0'}catch(e){}
+let nomsCaches=false;try{nomsCaches=localStorage.getItem('aao-noms')==='0'}catch(e){}
 function majNoms(){document.body.classList.toggle('sans-noms',nomsCaches);
  document.querySelectorAll('.bouton-noms').forEach(b=>{b.setAttribute('aria-pressed',String(!nomsCaches));b.classList.toggle('on',!nomsCaches);
   b.title=nomsCaches?'Afficher les noms sous les talents, pièces et adversaires':'Cacher les noms sous les talents, pièces et adversaires'})}
 function boutonNoms(){const b=document.createElement('button');b.type='button';b.className='bouton-noms';b.textContent='🏷 Noms';
- b.onclick=()=>{nomsCaches=!nomsCaches;try{localStorage.setItem('amertume-noms',nomsCaches?'0':'1')}catch(e){}majNoms()};return b}
+ b.onclick=()=>{nomsCaches=!nomsCaches;try{localStorage.setItem('aao-noms',nomsCaches?'0':'1')}catch(e){}majNoms()};return b}
 const bestiaryPage=document.createElement('main');bestiaryPage.id='bestiary-page';
 bestiaryPage.innerHTML='<section class="cat-panel panel">'
  +'<header class="cat-head"><h2>Bestiaire</h2><div class="cat-actions">'
@@ -2061,7 +2061,7 @@ function heroCard(a,i){const c=document.createElement('article');c.className='he
 /* L'ordre des fiches : libre, comme le MJ les a rangées en les glissant par leur poignée, ou par nom, niveau, classe, XP.
    Le choix reste sur l'appareil ; l'ordre libre, sur chaque aventurier. */
 const TRIS_HEROS=['libre','nom','niveau','classe','xp'];
-function triHeros(){try{const t=localStorage.getItem('amertume-tri-heros');return TRIS_HEROS.includes(t)?t:'libre'}catch(e){return 'libre'}}
+function triHeros(){try{const t=localStorage.getItem('aao-tri-heros');return TRIS_HEROS.includes(t)?t:'libre'}catch(e){return 'libre'}}
 const rangLibre=a=>Number.isFinite(a.rangFiche)?a.rangFiche:100000+actors.indexOf(a);
 function trieHeros(l){const t=triHeros(),nom=(x,y)=>String(x.name||'').localeCompare(String(y.name||''),'fr',{sensitivity:'base'});
  const par={nom,niveau:(x,y)=>marquesGagnees(y)-marquesGagnees(x)||nom(x,y),classe:(x,y)=>String(x.role||'').localeCompare(String(y.role||''),'fr',{sensitivity:'base'})||nom(x,y),
@@ -2096,7 +2096,7 @@ function gardeLaPage(dessine){const g=$('hero-grid'),y=window.scrollY,h=g?g.offs
 /* Un clic sur le token d'une fiche la replie tout entière : elle rejoint, en simple token, la rangée des repliés au-dessus des
    fiches ouvertes ; un clic sur ce token la déplie. Le choix se garde sur l'appareil. Chez le MJ, le token pâli d'un aventurier
    retiré de la table garde son clic : il le ramène sur la carte. */
-const HEROS_REPLIES_CLE='amertume-heros-replies';
+const HEROS_REPLIES_CLE='aao-heros-replies';
 function herosReplies(){try{const l=JSON.parse(localStorage.getItem(HEROS_REPLIES_CLE)||'[]');return new Set(Array.isArray(l)?l:[])}catch(e){return new Set()}}
 function replieHeros(id,replie){const l=herosReplies();if(replie)l.add(id);else l.delete(id);try{localStorage.setItem(HEROS_REPLIES_CLE,JSON.stringify([...l]))}catch(e){}
  // v0.967 : sur le Banc, l'aventurier est décoché et quitte la carte ; il n'y revient pas tant qu'il y reste.
@@ -2116,7 +2116,7 @@ function rangeReplies(){const g=$('hero-grid');if(!g)return;
   b.onclick=()=>replieHeros(a.id,false);rang.append(b)});
  g.prepend(rang);g.classList.toggle('une-fiche',g.querySelectorAll(':scope>:is(.hero-card,.hero-vignette)').length===1)}
 $('hero-search').oninput=()=>renderHeroes();
-$('hero-tri').value=triHeros();$('hero-tri').onchange=()=>{try{localStorage.setItem('amertume-tri-heros',$('hero-tri').value)}catch(e){}renderHeroes()};
+$('hero-tri').value=triHeros();$('hero-tri').onchange=()=>{try{localStorage.setItem('aao-tri-heros',$('hero-tri').value)}catch(e){}renderHeroes()};
 $('hero-add').onclick=()=>openActor(null,true);
 $('hero-repos-long').onclick=reposLong;
 $('hero-icones-comp').onclick=()=>openIconesCompetences();
@@ -4176,7 +4176,7 @@ function renderBiblioEffets(){const boite=$('biblio-effets');if(!boite)return;
  const ordre=new Map((catalog.ordreEffets||[]).map((k,i)=>[k,i])),place=c=>ordre.has(c.cle)?ordre.get(c.cle):Infinity;
  const range=l=>l.map((c,i)=>[c,i]).sort((x,y)=>place(x[0])-place(y[0])||x[1]-y[1]).map(([c])=>c);
  // Chaque classe se replie et se déplie d'un clic sur son bandeau ; l'appareil retient ce qui est replié.
- let plis=new Set();try{plis=new Set(JSON.parse(localStorage.getItem('amertume-biblio-plis')||'[]'))}catch(e){}
+ let plis=new Set();try{plis=new Set(JSON.parse(localStorage.getItem('aao-biblio-plis')||'[]'))}catch(e){}
  const table=document.createElement('table');table.className='biblio-table';
  const tete=table.createTHead().insertRow();
  [['nom','Effet'],['talents',''],['dit','Ce qu’il fait'],['reglages','Réglages'],['classe','Classe']].forEach(([k,n])=>{const th=document.createElement('th');th.scope='col';th.className='col-'+k;th.textContent=n;tete.append(th)});
@@ -4187,7 +4187,7 @@ function renderBiblioEffets(){const boite=$('biblio-effets');if(!boite)return;
   const nom=document.createElement('span');nom.className='biblio-groupe-nom';nom.textContent=k;
   const n=document.createElement('span');n.className='biblio-n';n.textContent=liste.length;th.append(nom,n);rg.append(th);
   rg.onclick=()=>{corps.classList.toggle('replie');if(corps.classList.contains('replie'))plis.add(k);else plis.delete(k);
-   try{localStorage.setItem('amertume-biblio-plis',JSON.stringify([...plis]))}catch(e){}};
+   try{localStorage.setItem('aao-biblio-plis',JSON.stringify([...plis]))}catch(e){}};
   /* Les talents, chacun suivi de ses améliorations ; une amélioration qui prolonge n'importe quel
      talent — ou dont le talent est rangé ailleurs — se place comme un talent. */
   const enfants=c=>range(liste.filter(x=>x.pour===c.cle));
@@ -4905,8 +4905,8 @@ function nomGroupeAffixe(x){if(x.groupe)return x.groupe;const eff=(EFFETS_AFFIXE
  if(x.effet==='carac')return (CARACS_AFFIXE.find(([k])=>k===x.carac)||[])[1]||x.carac;if(x.effet==='comp')return x.comp==='*'?'Compétence au hasard':COMPETENCES[+x.comp]||'Compétence';
  if(x.effet==='de')return 'Dé '+((NOMS_DES.find(([k])=>k===x.de)||[])[1]||'');if(x.effet==='domination'||x.effet==='epinesEtat')return eff.split(' :')[0]+' · '+x.etat;return eff.split(' :')[0]}
 // Les groupes repliés de la Forge : l'appareil s'en souvient.
-let forgePlis=new Set();try{forgePlis=new Set(JSON.parse(localStorage.getItem('amertume-forge-plis')||'[]'))}catch(e){}
-const gardeForgePlis=()=>{try{localStorage.setItem('amertume-forge-plis',JSON.stringify([...forgePlis]))}catch(e){}};
+let forgePlis=new Set();try{forgePlis=new Set(JSON.parse(localStorage.getItem('aao-forge-plis')||'[]'))}catch(e){}
+const gardeForgePlis=()=>{try{localStorage.setItem('aao-forge-plis',JSON.stringify([...forgePlis]))}catch(e){}};
 function renderForge(){const corps=$('forge-corps');if(!corps)return;corps.replaceChildren();catalog.affixes=normaliseAffixes(catalog.affixes);catalog.forge=normaliseReglageForge(catalog.forge);
  const h=t=>{const x=document.createElement('h3');x.className='reglage-titre';x.textContent=t;return x};
  const bloc=t=>{const s=document.createElement('section');s.className='forge-bloc';s.append(h(t));corps.append(s);return s};
@@ -5155,7 +5155,7 @@ function iconeLieuAccueil(lieu,nom){const ns='http://www.w3.org/2000/svg',svg=do
   :/taverne|auberge/i.test(nom||'')?'<path d="M5 7h10v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"/><path d="M15 10h2.5a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H15"/><path d="M5 7c0-2 1.5-3 3-3 .8-1.2 3.4-1.2 4.2 0 1.6 0 2.8 1 2.8 3"/><path d="M8.5 11v7M11.5 11v7"/>'
   :'<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>';return svg}
 // v1.426 : l'affichage, le tri, le lieu et la recherche des aventuriers de l'Accueil ; l'affichage et le tri restent sur l'appareil.
-const ACCUEIL_CLE='amertume-accueil';let accueilChoix={vue:'grille',tri:'nom',lieu:'',cherche:''};
+const ACCUEIL_CLE='aao-accueil';let accueilChoix={vue:'grille',tri:'nom',lieu:'',cherche:''};
 try{Object.assign(accueilChoix,JSON.parse(localStorage.getItem(ACCUEIL_CLE)||'{}'),{lieu:'',cherche:''})}catch(e){}
 const normeAccueil=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const niveauAccueil=a=>{const m=/niveau\s*(\d+)/i.exec(String(a.role||''));return m?+m[1]:(+a.level||1)};
@@ -6466,12 +6466,12 @@ const arbresMasse=document.createElement('button');arbresMasse.type='button';arb
 arbresDialog.querySelector('.dialog-head').insertBefore(arbresMasse,arbresVue);
 /* « XP visible » : le prix sous chaque rond, tout le temps ; sinon au survol seulement. Pour
    chacun, joueur comme MJ, retenu sur l'appareil. */
-let xpVisible=false;try{xpVisible=localStorage.getItem('amertume-xp-visible')==='1'}catch(e){}
+let xpVisible=false;try{xpVisible=localStorage.getItem('aao-xp-visible')==='1'}catch(e){}
 const arbresXp=document.createElement('button');arbresXp.type='button';arbresXp.id='arbres-xp';arbresXp.className='arbres-vue';arbresXp.textContent='XP visible';
 arbresDialog.querySelector('.dialog-head').insertBefore(arbresXp,arbresMasse);
 // Le bouton et l'XP sous les ronds sont au MJ seul ; un joueur ne les voit jamais.
 const poseXpVisible=()=>{arbresDialog.classList.toggle('xp-visible',xpVisible&&view==='mj');arbresXp.classList.toggle('on',xpVisible);arbresXp.setAttribute('aria-pressed',String(xpVisible))};poseXpVisible();
-arbresXp.onclick=()=>{xpVisible=!xpVisible;try{localStorage.setItem('amertume-xp-visible',xpVisible?'1':'0')}catch(e){}poseXpVisible()};
+arbresXp.onclick=()=>{xpVisible=!xpVisible;try{localStorage.setItem('aao-xp-visible',xpVisible?'1':'0')}catch(e){}poseXpVisible()};
 /* v0.813 : remettre à zéro tout l'arbre d'un aventurier — talents, améliorations, bonus et paliers rendus, leur XP revient ; le
    talent de classe, tenu d'office, reste. Ni mort, ni figé en combat. */
 const arbresReset=document.createElement('button');arbresReset.type='button';arbresReset.id='arbres-reset';arbresReset.className='arbres-vue';arbresReset.textContent='↺ Réinitialiser l’arbre';
@@ -7977,18 +7977,18 @@ function renderSettings(){const boite=$('raccourcis');if(!boite)return;
   ligne.append(gauche,c);boite.append(ligne)}}
 $('theme-switch').onclick=toggleTheme;
 /* v1.416 — Le journal de combat en transparence : fond sombre translucide, texte clair, la carte se voit derrière. Réglage de l'appareil. */
-const JOURNAL_TRANSLUCIDE_CLE='amertume-journal-translucide';
+const JOURNAL_TRANSLUCIDE_CLE='aao-journal-translucide';
 const journalTranslucide=()=>{try{return localStorage.getItem(JOURNAL_TRANSLUCIDE_CLE)==='1'}catch(e){return false}};
 function poseJournalTranslucide(){const on=journalTranslucide();document.body.classList.toggle('journal-translucide',on);const b=$('journal-translucide-switch');if(b)b.textContent=on?'Désactiver':'Activer'}
 poseJournalTranslucide();
 /* v1.444 — Les chiffres des raccourcis (1 à 9) dans l'angle des boutons de la barre d'actions : cachés sauf si le MJ les veut. Les touches répondent toujours. Réglage de l'appareil. */
-const RACCOURCIS_CHIFFRES_CLE='amertume-raccourcis-chiffres';
+const RACCOURCIS_CHIFFRES_CLE='aao-raccourcis-chiffres';
 const raccourcisChiffres=()=>{try{return localStorage.getItem(RACCOURCIS_CHIFFRES_CLE)==='1'}catch(e){return false}};
 function poseRaccourcisChiffres(){const on=raccourcisChiffres();document.body.classList.toggle('raccourcis-visibles',on);const b=$('raccourcis-chiffres-switch');if(b)b.textContent=on?'Désactiver':'Activer'}
 poseRaccourcisChiffres();
 /* v1.420 — Le nouvel habillage de la Table (refonte.css) : allumé par défaut ; « Désactiver » rend l'interface d'avant. Réglage de
    l'appareil. Le mode nuit garde son interface : l'habillage ne vaut qu'en mode clair. */
-const HABILLAGE_CLE='amertume-habillage';
+const HABILLAGE_CLE='aao-habillage';
 const habillageVoulu=()=>{try{return localStorage.getItem(HABILLAGE_CLE)!=='0'}catch(e){return true}};
 function poseHabillage(){const on=habillageVoulu(),avant=document.body.classList.contains('ui-refonte'),pris=on&&!document.body.classList.contains('sombre');
  document.body.classList.toggle('ui-refonte',pris);if(typeof placeIndicePerf==='function')requestAnimationFrame(placeIndicePerf);const b=$('habillage-switch');if(b)b.textContent=on?'Désactiver':'Activer';
@@ -8028,8 +8028,8 @@ $('bestiary-analyses').onclick=()=>{if(view!=='mj'||!confirm('Réinitialiser tou
 const TRIS_GARDES=[['armory-sort','armurerie'],['bestiary-sort','bestiaire'],['talent-sort','talents']];
 TRIS_GARDES.push(['armory-sort2','armurerie2']);
 function gardeTris(){try{const o={};TRIS_GARDES.forEach(([id,k])=>{const s=$(id);if(s)o[k]=s.value});if(masseTri)o.masse=masseTri;if(masseTriBest)o.masseBest=masseTriBest;
- localStorage.setItem('amertume-tris',JSON.stringify(o))}catch(e){}}
-{let o={};try{o=JSON.parse(localStorage.getItem('amertume-tris')||'{}')||{}}catch(e){}
+ localStorage.setItem('aao-tris',JSON.stringify(o))}catch(e){}}
+{let o={};try{o=JSON.parse(localStorage.getItem('aao-tris')||'{}')||{}}catch(e){}
  TRIS_GARDES.forEach(([id,k])=>{const s=$(id);if(s&&typeof o[k]==='string'&&[...s.options].some(x=>x.value===o[k]))s.value=o[k];if(s)s.addEventListener('change',gardeTris)});
  if(o.masse&&typeof o.masse.cle==='string'&&(o.masse.sens===1||o.masse.sens===-1))masseTri={cle:o.masse.cle,sens:o.masse.sens};
  if(o.masseBest&&typeof o.masseBest.cle==='string'&&(o.masseBest.sens===1||o.masseBest.sens===-1))masseTriBest={cle:o.masseBest.cle,sens:o.masseBest.sens}
@@ -8616,7 +8616,7 @@ const logosDesDossiers=()=>DOSSIERS_LOGOS.flatMap(([d])=>LOGOS_DOSSIERS[d]);
 function depotPages(){const m=/^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname),r=location.pathname.split('/').filter(Boolean)[0];return m&&r?m[1]+'/'+r:''}
 // La liste gardée porte toujours son nom d'origine ; elle couvre désormais tous les dossiers.
 async function chargeDossiersLogos(){const depot=depotPages();if(!depot)return;
- const CLE='amertume-dossier-talents',pose=(l,shas)=>{DOSSIERS_LOGOS.forEach(([d])=>LOGOS_DOSSIERS[d].splice(0,Infinity,...l.filter(x=>estLogoDossier(x)&&x.startsWith(d+'/'))));
+ const CLE='aao-dossier-talents',pose=(l,shas)=>{DOSSIERS_LOGOS.forEach(([d])=>LOGOS_DOSSIERS[d].splice(0,Infinity,...l.filter(x=>estLogoDossier(x)&&x.startsWith(d+'/'))));
   /* Les planches d'icônes de img/planches, que l'onglet Icônes découpe, et l'empreinte de
      chacune : c'est elle qui dit quand une planche a changé, pas la version du site. */
   PLANCHES_FICHIERS.splice(0,Infinity,...l.filter(estFichierPlanche));
@@ -9223,12 +9223,12 @@ function appliquerSauvegarde(s){actors.splice(0,actors.length,...s.actors.map(no
    illisible n'empêche pas l'export : le journal dit ce qui manque au fichier. */
 const ANNEXES_SAUVEGARDE=[];
 // Les réglages de l'appareil. Ni l'onglet ouvert, ni la table en ligne, ni les marques de fenêtre : ils ne servent qu'ici.
-const REGLAGES_APPAREIL=['amertume-aimant','amertume-famille-outils','amertume-raccourcis','amertume-portees','amertume-distances','amertume-noms','amertume-tris','amertume-biblio-plis','amertume-xp-visible','amertume-bulles-coffres','amertume-fouilles','amertume-mouvement-limite','amertume-bruit-coupe','amertume-impraticables','amertume-couts-sphere','amertume-notes-mj-table',
+const REGLAGES_APPAREIL=['aao-aimant','aao-famille-outils','aao-raccourcis','aao-portees','aao-distances','aao-noms','aao-tris','aao-biblio-plis','aao-xp-visible','aao-bulles-coffres','aao-fouilles','aao-mouvement-limite','aao-bruit-coupe','aao-impraticables','aao-couts-sphere','aao-notes-mj-table',
  /* v1.343 : tout ce que l'appareil retient d'autre, pour reprendre ailleurs comme ici — zoom par carte, tailles, places et colonnes
     des panneaux, fiches et lieux repliés, carte éditée, tri des aventuriers, plis de la forge, thème, vue, onglet ouvert, table en ligne. */
- 'amertume-zooms','amertume-tailles','amertume-fenetres','amertume-colonnes','amertume-heros-replies','amertume-lieux-replies','amertume-carte-editee',
- 'amertume-tri-heros','amertume-forge-plis','amertume-theme','amertume-vue','amertume-page','amertume-table','amertume-indice-perf'];
-REGLAGES_APPAREIL.push('amertume-journal-translucide','amertume-habillage','amertume-journal-taille','amertume-raccourcis-chiffres','amertume-des-relief');
+ 'aao-zooms','aao-tailles','aao-fenetres','aao-colonnes','aao-heros-replies','aao-lieux-replies','aao-carte-editee',
+ 'aao-tri-heros','aao-forge-plis','aao-theme','aao-vue','aao-page','aao-table','aao-indice-perf'];
+REGLAGES_APPAREIL.push('aao-journal-translucide','aao-habillage','aao-journal-taille','aao-raccourcis-chiffres','aao-des-relief');
 ANNEXES_SAUVEGARDE.push({nom:'le journal',
  lit:()=>{garderJournal();let j=[];try{j=JSON.parse(localStorage.getItem(JOURNAL_CLE)||'[]')}catch(e){}return {journal:Array.isArray(j)?j:[]}},
  pose:s=>{if(!Array.isArray(s.journal))return;localStorage.setItem(JOURNAL_CLE,JSON.stringify(s.journal));$('journal').replaceChildren();logRound=null;rejouerJournalGarde()}},
@@ -9286,7 +9286,7 @@ function noterSauvegarde(texte,souci){saveLabel.textContent=texte;if(souci&&text
    Revenue au premier plan, elle relit la partie enregistrée ; restée visible à côté, elle
    demande laquelle garder. */
 const MON_ONGLET=crypto.randomUUID();let ongletPerime=false;
-function marqueSession(){try{localStorage.setItem('amertume-session-marque',JSON.stringify({onglet:MON_ONGLET,t:Date.now()}))}catch(e){}}
+function marqueSession(){try{localStorage.setItem('aao-session-marque',JSON.stringify({onglet:MON_ONGLET,t:Date.now()}))}catch(e){}}
 const bandeauFenetres=document.createElement('div');bandeauFenetres.id='bandeau-fenetres';bandeauFenetres.hidden=true;bandeauFenetres.setAttribute('role','alert');
 bandeauFenetres.innerHTML='<span>Une autre fenêtre d’Amertume a enregistré la partie. Celle-ci n’enregistre plus rien, pour ne pas l’écraser.</span>'
  +'<button type="button" id="fenetre-relire" class="primary">Relire la partie enregistrée</button><button type="button" id="fenetre-garder">Garder cette fenêtre</button>';
@@ -9379,7 +9379,7 @@ function reprendCopie(cle,f){const fin=(ok,texte)=>{if(f)f(ok,texte)};if(!db){fi
 function relireSession(){if(!db)return;try{lisPartie('session',(s,manque)=>{if(!s||verifieSauvegarde(s))return;if(s.enregistreLe)jourEnregistre=jourDe(s.enregistreLe);direManque(manque);
   try{appliquerSauvegarde(s);ongletPerime=false;bandeauFenetres.hidden=true;if(typeof refreshMapPick==='function')refreshMapPick();renderCatalogPages();render();
    if(!manque)noterSauvegarde('Partie relue : une autre fenêtre l’avait modifiée.',false)}catch(e){noterSauvegarde('Partie enregistrée illisible : '+e.message,true)}})}catch(e){}}
-window.addEventListener('storage',e=>{if(e.key!=='amertume-session-marque'||!e.newValue)return;let m=null;try{m=JSON.parse(e.newValue)}catch(_){}
+window.addEventListener('storage',e=>{if(e.key!=='aao-session-marque'||!e.newValue)return;let m=null;try{m=JSON.parse(e.newValue)}catch(_){}
  if(!m||m.onglet===MON_ONGLET)return;ongletPerime=true;imagesEcrites.clear();avantImagesVu=false;clearTimeout(saveTimer);if(document.visibilityState==='visible')bandeauFenetres.hidden=false});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ongletPerime)relireSession()});
 $('fenetre-relire').onclick=relireSession;
@@ -9436,6 +9436,18 @@ let sessionLue=false,sessionDeCote=null;
 // Le MJ se reconnaît sur cet appareil : la partie mise de côté au chargement se pose, avant toute sauvegarde.
 document.addEventListener('amertume-mj-change',()=>{if(!sessionDeCote||typeof mjIci!=='function'||!mjIci())return;const s=sessionDeCote;sessionDeCote=null;
  try{appliquerSauvegarde(s);if(typeof refreshMapPick==='function')refreshMapPick();renderCatalogPages();render();if(typeof reappliquerTable==='function')reappliquerTable()}catch(e){signaleErreur(e,'appliquerSauvegarde')}});
+/* Première ouverture d'AAO : la partie d'Amertume Online et les images qu'elle cite sont lues dans sa base, jamais écrites, puis posées
+   dans celle d'AAO. La partie passe en dernier : tant qu'elle manque, la copie est à refaire. Résout sans rien faire si AAO a déjà la
+   sienne, ou si cet appareil n'a jamais eu Amertume Online (ouvrir sa base la créerait : la création est annulée). */
+function copiePartieAO(cible){return new Promise((ok,ko)=>{const c=cible.transaction('state').objectStore('state').count('session');c.onerror=()=>ko(c.error);
+ c.onsuccess=()=>{if(c.result)return ok(false);const q=indexedDB.open('amertume_online_v007');let absente=false;
+  q.onupgradeneeded=()=>{absente=true;q.transaction.abort()};q.onerror=()=>absente?ok(false):ko(q.error);
+  q.onsuccess=async()=>{const source=q.result;try{if(!source.objectStoreNames.contains('state'))return ok(false);
+    const lis=k=>new Promise((r,x)=>{const g=source.transaction('state').objectStore('state').get(k);g.onsuccess=()=>r(g.result);g.onerror=()=>x(g.error)}),
+     ecris=(v,k)=>new Promise((r,x)=>{const tx=cible.transaction('state','readwrite');tx.objectStore('state').put(v,k);tx.oncomplete=r;tx.onerror=tx.onabort=()=>x(tx.error||Error('stockage plein'))});
+    const s=await lis('session');if(!s)return ok(false);const refs=new Set();refsLocales(s,refs);
+    for(const r of refs){const v=await lis(CLE_IMAGE+r);if(v!==undefined)await ecris(v,CLE_IMAGE+r)}
+    await ecris(s,'session');ok(true)}catch(e){ko(e)}finally{source.close()}}}})}
 function loadSession(){
  const poser=s=>{try{if(verifieSauvegarde(s))return;
    /* Hors de l'appareil du MJ, une partie enregistrée — la copie qu'un joueur gardait avant la v0.72x — ne se relit plus :
@@ -9449,11 +9461,13 @@ function loadSession(){
      qu'elle n'a pas été lue en entier. Un script en panne ne doit jamais remplacer la partie par le contenu
      par défaut. */
   catch(e){sessionLue=false;noterSauvegarde('Partie enregistrée illisible : '+e.message+' Rien n’est écrit par-dessus.',true)}};
- const ouvrir=()=>{try{const req=indexedDB.open('amertume_online_v007',1);req.onupgradeneeded=()=>req.result.createObjectStore('state');
+ const ouvrir=()=>{try{const req=indexedDB.open('aao_v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('state');
    req.onerror=()=>{sessionRepondue=true;finish()};req.onblocked=()=>finish();
    req.onsuccess=()=>{if(sessionRepondue){req.result.close();return}sessionRepondue=true;db=req.result;
     // v1.397 : la partie est lue avec ses images, rangées à part ; une partie à l'ancienne forme se lit telle quelle.
-    lisPartie('session',(s,manque)=>{sessionLue=true;if(s&&s.enregistreLe)jourEnregistre=jourDe(s.enregistreLe);poser(s);direManque(manque);finish()})}}
+    // Une copie manquée ne se lit pas comme une partie vide : sessionLue reste faux, rien ne s'écrit, et la prochaine ouverture recommence.
+    copiePartieAO(db).then(()=>lisPartie('session',(s,manque)=>{sessionLue=true;if(s&&s.enregistreLe)jourEnregistre=jourDe(s.enregistreLe);poser(s);direManque(manque);finish()}),
+     e=>{finish();noterSauvegarde('La copie de la partie d’Amertume Online a échoué ('+(e&&e.message||e)+'). Recharge la page pour recommencer.',true)})}}
   catch(e){sessionRepondue=true;finish()}};
  ouvrir();
  setTimeout(()=>{if(!sessionRepondue)ouvrir()},3000);
@@ -9607,7 +9621,7 @@ function enteteTalent(d,t,o={}){const nomP=d.querySelector(':scope>.talent-bulle
 /* v1.126 — L'indice de performance, au MJ seul : en bas à gauche, dans la couche du dessus (au-dessus des fenêtres), sur toutes
    les pages. Les images par seconde du navigateur et la plus longue image des deux dernières secondes ; la pastille au vert
    jusqu'à 50 ms, à l'orange jusqu'à 150 ms, au rouge au-delà. Sa croix le cache sur cet appareil ; les Réglages le rendent. */
-const INDICE_PERF_CLE='amertume-indice-perf';
+const INDICE_PERF_CLE='aao-indice-perf';
 function indicePerfVoulu(){try{return localStorage.getItem(INDICE_PERF_CLE)!=='0'}catch(e){return true}}
 /* v1.437 : avec l'habillage, l'indice se tient dans la bande sombre des onglets du menu, à droite, centré sur sa hauteur ; il la suit quand la page défile.
    Sans l'habillage, en bas à gauche comme avant. */
@@ -10161,8 +10175,8 @@ function recadreArbrePlusTard(){clearTimeout(recadrageArbre);recadrageArbre=setT
 addEventListener('resize',recadreArbrePlusTard);
 
 /* v1.168 — Le coût en sphères sous les ronds du sphérier se montre ou se cache, d'un bouton ; le choix se garde sur l'appareil. */
-const coutsSphereVus=()=>{try{return localStorage.getItem('amertume-couts-sphere')!=='0'}catch(e){return true}};
-function boutonCoutsSphere(){const b=boutonOutil('Coûts',()=>{try{localStorage.setItem('amertume-couts-sphere',coutsSphereVus()?'0':'1')}catch(e){}renderArbres()},coutsSphereVus());
+const coutsSphereVus=()=>{try{return localStorage.getItem('aao-couts-sphere')!=='0'}catch(e){return true}};
+function boutonCoutsSphere(){const b=boutonOutil('Coûts',()=>{try{localStorage.setItem('aao-couts-sphere',coutsSphereVus()?'0':'1')}catch(e){}renderArbres()},coutsSphereVus());
  b.classList.add('couts-sphere');b.setAttribute('aria-pressed',String(coutsSphereVus()));b.title=coutsSphereVus()?'Cacher le coût en sphères des bonus':'Montrer le coût en sphères des bonus';return b}
 /* v1.168 — Une taille commune à tous les onglets de la fenêtre des arbres. À l'ouverture, chaque onglet se dessine à sa taille
    naturelle, sans être montré (tout se fait avant la peinture suivante) ; la fenêtre prend la plus grande largeur et la plus grande
@@ -10783,13 +10797,13 @@ const BOUTONS_JOURNAL=[['session','🆕','Nouvelle session','journal-session'],[
 /* v1.400, v1.416 — Le journal se filtre : le bouton « Filtres » ouvre la liste des catégories, à cocher. Le filtre ne cache que
    l'affichage : rien n'est retiré du journal, ni ici ni chez les autres. Les catégories cachées sont retenues sur l'appareil. */
 {const j=$('journal'),titre=j&&j.parentNode.querySelector('.journal-title');
- if(j&&titre){const CLE='amertume-journal-masques',FILTRES=FILTRES_JOURNAL;try{localStorage.removeItem('amertume-journal-filtre')}catch(e){}
+ if(j&&titre){const CLE='aao-journal-masques',FILTRES=FILTRES_JOURNAL;try{localStorage.removeItem('aao-journal-filtre')}catch(e){}
   const panneau=j.closest('section');if(panneau)panneau.classList.add('journal-panel');
   const boite=document.createElement('div');boite.className='journal-filtres';boite.id='journal-filtres';
   const liste=document.createElement('div');liste.className='journal-filtres-liste';liste.id='journal-filtres-liste';liste.hidden=true;liste.setAttribute('role','group');liste.setAttribute('aria-label','Filtres');
   liste.innerHTML='<p class="journal-filtres-titre">Filtres</p>'+CATEGORIES_JOURNAL.map(([k,n])=>'<label><input type="checkbox" data-cat="'+k+'">'+esc(n)+'</label>').join('');
   // v1.435 : sous les filtres, deux boutons règlent la taille du texte du journal, et de ses vignettes avec lui ; réglage de l'appareil.
-  {const CT='amertume-journal-taille',lit=()=>{let v=1;try{v=parseFloat(localStorage.getItem(CT))}catch(e){}return v>=.7&&v<=1.6?v:1},applique=()=>j.style.setProperty('--j-taille',String(lit()));
+  {const CT='aao-journal-taille',lit=()=>{let v=1;try{v=parseFloat(localStorage.getItem(CT))}catch(e){}return v>=.7&&v<=1.6?v:1},applique=()=>j.style.setProperty('--j-taille',String(lit()));
    const t=document.createElement('div');t.className='journal-taille';
    [['A−',-.1,'Réduire le texte'],['A+',.1,'Agrandir le texte']].forEach(([txt,d,nom])=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.setAttribute('aria-label',nom);
     b.onclick=()=>{try{localStorage.setItem(CT,String(Math.round(Math.max(.7,Math.min(1.6,lit()+d))*10)/10))}catch(e){}applique();j.scrollTop=j.scrollHeight};t.append(b)});liste.append(t);applique()}
@@ -10886,9 +10900,9 @@ function mesureAppareil(f){const m={quand:Date.now()};
 function nettoieImages(f){if(!db){f(0);return}
  try{const tx=db.transaction('state','readwrite'),st=tx.objectStore('state');let n=0;
   inventaireImages(st,true,r=>{if(!r)return;r.orphelines.forEach(c=>{st.delete(c);imagesEcrites.delete(c.slice(CLE_IMAGE.length));n++})});
-  tx.oncomplete=()=>{try{localStorage.setItem('amertume-images-menage',String(Date.now()))}catch(e){}f(n)};tx.onerror=()=>f(0)}catch(e){f(0)}}
+  tx.oncomplete=()=>{try{localStorage.setItem('aao-images-menage',String(Date.now()))}catch(e){}f(n)};tx.onerror=()=>f(0)}catch(e){f(0)}}
 // Une autre fenêtre a fait le ménage : ce que celle-ci croyait écrit ne l'est peut-être plus.
-window.addEventListener('storage',e=>{if(e.key==='amertume-images-menage')imagesEcrites.clear()});
+window.addEventListener('storage',e=>{if(e.key==='aao-images-menage')imagesEcrites.clear()});
 function renderDiagnostic(){const bloc=$('bloc-diagnostic');if(!bloc)return;const mj=view==='mj'&&typeof mjIci==='function'&&mjIci();bloc.hidden=!mj;
  renderErreurs();if(!mj)return;
  const m=diagnosticMesure,boite=$('diag-lignes');boite.replaceChildren();

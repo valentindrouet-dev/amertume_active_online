@@ -1141,6 +1141,12 @@ assert.ok(src.includes("finish()}},8000)"),'la scène s’ouvre quoi qu’il arr
 assert.ok(page.includes("c.textContent='Le chargement a échoué : '"),'le voile dit l’erreur');
 /* Les règles de la table doivent connaître chaque clé du document vivant : une clé de plus
    côté client, et chaque envoi est refusé (c'est arrivé avec « mode »). */
+/* AAO partage son adresse, donc son stockage, avec Amertume Online : aucune clé ni base de l'autre n'est écrite d'ici, et son Firebase n'est pas branché. */
+{const noms=fs.readdirSync('.').filter(f=>/\.js$/.test(f)&&f!=='separe.js').concat('index.html');
+ for(const f of noms){const t=fs.readFileSync(f,'utf8');
+  assert.ok(!/(?:Storage\.\w+\(|CLE\w*=|CT=|e\.key[!=]==)['"`]amertume/.test(t),f+' : une clé d’Amertume Online');
+  assert.ok((t.match(/indexedDB\.open\((?!'aao)/g)||[]).length===(f==='editor.js'?1:0),f+' : une base d’Amertume Online');
+  assert.ok(!t.includes("projectId: 'amertume-rpg'"),f+' : le Firebase d’Amertume Online')}}
 const regles=fs.readFileSync('firestore-online.rules','utf8');
 const champsMJ=JSON.parse(vivant.match(/const CHAMPS_MJ=(\[[^\]]*\]);/)[1].replace(/'/g,'"'));
 const regleLive=regles.slice(regles.indexOf('match /amertume_online_live/'));
@@ -1235,7 +1241,7 @@ assert.ok(src.includes("const porteurs=(catalog.talents||[]).map((t,i)=>[t,i]).f
  assert.equal(C.effetParNom('Éruption — double'),'eruptiondouble');assert.equal(C.effetParNom('Attaque État'),'attaqueetat');assert.equal(C.effetParNom('Ignore les dégâts d’un état'),'ignoredegats');
  assert.ok(src.includes("const table=document.createElement('table');table.className='biblio-table';")&&src.includes("function ligneEffet(c,classe,rangs,parent){")
   &&src.includes("function phraseVariables(td,c,params){")&&src.includes("function filtreBiblio(){")&&src.includes('id="biblio-filtre"')&&src.includes("tr.className='effet-ligne t-'+(c.type||'act')+(parent?' ame-de':c.type==='ame'?' ame-libre':'');")
-  &&src.includes("localStorage.getItem('amertume-biblio-plis')")&&feuille.includes('.biblio-table tr.ame-de td{')&&feuille.includes('.biblio-var{appearance:none;'),'la bibliothèque en tableau');
+  &&src.includes("localStorage.getItem('aao-biblio-plis')")&&feuille.includes('.biblio-table tr.ame-de td{')&&feuille.includes('.biblio-var{appearance:none;'),'la bibliothèque en tableau');
  /* v0.472 — Sans type ; le nom se renomme d'un clic ; une amélioration ne redit pas son talent ; les parties
     variables de la phrase sont des menus déroulants ; l'ordre se change à la main, sans toucher aux talents. */
  assert.ok(!src.includes("type.className='biblio-type'")&&!feuille.includes('.biblio-type{')&&!src.includes("pre.className='nom-parent'")&&src.includes("nom.onclick=e=>{e.stopPropagation();renomme()};")
@@ -1345,7 +1351,7 @@ assert.ok(cartes.includes('function hauteurDispoCarte(')&&cartes.includes('retur
    sélection sinon ; un joueur inspecte n'importe quel combattant — fiche selon ce qu'il en sait,
    aura — sans le contrôler, et ses cases d'activation restent celles de son actif ; les
    projectiles sont plus lents et plus gros. */
-assert.ok(page.includes('id="portees">◎<')&&page.includes("let porteesOn=localStorage.getItem('amertume-portees')==='1';")&&page.includes("return a.hero||((a.vu||apercusEnGeste.has(a.id))&&!a.hidden)")&&!page.includes("couche.hidden=!porteesOn"),'Contacts : tous les rayons, ou la sélection');
+assert.ok(page.includes('id="portees">◎<')&&page.includes("let porteesOn=localStorage.getItem('aao-portees')==='1';")&&page.includes("return a.hero||((a.vu||apercusEnGeste.has(a.id))&&!a.hidden)")&&!page.includes("couche.hidden=!porteesOn"),'Contacts : tous les rayons, ou la sélection');
 assert.ok(page.includes('let inspecteId=null;')&&page.includes("if(!controlled(i)){const a=actors[i];inspecteId=a&&inspecteId!==a.id?a.id:null;render();return}")&&!page.includes('Sélectionne ton aventurier, puis cible')
  &&page.includes("const k0=view!=='mj'&&inspecteIndex()>=0?inspecteIndex():selected;")&&page.includes("  $(id).checked=!!s&&pointsRestants(s,quoi)<=0;")
  &&page.includes('#sheet.secret :is(#sheet-chips,#stats,#hpbar,#bloc-gear,#bloc-talents,#skills,.divider){display:none}')&&page.includes("a.id===inspecteId?'inspecte ':''"),'un joueur inspecte sans contrôler');
@@ -1738,7 +1744,7 @@ assert.ok(src.includes('function suitLeModele(a,m)')&&src.includes('function syn
    l'en-tête porte le nom du jeu et ONLINE dessous, en brun clair. */
 assert.ok(!page.includes('Personne à portée de contact.')&&!page.includes("'Hors de combat.'")&&page.includes(' if(!rangs.length)return;')
  &&!page.includes('Prototype · partie locale')&&!page.includes('class="badge"')
- &&page.includes('<span class="brand-nom">Amertüme</span>')&&page.includes('<span class="brand-online">ONLINE</span>')
+ &&page.includes('<span class="brand-nom">Amertüme</span>')&&page.includes('<span class="brand-online">ACTIVE ONLINE</span>')
  &&page.includes('.brand-online{font:600 13px system-ui;letter-spacing:7px;color:var(--accent)}'),'en-tête sur deux lignes, sans cartouche');
 /* Les socles occupent la place : on ne finit jamais à cheval sur un vivant, le camp d'en face
    barre le passage, les alliés se laissent traverser, et un corps à terre ne tient plus rien. */
@@ -2463,7 +2469,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
   &&fief.includes("if(ev.button!==0||!agitPour(a))return;")&&fief.includes(" tresor.append(val);if(mjDom())tresor.append(monnaie);")&&fief.includes("if(mjDom())boite.append(form);")
   &&fief.includes("const row=document.createElement(mjDom()?'button':'div');")&&fief.includes("const q=document.createElement('p');q.className='muted';q.textContent=nomLieu(lieuVu(a));")
   &&fief.includes(" if(vueDomaine!==view){renderDomaine();return}")&&fief.includes(" renderDomaine(true)}\n"),'les joueurs lisent le domaine sans rien y changer');
- assert.ok(page.includes('<script src="./campagnes.js?v=')&&camp.includes("localStorage.setItem('amertume-campagne',id)")
+ assert.ok(page.includes('<script src="./campagnes.js?v=')&&camp.includes("localStorage.setItem('aao-campagne',id)")
   &&camp.includes("renderSettings=function(){renderSettingsSansCampagnes();$('bloc-campagnes').hidden=view!=='mj';renderCampagnes()};")
   &&camp.includes("document.addEventListener('amertume-partie-chargee',chargeCampagnes);")&&feuille.includes('.campagne-ligne.ouverte{'),'les campagnes ont leur bloc, au MJ');
  const ctxC={};vm.createContext(ctxC);
@@ -2961,7 +2967,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
   &&fief.includes("||poidsDomaine(domaine)<=0)return;")&&fief.includes("b.textContent='⟲ Reprendre ce domaine';")
   &&fief.includes("o.genre==='campagne'&&o.partie&&o.partie.domaine?o.partie.domaine:"),'le domaine de secours, et l’import depuis une campagne');
  assert.ok(src.includes("function saveNow(){if(typeof mjIci==='function'&&!mjIci())return;if(ongletPerime){")&&src.includes("tx=db.transaction('state','readwrite'),st=tx.objectStore('state'),utilisees=new Map(),s=allegePartie(snapshot(),utilisees);")
-  &&src.includes("window.addEventListener('storage',e=>{if(e.key!=='amertume-session-marque'||!e.newValue)return;")&&src.includes("if(document.visibilityState==='visible'&&ongletPerime)relireSession()"),'une fenêtre périmée n’écrase plus la partie');
+  &&src.includes("window.addEventListener('storage',e=>{if(e.key!=='aao-session-marque'||!e.newValue)return;")&&src.includes("if(document.visibilityState==='visible'&&ongletPerime)relireSession()"),'une fenêtre périmée n’écrase plus la partie');
  assert.ok(cartes2.includes("Array.isArray(o.actors)&&Array.isArray(o.maps)?o.maps.filter(m=>m&&typeof m==='object'):null;")&&cartes2.includes("Ce fichier est un export du domaine : reprends-le dans l’onglet Domaine")
   &&!cartes2.includes('Un fichier qui contient toutes tes cartes'),'l’import des cartes reconnaît les autres fichiers ; v1.024 : plus de texte au-dessus d’Exporter et d’Importer');
  assert.ok(cartes2.includes("Array.isArray(o.actors)?'Ce fichier est une sauvegarde globale de la partie, sans carte à importer ici."),'une sauvegarde globale sans carte le dit');}
@@ -3272,7 +3278,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.ok(fief.includes("const agit=e=>{e.preventDefault();if(actif)faire()};p.onclick=agit;")&&fief.includes(" carte.append(p,nom);if(sous)carte.append(sous);return carte}")&&!fief.includes("btn.className='dom-achat'"),'acheter ou vendre d’un clic sur l’objet');
  // Les grandes images : envoyées à part, relues et vérifiées.
  assert.ok(part.includes("const envoi=await envoieImages(value);const packed=SharedData.pack(envoi.value);")&&part.includes("const data=await rechargeImages(SharedData.validate(SharedData.unpack(chunks,m.bytes)),gen);")
-  &&part.includes("if(!SharedData.estImage(url)||await empreinte(url)!==h)throw Error('Image publiée invalide.');")&&part.includes("indexedDB.open('amertume-images',1)"),'les grandes images voyagent à part');}
+  &&part.includes("if(!SharedData.estImage(url)||await empreinte(url)!==h)throw Error('Image publiée invalide.');")&&part.includes("indexedDB.open('aao-images',1)"),'les grandes images voyagent à part');}
 /* v0.331 — Modifier en masse : un clic sur un en-tête trie, un second inverse ; le tri standard
    revient à l'ordre de l'Armurerie. */
 {const src=fs.readFileSync('editor.js','utf8');
@@ -3351,7 +3357,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
 {const src=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');
  assert.ok(src.includes("types.forEach(k=>{const lot=ordre.filter(([t])=>talentType(t)[0]===k);if(!lot.length)return;")
   &&css.includes('.talent-rangee{flex-basis:100%;display:flex;flex-wrap:wrap;')&&css.includes('.talent-rangee .cat-carte{width:auto;min-width:0}'),'une rangée par type de talent');
- assert.ok(src.includes("let nomsCaches=false;try{nomsCaches=localStorage.getItem('amertume-noms')==='0'}catch(e){}")&&src.includes("[armoryPage,talentsPage,bestiaryPage,heroesPage].forEach(p=>{const a=p.querySelector('.cat-actions');if(a)a.prepend(boutonNoms())});")
+ assert.ok(src.includes("let nomsCaches=false;try{nomsCaches=localStorage.getItem('aao-noms')==='0'}catch(e){}")&&src.includes("[armoryPage,talentsPage,bestiaryPage,heroesPage].forEach(p=>{const a=p.querySelector('.cat-actions');if(a)a.prepend(boutonNoms())});")
   &&css.includes('body.sans-noms :is(#armory-page,#talents-page,#bestiary-page,#heroes-page) .nom-carte{display:none}'),'un bouton Noms commun aux quatre pages');}
 /* v0.339 — Les planches Armures 1 à 5, en tête pour l'icône d'une armure ; les Restes en tête aussi
    pour une ressource. Un reste vaut 25 % de ce que ses composants rapportent, arrondi en dessous. */
@@ -3367,7 +3373,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.ok(src.includes("const PLANCHES_EN_TETE={restes:[/restes/i],ressource:[/restes/i],weapon:[/armes/i],ammo:[/armes/i],armor:[/armures/i,/armes[ _-]*0*6\\b/i],herbe:[/herboristerie/i],potion:[/fioles|potions/i,/herboristerie/i]};")&&src.includes(" champ(fr,'Un reste vaut',()=>G().restes,v=>{G().restes=v},'%');"),'les planches en tête selon la catégorie ; la part des restes au guide');}
 /* v0.340 — Les tris restent d'une session à l'autre ; plus de pointillés entre les rangées de talents. */
 {const src=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');
- assert.ok(src.includes("const TRIS_GARDES=[['armory-sort','armurerie'],['bestiary-sort','bestiaire'],['talent-sort','talents']];")&&src.includes("localStorage.setItem('amertume-tris',JSON.stringify(o))")
+ assert.ok(src.includes("const TRIS_GARDES=[['armory-sort','armurerie'],['bestiary-sort','bestiaire'],['talent-sort','talents']];")&&src.includes("localStorage.setItem('aao-tris',JSON.stringify(o))")
   &&!css.includes('.talent-rangee+.talent-rangee{border-top'),'les tris gardés, les rangées sans trait');}
 /* v0.342 — Les planches Armes 02 à 06, en tête pour l'icône d'une arme ou d'une munition. Armes 06
    porte aussi des armures : pour une armure, elle suit les planches Armures. */
@@ -3513,7 +3519,7 @@ assert.ok(page.includes('button.ajout-camp{margin-left:auto;flex:none;box-sizing
 {const C=require('./combat.js');assert.equal(C.elementDe({hero:true,role:'Mystique',element:'gel'}).cle,'feu');assert.equal(C.elementDe({hero:true,role:'Mystique · niveau 2'}).cle,'feu');
  assert.equal(C.elementDe({hero:true,role:'Gardien'}),null);assert.ok(fs.readFileSync('editor.js','utf8').includes("const ELEMENTS=[elementDe({hero:true,element:'feu'})];"));}
 /* v0.771 — Onglet Aventuriers : un clic sur le token d'une fiche la replie dans la rangée des repliés, un clic l'y déplie. */
-{const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("const HEROS_REPLIES_CLE='amertume-heros-replies';")&&ed.includes("rang.className='heros-replies';")&&ed.includes("b.onclick=()=>replieHeros(a.id,false);"));}
+{const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("const HEROS_REPLIES_CLE='aao-heros-replies';")&&ed.includes("rang.className='heros-replies';")&&ed.includes("b.onclick=()=>replieHeros(a.id,false);"));}
 /* v0.770 — La jauge d'XP de l'arbre se remplit de ce qui est payé. */
 {assert.ok(fs.readFileSync('editor.js','utf8').includes("const paye=Math.max(0,total-dispo),pct=total?Math.max(0,Math.min(100,Math.round(paye/total*100))):0,texte=paye+' / '+texteMarques(total);"));}
 /* v0.769 — Hors combat, les PV du moment suivent les PV max ; en combat, ils ne bougent pas. */
@@ -3524,14 +3530,14 @@ assert.ok(page.includes('button.ajout-camp{margin-left:auto;flex:none;box-sizing
  assert.ok(lv.includes("function sasEnAttente(){")&&lv.includes("async function admettre(uid,nom){")&&r.includes("match /admis/{uid} {")&&r.includes("exists(/databases/$(database)/documents/amertume_online_live/$(table)/admis/$(request.auth.uid))"),'sas');
  assert.ok(lv.includes("async function connexionMJ(){")&&page.includes("if(typeof connexionMJ==='function'){connexionMJ();return}"),'connexion MJ');
  assert.ok(lv.includes("if(i>=0&&(estMJ()||aMoi(actors[i])))owner=i")&&lv.includes("document.body.classList.toggle('actions-autrui',"),'un aventurier à soi');
- assert.ok(lv.includes("const cle='amertume-tirage-depart',k=uid+'|'+role;")&&lv.includes("p.textContent='Composant manquant : Fragment d’Âme';"),'un seul tirage');
+ assert.ok(lv.includes("const cle='aao-tirage-depart',k=uid+'|'+role;")&&lv.includes("p.textContent='Composant manquant : Fragment d’Âme';"),'un seul tirage');
  assert.ok(lv.includes("CHAMPS_VIVANTS.push('actif');")&&lv.includes("annonceFlottante('Vous pouvez modifier vos talents')"),'Actif');}
 /* v0.767 — La poignée d'une colonne passe en tête : le journal, dernier panneau, reste calé sur le bas de la carte. */
 {assert.ok(fs.readFileSync('maps.js','utf8').includes("if(cle==='h')parent.append(p);else parent.prepend(p)}")&&page.includes(".stack.right.calee>.panel:last-child{flex:1 1 0;"));}
 /* v0.766 — Zoom gardé par carte ; exploration gardée par la table ; adversaires vus par la troupe visibles chez tous ; ping ;
    piste de dés à gauche, carte jusqu'au bas de la page. */
 {const lv=fs.readFileSync('live.js','utf8'),carto=fs.readFileSync('maps.js','utf8'),r=fs.readFileSync('firestore-online.rules','utf8');
- assert.ok(carto.includes("const ZOOMS_CLE='amertume-zooms';")&&carto.includes("function reprendZoom(){"),'zoom gardé');
+ assert.ok(carto.includes("const ZOOMS_CLE='aao-zooms';")&&carto.includes("function reprendZoom(){"),'zoom gardé');
  assert.ok(lv.includes("function pousserBrouillard(){")&&lv.includes("function appliqueBrouillardTable(){")&&carto.includes("function ajouteBrouillard(m,f){")&&r.includes("match /brouillard/{carte} {"),'exploration de la table');
  assert.ok(page.includes("!(view!=='mj'&&typeof troupeVoit==='function'&&troupeVoit(a))"),'ennemis vus par la troupe');
  assert.ok(carto.includes("function pingCarte(x,y,mj){")&&lv.includes("rec.effet==='ping'"),'ping');
@@ -3548,7 +3554,7 @@ assert.ok(page.includes('button.ajout-camp{margin-left:auto;flex:none;box-sizing
 /* v0.763 — La barre d'actions sur le bas de la carte ; les panneaux redimensionnables ; la piste de dés abaissée sur les écrans bas. */
 {const carto=fs.readFileSync('maps.js','utf8'),css=fs.readFileSync('editor.css','utf8');
  assert.ok(page.includes("carte.classList.add('barre-actions');panneau.append(carte)")&&css.includes(".map-panel>.attack-card.barre-actions{position:absolute;"),'barre d’actions');
- assert.ok(carto.includes("const TAILLES_CLE='amertume-tailles';")&&page.includes('id="redim-panneaux"')&&css.includes("body.redim .poignee-taille{display:block;"),'panneaux redimensionnables');}
+ assert.ok(carto.includes("const TAILLES_CLE='aao-tailles';")&&page.includes('id="redim-panneaux"')&&css.includes("body.redim .poignee-taille{display:block;"),'panneaux redimensionnables');}
 /* v0.762 — Après le playtest : voile d'arrivée, journal de la session, bandeau de version, vue de zone, bannière de tour, contact d'un allié. */
 {const lv=fs.readFileSync('live.js','utf8'),css=fs.readFileSync('editor.css','utf8');
  assert.ok(lv.includes("document.body.classList.add('table-attendue')")&&page.includes("body.table-attendue #voile-attente{display:block!important}"),'voile d’arrivée');
@@ -3750,7 +3756,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes("#heroes-page .cat-actio
    fermée. La scène publiée et les catalogues au MJ seul ; la publication ne s'écoute que connecté, et les règles le demandent. */
 {const pg=fs.readFileSync('index.html','utf8'),sh=fs.readFileSync('shared.js','utf8'),vv=fs.readFileSync('live.js','utf8'),rg=fs.readFileSync('firestore-online.rules','utf8');
  assert.ok(pg.includes("function siteVerrouille(){return !mjIci()&&!invitEnLigne()}")&&pg.split('function mjIci(').length===2&&vv.includes(" appliqueVerrou();\n")
-  &&sh.includes("if(admin)localStorage.setItem('amertume-mj-appareil','1');else localStorage.removeItem('amertume-mj-appareil')")&&sh.includes("$('shared-scene').hidden=!admin;")
+  &&sh.includes("if(admin)localStorage.setItem('aao-mj-appareil','1');else localStorage.removeItem('aao-mj-appareil')")&&sh.includes("$('shared-scene').hidden=!admin;")
   &&sh.includes("function ecoutePublication(user){")&&sh.split('unsubscribe=publicationRef()').length===2&&!/if true;/.test(rg),'site au MJ, lecture connectée');}
 /* v0.716 — L'Accueil suit les fiches et la table sans recharger la page ; chez un joueur, il ne montre que ses aventuriers dès le
    chargement ; la case de l'aventure et le token pâli sont au MJ seul. */
@@ -4242,7 +4248,7 @@ assert.ok(page.includes("const a=actors[selected]||null;barreMouvement(a,a?reste
  assert.ok(src.includes("objetGlisse={de:a.id,id:o.id}")&&src.includes("retirerInventaire(de,o);if(!ajouterInventaire(a,o)){ajouterInventaire(de,o);return}"),'un objet glissé d’une fiche à l’autre');
  assert.ok(carto.includes("function renderEnjamber(){")&&carto.includes("testPiege(a,p,'enjambement')};(dansBarre?barre:calque).append(b)}))}")&&page.includes("if(typeof renderEnjamber==='function')renderEnjamber();"),'Enjamber, au-dessus du piège');
  assert.ok(carto.includes("const bruitBtn=icone('bruit-bascule','🔊','Désactiver le bruit');")&&carto.includes("||(typeof bruitCoupe!=='undefined'&&bruitCoupe))return 0;")
-  &&vif.includes("bruitCoupe=d.fogReset.bruitOff===true;")&&page.includes("localStorage.getItem('amertume-bruit-coupe')==='1'"),'le bruit coupé pour toute la table');}
+  &&vif.includes("bruitCoupe=d.fogReset.bruitOff===true;")&&page.includes("localStorage.getItem('aao-bruit-coupe')==='1'"),'le bruit coupé pour toute la table');}
 /* v0.635 — L'Analyse déjà faite pendant ce combat se dit à la deuxième personne. */
 assert.ok(page.includes(":dejà?'Vous avez déjà analysé '+nomNum(proie)+' pendant ce combat.'")&&page.includes("log('Vous avez déjà analysé '+nomNum(o)+' pendant ce combat.',{local:true});return}"),'déjà analysé');
 /* v0.633 — « Cacher » à côté du niveau d'une ligne : ce qui en descend n'est plus, chez les joueurs, que des ronds flous. */
@@ -4485,7 +4491,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
   &&carto.includes("const montre=!!b&&view==='mj'&&typeof estMJ==='function'&&estMJ()&&typeof enLigne!=='undefined'&&enLigne&&ongletsJoueurs().includes(p);")
   &&carto.includes("tabs.querySelectorAll('button[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));"),'le viseur du MJ envoie la troupe sur l’onglet');
  assert.ok(src.includes("if(typeof c.pageAccueil!=='string'||!ONGLETS.some(([k])=>k===c.pageAccueil)||c.pageAccueil==='maps')delete c.pageAccueil;")
-  &&src.includes("accueilAFaire=!sessionStorage.getItem('amertume-session');")&&src.includes("if(typeof admin!=='undefined'&&admin)return;const p=cat.pageAccueil;")
+  &&src.includes("accueilAFaire=!sessionStorage.getItem('aao-session');")&&src.includes("if(typeof admin!=='undefined'&&admin)return;const p=cat.pageAccueil;")
   &&part.includes(" if(typeof accueilDeSession==='function')accueilDeSession()}")&&src.includes("Page d’Accueil : <select id=\"page-accueil\"></select>"),'la Page d’Accueil des joueurs');}
 /* v0.608 — La table en ligne, vue des joueurs. Une carte neuve approche chaque joueur de son aventurier ; la vue ne bouge pas
    quand la carte est masquée ; un bouton Centrer. Les mots flottants voyagent avec le journal, sauf les refus, et un socle
@@ -4588,8 +4594,8 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
  assert.ok(page.includes("const k=mouvementClavier,suite=k&&k.id===a.id&&!k.regle.combat&&performance.now()-k.t<1500")&&page.includes("   if(regle.combat){if(cout>0)depensePoint(a,'mouvement',cout);if(!regle.ajustement)a.lameventPret=round}"),'au clavier, une suite de pas puise dans le même reste');
  assert.ok(ia.includes("const borne=!appliqueRegleMouvement(a,regle);if(borne)jusquALaBorne(a,regle,q,(u,v)=>moveActor(a,u,v,false,ignorer,true));")&&ia.includes("  if(borne)break}")
   &&ia.includes(" const cout=soldeRegleMouvement(a,regle);if(cout>0)depensePoint(a,'mouvement',cout);")&&ia.includes("q=borneMouvement(regle,{x:x/size.width*100,y:y/size.height*100},{x:a.x,y:a.y});moveActor(e,q.x,q.y,false,ignorer,true);"),'l’IA sous la même règle');
- assert.ok(carto.includes("const limiteBtn=icone('mouvement-limite','👣','Mouvement limité');")&&carto.includes("localStorage.setItem('amertume-mouvement-limite',mouvementLimiteExplo?'1':'0')")
-  &&carto.includes(" limiteBtn.classList.toggle('on',!!mouvementLimiteExplo);")&&src.includes("'amertume-fouilles','amertume-mouvement-limite','amertume-bruit-coupe','amertume-impraticables','amertume-couts-sphere','amertume-notes-mj-table',"),'le bouton du MJ, gardé avec les réglages de l’appareil');
+ assert.ok(carto.includes("const limiteBtn=icone('mouvement-limite','👣','Mouvement limité');")&&carto.includes("localStorage.setItem('aao-mouvement-limite',mouvementLimiteExplo?'1':'0')")
+  &&carto.includes(" limiteBtn.classList.toggle('on',!!mouvementLimiteExplo);")&&src.includes("'aao-fouilles','aao-mouvement-limite','aao-bruit-coupe','aao-impraticables','aao-couts-sphere','aao-notes-mj-table',"),'le bouton du MJ, gardé avec les réglages de l’appareil');
  assert.ok(carto.includes("  if(view==='mj'&&l.pose){let g=null;")&&carto.includes("if(!bouge)return;t._glisse=true;setTimeout(()=>{render();saveMaps()},0)};")
   &&carto.includes("t.onclick=e=>{e.stopPropagation();if(t._glisse){t._glisse=false;return}"),'le MJ déplace les objets posés');
  const noms=['objetsQuiComptent','DISTANCE_MOUVEMENT','bonusMouvementDe','mouvementPropre','distanceMouvement','mouvementLimiteExplo','mouvementBorne','borneMouvement','traceMouvement','mouvementClavier','limiteBtn'];
@@ -5273,7 +5279,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
    un bouton « Distances » montre ou cache les distances des flèches, pour chacun. */
 {const page=fs.readFileSync('index.html','utf8');
  assert.ok(!page.includes("diceTimer=setTimeout(")&&page.includes("const avant=ciblesDe(a).slice(),designee=avant.includes(i);\n if(!designee)setTarget(i);\n if(ciblesDe(a).includes(i))attack();\n if(!designee){poseCibles(a,avant);render()}}"),'les dés restent, la cible ne reste pas');
- assert.ok(page.includes('id="distances-vue">📏</button>')&&page.includes("localStorage.getItem('amertume-distances')!=='0'")&&page.includes("$('aim').classList.toggle('sans-distances',!distancesOn)")
+ assert.ok(page.includes('id="distances-vue">📏</button>')&&page.includes("localStorage.getItem('aao-distances')!=='0'")&&page.includes("$('aim').classList.toggle('sans-distances',!distancesOn)")
   &&page.includes("#aim.sans-distances .aim-dist{display:none!important}"),'le bouton des distances');}
 /* v0.527 — Chiffre de distance réduit de 30 %. Charge, action du Destructeur : un mouvement jusqu'au contact puis une
    attaque au contact, pour un seul point de Mouvement ; l'élan en bonus de dégâts ; la cible repoussée hors de la zone,
@@ -5745,7 +5751,7 @@ assert.ok(fs.readFileSync('maps.js','utf8').includes("m.textContent='Appuyez sur
   &&ed.includes("const choixSphereDialog=dialog('sphere-choix','Ajouter un bonus',")&&ed.includes("c.className='sphere-cout'+(paliersDe(t)>1&&a?' sous-paliers':'');"),'v1.133');}
 /* v1.131 / v1.132 — La carte plein écran sur la Table, sa zone libre, ses panneaux flottants, déplaçables et rangés en colonne. */
 {const mp=fs.readFileSync('maps.js','utf8'),css=fs.readFileSync('editor.css','utf8');
- assert.ok(mp.includes("const FENETRES_CLE='amertume-fenetres',COLONNES_CLE='amertume-colonnes';")&&mp.includes("function zoneLibreCarte(){return cartePleine()?zoneCarte:null}")
+ assert.ok(mp.includes("const FENETRES_CLE='aao-fenetres',COLONNES_CLE='aao-colonnes';")&&mp.includes("function zoneLibreCarte(){return cartePleine()?zoneCarte:null}")
   &&mp.includes("place.className='place-fenetre';")&&fs.readFileSync('index.html','utf8').includes("mapPanX=borne(mapPanX,Z.l,Z.r,w*mapZoom);mapPanY=borne(mapPanY,Z.t,Z.b,h*mapZoom)}")&&mp.includes("const on=innerWidth>900,change=on!==modePlein;")&&mp.includes("prise.className='prise-fenetre';")
   &&css.includes('body.carte-pleine .map-panel{position:absolute;inset:0;')&&css.includes('body.carte-pleine main.layout>.stack>.panel.flottante{position:absolute;'),'v1.131');}
 /* v0.888 — Charte graphique (CHARTE.md, § 13) : bulles connues, couleurs de la charte, charte présente ; boutons de suppression rouges,
@@ -6625,7 +6631,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 {const ix=fs.readFileSync('index.html','utf8');assert.ok(ix.includes("const portee=opts.portee==='distance'||opts.portee==='contact'?opts.portee:rangeOf(a)==='distance'?'distance':'contact';")&&ix.includes("  porteeCoup={id:a.id,range:portee};\n  try{for(const j of vises)if(frappe(a,actors[j],j,pool,bonus))partis++}")
  &&ix.includes(" const r0=reachTo(a,b,rang,porteeCoup&&a&&porteeCoup.id===a.id&&!(porteeForcee&&porteeForcee.id===a.id)?porteeCoup.range:undefined);"),'v1.342');}
 /* v1.343 — La sauvegarde globale emporte tous les réglages de l'appareil ; l'import exige un appareil MJ, sans quoi il ne s'enregistrerait pas. */
-{const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("'amertume-zooms','amertume-tailles','amertume-fenetres','amertume-colonnes'")&&ed.includes("'amertume-theme','amertume-vue','amertume-page','amertume-table'")&&ed.includes("if(typeof mjIci==='function'&&!mjIci())throw Error('connecte-toi d’abord en MJ"),'v1.343');}
+{const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("'aao-zooms','aao-tailles','aao-fenetres','aao-colonnes'")&&ed.includes("'aao-theme','aao-vue','aao-page','aao-table'")&&ed.includes("if(typeof mjIci==='function'&&!mjIci())throw Error('connecte-toi d’abord en MJ"),'v1.343');}
 /* v1.344 — Un PNJ posé sur une carte a son alignement à lui, choisi dans l'éditeur ; la table le prend à l'ouverture. */
 {const mp=fs.readFileSync('maps.js','utf8'),cb=fs.readFileSync('combat.js','utf8');assert.ok(mp.includes("if(a.pnj&&f.alignement)a.alignementJeu=f.alignement;")&&mp.includes("$('foe-alignement').onchange=")&&mp.includes("' pnj al-'+alignementPose(f)")
  &&cb.includes("...(f&&['allie','neutre','adverse'].includes(f.alignement)?{alignement:f.alignement}:{})"),'v1.344');}

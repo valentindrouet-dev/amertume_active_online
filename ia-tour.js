@@ -13,7 +13,7 @@
 
    Pour retirer l'IA : ôter la balise <script> de ce fichier dans index.html. */
 'use strict';
-const TRIA_PAS=500,TRIA_CLE='amertume-ia-adversaires',TRIA_CLE_HEROS='amertume-ia-aventuriers',TRIA_CLE_COMBAT='amertume-ia-combat';
+const TRIA_PAS=500,TRIA_CLE='aao-ia-adversaires',TRIA_CLE_HEROS='aao-ia-aventuriers',TRIA_CLE_COMBAT='aao-ia-combat';
 const triaLu=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}},triaEcrit=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
 /* « iaTour » : l'option. « triaHeros » : les aventuriers aussi (le bouton 👥, visible quand l'option est allumée) — l'IA mène
    alors tous les aventuriers debout SAUF celui que le MJ a sélectionné (« triaMain » : sa sélection à lui, pas celle que

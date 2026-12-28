@@ -1,10 +1,10 @@
 # Activer la table en ligne — procédure complète
 
 À faire une seule fois. Tout se passe dans la console Firebase du projet
-**amertume-rpg**, celui qui sert déjà à publier le contenu.
+**amertume-active**, celui qui sert déjà à publier le contenu.
 Compte à utiliser : le tien, celui qui est déjà MJ.
 
-👉 https://console.firebase.google.com/project/amertume-rpg
+👉 https://console.firebase.google.com/project/amertume-active
 
 ---
 

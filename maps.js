@@ -381,7 +381,7 @@ function emballeFog(){if(fogEnGeste||!fogAEmballer)return;fogAEmballer=false;con
  m.fog=fogSeenSrc=packMask(fogSeen,fogDim.n);delete m.seen;scheduleSave();garderBrouillardJoueur()}
 /* Chez un joueur en ligne, rien ne s'enregistre : sa mémoire d'exploration se garde donc à part, sur l'appareil, par table et par
    carte, avec le numéro de la dernière remise à zéro. Rechargée, la page la retrouve ; une remise à zéro survenue depuis l'efface. */
-const BROUILLARD_CLE='amertume-brouillard';let brouillardGardeTimer=0;
+const BROUILLARD_CLE='aao-brouillard';let brouillardGardeTimer=0;
 function brouillardJoueurPret(){return typeof spectateur==='function'&&spectateur()&&typeof tableId!=='undefined'&&!!tableId&&typeof brouillardConnu!=='undefined'&&brouillardConnu}
 function garderBrouillardJoueur(){if(typeof pousserBrouillard==='function')pousserBrouillard();if(brouillardGardeTimer||!brouillardJoueurPret())return;
  brouillardGardeTimer=setTimeout(()=>{brouillardGardeTimer=0;const m=currentMap();if(!m||typeof m.fog!=='string'||!brouillardJoueurPret())return;
@@ -949,7 +949,7 @@ function dansFouilleNeuve(o,nouvelle){const size=mapSize(),W=size.width,H=size.h
 function noteFouille(a,reussites){const size=mapSize();if(!a||!size.width)return;
  a.fouilles=[...(a.fouilles||[]),{m:typeof currentMapId!=='undefined'?currentMapId||'':'',x:+a.x.toFixed(2),y:+a.y.toFixed(2),r:+(contactRadius(tokenOf(a))/size.width).toFixed(4),n:Math.max(0,Math.trunc(Number(reussites))||0)}].slice(-200);
  renderFouilles()}
-let fouillesOn=false;try{fouillesOn=localStorage.getItem('amertume-fouilles')==='1'}catch(e){}
+let fouillesOn=false;try{fouillesOn=localStorage.getItem('aao-fouilles')==='1'}catch(e){}
 function renderFouilles(){const vue=$('map-view');if(!vue)return;let c=$('fouilles-layer');
  if(!c){c=document.createElement('div');c.id='fouilles-layer';vue.append(c)}
  /* Les fouilles passent toujours sous les tokens : posées devant eux, leurs chiffres empêchaient d'attraper un aventurier
@@ -972,7 +972,7 @@ function renderFouilles(){const vue=$('map-view');if(!vue)return;let c=$('fouill
    if(f.par.image){const im=document.createElement('img');im.src=f.par.image;im.alt='';d.append(im)}else d.textContent=(f.par.name||'?')[0].toUpperCase();
    ouvrirBulle(n,d,'bulle-fouilleur')});
   c.append(n)})}
-if($('fouilles-vue')){$('fouilles-vue').onclick=()=>{fouillesOn=!fouillesOn;try{localStorage.setItem('amertume-fouilles',fouillesOn?'1':'0')}catch(e){}renderFouilles()};
+if($('fouilles-vue')){$('fouilles-vue').onclick=()=>{fouillesOn=!fouillesOn;try{localStorage.setItem('aao-fouilles',fouillesOn?'1':'0')}catch(e){}renderFouilles()};
  $('fouilles-vue').oncontextmenu=e=>{if(view!=='mj')return;e.preventDefault();const id=typeof currentMapId!=='undefined'?currentMapId||'':'';
   if(!fouillesCarte().length||!confirm('Effacer les zones fouillées de cette carte ? La Perception pourra y être retentée.'))return;
   actors.forEach(a=>{if(a&&a.hero&&a.fouilles)a.fouilles=a.fouilles.filter(f=>f&&(f.m||'')!==id)});render();scheduleSave()}}
@@ -1063,16 +1063,16 @@ function coffreAPortee(a,c){const size=mapSize();return !!a&&!!size.width&&polyI
 function dansZoneCoffre(h,c){const size=mapSize();return !!size.width&&polyInReach(h,polyCoffre(c),size,tokenPx())}
 /* Le bouton du MJ : la bulle des coffres au survol, chez lui, allumée ou éteinte. Les joueurs n'en sont pas
    touchés : ils la lisent, au contact, comme avant. */
-let bullesCoffresMJ=true;try{bullesCoffresMJ=localStorage.getItem('amertume-bulles-coffres')!=='0'}catch(e){}
+let bullesCoffresMJ=true;try{bullesCoffresMJ=localStorage.getItem('aao-bulles-coffres')!=='0'}catch(e){}
 function majBoutonCoffres(){const b=$('coffres-bulles');if(!b)return;b.hidden=view!=='mj';b.classList.toggle('on',bullesCoffresMJ);
  b.setAttribute('aria-pressed',String(bullesCoffresMJ));b.title=(bullesCoffresMJ?'Masquer':'Afficher')+' la bulle des coffres au survol';b.setAttribute('aria-label',b.title)}
-if($('coffres-bulles'))$('coffres-bulles').onclick=()=>{bullesCoffresMJ=!bullesCoffresMJ;try{localStorage.setItem('amertume-bulles-coffres',bullesCoffresMJ?'1':'0')}catch(e){}
+if($('coffres-bulles'))$('coffres-bulles').onclick=()=>{bullesCoffresMJ=!bullesCoffresMJ;try{localStorage.setItem('aao-bulles-coffres',bullesCoffresMJ?'1':'0')}catch(e){}
  if(!bullesCoffresMJ&&typeof fermerBulle==='function')fermerBulle();majBoutonCoffres()};
 /* Les coffres ont leur calque, sous le brouillard : hors de la vue de la troupe, il les couvre, et seule leur
    part en vue se découpe. */
 /* Le terrain impraticable, à la table : chez le MJ seul, en pointillés rouges, au-dessus du brouillard ; la troupe ne le voit
    jamais, elle s'y heurte. */
-let impratVisible=(()=>{try{return localStorage.getItem('amertume-impraticables')!=='0'}catch(e){return true}})();
+let impratVisible=(()=>{try{return localStorage.getItem('aao-impraticables')!=='0'}catch(e){return true}})();
 function renderImpraticables(){let svg=$('impraticables-mj');if(!svg){svg=document.createElementNS(nsSVG,'svg');svg.id='impraticables-mj';svg.setAttribute('viewBox','0 0 100 100');
   svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');$('fog').after(svg)}
  svg.replaceChildren();const m=currentMap();if(!m||view!=='mj'||!impratVisible||(typeof oeilJoueur==='function'&&oeilJoueur()))return;
@@ -1792,8 +1792,8 @@ function majOnglets(){majEnvoiOnglet();const ouverts=ongletsJoueurs();{const cv=
 /* L'onglet ouvert est un réglage d'appareil, comme le thème : recharger en plein
    travail au bestiaire doit y ramener, pas rejeter sur la table de jeu. Il ne voyage
    donc ni dans la sauvegarde de partie, ni dans la publication. */
-function rememberPage(p){try{localStorage.setItem('amertume-page',p)}catch(e){}}
-function lastPage(){try{const p=localStorage.getItem('amertume-page');
+function rememberPage(p){try{localStorage.setItem('aao-page',p)}catch(e){}}
+function lastPage(){try{const p=localStorage.getItem('aao-page');
  return PAGES.includes(p)?p:'table'}catch(e){return 'table'}}
 /* « retenir » distingue le choix d'un onglet du repli imposé : passer en vue joueur
    ramène à la table, mais cela ne doit pas effacer l'onglet où le MJ travaillait. */
@@ -1806,7 +1806,7 @@ function ouvrePage(p,retenir=true){if(!ongletsJoueurs().includes(p)&&view!=='mj'
  PAGES.forEach(x=>document.body.classList.toggle('page-'+x,x===p&&x!=='table'));
  tabs.querySelectorAll('button[data-page]').forEach(b=>b.classList.toggle('on',b.dataset.page===p));majEnvoiOnglet();
  // v1.059 : rechargée, la page rouvre la carte qu'on éditait — l'appareil s'en souvient —, sinon celle de la table.
- if(p==='maps'){if(!maps.length)newMap();if(!mapDraft){let id='';try{id=localStorage.getItem('amertume-carte-editee')||''}catch(e){}mapDraft=maps.find(m=>m.id===id)||maps.find(m=>m.id===currentMapId)||maps[0]}
+ if(p==='maps'){if(!maps.length)newMap();if(!mapDraft){let id='';try{id=localStorage.getItem('aao-carte-editee')||''}catch(e){}mapDraft=maps.find(m=>m.id===id)||maps.find(m=>m.id===currentMapId)||maps[0]}
   // La carte du domaine, si c'est elle qu'on éditait, se rouvre à sa place.
   if(typeof domaineEdite!=='undefined'&&domaineEdite){renderMapList();renderDomaineEditeur()}
   else{measureRatio(mapDraft,renderCanvas);renderMapList();renderCanvas()}}
@@ -2045,15 +2045,15 @@ const FAMILLES_OUTILS=[['blocage','Blocage',['wall','ligne','courbe','cadre','pi
  ['obscurite','Obscurité',['obscur','obscurlibre','obscurremplir','obscurgomme']],['imprat','Impraticable',['imprat','impratlibre','impratligne','impratcourbe','impratcadre','impratgomme']],
  ['diffi','Difficile',['diffi','diffilibre','diffiligne','difficadre','diffigomme']],['danger','Dangereux',['danger','dangerlibre','dangerligne','dangergomme']],['ouvertures','Portes et fenêtres',['door','secret','fenetre']],
  ['tokens','Tokens',['foestandard','foealpha','foesolitaire','foeboss','pnj']],['placement','Objets',['start','objet','indice','ressource','coffre','coffrerond','coffregroupe','lumiere','piege','notemj']],['zones','Zones',['zones','separer','regrouper']]];
-let aimantOn=(()=>{try{return localStorage.getItem('amertume-aimant')==='1'}catch(e){return false}})();
-let familleOuverte=(()=>{try{const f=localStorage.getItem('amertume-famille-outils');return FAMILLES_OUTILS.some(x=>x[0]===f)?f:'blocage'}catch(e){return 'blocage'}})();
+let aimantOn=(()=>{try{return localStorage.getItem('aao-aimant')==='1'}catch(e){return false}})();
+let familleOuverte=(()=>{try{const f=localStorage.getItem('aao-famille-outils');return FAMILLES_OUTILS.some(x=>x[0]===f)?f:'blocage'}catch(e){return 'blocage'}})();
 {const barre=$('map-tools');if(barre&&!barre.querySelector('.familles-outils')){
  const tete=document.createElement('div');tete.className='familles-outils';
  const outil=k=>barre.querySelector('[data-tool="'+k+'"]');
  tete.append(outil('select'));
  const corps=[];
  FAMILLES_OUTILS.forEach(([k,nom,outils])=>{const b=document.createElement('button');b.type='button';b.className='famille-outil';b.dataset.famille=k;b.textContent=nom;
-  b.onclick=()=>{familleOuverte=k;try{localStorage.setItem('amertume-famille-outils',familleOuverte)}catch(e){}majFamillesOutils()};tete.append(b);
+  b.onclick=()=>{familleOuverte=k;try{localStorage.setItem('aao-famille-outils',familleOuverte)}catch(e){}majFamillesOutils()};tete.append(b);
   const r=document.createElement('div');r.className='outils-famille';r.dataset.famille=k;
   outils.forEach(t=>{const o=outil(t);if(!o)return;r.append(o);if(t==='foeboss'&&$('map-foe-tpl'))r.append($('map-foe-tpl'));if(t==='pnj'&&$('map-pnj-tpl'))r.append($('map-pnj-tpl'));if(t==='dangergomme')['map-danger-type','map-danger-edit'].forEach(id=>{if($(id))r.append($(id))})});
   corps.push(r)});
@@ -2067,14 +2067,14 @@ function majFamillesOutils(){document.querySelectorAll('#map-tools .outils-famil
  document.querySelectorAll('#map-tools .famille-outil').forEach(b=>{const f=FAMILLES_OUTILS.find(x=>x[0]===b.dataset.famille);
   b.classList.toggle('ouverte',b.dataset.famille===familleOuverte);b.classList.toggle('contient',!!f&&f[2].includes(mapTool));b.setAttribute('aria-expanded',String(b.dataset.famille===familleOuverte))});
  const ai=$('map-aimant');if(ai){ai.classList.toggle('on',aimantOn);ai.setAttribute('aria-pressed',String(aimantOn))}}
-if($('map-aimant'))$('map-aimant').onclick=()=>{aimantOn=!aimantOn;try{localStorage.setItem('amertume-aimant',aimantOn?'1':'0')}catch(e){}majFamillesOutils();if(!aimantOn&&traitVise)traitVise={...traitVise,aimante:false};dessineTraits()};
+if($('map-aimant'))$('map-aimant').onclick=()=>{aimantOn=!aimantOn;try{localStorage.setItem('aao-aimant',aimantOn?'1':'0')}catch(e){}majFamillesOutils();if(!aimantOn&&traitVise)traitVise={...traitVise,aimante:false};dessineTraits()};
 {const rc=renderCanvas;renderCanvas=function(...x){const r=rc(...x);majFamillesOutils();return r}}
 majFamillesOutils();
 /* La liste des cartes : le nom seul, sur une ligne ; en vert, celle qui est chargée sur la table.
    Le détail — zones, portes, adversaires, objets — se lit au survol. */
 /* Les lieux : des cartes rassemblées sous un même nom — les étages d'une tour, les salles d'un grand lieu. Une carte sans lieu
    reste en tête, comme avant ; chaque lieu a son bandeau, qui se replie, se renomme, et reçoit la carte qu'on y dépose. */
-let lieuxReplies=new Set();try{lieuxReplies=new Set(JSON.parse(localStorage.getItem('amertume-lieux-replies')||'[]'))}catch(e){}
+let lieuxReplies=new Set();try{lieuxReplies=new Set(JSON.parse(localStorage.getItem('aao-lieux-replies')||'[]'))}catch(e){}
 /* v1.056 — L'ordre des lieux : le rang que le MJ leur a donné en les glissant (« lieuRang », porté par leurs cartes), puis l'alphabet
    pour ceux qui n'en ont pas. L'ordre des cartes, dans un lieu comme hors des lieux, est celui de la liste des cartes. */
 const rangLieu=l=>{const m=maps.find(x=>x&&typeof x.lieu==='string'&&x.lieu.trim()===l&&Number.isFinite(x.lieuRang));return m?m.lieuRang:Infinity};
@@ -2089,15 +2089,15 @@ function placeLieuAvant(l,cible){if(!l||!cible||l===cible)return;const ordre=lie
  ordre.forEach((x,k)=>maps.forEach(m=>{if(m&&typeof m.lieu==='string'&&m.lieu.trim()===x)m.lieuRang=k}));renderMapList();saveMaps()}
 function renommeLieu(ancien){const n=prompt('Nom du lieu :',ancien);if(n===null)return;const l=n.trim().slice(0,60);
  maps.forEach(m=>{if(m&&m.lieu===ancien){if(l)m.lieu=l;else delete m.lieu}});
- if(lieuxReplies.delete(ancien)&&l)lieuxReplies.add(l);try{localStorage.setItem('amertume-lieux-replies',JSON.stringify([...lieuxReplies]))}catch(e){}
+ if(lieuxReplies.delete(ancien)&&l)lieuxReplies.add(l);try{localStorage.setItem('aao-lieux-replies',JSON.stringify([...lieuxReplies]))}catch(e){}
  renderMapList();saveMaps()}
 let carteGlissee=null;
 /* v1.059 — Quand les cartes arrivent d'ailleurs (le contenu partagé, une sauvegarde), la carte éditée se retrouve parmi les nouvelles
    par son identifiant : celle qu'on éditait, ou celle que l'appareil a retenue. */
-function rattacheCarteEditee(){if(mapDraft&&maps.includes(mapDraft))return;let id=mapDraft&&mapDraft.id;if(!id)try{id=localStorage.getItem('amertume-carte-editee')||''}catch(e){}
+function rattacheCarteEditee(){if(mapDraft&&maps.includes(mapDraft))return;let id=mapDraft&&mapDraft.id;if(!id)try{id=localStorage.getItem('aao-carte-editee')||''}catch(e){}
  const avant=mapDraft,m=maps.find(x=>x&&x.id===id);if(m)mapDraft=m;else if(mapDraft)mapDraft=maps.find(x=>x&&x.id===currentMapId)||maps[0]||null;
  if(mapDraft!==avant&&mapDraft&&document.body.classList.contains('page-maps')&&!(typeof domaineEdite!=='undefined'&&domaineEdite)){mapSel=null;measureRatio(mapDraft,renderCanvas);renderMapList();renderCanvas()}}
-function renderMapList(){if(mapDraft&&mapDraft.id)try{localStorage.setItem('amertume-carte-editee',mapDraft.id)}catch(e){}
+function renderMapList(){if(mapDraft&&mapDraft.id)try{localStorage.setItem('aao-carte-editee',mapDraft.id)}catch(e){}
  const rangee=m=>{const b=document.createElement('button');
  b.className='map-row'+(m===mapDraft?' current':'')+(m.id===currentMapId?' live':'');
  // v1.110 : la liste lit le code de la carte s'il y en a un — plus court ; le nom reste celui de la table.
@@ -2129,7 +2129,7 @@ function renderMapList(){if(mapDraft&&mapDraft.id)try{localStorage.setItem('amer
   const nom=document.createElement('span');nom.className='map-lieu-nom';nom.textContent=(replie?'▸ ':'▾ ')+l;const n=document.createElement('small');n.textContent=lot.length;
   const ren=document.createElement('button');ren.type='button';ren.className='ico';ren.textContent='✎';ren.title='Renommer le lieu';ren.setAttribute('aria-label','Renommer le lieu '+l);
   ren.onclick=e=>{e.stopPropagation();renommeLieu(l)};tete.append(nom,n,ren);
-  tete.onclick=()=>{if(lieuxReplies.has(l))lieuxReplies.delete(l);else lieuxReplies.add(l);try{localStorage.setItem('amertume-lieux-replies',JSON.stringify([...lieuxReplies]))}catch(e){}renderMapList()};
+  tete.onclick=()=>{if(lieuxReplies.has(l))lieuxReplies.delete(l);else lieuxReplies.add(l);try{localStorage.setItem('aao-lieux-replies',JSON.stringify([...lieuxReplies]))}catch(e){}renderMapList()};
   // v1.056 : le bandeau se glisse sur celui d'un autre lieu, et passe juste avant lui.
   tete.draggable=true;tete.addEventListener('dragstart',e=>{lieuGlisse=l;try{e.dataTransfer.setData('text/plain',l);e.dataTransfer.effectAllowed='move'}catch(_){}});
   tete.addEventListener('dragend',()=>{lieuGlisse=null;document.querySelectorAll('.map-lieu-tete.avant').forEach(x=>x.classList.remove('avant'))});
@@ -3399,11 +3399,11 @@ lockBtn.onclick=()=>{tokensLocked=!tokensLocked;refreshGmBar();render();schedule
  log(tokensLocked?'Déplacements figés : les joueurs ne peuvent plus bouger leurs tokens.':'Déplacements rendus aux joueurs.',{ton:'carte',local:true})};
 noirBtn.onclick=()=>{const m=currentMap();if(!m)return;if(m.obscuriteOff)delete m.obscuriteOff;else m.obscuriteOff=true;
  fogKey='';refreshGmBar();render();scheduleSave()};
-impratBtn.onclick=()=>{impratVisible=!impratVisible;try{localStorage.setItem('amertume-impraticables',impratVisible?'1':'0')}catch(e){}
+impratBtn.onclick=()=>{impratVisible=!impratVisible;try{localStorage.setItem('aao-impraticables',impratVisible?'1':'0')}catch(e){}
  refreshGmBar();renderImpraticables()};
-bruitBtn.onclick=()=>{bruitCoupe=!bruitCoupe;try{localStorage.setItem('amertume-bruit-coupe',bruitCoupe?'1':'0')}catch(e){}
+bruitBtn.onclick=()=>{bruitCoupe=!bruitCoupe;try{localStorage.setItem('aao-bruit-coupe',bruitCoupe?'1':'0')}catch(e){}
  refreshGmBar();render();scheduleSave()};
-limiteBtn.onclick=()=>{mouvementLimiteExplo=!mouvementLimiteExplo;try{localStorage.setItem('amertume-mouvement-limite',mouvementLimiteExplo?'1':'0')}catch(e){}
+limiteBtn.onclick=()=>{mouvementLimiteExplo=!mouvementLimiteExplo;try{localStorage.setItem('aao-mouvement-limite',mouvementLimiteExplo?'1':'0')}catch(e){}
  refreshGmBar();render();scheduleSave()};
 // L'état des icônes se lit d'un coup d'œil : voile levé, déplacements gelés.
 // L'XP que rapportent les adversaires posés sur une carte, selon le bestiaire du moment.
@@ -3493,7 +3493,7 @@ document.addEventListener('amertume-partie-chargee',()=>{refreshMapPick();const 
    Le bouton ⇔ de la barre de la carte déverrouille la mise en page : des poignées paraissent entre les colonnes et sous la
    carte, et se glissent. La colonne des combattants, celle de la fiche et du journal, la hauteur de la carte : chaque taille se
    garde sur l'appareil. Un double-clic sur une poignée rend sa taille d'origine ; recliquer sur ⇔ reverrouille l'ensemble. */
-const TAILLES_CLE='amertume-tailles';
+const TAILLES_CLE='aao-tailles';
 function lisTailles(){try{const t=JSON.parse(localStorage.getItem(TAILLES_CLE)||'{}');return t&&typeof t==='object'?t:{}}catch(e){return {}}}
 function gardeTailles(t){try{localStorage.setItem(TAILLES_CLE,JSON.stringify(t))}catch(e){}}
 function appliqueTailles(){const L=document.querySelector('main.layout');if(!L)return;const t=lisTailles();L.style.gridTemplateColumns='';
@@ -3531,7 +3531,7 @@ addEventListener('resize',appliqueTailles);appliqueTailles();
 /* ---------- Le zoom de chacun, par carte ----------
    Le zoom et le point visé se gardent sur l'appareil, carte par carte : à l'ouverture d'une carte, au rechargement, la vue revient
    où on l'avait laissée. « Ajuster » la remet à 100 %, et c'est ce qui se garde alors. */
-const ZOOMS_CLE='amertume-zooms';let zoomGardeTimer=0,zoomReprisPour=null,zoomEnReprise=false,zoomPrevu=0;
+const ZOOMS_CLE='aao-zooms';let zoomGardeTimer=0,zoomReprisPour=null,zoomEnReprise=false,zoomPrevu=0;
 function lisZooms(){try{const t=JSON.parse(localStorage.getItem(ZOOMS_CLE)||'{}');return t&&typeof t==='object'?t:{}}catch(e){return {}}}
 {const applyAvantGarde=applyMapZoom;applyMapZoom=function(){applyAvantGarde.apply(this,arguments);
  const id=typeof currentMapId!=='undefined'&&currentMapId;if(!id||zoomEnReprise||zoomReprisPour!==id)return;
@@ -4067,7 +4067,7 @@ $('shape-double').onclick=()=>{const m=mapDraft,d=mapSel;if(!m||!d)return;const 
 /* La Note de MJ : une icône au choix et un texte, que seul le MJ voit — dans l'éditeur, et à la table au survol, sans geste. Elle
    ne vit jamais dans les cartes : ni la publication, ni la table en ligne ne l'emportent. Elle se garde dans ce navigateur
    (« amertume-notes-mj ») et, MJ connecté, dans un document Firebase que seul un compte MJ peut lire (amertume_online_mj/notes). */
-const NOTES_MJ_CLE='amertume-notes-mj';
+const NOTES_MJ_CLE='aao-notes-mj';
 function normaliseNotesMJ(d){const out={at:Math.max(0,Number(d&&d.at)||0),cartes:{}},c=d&&d.cartes&&typeof d.cartes==='object'?d.cartes:{};
  Object.keys(c).slice(0,200).forEach(k=>{const l=(Array.isArray(c[k])?c[k]:[]).filter(n=>n&&typeof n==='object').slice(0,200).map(n=>({id:typeof n.id==='string'&&n.id?n.id.slice(0,60):crypto.randomUUID(),
   x:Math.max(0,Math.min(100,Number(n.x)||0)),y:Math.max(0,Math.min(100,Number(n.y)||0)),logo:typeof n.logo==='string'?n.logo.slice(0,300):'',titre:String(n.titre||'').slice(0,120),texte:String(n.texte||'').slice(0,4000),...(n.locked===true?{locked:true}:{})}));
@@ -4129,9 +4129,9 @@ function openNoteMJ(i){const m=mapDraft,n=m&&notesDe(m.id)[i];if(!n||view!=='mj'
 $('notemj-edit').onclick=()=>{if(mapSel&&mapSel.kind==='notemj')openNoteMJ(mapSel.i)};
 // À la table : chez le MJ seul, sous les jetons, sans geste ; le survol montre la note.
 // v1.049 : un bouton de la barre du MJ les montre ou les cache, à la table seulement ; l'appareil s'en souvient.
-let notesMJVisibles=(()=>{try{return localStorage.getItem('amertume-notes-mj-table')!=='0'}catch(e){return true}})();
+let notesMJVisibles=(()=>{try{return localStorage.getItem('aao-notes-mj-table')!=='0'}catch(e){return true}})();
 const notesBtn=icone('notes-mj-vue','📜','Cacher les Notes de MJ');fogBar.append(notesBtn);
-notesBtn.onclick=()=>{notesMJVisibles=!notesMJVisibles;try{localStorage.setItem('amertume-notes-mj-table',notesMJVisibles?'1':'0')}catch(e){}renderNotesMJ()};
+notesBtn.onclick=()=>{notesMJVisibles=!notesMJVisibles;try{localStorage.setItem('aao-notes-mj-table',notesMJVisibles?'1':'0')}catch(e){}renderNotesMJ()};
 function majBoutonNotesMJ(){const m=currentMap();notesBtn.hidden=!m||view!=='mj'||!notesDe(m.id).length;notesBtn.classList.toggle('on',!notesMJVisibles);
  notesBtn.title=notesMJVisibles?'Cacher les Notes de MJ':'Montrer les Notes de MJ';notesBtn.setAttribute('aria-label',notesBtn.title)}
 function renderNotesMJ(){majBoutonNotesMJ();let calque=$('notes-mj');const m=currentMap(),l=m&&view==='mj'&&notesMJVisibles&&!(typeof spectateur==='function'&&spectateur())?notesDe(m.id):[];
@@ -4274,7 +4274,7 @@ function lancerEnZone(a,o,p){if(!mapSize().width){log(o.name+' se lance sur la c
    v1.132 : la carte se tient dans la zone libre — entre les colonnes, sous sa barre, au-dessus de la barre d'actions — : ajustée,
    elle y tient tout entière ; zoomée, on la décale jusqu'à mettre son bord au ras de cette zone, du noir sous les colonnes, mais
    jamais plus loin. Une fenêtre lâchée sur une colonne s'y range, au-dessus ou au-dessous des autres, au même écart. */
-const FENETRES_CLE='amertume-fenetres',COLONNES_CLE='amertume-colonnes';
+const FENETRES_CLE='aao-fenetres',COLONNES_CLE='aao-colonnes';
 const cartePleine=()=>document.body.classList.contains('carte-pleine');
 function lisFenetres(){try{const t=JSON.parse(localStorage.getItem(FENETRES_CLE)||'{}');return t&&typeof t==='object'?t:{}}catch(e){return {}}}
 function gardeFenetres(t){try{localStorage.setItem(FENETRES_CLE,JSON.stringify(t))}catch(e){}}

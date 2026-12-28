@@ -1,6 +1,8 @@
-// À fusionner dans le bloc match /databases/{database}/documents des règles
-// du projet amertume-rpg. Ce fichier NE remplace PAS les règles de l'autre app.
-// Aucun allow write global ne doit couvrir ces collections : les allow s'additionnent.
+rules_version = '2';
+// Règles complètes du projet Firebase d'Amertume Active Online : à coller en entier, à la place de ce que l'onglet Règles contient.
+// Ne pas les coller dans le projet d'Amertume Online (amertume-rpg), qui porte aussi une autre application.
+service cloud.firestore {
+match /databases/{database}/documents {
 function isOnlineMJ() {
   return request.auth != null
     && exists(/databases/$(database)/documents/amertume_online_admins/$(request.auth.uid))
@@ -123,4 +125,6 @@ match /amertume_online_mj/{doc} {
     && request.resource.data.at is int
     && request.resource.data.author == request.auth.uid;
   allow list, delete: if false;
+}
+}
 }

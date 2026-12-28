@@ -1,12 +1,12 @@
 # Activer le contenu global — v0.08
 
-L’application GitHub Pages et la sauvegarde locale fonctionnent indépendamment. Le partage est préparé pour le projet Firebase **amertume-rpg** déjà utilisé par `amertume_rpg`. Il n’est pas activé tant que l’authentification et les règles ci-dessous ne sont pas configurées. Aucun accès d’administration Firebase n’est disponible dans la connexion GitHub.
+L’application GitHub Pages et la sauvegarde locale fonctionnent indépendamment. Le partage est préparé pour le projet Firebase **amertume-active** déjà utilisé par `amertume_rpg`. Il n’est pas activé tant que l’authentification et les règles ci-dessous ne sont pas configurées. Aucun accès d’administration Firebase n’est disponible dans la connexion GitHub.
 
 ## 1. Activer la connexion du MJ
 
-Dans https://console.firebase.google.com/project/amertume-rpg/authentication/providers : activer **Google**, en renseignant l’adresse d’assistance demandée.
+Dans https://console.firebase.google.com/project/amertume-active/authentication/providers : activer **Google**, en renseignant l’adresse d’assistance demandée.
 
-Dans **Authentication → Settings → Authorized domains**, ajouter `valentindrouet-dev.github.io` s’il manque. Ne pas saisir le chemin `/amertume_online/`.
+Dans **Authentication → Settings → Authorized domains**, ajouter `valentindrouet-dev.github.io` s’il manque. Ne pas saisir le chemin `/amertume_active_online/`.
 
 ## 2. Ajouter les règles Firestore
 
@@ -31,7 +31,7 @@ Se déconnecter puis se reconnecter dans l’application. Le bouton **Publier mo
 
 Cliquer **Publier mon contenu**. Le dialogue rappelle que tous les personnages, notes, catalogues et images sont accessibles à toute personne ayant le lien. Après la première publication réussie, les modifications enregistrées dans les fiches, les catalogues, la scène et les imports de cartes sont republiées automatiquement pendant cette connexion MJ (case décochable).
 
-Partager le lien habituel : https://valentindrouet-dev.github.io/amertume_online/
+Partager le lien habituel : https://valentindrouet-dev.github.io/amertume_active_online/
 
 Les joueurs peuvent consulter les catalogues et charger la scène publiée sans compte. Leur partie jouée reste locale : ce partage n’est pas la synchronisation multijoueur des dés, déplacements ou PV. Charger une nouvelle scène demande confirmation pour conserver la partie locale tant qu’on ne la remplace pas.
 

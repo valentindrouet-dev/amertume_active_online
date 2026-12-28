@@ -100,7 +100,7 @@ function urlIcone(id){const i=iconeDe(id);if(!i)return Promise.reject(new Error(
    d'un même instant partent ensemble, en une transaction ; les écritures aussi, par salves. */
 let bdIcones=null;
 function ouvreBdIcones(){if(bdIcones)return bdIcones;
- bdIcones=new Promise(ok=>{try{const r=indexedDB.open('amertume-icones',1);r.onupgradeneeded=()=>r.result.createObjectStore('icones');
+ bdIcones=new Promise(ok=>{try{const r=indexedDB.open('aao-icones',1);r.onupgradeneeded=()=>r.result.createObjectStore('icones');
   r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null);r.onblocked=()=>ok(null)}catch(e){ok(null)}});return bdIcones}
 let lectures=null,ecritures=null;
 function litIconeBd(cle){return new Promise(ok=>{if(!lectures){lectures=new Map();setTimeout(videLectures,0)}

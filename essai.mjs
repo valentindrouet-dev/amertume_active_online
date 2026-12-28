@@ -39,7 +39,7 @@ const ecris=(p,f)=>p.evaluate(f);
 try{
  /* ---------- 1. Une page neuve, appareil du MJ ---------- */
  etape='Chargement';console.log(etape);
- let p=await ouvre();await p.evaluate(()=>localStorage.setItem('amertume-mj-appareil','1'));await p.close();p=await ouvre();
+ let p=await ouvre();await p.evaluate(()=>localStorage.setItem('aao-mj-appareil','1'));await p.close();p=await ouvre();
  dit(await p.evaluate(()=>typeof render==='function'&&typeof snapshot==='function'&&actors.length>0),'la page se charge et la scène par défaut est là');
 
  /* ---------- 2. Une scène : une carte à image, quatre aventuriers, trois adversaires ---------- */
@@ -126,7 +126,7 @@ try{
   dit(r.tout>=3&&r.total>=r.tout,'tout coché, le journal entier revient : rien n’en est retiré')}
   // v1.416 — Le journal en transparence : un réglage de l'appareil, dans Paramètres.
   {const t=await p.evaluate(()=>{showPage('settings');const b=document.getElementById('journal-translucide-switch'),av=[b.textContent,document.body.classList.contains('journal-translucide')];b.click();
-    const ap=[b.textContent,document.body.classList.contains('journal-translucide'),localStorage.getItem('amertume-journal-translucide')];showPage('table');
+    const ap=[b.textContent,document.body.classList.contains('journal-translucide'),localStorage.getItem('aao-journal-translucide')];showPage('table');
     const fond=getComputedStyle(document.querySelector('.journal-panel')).backgroundColor;b.click();return {av,ap,fond,apres:document.body.classList.contains('journal-translucide')}});
    dit(t.av[0]==='Activer'&&!t.av[1]&&t.ap[0]==='Désactiver'&&t.ap[1]&&t.ap[2]==='1'&&/rgba\(12, 10, 8, 0\.6/.test(t.fond)&&!t.apres,'Paramètres : le journal en transparence s’active et se désactive',JSON.stringify(t))}
  {await p.evaluate(()=>{basculerMode('combat');const b=document.getElementById('debuter-combat');if(b&&!b.hidden)b.click();selected=actors.findIndex(a=>a.hero);marked=new Set([selected]);
@@ -1087,7 +1087,7 @@ try{
     const src=String(document.getElementById('reveal').onclick);o.analyse=!/poseCibles/.test(src);
     pick(actors.indexOf(h));poseCibles(h,[actors.indexOf(e)]);view='player';render();const ctl=controlled;controlled=i=>i===actors.indexOf(h);
     dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}));dispatchEvent(new KeyboardEvent('keyup',{key:' ',bubbles:true}));o.espace=ciblesDe(h).length===0;controlled=ctl;
-    o.ips=!!document.getElementById('indice-perf')||localStorage.getItem('amertume-indice-perf')==='0';view=v0;render();
+    o.ips=!!document.getElementById('indice-perf')||localStorage.getItem('aao-indice-perf')==='0';view=v0;render();
     log('Essai de ligne.',{ton:'attaque',toujours:true});const li=document.getElementById('journal').lastElementChild,cs=getComputedStyle(li);o.journal=cs.borderLeftWidth==='0px'&&cs.borderBottomWidth==='0px';li.remove();
     o.ia=String(glisseVers).includes('GLISSE_RETARD*.5');
     // v1.489 : le bouton d'envoi des joueurs caché hors survol ; la fenêtre des PV à la hauteur de ses boutons, sans « Sortir du combat ».
@@ -1243,7 +1243,7 @@ try{
     const a=h[1],adv=actors.find(o=>!o.hero&&!o.pnj&&!o.horsCarte&&alive(o));adv.vu=true;adv.x=a.x;adv.y=a.y-5;settleActor(adv);a.checks=[0,0,0];render();
     const j=triaCible(a);out.cible=j!==null&&actors[j]===adv;out.fait=await triaFrappe(a,j);out.pa=pointsRestants(a,'action');
     b.click();out.off=triaAventuriers().length===0;document.getElementById('ia-adversaires').click();out.cache=b.hidden;
-    try{localStorage.removeItem('amertume-ia-adversaires');localStorage.removeItem('amertume-ia-aventuriers')}catch(e){}return out});
+    try{localStorage.removeItem('aao-ia-adversaires');localStorage.removeItem('aao-ia-aventuriers')}catch(e){}return out});
    dit(r.visible&&r.sans===0&&r.enMain&&r.tous&&r.off&&r.cache,'👥 : l’IA mène les aventuriers sauf celui que le MJ a sélectionné ; aucun sélectionné, tous',JSON.stringify(r));
    dit(r.cible&&r.fait&&r.pa===0,'un aventurier mené par l’IA frappe l’adversaire révélé à son contact',JSON.stringify(r))}
   await p.evaluate(async()=>{for(let n=0;n<60&&triaOccupe;n++)await new Promise(ok=>setTimeout(ok,100));
@@ -1398,7 +1398,7 @@ try{
  /* ---------- 6. Une partie enregistrée par une version d'avant (une seule clé « session », images dedans) ---------- */
  etape='Partie d’une version d’avant';console.log(etape);
  await p.evaluate(()=>new Promise((ok,ko)=>{const s=structuredClone(snapshot());s.title='Partie d’avant';s.maps.push({...structuredClone(s.maps[s.maps.length-1]),id:crypto.randomUUID(),name:'Vieille carte',image:(()=>{const c=document.createElement('canvas');c.width=800;c.height=450;const g=c.getContext('2d'),d=g.createImageData(800,450);for(let i=0;i<d.data.length;i+=4){const v=90+(Math.random()*120|0);d.data[i]=v;d.data[i+1]=v*.8;d.data[i+2]=v*.7;d.data[i+3]=255}g.putImageData(d,0,0);return c.toDataURL('image/webp',.8)})()});
-  const r=indexedDB.open('amertume_online_v007');r.onsuccess=()=>{const b=r.result,tx=b.transaction('state','readwrite'),st=tx.objectStore('state');
+  const r=indexedDB.open('aao_v1');r.onsuccess=()=>{const b=r.result,tx=b.transaction('state','readwrite'),st=tx.objectStore('state');
    // Tout ce que les versions récentes ont pu écrire est ôté : il ne reste que l'ancienne forme.
    const k=st.getAllKeys();k.onsuccess=()=>{k.result.forEach(c=>{if(c!=='session')st.delete(c)});st.put(s,'session')};
    tx.oncomplete=()=>{b.close();window.__avant=JSON.stringify([s.title,s.maps.map(m=>[m.id,m.image?m.image.length:0]),s.actors.length]);ok()};tx.onerror=()=>ko(tx.error)};r.onerror=()=>ko(r.error)}));
