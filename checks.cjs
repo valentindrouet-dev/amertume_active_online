@@ -4500,8 +4500,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
    globale est au MJ. */
 {const carto=fs.readFileSync('maps.js','utf8'),vif=fs.readFileSync('live.js','utf8'),src=fs.readFileSync('editor.js','utf8');
  assert.ok(page.includes("function applyMapZoom(){const m=$('map'),w=m.clientWidth,h=m.clientHeight;if(!w||!h)return;")
-  &&page.includes("function centrerSurSelection(){")&&page.includes('<button id="zoom-centre" title="Centrer sur le token sélectionné"')
-  &&page.includes("if(!w||!h){approcheEnAttente=a.id;return}")&&carto.includes("  if(typeof approcheEnAttente!=='undefined'&&approcheEnAttente){"),'la vue de la carte : gardée, centrée, approchée au retour');
+  &&page.includes("function centrerSurSelection(){")&&page.includes('<button id="zoom-centre" title="Centrer sur le token sélectionné"'),'la vue de la carte : gardée, centrée');
  assert.ok(vif.includes("if(carteNeuve&&typeof resetMapZoom==='function')setTimeout(resetMapZoom,0);")&&page.includes(" $('map-view').style.transform='translate(0px,0px) scale(1)';$('zoom-label').textContent='100 %';applyMapZoom()}"),'une carte neuve se montre toute entière, à 100 %, partout');
  assert.ok(vif.includes("floatNumber=function(cible,texte,genre,seul){floatNumberLocal(cible,texte,genre);")&&vif.includes("  else if(rec.effet==='flottant')flottantRecu(rec);")
   &&vif.includes("if(!el||el.hidden||['unseen','veiled','hors-carte','cachemj'].some(c=>el.classList.contains(c)))return}")
@@ -5968,8 +5967,8 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function copieTalentPour
 assert.ok(fs.readFileSync('editor.css','utf8').includes(".arbres-v2 .arbres-detail{min-height:min(930px,calc(100dvh - 190px))}"),'arbre plus haut');
 /* v0.819 — Chez un aventurier, ce qu'il ne tient pas reste gris dans le panneau ; pris, il prend sa couleur. */
 assert.ok(fs.readFileSync('editor.css','utf8').includes(".arbres-v2 .arbres-detail .detail-amelioration:not(.acquise):not(.editable){border-color:#ddd6c8!important;"),'gris tant que non pris');
-/* v0.818 — Le double clic sur un token, ou sur sa vignette, recentre la carte sur lui sans changer le zoom. */
-{const page=fs.readFileSync('index.html','utf8');assert.ok(page.includes("if(zoomer)mapZoom=Math.max(mapZoom,zoomApproche());")&&page.includes("approcherToken(a,true)")&&page.includes("onGesture(gestureOf(e),i);if(deux&&!a.horsCarte)approcherToken(a)}"),'recentrer sans zoomer');}
+/* v1.620 — La carte ne bouge que par la main : ni double clic qui recentre, ni cadre mesuré sur la barre de la carte. */
+{const page=fs.readFileSync('index.html','utf8'),mp=fs.readFileSync('maps.js','utf8');assert.ok(!page.includes('approcherToken')&&mp.includes(' let t=78,b='),'la carte ne bouge que par la main');}
 /* v0.817 — Chevrons de palier ; le prix du talent sous son rond ; les noms longs rapetissent ; la tête s'ouvre dans l'éditeur. */
 {const src=fs.readFileSync('editor.js','utf8');
  assert.ok(src.includes("pr.className='detail-prix detail-prix-rond'")&&src.includes("if(!a&&mj){tete.classList.add('editable');")&&fs.readFileSync('editor.css','utf8').includes("M9.5 5.5 16 12l-6.5 6.5"),'v0.817');}

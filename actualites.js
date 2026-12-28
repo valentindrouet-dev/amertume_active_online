@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.620","d":"2026-12-28","t":"Caméra fixe, flèche de cible, chiffres"},
 {"v":"1.619","d":"2026-12-28","t":"Temps réel : bonus de Dégâts, Nuée et Glissant"},
 {"v":"1.618","d":"2026-12-28","t":"Le combat en temps réel"},
 {"v":"1.617","d":"2026-12-28","t":"L'Accueil remonte"},

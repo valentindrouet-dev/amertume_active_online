@@ -1814,9 +1814,7 @@ function ouvrePage(p,retenir=true){if(!ongletsJoueurs().includes(p)&&view!=='mj'
   // La carte du domaine, si c'est elle qu'on éditait, se rouvre à sa place.
   if(typeof domaineEdite!=='undefined'&&domaineEdite){renderMapList();renderDomaineEditeur()}
   else{measureRatio(mapDraft,renderCanvas);renderMapList();renderCanvas()}}
- else if(p==='table'){render();
-  // Une approche demandée pendant que la carte était masquée — une nouvelle carte, chez un joueur — se fait au retour.
-  if(typeof approcheEnAttente!=='undefined'&&approcheEnAttente){const a=actors.find(x=>x.id===approcheEnAttente);approcheEnAttente=null;if(a)approcherToken(a)}}
+ else if(p==='table')render();
  else if(p==='domaine')renderDomaine();
  else if(p==='accueil')renderAccueil();
  else if(p==='heroes')renderHeroes();
@@ -4329,9 +4327,10 @@ function redessineCarte(){redessinePour=hautTable;if(redessinePrevu)return;redes
    pour le zoom, qui la lit à chaque cran sans rien remesurer. */
 let zoneCarte=null;
 function zoneLibreCarte(){return cartePleine()?zoneCarte:null}
-function mesureZoneLibre(p){const pr=p.getBoundingClientRect(),g=colonneTable('left'),d=colonneTable('right'),bar=p.querySelector(':scope>.mapbar'),act=p.querySelector(':scope>.barre-actions');
+function mesureZoneLibre(p){const pr=p.getBoundingClientRect(),g=colonneTable('left'),d=colonneTable('right'),act=p.querySelector(':scope>.barre-actions');
  let l=g?g.getBoundingClientRect().right-pr.left+12:12,r=d?d.getBoundingClientRect().left-pr.left-12:pr.width-12;if(r-l<240){l=12;r=pr.width-12}
- let t=bar&&bar.offsetParent?bar.getBoundingClientRect().bottom-pr.top+12:12,b=pr.height-Math.max(150,act&&act.offsetHeight?act.offsetHeight+26:0);if(b-t<200){t=12;b=pr.height-12}
+ // v1.620 : la place de la barre de la carte sur une ligne, toujours la même ; mesurée, comme la manette (tout l'écran, ou rien sans sélection), elle décalait la carte à chaque clic.
+ let t=78,b=pr.height-Math.max(150,act&&act.offsetHeight&&!act.classList.contains('manette')?act.offsetHeight+26:0);if(b-t<200){t=12;b=pr.height-12}
  /* v1.432 : la barre d'action a sa place à elle, au bas de l'écran, sur toute la largeur : --ech, son échelle — 1 dès que ses 790 px tiennent, davantage sur un grand écran (60 % de la largeur, 27 % de la hauteur, 1,5 au plus) ;
     --bas-g et --bas-d, ce dont chaque colonne s'arrête plus haut quand la barre passe sous elle (rien si elle ne l'atteint pas). */
  /* v1.435 : sa taille (be) et sa place (bx, by : l'écart à sa place d'origine) peuvent être celles que le MJ lui a données en mode ⇔. Une colonne ne s'arrête
