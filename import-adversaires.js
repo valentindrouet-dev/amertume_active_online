@@ -115,7 +115,7 @@ function lisImport(texte){const blocs=String(texte||'').replace(/\r/g,'').split(
    if(r.repetes[k]!==undefined){if(v)r.repetes[k].push(v)}else r.champs[k]=v});
   out.push(r)});
  return out.map(construis)}
-const CLES_CONNUES=['nom','famille','type','pnj','alignement','unique','sexe','race','nature','extension','socle','pv','def','bonus def','degats','xp','mouvement','vision dans le noir','rapide','esquive','menace','image','notes','forge'];
+const CLES_CONNUES=['nom','famille','type','pnj','alignement','unique','sexe','race','nature','extension','socle','pv','def','bonus def','degats','rapidite','xp','mouvement','vision dans le noir','rapide','esquive','menace','image','notes','forge'];
 function construis(r){const c=r.champs,avis=r.avis,nom=(c.nom||'').trim();
  Object.keys(c).forEach(k=>{if(!CLES_CONNUES.includes(k))avis.push('clé inconnue ignorée : '+k)});
  const choix=(k,v,def)=>{if(!v)return def;const x=CHOIX[k][cle(v)];if(x===undefined){avis.push(k+' inconnu(e) : « '+v+' », '+def+' retenu');return def}return x};
@@ -123,6 +123,7 @@ function construis(r){const c=r.champs,avis=r.avis,nom=(c.nom||'').trim();
   sexe:c.sexe||'',race:c.race||'',pv:entier(c.pv,1,99999,1),def:entier(c.def,0,DEF_MAX,0),damage:entier(c.degats,0,999,0),xp:entier(c.xp,0,999999,0),
   menace:choix('menace',c.menace,'closest'),rapide:oui(c.rapide),esquive:oui(c.esquive),notes:c.notes||'',talents:[],attacks:[],image:null,
   weapons:[],armures:[],shieldId:'',inventaire:[],butin:{},bourse:[]};
+ if(entier(c.rapidite,0,300,0))m.rapidite=entier(c.rapidite,0,300,0);
  const db=entier(c['bonus def'],0,DEF_MAX,0);if(db>0)m.defBonus=db;
  if(c['vision dans le noir']&&!oui(c['vision dans le noir']))m.nyctalope=false;
  if(c.mouvement){const v=Number(String(c.mouvement).replace(',','.').replace(/[^\d.]/g,''));if(Number.isFinite(v)&&v!==DISTANCE_MOUVEMENT)m.mouvement=Math.max(0,Math.min(99,Math.round(v*2)/2))}

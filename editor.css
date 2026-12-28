@@ -5022,10 +5022,6 @@ body:not(.ui-refonte) .portrait-actif>.pa-chiffres{display:none}
 .arbre-roue.arbre-frise>.frise-place-btn:hover{opacity:1;border-color:#c99a3c}
 .arbre-roue.arbre-frise .arbre-rond>.frise-retire{position:absolute;z-index:4;top:-8px;right:-8px;width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--red,light-dark(#b8352f,#ffa195));font:700 12px/20px AaoTexte,system-ui;cursor:pointer;opacity:.8;pointer-events:auto}
 .arbre-roue.arbre-frise>.arbre-noeud:hover .arbre-rond>.frise-retire,.arbre-roue.arbre-frise .arbre-rond>.frise-retire:focus-visible{opacity:1}
-/* v1.452 : hors habillage, pas d'anneau de billes autour du médaillon (les onglets les portent). */
-body:not(.ui-refonte) .portrait-actif>.pa-billes{display:none}
-.portrait-actif>.pa-billes>.pt.action{background:url(img/points/pa.webp) center/contain no-repeat}
-.portrait-actif>.pa-billes>.pt.mvt{background:url(img/points/pm.webp) center/contain no-repeat}
 /* v1.453 — Vignettes de la page Aventuriers : portrait et nom centrés en hauteur, même jour à droite qu'à gauche ; le symbole de la classe devant son nom ;
    la case « Talents libres » générale, dans la barre du haut. */
 /* v1.453 : le repère d'un palier, sur la ligne de la frise : le niveau qui l'ouvre. */
@@ -5050,13 +5046,6 @@ body:not(.ui-refonte) .portrait-actif>.pa-billes{display:none}
 /* v1.457 : l'arbre en frise n'a plus de bandeau de colonne (« Tronc commun », nom de spécialisation) ; seules les Marques de l'aventurier restent. */
 .arbre-col-groupes:has(.arbre-frise)>.arbre-titre:not(.a-xp){display:none}
 
-/* v1.457 : chaque bille de PA et de PM autour du médaillon dans son rond du kit (kit-rond), l'icône du point à ras de son bord intérieur ;
-   un point dépensé laisse le rond vide. */
-html body.ui-refonte .portrait-actif>.pa-billes>.pt{width:28px;height:28px;border-radius:50%;box-shadow:none;filter:drop-shadow(0 1px 2px #0005)}
-html body.ui-refonte .portrait-actif>.pa-billes>.pt.action{background:url(img/points/pa.webp) center/83% no-repeat,url(img/ui/kit-rond.webp) center/100% 100% no-repeat}
-html body.ui-refonte .portrait-actif>.pa-billes>.pt.mvt{background:url(img/points/pm.webp) center/83% no-repeat,url(img/ui/kit-rond.webp) center/100% 100% no-repeat}
-/* v1.468 : un PA ou PM dépensé laisse un vide noir dans son rond. */
-html body.ui-refonte .portrait-actif>.pa-billes>.pt.vide{background:radial-gradient(closest-side,#000 92%,transparent 100%) center/74% 74% no-repeat,url(img/ui/kit-rond.webp) center/100% 100% no-repeat}
 /* v1.458 : plus de jetons des cibles au bout des bulles d'action ; la cible d'un geste bénéfique, cernée de vert. */
 .bulle-cibles{display:none!important}
 #map-view .token.vise-survol.vise-allie{box-shadow:0 0 0 1.5px color-mix(in srgb,#3d7a5b 85%,#fff),0 0 8px 2px color-mix(in srgb,#3d7a5b 55%,transparent),0 0 16px 5px color-mix(in srgb,#3d7a5b 25%,transparent)!important}

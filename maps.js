@@ -1328,7 +1328,7 @@ function appliquePertes(o,lignes){const l=cleanPertes(lignes);if(!l.length)retur
  if(o.hero){o.malusPieges=[...malusDe(o),...l];if(typeof recalculerPV==='function')recalculerPV(o)}
  else l.forEach(b=>{const v=b.valeur;
   if(b.carac==='pv'){o.max=Math.max(1,(Number(o.max)||1)-v);o.hp=Math.min(Number(o.hp)||0,o.max)}
-  else if(b.carac==='def')o.def=Math.max(0,(Number(o.def)||0)-v);else if(b.carac==='dmg')o.dmg=Math.max(0,(Number(o.dmg)||0)-v);
+  else if(b.carac==='def')o.def=Math.max(0,(Number(o.def)||0)-v);else if(b.carac==='dmg'||b.carac==='rapidite')o[b.carac]=Math.max(0,(Number(o[b.carac])||0)-v);
   else if(b.carac==='comp'&&Array.isArray(o.skills)){const k=Number(b.comp)||0;o.skills[k]=Math.max(0,(Number(o.skills[k])||0)-v)}});
  return l.map(phrasePerte)}
 /* Un piège part sur qui l'a touché : il se grise, sauf s'il est toujours actif ; révélé s'il était caché, et sa gerbe jaillit
