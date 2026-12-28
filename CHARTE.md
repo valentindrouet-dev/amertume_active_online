@@ -509,13 +509,17 @@ Il reprend l'ossature du § 12 bis (mêmes boîtes, mêmes découpes, mêmes mes
 **La manette de la Table** (écran de plus de 900 px, `.barre-actions.manette`) remplace la barre d'action dessinée ; ce que le § 12 bis dit de son cadre, de ses deux rangées, de ses boutons carrés, de sa version grise et de son déplacement en mode ⇔ ne s'applique plus. Rien n'a de fond : la carte se voit et se prend entre les ronds.
 
 - **À droite** : l'Attaque sur un disque de 128 px (`kit-manette-gros`), quatre talents autour : trois ronds de 84 px (`kit-manette`), le quatrième de 108 px à anneau d'or (`kit-manette-or`). Au-delà, trois ronds de 66 px sur un arc extérieur, puis les petits ronds du bas. Le dedans est un dégradé à la couleur du genre. Une place libre des quatre : l'anneau seul. La cible, contre l'Attaque.
-- **En bas au milieu** : Inventaire, Talents et les autres actions en ronds de 42 px, Analyser au bleu, Repos au vert ; dessous, la jauge d'XP, un trait d'or à pointes.
+- **En bas au milieu** : Inventaire, Talents et les autres actions en ronds de 42 px, Analyser au bleu, Repos au vert ; dessous, la jauge d'XP, 540 × 24 px, d'or et à pointes.
+- **En-tête** : « Amertüme Active Online » sur une ligne, 24 à 38 px selon la largeur, « Active Online » en or ; les onglets de 13,5 à 20 px.
 - **En bas à gauche** : le médaillon du combattant, ses PA et PM, ses chiffres, ses PV ; ses états au-dessus, en pilules (liseré `#F08A5B` subis, `#79CF6D` utiles).
 - **Glisser** un bouton sur une autre place l'y pose ; lâché à plus de 140 px, hors d'une place, il quitte la manette.
 - **Échelle** `--e` (`maps.js`) : 1 à 1400 × 780, de 0,62 à 1,4. Les colonnes s'arrêtent au-dessus de ce qui est dans leur coin.
 - Les images sortent de `kit.mjs`, sans dessin fourni.
 
-**Le groupe actif** (`#groupe-actif`, écran de plus de 900 px), en haut à droite, contre le bord : une ligne de 218 × 76 px par aventurier coché pour l'aventure et présent sur la carte, sur une bande `#0C1534` qui s'efface vers la gauche, un filet `#F3EAD0` au-dessus. De gauche à droite : son premier talent actif dans un anneau `kit-manette` de 60 px, son niveau (23 px, étiquette à pointe), ses points dessous, son portrait rond de 62 px, sa barre de PV. Celui qu'on tient : bande d'or `#C98A2B` → `#F0C44F` et pointe. Un clic le prend ; un joueur ne prend que le sien. Suit l'échelle `--e`.
+**Le groupe actif et les adversaires** (`#groupes-table`, écran de plus de 900 px), en haut à droite, contre le bord : une ligne de 178 × 78 px par combattant, sur une bande `#0C1534` (adversaire : `#3A1420`) qui s'efface vers la gauche, un filet au-dessus. De gauche à droite : **sa cible** dans un anneau `kit-manette` de 60 px (pâlie si c'est seulement celle que l'attaque prendrait d'elle-même, anneau vide sans cible), ses points, son portrait rond de 62 px, son niveau à cheval en bas à droite du portrait. Dessous, sa barre de PV, **sans aucun chiffre**. Celui qu'on tient : bande d'or `#C98A2B` → `#F0C44F` et pointe. Un clic le prend ; un joueur ne prend que le sien.
+
+- **Aventuriers** (`#groupe-actif`) : ceux cochés pour l'aventure et présents sur la carte.
+- **Adversaires** (`#groupe-adverses`), à leur gauche, **au MJ seul** : les révélés encore debout, boss d'abord. Taille : standard et PNJ 70 %, solitaire et élite 100 %, boss 118 %. Leur numéro en haut à gauche du portrait quand ils sont plusieurs du même nom.
 
 **Journal caché** : la classe `sans-journal` de `<body>` cache le journal et son chat ; il continue de s'écrire, et l'ôter le ramène.
 

@@ -60,11 +60,14 @@ body.ui-refonte .arbres-v2 .arbres-detail{background-color:var(--panel-2)}
 /* ---------- Navigation : le logo sur le parchemin, les onglets sur une bande sombre, une seule hauteur ---------- */
 body.ui-refonte>header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 18px;padding:8px 20px 0;
  background:linear-gradient(#0F1A40e6,#16275Ae6);border-bottom:0}
-body.ui-refonte>header>.brand{grid-column:1;grid-row:1;font-size:24px}
+body.ui-refonte>header>.brand{grid-column:1;grid-row:1;display:flex;flex-flow:row wrap;align-items:baseline;gap:0 .32em;font-size:clamp(24px,2.3vw,38px);line-height:1.15}
+body.ui-refonte>header>.brand>.brand-ligne{display:contents}
+body.ui-refonte>header>.brand .brand-online{font:inherit;letter-spacing:inherit;color:#F0C44F}
+body.ui-refonte>header>.brand .ver{order:1}
 body.ui-refonte>header>.view-controls{grid-column:3;grid-row:1;gap:6px}
 body.ui-refonte>header>nav.tabs{grid-column:1/-1;grid-row:2;justify-self:stretch;margin:0 -20px;padding:0 20px;gap:0;flex-wrap:wrap;
  background:linear-gradient(#22366F,#131F48);border:0;border-top:1px solid #9DC0EC66;border-bottom:1px solid #9DC0EC66;border-radius:0;box-shadow:0 2px 6px #060C2466}
-body.ui-refonte>header>nav.tabs button{color:#F6EDDCd9;background:transparent;border:0;border-radius:0;padding:8px 13px 7px;border-bottom:2px solid transparent;font-size:13.5px;letter-spacing:.3px;transition:color .15s,background-color .15s}
+body.ui-refonte>header>nav.tabs button{color:#F6EDDCd9;background:transparent;border:0;border-radius:0;padding:8px clamp(6px,.87vw,15px) 7px;border-bottom:2px solid transparent;font-size:clamp(13.5px,1.16vw,20px);letter-spacing:.3px;transition:color .15s,background-color .15s}
 body.ui-refonte>header>nav.tabs button:hover{background:#ffffff0f;color:var(--rf-ivoire)}
 /* Un onglet ouvert aux joueurs garde sa marque : un fin filet bleu acier sous son nom. */
 body.ui-refonte>header>nav.tabs button.ouvert-joueurs{background:transparent;color:#F6EDDCd9;box-shadow:inset 0 -2px 0 #8FC4FFa6}
@@ -735,11 +738,11 @@ body.ui-refonte #accueil-page .accueil-v2 #accueil-creer{border-color:#FFF1B4;ba
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang].deplace{position:absolute;pointer-events:none}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang].cible-place{opacity:1;outline:3px solid #F0C44F;outline-offset:2px}
  /* Les petits ronds, au bas de l'écran : Inventaire, Talents, puis les autres actions. */
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang=u][data-rang]{--t:calc(42*var(--u))!important;right:auto;left:calc(50% + (var(--i,0) - (var(--n,1) - 1)/2)*49*var(--u) - var(--t)/2);bottom:calc(32*var(--u));
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang=u][data-rang]{--t:calc(42*var(--u))!important;right:auto;left:calc(50% + (var(--i,0) - (var(--n,1) - 1)/2)*49*var(--u) - var(--t)/2);bottom:calc(46*var(--u));
   background:radial-gradient(circle at 50% 35%,#2b3f86e6,#0c1534e6);border:2px solid #C9B98F}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette #reveal[data-rang=u][data-rang]{background:radial-gradient(circle at 50% 35%,#4a8fe0,#1c4c9a)}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette #repos[data-rang=u][data-rang]{background:radial-gradient(circle at 50% 35%,#4ed873,#168a42)}
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.gros-boutons{position:absolute;left:calc(50% - (var(--n,1) - 1)/2*49*var(--u) - 21*var(--u));top:auto;bottom:calc(32*var(--u));gap:calc(7*var(--u))}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.gros-boutons{position:absolute;left:calc(50% - (var(--n,1) - 1)/2*49*var(--u) - 21*var(--u));top:auto;bottom:calc(46*var(--u));gap:calc(7*var(--u))}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.gros-boutons>*{width:calc(42*var(--u));height:calc(42*var(--u));border:2px solid #F0C44F;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2b3f86e6,#0c1534e6)}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.gros-boutons :is(svg,img){width:calc(24*var(--u));height:calc(24*var(--u))}
  /* Le combattant, en bas à gauche : son médaillon, ses chiffres, ses PV. */
@@ -748,6 +751,9 @@ body.ui-refonte #accueil-page .accueil-v2 #accueil-creer{border-color:#FFF1B4;ba
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>.pa-token{z-index:0;left:calc(28*var(--u));bottom:calc(28*var(--u));top:auto;width:calc(108*var(--u));height:calc(108*var(--u));font-size:calc(48*var(--u))}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>:is(.pa-billes,.cellule-plasma){z-index:2;left:calc(82*var(--u));bottom:calc(82*var(--u));top:auto;scale:calc(var(--e,1)*.8)}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>.pa-pv{position:absolute;box-sizing:border-box;translate:none;transform-origin:0 100%;scale:var(--e,1);left:calc(148*var(--u));bottom:calc(30*var(--u));width:210px}
+ /* Les chiffres au milieu de la hauteur de la jauge, le cœur compris. */
+ body.ui-refonte main.layout .barre-actions.manette>.portrait-actif .pa-pv :is(.lifebar-text,.pv-rad-val,.pv-arm-val,.pv-nec-val){translate:0 -1px!important}
+ body.ui-refonte main.layout .barre-actions.manette>.portrait-actif .pa-pv .lifebar-text .pv-ico{translate:0 1px}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>.pa-chiffres{position:absolute;translate:none;transform-origin:0 100%;scale:var(--e,1);left:calc(160*var(--u));bottom:calc(74*var(--u))}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>.pa-chiffres.pa-def{left:calc(300*var(--u))}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.barre-onglets{z-index:2;left:calc(20*var(--u));bottom:calc(150*var(--u));flex-wrap:wrap}
@@ -759,32 +765,44 @@ body.ui-refonte #accueil-page .accueil-v2 #accueil-creer{border-color:#FFF1B4;ba
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>.pa-focus{left:auto;top:auto;right:calc(14*var(--u));bottom:calc(12*var(--u));transform-origin:100% 100%;scale:calc(var(--e,1)*.86)}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.attack-info{left:50%;right:auto;top:auto;bottom:calc(84*var(--u));translate:-50% 0;max-width:46%;text-align:center}
  /* L'XP : un trait d'or à pointes, tout en bas. */
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(.adverse)>.barre-xp:not([hidden]){z-index:0;left:calc(50% - 190*var(--u));right:auto;top:auto;bottom:calc(9*var(--u));width:calc(380*var(--u));height:calc(13*var(--u));border-radius:0;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(.adverse)>.barre-xp:not([hidden]){z-index:0;left:calc(50% - 270*var(--u));right:auto;top:auto;bottom:calc(8*var(--u));width:calc(540*var(--u));height:calc(24*var(--u));border-radius:0;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.barre-xp>.xp-plein{background:linear-gradient(#FFE07A,#D9A530)}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.barre-xp>.xp-traits{display:none}
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(.adverse)>.barre-xp-marque:not([hidden]){right:auto;top:auto;left:calc(50% + 194*var(--u));bottom:calc(2*var(--u))}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.barre-xp>.xp-texte{font-size:calc(19*var(--u))}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(.adverse)>.barre-xp-marque:not([hidden]){right:auto;top:auto;left:calc(50% + 276*var(--u));bottom:calc(4*var(--u));transform-origin:0 100%;scale:var(--e,1)}
  /* Le Grimoire, au-dessus des petits ronds. */
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(.adverse)>.barre-grimoire{z-index:0;left:50%;bottom:calc(84*var(--u));translate:-50% 0}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(.adverse)>.barre-grimoire{z-index:0;left:50%;bottom:calc(98*var(--u));translate:-50% 0}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(.adverse)>.barre-grimoire button{--t:40px}
 }
 /* ---------- Le groupe actif, en haut à droite, à la place du journal. Le journal est caché, pas retiré : ôter la classe « sans-journal » de <body> (index.html) le ramène. ---------- */
 body.sans-journal main.layout .journal-panel{display:none!important}
-#groupe-actif{display:none}
+#groupes-table{display:none}
 @media(min-width:901px){
- body.ui-refonte.carte-pleine main.layout #groupe-actif{--u:calc(var(--e,1)*1px);display:flex;flex-direction:column;align-items:flex-end;gap:calc(4*var(--u));pointer-events:auto;align-self:flex-end;margin-right:-12px}
- body.ui-refonte #groupe-actif>.ga{position:relative;flex:none;width:calc(218*var(--u));height:calc(76*var(--u));padding:0;border:0;border-radius:0;box-shadow:none;text-shadow:none;transform:none;opacity:1;color:#FFF6E2;cursor:pointer;
-  background:linear-gradient(#F3EAD0,#F3EAD0) 100% 0/75% 1px no-repeat,linear-gradient(90deg,transparent 12%,#0C1534D9 45%,#0C1534A6)}
- body.ui-refonte #groupe-actif>.ga:disabled{cursor:default;filter:none}
- body.ui-refonte #groupe-actif>.ga.actif{background:linear-gradient(#F0C44F,#F0C44F) 100% 0/75% 1px no-repeat,linear-gradient(90deg,transparent 12%,#C98A2B 60%,#F0C44F)}
- body.ui-refonte #groupe-actif>.ga.actif::after{content:'';position:absolute;right:calc(3*var(--u));top:calc(29*var(--u));width:calc(13*var(--u));height:calc(13*var(--u));rotate:45deg;border:solid #FFF6E2;border-width:0 0 calc(3*var(--u)) calc(3*var(--u))}
- body.ui-refonte #groupe-actif>.ga>span{position:absolute}
- body.ui-refonte #groupe-actif .ga-talent{font-size:calc(25*var(--u));line-height:1;left:0;top:calc(8*var(--u));width:calc(60*var(--u));height:calc(60*var(--u));display:grid;place-items:center;background:url(img/ui/kit-manette.webp) center/100% 100% no-repeat,radial-gradient(circle closest-side,#2b3f86,#0c1534 84%,transparent 86%)}
- body.ui-refonte #groupe-actif .ga-talent>*{width:54%;height:54%;object-fit:contain}
- body.ui-refonte #groupe-actif .ga-niveau{left:calc(70*var(--u));top:calc(10*var(--u));width:calc(48*var(--u));height:calc(28*var(--u));padding-left:calc(8*var(--u));box-sizing:border-box;display:grid;place-items:center;font:700 calc(23*var(--u))/1 AaoTexte,system-ui;background:linear-gradient(90deg,#0C1534D9 60%,transparent);clip-path:polygon(calc(9*var(--u)) 0,100% 0,100% 100%,calc(9*var(--u)) 100%,0 50%)}
- body.ui-refonte #groupe-actif .ga-points{left:calc(74*var(--u));right:auto;top:calc(44*var(--u));display:flex;gap:calc(3*var(--u))}
- body.ui-refonte #groupe-actif .ga-points .pt{width:calc(19*var(--u));height:calc(19*var(--u));margin:0}
- body.ui-refonte #groupe-actif .ga-portrait{right:calc(30*var(--u));top:calc(4*var(--u));width:calc(62*var(--u));height:calc(62*var(--u));border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--teinte);font:700 calc(28*var(--u))/1 'Killam',Georgia,serif}
- body.ui-refonte #groupe-actif .ga-portrait>img{width:100%;height:100%;object-fit:cover}
- body.ui-refonte #groupe-actif .ga>.lifebar{position:absolute;right:calc(26*var(--u));bottom:calc(5*var(--u));width:calc(70*var(--u));height:calc(9*var(--u));margin:0}
- body.ui-refonte #groupe-actif .ga.ko :is(.ga-portrait,.ga-talent){filter:grayscale(1) brightness(.6)}
+ body.ui-refonte.carte-pleine main.layout #groupes-table{flex:0 1 auto;min-height:0;display:flex;justify-content:flex-end;align-self:flex-end;gap:calc(10px*var(--e,1));margin-right:-12px;pointer-events:none}
+ body.ui-refonte #groupes-table>div{display:flex;flex-direction:column;align-items:flex-end;gap:calc(3px*var(--e,1));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#C9B98F transparent;pointer-events:auto}
+ /* --k : la taille selon le type. */
+ body.ui-refonte #groupes-table .ga{--k:1;--u:calc(var(--e,1)*var(--k)*1px);position:relative;flex:none;width:calc(178*var(--u));height:calc(78*var(--u));padding:0;border:0;border-radius:0;box-shadow:none;text-shadow:none;transform:none;opacity:1;color:#FFF6E2;cursor:pointer;
+  background:linear-gradient(#F3EAD0,#F3EAD0) 100% 0/72% 1px no-repeat,linear-gradient(90deg,transparent 14%,#0C1534D9 48%,#0C1534A6)}
+ body.ui-refonte #groupes-table .ga:is(.t-standard,.t-pnj){--k:.7}
+ body.ui-refonte #groupes-table .ga.t-boss{--k:1.18}
+ body.ui-refonte #groupes-table .ga:not(.t-heros){background:linear-gradient(#D29180,#D29180) 100% 0/72% 1px no-repeat,linear-gradient(90deg,transparent 14%,#3A1420D9 48%,#3A1420A6)}
+ body.ui-refonte #groupes-table .ga:disabled{cursor:default;filter:none}
+ body.ui-refonte #groupes-table .ga.ga.actif{background:linear-gradient(#F0C44F,#F0C44F) 100% 0/72% 1px no-repeat,linear-gradient(90deg,transparent 14%,#C98A2B 60%,#F0C44F)}
+ body.ui-refonte #groupes-table .ga.actif::after{content:'';position:absolute;right:calc(3*var(--u));top:calc(27*var(--u));width:calc(13*var(--u));height:calc(13*var(--u));rotate:45deg;border:solid #FFF6E2;border-width:0 0 calc(3*var(--u)) calc(3*var(--u))}
+ body.ui-refonte #groupes-table .ga>span{position:absolute}
+ body.ui-refonte #groupes-table .ga-visage{border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--teinte,#6E3B33);font:700 calc(27*var(--u))/1 'Killam',Georgia,serif}
+ body.ui-refonte #groupes-table .ga-visage>img{width:100%;height:100%;object-fit:cover}
+ /* Sa cible : son visage dans l'anneau ; pâlie quand ce n'est que celle que l'attaque prendrait d'elle-même ; vide sans cible. */
+ body.ui-refonte #groupes-table .ga-cible{left:0;top:calc(8*var(--u));width:calc(60*var(--u));height:calc(60*var(--u));display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle closest-side,#0c1534a6 84%,transparent 86%)}
+ body.ui-refonte #groupes-table .ga-cible::after{content:'';position:absolute;inset:0;background:url(img/ui/kit-manette.webp) center/100% 100% no-repeat}
+ body.ui-refonte #groupes-table .ga-cible>.ga-visage{width:84%;height:84%}
+ body.ui-refonte #groupes-table .ga-cible.auto>.ga-visage{opacity:.55}
+ body.ui-refonte #groupes-table .ga-points{left:calc(63*var(--u));right:auto;top:calc(10*var(--u));height:calc(44*var(--u));display:flex;flex-flow:column wrap;justify-content:center;gap:calc(3*var(--u))}
+ body.ui-refonte #groupes-table .ga-points .pt{width:calc(18*var(--u));height:calc(18*var(--u));margin:0}
+ body.ui-refonte #groupes-table .ga-portrait{left:calc(87*var(--u));top:calc(3*var(--u));width:calc(62*var(--u));height:calc(62*var(--u))}
+ body.ui-refonte #groupes-table .ga-niveau{left:calc(127*var(--u));top:calc(42*var(--u));min-width:calc(25*var(--u));height:calc(25*var(--u));padding:0 calc(4*var(--u));box-sizing:border-box;border:max(1px,calc(1.5*var(--u))) solid #C9B98F;border-radius:999px;background:#0C1534;display:grid;place-items:center;font:700 calc(16*var(--u))/1 AaoTexte,system-ui}
+ body.ui-refonte #groupes-table .ga-num{left:calc(84*var(--u));top:0;min-width:calc(22*var(--u));height:calc(22*var(--u));box-sizing:border-box;border-radius:999px;background:#2F6BC4;display:grid;place-items:center;font:700 calc(15*var(--u))/1 AaoTexte,system-ui}
+ body.ui-refonte #groupes-table .ga>.lifebar{position:absolute;left:calc(83*var(--u));bottom:calc(2*var(--u));width:calc(70*var(--u));height:calc(9*var(--u));margin:0}
+ body.ui-refonte #groupes-table .lifebar b{display:none}
+ body.ui-refonte #groupes-table .ga.ko .ga-visage{filter:grayscale(1) brightness(.6)}
 }

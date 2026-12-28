@@ -1744,8 +1744,8 @@ assert.ok(src.includes('function suitLeModele(a,m)')&&src.includes('function syn
    l'en-tête porte le nom du jeu et ONLINE dessous, en brun clair. */
 assert.ok(!page.includes('Personne à portée de contact.')&&!page.includes("'Hors de combat.'")&&page.includes(' if(!rangs.length)return;')
  &&!page.includes('Prototype · partie locale')&&!page.includes('class="badge"')
- &&page.includes('<span class="brand-nom">Amertüme</span>')&&page.includes('<span class="brand-online">ACTIVE ONLINE</span>')
- &&page.includes('.brand-online{font:600 13px AaoTexte,system-ui;letter-spacing:7px;color:var(--accent)}'),'en-tête sur deux lignes, sans cartouche');
+ &&page.includes('<span class="brand-nom">Amertüme</span>')&&page.includes('<span class="brand-online">Active Online</span>')
+ &&page.includes('.brand-online{font:600 13px AaoTexte,system-ui;letter-spacing:7px;color:var(--accent)}'),'en-tête : le nom entier, sans cartouche');
 /* Les socles occupent la place : on ne finit jamais à cheval sur un vivant, le camp d'en face
    barre le passage, les alliés se laissent traverser, et un corps à terre ne tient plus rien. */
 {const cercle=(x,y,r)=>({x,y,r});

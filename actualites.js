@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.604","d":"2026-12-28","t":"Cibles et adversaires en haut à droite, en-tête et barre d'XP agrandis"},
 {"v":"1.603","d":"2026-12-28","t":"Le groupe actif en haut à droite, le journal caché"},
 {"v":"1.602","d":"2026-12-28","t":"La manette : les talents en ronds, plus de barre d'action"},
 {"v":"1.601","d":"2026-12-28","t":"Nouvel aspect : bleu nuit, crème et or"},

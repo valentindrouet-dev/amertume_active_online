@@ -4339,7 +4339,7 @@ function mesureZoneLibre(p){const pr=p.getBoundingClientRect(),g=colonneTable('l
   L.style.setProperty('--bas-g',sous(g)?bas(0):'0px');L.style.setProperty('--bas-d',sous(d)?bas(41*ech):'0px')}
  /* La manette : rien au milieu de l'écran que la rangée des petits ronds ; --e, son échelle ; chaque colonne s'arrête au-dessus de ce qui est dans son coin. */
  if(act&&act.classList.contains('manette')){const L=p.closest('main.layout')||p,e=Math.round(Math.max(.62,Math.min(pr.width/1400,pr.height/780,1.4))*1000)/1000,la=act.offsetHeight>0;
-  L.style.setProperty('--e',String(e));L.style.setProperty('--bas-g',la?Math.round(190*e)+'px':'0px');L.style.setProperty('--bas-d',la?Math.round(338*e)+'px':'0px');b=pr.height-Math.round(86*e);if(b-t<200)b=pr.height-12}
+  L.style.setProperty('--e',String(e));L.style.setProperty('--bas-g',la?Math.round(190*e)+'px':'0px');L.style.setProperty('--bas-d',la?Math.round(338*e)+'px':'0px');b=pr.height-Math.round(100*e);if(b-t<200)b=pr.height-12}
  return {l,t,r,b}}
 {const ar=applyMapRatio;applyMapRatio=function(){const el=$('map'),avant=el?[el.style.width,el.style.height,el.style.marginLeft,el.style.marginTop].join():'';
  const change=ar.apply(this,arguments),p=el&&el.closest('.map-panel');
