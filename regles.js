@@ -66,7 +66,7 @@ Object.assign(REGLES_DES,{
  8:'Lancé à chaque attaque d’un porteur de Faille : <b>tous les dés tombés sur sa face</b> sortent du compte. Il ne blesse jamais.'});
 // Les états qui se cumulent se disent avec « n », le nombre de crans ; ceux que le survol ne décrit pas ont leur phrase.
 Object.assign(REGLES_ETATS,{
- 'Feu':'À chaque nouveau tour, subit <b>n dés noirs</b> de dégâts, sans DEF. Le Gel l’éteint.',
+ 'Feu':'À chaque nouveau tour, subit <b>n dés noirs</b> de dégâts, sans DEF, puis perd <b>1 cran</b>. Le Gel l’éteint.',
  'Foudre':'À chacun de ses déplacements, <b>1 dé bleu</b> de dégâts et Foudre à chaque combattant dont il traverse la zone de contact, alliés compris, sauf mur. Perd 1 cran par tour.',
  'Furie':'<b>+n</b> aux dégâts de ses coups.',
  'Rage':'<b>+n</b> aux dégâts de ses attaques au contact.',
@@ -141,7 +141,7 @@ REGLES_SECTIONS.push(
    'Un <b>corps à terre</b> (mort ou dans le coma), allié ou adversaire, ne barre rien : on peut finir son mouvement sur son token.',
    '<b>Ajustement</b> : mouvement épuisé, on bouge encore sans sortir de la zone de contact où l’on s’est arrêté.',
    '<b>PA et PM Bonus</b> (gagnés par un talent) : ils se dépensent après les points du tour et ne disparaissent pas à la fin du tour, seulement une fois dépensés ; un nouveau combat les efface. Un halo vert les signale dans la colonne des combattants.',
-   '<b>Tour suivant</b> : le Feu brûle, la Foudre perd un cran, Surpris tombe, les points et les talents joués reviennent.',
+   '<b>Tour suivant</b> : le Feu brûle puis perd un cran, la Foudre perd un cran, Surpris tombe, les points et les talents joués reviennent.',
    '<b>Début</b> : les états de chacun sont levés (sauf ceux d’un piège récent). Les talents de début de combat se jouent quand on veut pendant le premier tour des aventuriers, ceux de début de tour pendant chaque tour : ils se ferment dès qu’un adversaire dépense un PA ou un PM. Un bouton au-dessus du token les rappelle.',
    '<b>Muraille</b> : Immobilisé et DEF +1 jusqu’à la fin du tour, où Immobilisé tombe tout seul. <b>Meneur</b> peut donner « + Niveau » : le niveau du porteur.',
    '<b>Intervention</b> : seulement pour l’allié Gardé du porteur.',
@@ -263,7 +263,7 @@ REGLES_SECTIONS.push(()=>{if(typeof trOn==='undefined')return null;
    '<b>Attaque continue</b> : gratuite, elle frappe seule à la cadence de l’arme. Une main : 2 s, 3 s à plusieurs dés. Deux mains : 3 s, 3,5 s à dé Lourd. À distance : 2,5 s à une main, 3,5 s à deux mains, 4 s à dé Lourd. Adversaire : 4 s ; petit standard : 3 s. Elle '+(trBonus?'ajoute':'n’ajoute pas')+' le bonus de Dégâts.',
    '<b>Talents</b> : ils coûtent leurs PA et leurs PM et partent dès que les points, la recharge et la portée le permettent. Une zone se charge 1 s, un talent à 2 PA 2 s, un talent une fois par combat 3 s ; bouger ou être étourdi interrompt le chargement. L’Action bonus et la Réaction se rechargent en 6 s.',
    '<b>Déplacement</b> : libre et continu, à la vitesse du Mouvement ÷ 3, en mètres par seconde. Un combattant ne traverse ni un mur ni un autre combattant, sauf Nuée, qui passe sur tous, et Glissant, sur qui passent ses adversaires. Quitter un contact, ou tirer au contact, déclenche une attaque d’opportunité.',
-   '<b>« Une fois par tour », « jusqu’à la fin du tour »</b> : toutes les 6 s. Les effets de début et de fin de tour (Poison, Feu, Orbes…) tombent au même rythme. Rage, Enragement, Détresse, Implosion, Souffle Mortel et Éclaboussure jouent une fois par tour.',
+   '<b>« Une fois par tour », « jusqu’à la fin du tour »</b> : toutes les 6 s. Les effets de début et de fin de tour (Poison, Feu, Orbes…) tombent au même rythme : le Feu brûle et perd 1 cran toutes les 6 s. Rage, Enragement, Détresse, Implosion, Souffle Mortel et Éclaboussure jouent une fois par tour.',
    '<b>Réactions</b> : Intervention, Pas de Côté et Bouclier de Feu partent seuls quand la Réaction est rechargée, sauf en Manuel.',
    '<b>Modes</b> : en Manuel, le combattant ne fait que ce qu’on lui ordonne ; en Auto, il attaque qui est à portée ; en Poursuite, il va chercher l’adversaire.',
    '<b>Ordres</b> : on choisit un combattant dans les colonnes, adversaires à gauche, aventuriers à droite ; un clic sur la carte ne le désélectionne pas. Un clic sur le sol l’y fait marcher, à sa vitesse, si un chemin y mène, en combat comme en exploration ; arrivé, il reprend le combat selon son mode. Un clic sur le token d’un adversaire en fait sa cible : il va à son contact, ou tire s’il attaque à distance, et ses talents la visent. Un clic sur un allié le désigne pour les talents, sans interrompre l’attaque.',

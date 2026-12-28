@@ -420,11 +420,11 @@ function contagions(){const size=mapSize();if(!size.width)return;const murs=wall
   if(!vue&&!tous)cibles=cibles.sort((x,y)=>Math.hypot(x.x-c.x,x.y-c.y)-Math.hypot(y.x-c.x,y.y-c.y)).slice(0,1);
   const touches=[];cibles.forEach(o=>{if(infligeEtat(o,e)===true){touches.push(nomNum(o));floatNumber(o,'✦ '+e,'perte')}});
   if(touches.length)log(nomNum(c)+' · Contagion : '+phraseJournal(t.talent,'contagion','touche',{etat:e,cibles:touches.join(', ')}),{ton:'talent'})})}
-/* Le feu brûle au passage du tour, une fois par combattant qui le porte. */
+/* Le feu brûle au passage du tour (6 s en temps réel), une fois par combattant qui le porte, puis perd un cran. */
 function burnAll(){const brules=actors.filter(o=>alive(o)&&hasState(o,'Feu'));
  brules.forEach(o=>{const crans=compteEtat(o,'Feu');
   const jets=Array.from({length:crans},()=>d6()),total=jets.reduce((s,v)=>s+v,0);
-  const r=subitDegatsEtat(o,'Feu',total);
+  const r=subitDegatsEtat(o,'Feu',total);ajouteEtat(o,'Feu',-1);
   log(o.name+' · Feu : '+ditSubi(r)+' ('+ditLesJets('noir',{jets,total})+').'+(o.hp===0?' 💀':''),{dice:true,ton:r.soin?'soin':'degats'})});
  return brules.length}
 /* Poser un état passe par ici : l'Onde purge ou absorbe avant que l'état ne s'installe. */
@@ -5030,7 +5030,7 @@ function descriptionEtat(o,etat){
   case 'Aveugle':return 'Ne voit rien au-delà de sa zone de contact : ne peut viser que ce qui s’y trouve.';
   case 'Blindage':return 'Absorbe tous les dégâts du prochain coup ou effet qui le blesse, puis disparaît.';
   case 'Faille':return 'À chacune de ses attaques, un dé de Faille : les dés tombés sur sa face ne comptent pas.';
-  case 'Feu':return 'À chaque nouveau tour, subit '+des(n,'noir')+' de dégâts, sans DEF.';
+  case 'Feu':return 'À chaque nouveau tour, subit '+des(n,'noir')+' de dégâts, sans DEF, puis perd 1 cran.';
   case 'Foudre':return 'À chacun de ses déplacements, 1 dé bleu de dégâts et Foudre à tous ceux à son contact. '+(n>1?'S’éteint dans '+n+' tours.':'S’éteint au tour suivant.');
   case 'Furie':return '+'+n+' aux dégâts de ses coups.';
   case 'Rage':return '+ '+n+' dégâts aux Attaques au contact.';

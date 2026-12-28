@@ -1537,6 +1537,11 @@ try{
    selected=actors.findIndex(a=>a.hero&&alive(a)&&trM.lire(a.id)?.cible);render();const e=$('fleche-cible'),fleche=selected<0||!!e&&!e.hidden&&!!e.style.rotate;selected=sel;render();
    return {vus:[...vus],fleche,pts:[...trIds].every(id=>{const a=trActeur(id),l=trM.lire(id);return l.paMax===trP.pointsMax(a,'action')+(trPlus.get(id+'pa')||0)})}});
   dit(r.vus.length===1,'choisir un combattant ou changer de vue ne bouge pas la carte',r.vus.join(' | '));dit(r.fleche,'la flèche du token sélectionné pointe vers sa cible');dit(r.pts,'la réserve de PA est celle de la fiche')}
+ // Le Feu brûle et perd un cran toutes les 6 s ; les coups sont suspendus le temps de la mesure, pour que le combat ne finisse pas.
+ {const r=await p.evaluate(async()=>{const o=actors.find(a=>a.hero&&trIds.has(a.id)&&alive(a)),sd=subitDegatsEtat,{attaque,joueTalent}=trPont,t=[];o.hp=Math.max(o.hp,o.max,60);trPont.attaque=trPont.joueTalent=()=>{};subitDegatsEtat=(x,e,n)=>{if(x===o&&e==='Feu')t.push([trM.temps,compteEtat(o,'Feu')]);return sd(x,e,n)};
+   setState(o,'Feu',false);ajouteEtat(o,'Feu',2);const fin=performance.now()+5000;while(trM&&hasState(o,'Feu')&&performance.now()<fin)await new Promise(k=>setTimeout(k,50));
+   subitDegatsEtat=sd;Object.assign(trPont,{attaque,joueTalent});return {crans:t.map(x=>x[1]).join(),pas:t.length===2?t[1][0]-t[0][0]:0,reste:compteEtat(o,'Feu')}});
+  dit(r.crans==='2,1'&&Math.abs(r.pas-6)<.3&&!r.reste,'le Feu brûle toutes les 6 s et perd un cran à chaque fois',JSON.stringify(r))}
  await p.keyboard.press('Space');await p.waitForTimeout(150);
  {const t=await p.evaluate(()=>trM.temps);await p.waitForTimeout(300);dit(await p.evaluate(t=>trM.temps===t&&!$('tr-bandeau').hidden,t),'espace met en pause : tout se fige')}
  await p.evaluate(()=>{const i=document.createElement('input');i.id='essai-champ';document.querySelector('.map-panel').append(i);i.focus()});await p.keyboard.type('a b');
