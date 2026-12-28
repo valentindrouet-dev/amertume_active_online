@@ -6783,6 +6783,10 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
   const a=essai(100);a.va(5);assert.ok(Math.abs(a.c[1]-a.c[0]-1)<.03,'Rapidité 100 : un coup par seconde');
   const b=essai(0,true);b.x.ordre({type:'marche',id:'h',x:12,y:5});b.va(.3);assert.ok(b.x.lire('h').marche,'marche en cours');b.va(6);assert.ok(b.x.lire('h').x>7&&b.x.lire('h').x<8&&!b.x.lire('h').marche,'marche au plus près, puis finie')}
  {const C=require('./combat.js');assert.deepEqual([C.spriteDe({sprite:'loup'}),C.spriteDe({sprite:'../x'}),C.spriteDe({}),C.spriteDe({sprite:'a"b'})],['loup','','',''],'planche de sprites : un nom de fichier, rien d’autre');}
+ // v1.628 : la grille d'une planche se lit à ses cases carrées ; l'impact ouvre la seconde moitié du geste.
+ {const sp=fs.readFileSync('sprites.js','utf8'),f=new Function(sp.match(/const SPRITE_COUP=.*;/)[0]+sp.match(/const grilleSprite=.*;/)[0]+sp.match(/function imageGeste[\s\S]*?\n.*return k<cols\?k:-1\}/)[0]+'return [grilleSprite,imageGeste]')(),g={t:0,impact:350};
+  assert.deepEqual([f[0](1152,768),f[0](1536,1024),f[0](3072,1280)],[{rangs:4,cols:6},{rangs:4,cols:6},{rangs:5,cols:12}],'grille des planches');
+  assert.deepEqual([0,349,350,769,770].map(t=>f[1](g,t,12)),[0,5,6,11,-1],'impact à la septième image');assert.equal(f[1](g,350,6),3)}
  const tr=fs.readFileSync('temps-reel.js','utf8');assert.ok([...tr.matchAll(/:'(aao[a-z-]*)'/g)].length===3&&!/localStorage\.\w+\('(?!aao)/.test(tr),'temps réel : ses clés commencent par « aao »')}
 /* v1.623 — Frappe AAO : le compte des coups suit l'attaquant ; un autre repart de zéro sans effacer les chiffres lisibles ; un 0 ne compte pas. */
 {const c={window:{devicePixelRatio:1}};vm.createContext(c);vm.runInContext(fs.readFileSync('frappe.js','utf8'),c);const F=c.window.FrappeAAO;let d;
