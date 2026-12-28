@@ -118,7 +118,7 @@ body:not(.ui-refonte) :is(#accueil-page,#heroes-page) .ao-btn{color:#462D15}
 #accueil-page .accueil-portrait{position:relative;overflow:hidden;display:grid;place-items:center;aspect-ratio:1;border:2px solid var(--vif);border-radius:5px;background:#112242;box-shadow:0 3px 9px #0E173382;font-size:3em;font-weight:500;color:var(--vif)}
 #accueil-page .accueil-portrait::after{content:'';position:absolute;inset:0;border-radius:4px;box-shadow:inset 0 -12px 15px #050B21A8}
 #accueil-page .accueil-portrait img{position:absolute;inset:0;width:100%;height:100%;border-radius:3px;object-fit:cover;object-position:50% 0}
-#accueil-page .accueil-portrait b{position:absolute;z-index:1;right:5px;bottom:2px;color:#FFF4D6;font:700 clamp(26px,2.1vw,36px)/1 var(--ac-police)}
+#accueil-page .accueil-portrait b{position:absolute;z-index:1;right:5px;bottom:2px;color:#FFF4D6;font:italic 900 clamp(26px,2.1vw,36px)/1 'Frappe AAO',var(--ac-police)}
 #accueil-page .accueil-carte :is(strong,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #accueil-page .accueil-carte strong{padding-top:7px;font-size:1.02em;font-weight:500;color:var(--vif)}
 #accueil-page .accueil-carte small{font-size:.77em}
@@ -939,6 +939,7 @@ body.sans-journal main.layout .journal-panel{display:none!important}
  body.temps-reel :is(#groupe-actif,#groupe-adverses) .ga-points .pt.pt{width:calc(12*var(--u));height:calc(12*var(--u))}
  body.temps-reel .ga-points .pt.action{grid-column:1}body.temps-reel .ga-points .pt.mvt{grid-column:2}
  body.ui-refonte #groupe-adverses .ga-portrait{left:calc(29*var(--u))}
+ body.ui-refonte #groupe-actif .ga-niveau{font:italic 900 calc(23*var(--u))/1 'Frappe AAO',Georgia,serif}
  body.ui-refonte #groupe-adverses .ga-niveau{left:calc(69*var(--u))}
  body.ui-refonte #groupe-adverses .ga-num{left:calc(26*var(--u))}
  body.ui-refonte #groupe-adverses .ga>.lifebar{left:calc(25*var(--u))}
