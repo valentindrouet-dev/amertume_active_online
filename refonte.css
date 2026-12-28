@@ -47,7 +47,7 @@ body.ui-refonte input:is([type=checkbox],[type=radio]):disabled{opacity:.5}
 
 /* ---------- Niveau 1 : les grands conteneurs — le panneau du kit (kit-panneau.webp, en neuf zones) ----------
    Le cadre garde son épaisseur, quelle que soit la taille ; son centre, une vignette sans motif, s'étire sans se déformer. */
-body.ui-refonte :is(body>main>.panel,body>main>aside.panel,body>main>section.panel,#regles-page .rg-sommaire,#regles-page .rg-section),
+body.ui-refonte :is(body>main>.panel,body>main>aside.panel,body>main>section.panel),
 body.ui-refonte dialog:not(#stats-combat){border:11px solid transparent;border-image:var(--rf-cadre);border-radius:12px;background:none;box-shadow:none}
 body.ui-refonte dialog:not(#stats-combat){border-image:var(--rf-cadre-plein);box-shadow:0 25px 64px #01081780}
 body.ui-refonte dialog::backdrop{background:#080813C4}
@@ -58,7 +58,7 @@ body.ui-refonte :is(.planche-panneau,.planche-panneau .planche-bloc>summary,.zon
 body.ui-refonte .arbres-v2 .arbres-detail{background-color:var(--panel-2)}
 
 /* ---------- L'en-tête (v1.611, maquette « Amertume-Refonte ») : la marque et sa version, sept onglets, la vue et « ••• » ---------- */
-#accueil-page,#heroes-page,body>header{--ac-police:'Aspre AO',Georgia,serif}
+#accueil-page,#heroes-page,.livre,body>header{--ac-police:'Aspre AO',Georgia,serif}
 body.ui-refonte{--ac-corps:clamp(16px,1.16vw,22px);--ac-note:clamp(13px,.97vw,17px);--ac-pad:clamp(18px,2.4vw,48px)}
 body.ui-refonte>header{position:relative;z-index:290;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;height:77px;padding:0 max(var(--ac-pad),calc(50vw - 1000px + var(--ac-pad)));
  background:linear-gradient(180deg,#091731f5,#122953e6);border-bottom:1px solid #F4D2968C;box-shadow:0 6px 24px #020D233B;font-family:var(--ac-police);text-shadow:var(--ao-ombre)}
@@ -67,7 +67,7 @@ body.ui-refonte>header>.brand>.brand-ligne{display:block}
 body.ui-refonte>header>.brand .brand-online{display:block;margin-top:4px;font:400 .47em/1.24 var(--ac-police);letter-spacing:.28em;color:var(--accent)}
 body.ui-refonte>header>.brand .ver{position:absolute;left:100%;bottom:0;margin-left:10px;font-size:13px;line-height:1;letter-spacing:.03em;text-transform:none}
 body.ui-refonte>header>nav.tabs{position:static;flex-wrap:nowrap;align-items:center;gap:1px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
-body.ui-refonte>header>nav.tabs>button[data-page]{min-height:50px;padding:12px clamp(11px,1.34vw,27px);border:0;border-radius:0;background:center/100% 100% no-repeat;box-shadow:none;color:var(--ink);font-size:var(--ac-corps);font-weight:500;letter-spacing:0;white-space:nowrap;text-shadow:inherit}
+body.ui-refonte>header>nav.tabs>button[data-page]{min-height:50px;padding:12px clamp(10px,1.1vw,24px);border:0;border-radius:0;background:center/100% 100% no-repeat;box-shadow:none;color:var(--ink);font-size:var(--ac-corps);font-weight:500;letter-spacing:0;white-space:nowrap;text-shadow:inherit}
 /* Le survol : la plaque de l'onglet ouvert, en transparence. */
 body.ui-refonte>header>nav.tabs>button[data-page]:not(.on):hover{position:relative;isolation:isolate;background:none;box-shadow:none;color:#FFE8B5}
 body.ui-refonte>header>nav.tabs>button[data-page]:not(.on):hover::before{content:'';position:absolute;z-index:-1;inset:0;background:var(--ao-img-onglet-actif) center/100% 100% no-repeat;filter:hue-rotate(-14deg) saturate(1.7);opacity:.48}
@@ -91,19 +91,19 @@ body>header:has(#open-share.has-news:not([hidden]),#open-joueurs.attente:not([hi
 /* ---------- L'Accueil (v1.611, même maquette) ---------- */
 #accueil-page{--ac-corps:clamp(16px,1.16vw,22px);--ac-note:clamp(13px,.97vw,17px);box-sizing:border-box;max-width:2000px;margin:auto;padding:clamp(16px,2.3vh,32px) clamp(18px,2.4vw,48px) 24px;font:400 var(--ac-corps)/1.24 var(--ac-police)}
 /* Sans l'habillage, la page garde sa nuit : ses textes sont clairs. */
-body:not(.ui-refonte) :is(#accueil-page,#heroes-page){max-width:none;background:#16285A;color:#FFF8E9}
-body:not(.ui-refonte) :is(#accueil-page,#heroes-page) .ao-btn{color:#462D15}
+body:not(.ui-refonte) :is(#accueil-page,#heroes-page,.livre){max-width:none;background:#16285A;color:#FFF8E9}
+body:not(.ui-refonte) :is(#accueil-page,#heroes-page,.livre) .ao-btn{color:#462D15}
 #accueil-page .accueil-filtres :is(select,input){color:#FFF8E9}
 #accueil-page>.accueil{max-width:1740px;margin:auto}
 #accueil-page .accueil-tete{display:flex;align-items:center;justify-content:space-between;padding:0 0 10px}
 #accueil-page .accueil-tete h2{margin:0;font:500 clamp(45px,4vw,82px)/1.13 var(--ac-police);letter-spacing:0}
 #accueil-page .accueil-creer[hidden]{display:none}
-:is(#accueil-page,#heroes-page) .ao-btn{box-sizing:border-box;min-width:0;min-height:42px;padding:1px .52em;border-width:9px;border-radius:0;font-size:clamp(14px,1.13vw,20px);cursor:pointer}
+:is(#accueil-page,#heroes-page,.livre) .ao-btn{box-sizing:border-box;min-width:0;min-height:42px;padding:1px .52em;border-width:9px;border-radius:0;font-size:clamp(14px,1.13vw,20px);cursor:pointer}
 #accueil-page #accueil-creer{min-height:52px;padding-inline:1.2em}
-:is(#accueil-page,#heroes-page) .accueil-titre{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-:is(#accueil-page,#heroes-page) .accueil-titre h3{margin:0;font:500 1em/1.1 var(--ac-police);letter-spacing:.04em;text-transform:uppercase;color:#FFE7B0}
-:is(#accueil-page,#heroes-page) .accueil-titre i{position:relative;flex:1;height:1px;background:linear-gradient(90deg,#FBD8949E,#ECDBB645 50%,transparent)}
-:is(#accueil-page,#heroes-page) .accueil-titre i::before{content:'';position:absolute;left:2px;top:-2px;width:5px;height:5px;transform:rotate(45deg);background:#FFE4A8}
+:is(#accueil-page,#heroes-page,.livre) .accueil-titre{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+:is(#accueil-page,#heroes-page,.livre) .accueil-titre :is(h2,h3){margin:0;font:500 1em/1.1 var(--ac-police);letter-spacing:.04em;text-transform:uppercase;color:#FFE7B0}
+:is(#accueil-page,#heroes-page,.livre) .accueil-titre i{position:relative;flex:1;height:1px;background:linear-gradient(90deg,#FBD8949E,#ECDBB645 50%,transparent)}
+:is(#accueil-page,#heroes-page,.livre) .accueil-titre i::before{content:'';position:absolute;left:2px;top:-2px;width:5px;height:5px;transform:rotate(45deg);background:#FFE4A8}
 #accueil-page .accueil-filtres{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 #accueil-page .accueil-filtres .accueil-titre{flex:1;margin:0}
 #accueil-page .accueil-compte{padding:7px 17px;background:var(--ao-img-ressource) center/100% 100% no-repeat;font:500 16px/1.2 var(--ac-police);color:#FFE4A9}
@@ -137,6 +137,7 @@ body:not(.ui-refonte) :is(#accueil-page,#heroes-page) .ao-btn{color:#462D15}
 #accueil-page .accueil-liste small{flex:none;margin-left:auto;font-size:var(--ac-note);color:#C2D6F2}
 #accueil-page .accueil-tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #accueil-page .accueil-tuile{min-height:55px}
+#accueil-page .accueil-tuile:last-child:nth-child(odd){grid-column:1/-1}
 
 /* ---------- La page Aventuriers (v1.624, maquette « Amertume-Refonte ») : la troupe à gauche, la fiche au milieu, ses onglets à droite ---------- */
 #heroes-page{--ac-corps:clamp(16px,1.16vw,22px);--ac-note:clamp(13px,.97vw,17px);--rail:clamp(136px,10.5vw,182px);--clair:#FFE7B0;box-sizing:border-box;height:calc(100dvh - 77px);min-height:560px;padding:0;font:400 var(--ac-corps)/1.24 var(--ac-police);color:#FFF8E9}
@@ -264,6 +265,19 @@ body.vue-joueur .troupe-bas{display:none}
 #heros-fiche .talent-grille .cat-carte.talent-carte{width:auto}
 #heros-fiche .talent-grille .talent-case-vide{display:none}
 #heros-fiche #arbres.posee .profil .talent-grille .cat-pill.talent-carre{box-sizing:border-box;width:clamp(40px,4.2vw,72px);max-width:none;height:auto;aspect-ratio:1;border:2px solid #EED39B!important;border-radius:50%!important}
+/* Statistiques : la taille du texte de la page, la valeur en or au bout de la ligne ; trop long, l'onglet défile. */
+#heros-fiche #arbres.posee .arbres-statistiques{overflow:auto}
+#heros-fiche .vie-stats.vie-colonnes{gap:0 3.6%;padding:0}
+#heros-fiche .vie-colonne{gap:0}
+#heros-fiche #arbres.posee .vie-groupe h3{display:flex;align-items:center;gap:12px;margin:1em 0 .6em;font:500 var(--ac-corps)/1.1 var(--ac-police);letter-spacing:.04em;text-transform:uppercase;color:var(--clair)}
+#heros-fiche .vie-colonne>.vie-groupe:first-child h3{margin-top:0!important}
+#heros-fiche #arbres.posee .vie-groupe h3::after{content:'';flex:1;height:5px;opacity:1;background:var(--ao-img-losange-or) left center/7px no-repeat,linear-gradient(90deg,#FBD8949E,#ECDBB645 50%,transparent) center/100% 1px no-repeat}
+#heros-fiche #arbres.posee .vie-lignes{padding:0;border:0;border-image:none;border-radius:0;background:none;box-shadow:none}
+#heros-fiche #arbres.posee .vie-lignes>.vie-ligne{min-height:0;padding:.12em .6em;border:0;background:none;box-shadow:none}
+#heros-fiche #arbres.posee .vie-lignes>.vie-ligne:nth-child(even){background:#0D1B3B70}
+#heros-fiche #arbres.posee .vie-lignes>.vie-ligne span{font:400 1em/1.24 var(--ac-police)}
+#heros-fiche #arbres.posee .vie-lignes>.vie-ligne b{font:500 1.05em/1.24 var(--ac-police);color:#FFE9B2}
+#heros-fiche #arbres.posee .vie-lignes>.vie-ligne.vie-rar :is(span,b){color:oklch(from var(--rarete) .82 c h)}
 /* Le groupe. */
 .vue-groupe{width:100%}
 .groupe-lignes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -275,6 +289,67 @@ body.vue-joueur .troupe-bas{display:none}
 #hero-reglages{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 #hero-reglages[hidden]{display:none}
 .hero-talents-libres{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+
+/* ---------- Les livres (v1.636, même maquette) : un titre et ses outils, une liste à gauche, des pages à droite ---------- */
+.livre{--ac-corps:clamp(16px,1.16vw,22px);--ac-note:clamp(13px,.97vw,17px);--ac-pad:clamp(18px,2.4vw,48px);--clair:#FFE7B0;box-sizing:border-box;max-width:2000px;margin:0 auto;padding:clamp(16px,2.3vh,32px) var(--ac-pad) 0;font:400 var(--ac-corps)/1.24 var(--ac-police);color:#FFF8E9;text-shadow:var(--ao-ombre)}
+.livre-tete{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:48px;margin-bottom:20px}
+.livre-tete h1{margin:0;font:500 clamp(32px,2.75vw,52px)/1.13 var(--ac-police);letter-spacing:0;color:inherit;white-space:nowrap}
+.livre-outils{display:flex;align-items:center;gap:12px;min-width:0}
+.livre-outils :is(select,input){box-sizing:border-box;width:auto;min-width:0;height:39px;margin:0;padding:.4em .7em;border:1px solid #89B3E288;border-radius:4px;background-color:#0D1D41B8;color:#FFF8E9;font:400 var(--ac-note)/1.2 var(--ac-police)}
+.livre-outils select{padding-right:2em}
+.livre-outils input{width:13vw}
+.livre-outils input::placeholder{color:#C3D6E5;opacity:1}
+.livre-cols{display:grid;grid-template-columns:clamp(205px,17vw,310px) minmax(0,1fr) clamp(253px,21vw,370px);gap:var(--ac-pad);height:calc(100dvh - 77px - 68px - 2*clamp(16px,2.3vh,32px));min-height:440px}
+.livre-cols.deux{grid-template-columns:clamp(198px,16vw,305px) minmax(0,1fr)}
+.livre-liste{overflow:auto;min-width:0;padding:6px 12px 12px 4px;border-right:1px solid #B1D5FF47}
+.livre-ligne{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:42px;margin:0;padding:9px 15px;border:0;border-bottom:1px solid #B4D7FF21;border-image:none;border-radius:0;background:none;box-shadow:none;color:#FFF8E9;font:400 .94em/1.24 var(--ac-police);text-align:left;text-shadow:inherit}
+.livre-ligne b{font-size:.87em;font-weight:500;color:#BEDAFD}
+.livre-ligne:hover{background:#B9DAF01A;filter:none}
+.livre-ligne.on{padding-inline:22px;background:var(--ao-img-onglet-actif) center/100% 100% no-repeat;color:#492D0D;font-weight:500;text-shadow:none}
+.livre-ligne.on b{color:inherit}
+.livre-corps{overflow:auto;min-width:0;padding:6px 12px 12px 4px;scroll-padding-top:6px}
+/* Les Règles : une page encadrée par section, ses fiches en colonnes ; la teinte ne reste que sur le nom de ce qui en a une. */
+.rg-section{margin-bottom:18px;padding:18px 22px 24px;border:1px solid #AAD7FD47;border-radius:8px;background:linear-gradient(106deg,#0E214999,#0D224950)}
+#regles-page .accueil-titre{margin-bottom:12px}
+#regles-page .accueil-titre h2{font-size:1.35em}
+.rg-section>.accueil-titre small{font-size:.94em;color:#DCEDFF}
+.rg-section p{margin:0}
+.rg-intro{max-width:76ch;font-size:1.06em;line-height:1.45}
+.rg-section h3{margin:1.2em 0 .5em;font:500 1.06em/1.2 var(--ac-police);color:var(--clair)}
+.rg-section h4{margin:0;font:500 1.03em/1.24 var(--ac-police);color:#FFE1A3}
+:is(.rg-grille,.rg-des,.rg-etats,.rg-especes,.rg-classes){display:grid;grid-template-columns:repeat(auto-fit,minmax(223px,1fr));gap:10px;margin-top:17px}
+.rg-especes{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+:is(.rg-carte,.rg-de-ligne,.rg-etat,.rg-espece,.rg-classe){min-width:0;padding:14px;border-top:1px solid #AACBEF5E;border-radius:5px;background:#0D1A3B87;color:#DCEDFF;font-size:.94em;line-height:1.4}
+:is(.rg-carte,.rg-etat,.rg-de-ligne,.rg-espece,.rg-classe,.rg-section)[hidden]{display:none}
+.rg-section>.rg-carte{margin-top:10px}
+:is(.rg-carte,.rg-etat,.rg-de-ligne,.rg-espece,.rg-classe) p{margin-top:8px}
+.rg-de-ligne{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 9px}
+.rg-de-ligne>div{display:contents}
+.rg-de-ligne b:first-child{font-weight:500;font-size:1.09em;color:#FFE1A3}
+.rg-de-ligne p{grid-column:1/-1}
+.rg-de{display:inline-grid;margin:0 2px;vertical-align:middle;text-shadow:none}
+.rg-de-ligne .rg-de{width:28px;height:28px;margin:0;font-size:15px}
+.rg-etat-tete{display:flex;align-items:center;gap:9px}
+.rg-etat-tete b{font-weight:500;font-size:1.09em}
+.rg-etat-ic :is(img,.glyphe-etat){width:28px;height:28px;object-fit:contain;font-size:22px}
+.rg-badge{margin-left:auto;font-size:.86em;color:#BEDAFD}
+:is(.rg-espece,.rg-classe) h4{color:oklch(from var(--teinte) .85 .1 h)}
+.rg-espece-desc{font-style:italic}
+.rg-talents{display:flex;flex-direction:column;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.rg-type{margin:0 6px;font-size:.86em;color:#BEDAFD}
+.rg-puces{display:flex;flex-wrap:wrap;gap:8px;margin-top:17px}
+.rg-puce{padding:5px 12px;border:1px solid #AACBEF5E;border-radius:4px;background:#0D1A3B87}
+.rg-liste{margin:14px 0 0;padding-left:20px;font-size:.94em;line-height:1.45;color:#DCEDFF}
+.rg-liste li{margin:5px 0}
+.rg-liste li::marker{color:#FFD571}
+.rg-calcul{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px}
+.rg-op{font-size:1.2em;color:#F6CB73}
+.rg-terme{font-weight:500}
+.rg-section .rg-note{margin-top:12px;font-size:.94em;color:#BEDAFD}
+.rg-table{width:100%;margin-top:14px;border-collapse:collapse;font-size:.94em}
+.rg-table :is(th,td){padding:8px 10px;border-bottom:1px solid #B4D7FF21;text-align:left;vertical-align:top}
+.rg-table th{font-weight:500;color:#FFE1A3}
+.livre b[style*=color]{filter:brightness(1.7) saturate(.8)}
 
 /* ---------- Panneaux latéraux : le cadre commun (niveau 1) ---------- */
 body.ui-refonte main.layout>.stack.left>.panel,body.ui-refonte main.layout>.stack.right>.panel{
@@ -541,6 +616,7 @@ body.ui-refonte :is(.sheet-class,.chip){border:1px solid transparent;border-imag
 /* v1.437, v1.611 — L'indice de performance, dans l'en-tête à gauche de la vue ; l'Accueil s'en passe. */
 body.ui-refonte .indice-perf{position:absolute;left:auto;right:calc(100% + 12px);bottom:auto;top:50%;translate:0 -50%;padding:2px 4px 2px 9px;gap:7px;border-color:#B4D7FF66;background:#091328B3;box-shadow:none;font-size:12.5px;white-space:nowrap}
 body.ui-refonte.page-accueil .indice-perf{display:none}
+@media (max-width:1500px){body.ui-refonte .indice-perf span{display:none}}
 body.ui-refonte .indice-perf .indice-perf-fermer{width:17px;height:17px;font:700 12px/17px AaoTexte,system-ui}
 
 /* ---------- v1.438 — Infobulles : toutes dans le cadre de la planche (img/ui/kit-bulle.webp, neuf zones 34 → 17 px), sa pointe prise sur une bulle de la
@@ -795,8 +871,6 @@ body.ui-refonte :is(b,strong,h1,h2,h3,h4,dd,.sheet-class,.arbres-classe,.creatio
 /* Les noms et cartouches à la couleur de l'aventurier ou de sa classe : la même teinte, éclaircie. */
 body.ui-refonte :is(.portrait-actif .pa-token:not(.enemy),.portrait-actif .pa-focus-image:not(.enemy)){color:color-mix(in srgb,var(--teinte,#8FC4FF) 55%,#fff)!important}
 body.ui-refonte :is(.arbres-classe,.arbres-fleche,.sheet-class){color:color-mix(in srgb,var(--encre,var(--ink)) 55%,#fff)}
-body.ui-refonte #regles-page :is(.rg-titre,.rg-carte-titre,.rg-terme,.rg-espece h4,.rg-classe h4){color:color-mix(in srgb,var(--teinte,#8FC4FF) 45%,#fff)}
-body.ui-refonte #regles-page b[style*=color],body.ui-refonte #regles-page .rg-etat b{filter:brightness(1.7) saturate(.8)}
 body.ui-refonte .talent-boite{--boite:var(--accent)}
 body.ui-refonte :is(.talent-boite>.sous-titre,.paliers-sep th){color:var(--accent)}
 body.ui-refonte :is(.dom-tresor,.marque-glyphe){color:var(--accent)}

@@ -5184,7 +5184,7 @@ function renderActifs(){const boite=$('accueil-actifs');if(!boite)return;
 // Le nom du joueur d'un aventurier, tel que la table le connaît ; « MJ » s'il n'en a pas.
 function proprioDe(a){const s=a&&a.joueur&&typeof sieges!=='undefined'&&sieges[a.joueur];return (s&&typeof s.nom==='string'&&s.nom.trim())||(a&&a.joueurNom)||(a&&a.joueur?'Joueur':'')}
 // Les accès rapides : un onglet par tuile, seulement ceux que la vue ouvre.
-const ACCES_RAPIDES=[['table','Table'],['maps','Cartes'],['heroes','Aventuriers'],['armory','Armurerie'],['bestiary','Bestiaire'],['regles','Règles']];
+const ACCES_RAPIDES=[['table','Table'],['maps','Cartes'],['heroes','Aventuriers'],['talents','Talents'],['armory','Armurerie'],['bestiary','Bestiaire'],['regles','Règles']];
 function renderTuiles(){const b=$('accueil-tuiles');if(!b)return;const vus=view==='mj'?null:ongletsJoueurs();
  b.replaceChildren(...ACCES_RAPIDES.filter(([k])=>!vus||vus.includes(k)).map(([k,nom])=>{const t=document.createElement('button');t.type='button';t.className='ao-btn accueil-tuile';t.dataset.aoTon='verre';t.textContent=nom;t.onclick=()=>showPage(k);return t}))}
 function renderAccueil(){{const b=document.querySelector('.accueil-creer');if(b)b.hidden=!peutCreerAventurier()}renderActualites();renderActifs();renderTuiles()}
