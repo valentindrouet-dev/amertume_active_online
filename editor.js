@@ -9626,7 +9626,7 @@ const INDICE_PERF_CLE='aao-indice-perf';
 function indicePerfVoulu(){try{return localStorage.getItem(INDICE_PERF_CLE)!=='0'}catch(e){return true}}
 /* v1.437 : avec l'habillage, l'indice se tient dans la bande sombre des onglets du menu, à droite, centré sur sa hauteur ; il la suit quand la page défile.
    Sans l'habillage, en bas à gauche comme avant. */
-function placeIndicePerf(){const e=$('indice-perf');if(!e)return;const n=document.querySelector('body.ui-refonte>header>nav.tabs'),r=n&&n.offsetParent&&innerWidth>900?n.getBoundingClientRect():null;
+function placeIndicePerf(){const e=$('indice-perf');if(!e)return;const n=document.querySelector('body.ui-refonte>header>nav.tabs'),r=n&&n.offsetParent?n.getBoundingClientRect():null;
  if(!r){['left','right','top','bottom'].forEach(k=>e.style[k]='');return}
  e.style.left='auto';e.style.bottom='auto';e.style.right=Math.max(8,Math.round(innerWidth-r.right+36))+'px';e.style.top=Math.round(r.top+(r.height-e.offsetHeight)/2)+'px'}
 addEventListener('resize',placeIndicePerf);addEventListener('scroll',placeIndicePerf,{passive:true});

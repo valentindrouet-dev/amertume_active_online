@@ -66,7 +66,7 @@ body.ui-refonte>header>.brand .brand-online{font:inherit;letter-spacing:inherit;
 body.ui-refonte>header>.brand .ver{order:1}
 body.ui-refonte>header>.view-controls{grid-column:3;grid-row:1;gap:6px}
 /* Les onglets, sur le rail de l'habillage ; à droite, la place de l'indice de performance (placeIndicePerf). */
-body.ui-refonte>header>nav.tabs{grid-column:1/-1;grid-row:2;justify-self:stretch;align-items:stretch;margin:0;padding:0 172px 0 24px;gap:0;flex-wrap:nowrap;
+body.ui-refonte>header>nav.tabs{grid-column:1/-1;grid-row:2;justify-self:stretch;align-items:stretch;margin:0;padding:0 172px 0 24px;gap:0;flex-wrap:wrap;
  background:var(--ao-img-rail-onglets) center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none}
 body.ui-refonte>header>nav.tabs button[data-page]{position:relative;flex:1 1 auto;min-height:46px;padding:4px clamp(4px,.7vw,14px);border:0;border-radius:0;background:center/100% 100% no-repeat;box-shadow:none;color:var(--ink);font-size:clamp(13px,1.16vw,21px);font-weight:500;letter-spacing:0;text-shadow:var(--ao-ombre)}
 body.ui-refonte>header>nav.tabs button[data-page]:hover{filter:brightness(1.13) drop-shadow(0 0 5px #EFDC9B67)}
@@ -75,11 +75,6 @@ body.ui-refonte>header>nav.tabs button.on[data-page]{background-image:var(--ao-i
 body.ui-refonte>header>nav.tabs button.ouvert-joueurs:not(.on){background:linear-gradient(90deg,transparent,#50D9FF,transparent) 50% calc(100% - 7px)/62% 2px no-repeat}
 /* Vue des joueurs : les outils de la carte se posent à droite des onglets, qui ne s'étirent donc pas. */
 @media(min-width:901px){body.ui-refonte.vue-joueurs>header>nav.tabs button[data-page]{flex:0 0 auto}}
-@media(max-width:900px){
- body.ui-refonte>header>nav.tabs{padding:0;background:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
- body.ui-refonte>header>nav.tabs button[data-page]:not(.on),body.ui-refonte>header>nav.tabs button.ouvert-joueurs:not(.on){background-image:var(--ao-img-navigation-repos);background-position:center;background-size:100% 100%}
- body.ui-refonte>header>nav.tabs button[data-page]{min-height:44px;font-size:15px}
-}
 body.ui-refonte>header .view-controls select,body.ui-refonte>header .view-controls button{height:32px;padding:0 12px;border:1px solid #B4D7FF80;border-radius:var(--rf-rayon);background-color:#0D193C9E;color:var(--rf-encre);font-size:13.5px}
 body.ui-refonte>header .view-controls button{border-color:transparent;border-image:var(--k-bouton);background:none}
 body.ui-refonte>header .view-controls button:hover{filter:brightness(1.05)}
@@ -876,16 +871,4 @@ body.ui-refonte #dom-journal-quetes-corps .dom-quete-recompense{grid-area:1/3/sp
 body.ui-refonte #dom-journal-quetes-corps .dom-quete-recompense>b{flex:0 0 100%;text-align:center;font-weight:500}
 body.ui-refonte #dom-journal-quetes-corps .dom-quete-actions{grid-area:1/4/span 9;justify-content:flex-end;width:max-content;max-width:300px;margin:0}
 body.ui-refonte #dom-journal-quetes-corps .dom-quete-actions button{min-height:40px;font-size:15px}
-@media(max-width:900px){
- body.ui-refonte .cat-actions,body.ui-refonte #heroes-page .cat-actions{flex-wrap:wrap}
- body.ui-refonte #dom-journal-quetes-corps>.dom-quete{grid-template-columns:minmax(0,1fr)}
- body.ui-refonte #dom-journal-quetes-corps>.dom-quete::before{display:none}
- body.ui-refonte #dom-journal-quetes-corps>.dom-quete>*{grid-area:auto;width:auto;max-width:none;justify-content:flex-start}
-}
 body.ui-refonte #gemmes-page>.panel{overflow-x:auto}
-/* Petit écran : rien ne déborde sur le côté. */
-@media(max-width:900px){
- body.ui-refonte #armory-page h3{flex-wrap:wrap}
- body.ui-refonte main.layout,body.ui-refonte main.layout>.stack.left{grid-template-columns:minmax(0,1fr)}
- body.ui-refonte #dom-journal-quetes-corps .dom-quete-recompense>b{text-align:left}
-}
