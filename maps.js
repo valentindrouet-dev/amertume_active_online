@@ -4384,7 +4384,8 @@ function prendFenetres(){const L=document.querySelector('main.layout');if(!L)ret
       x=pres(x,[E,r.width-E-w,...autres.flatMap(o=>[o.l,o.r-w,o.r+E,o.l-E-w])]);y=pres(y,[E,r.height-E-h,...autres.flatMap(o=>[o.b+E,o.t-E-h,o.t,o.b-h])])}
      p.style.left=Math.round(r.left+x-c.left)+'px';p.style.top=Math.round(r.top+y-c.top)+'px';
      // La colonne sous le pointeur : la place s'ouvre avant le premier panneau rangé dont le milieu est plus bas que lui.
-     const col=['left','right'].map(colonneTable).find(s=>{if(!s)return false;const q=s.getBoundingClientRect();return dernier.clientX>=q.left-24&&dernier.clientX<=q.right+24});
+     // Sans le bloc des combattants, le tour de combat flotte : il ne se range dans aucune colonne.
+     const col=k==='tour'&&document.body.classList.contains('sans-combattants')?null:['left','right'].map(colonneTable).find(s=>{if(!s)return false;const q=s.getBoundingClientRect();return dernier.clientX>=q.left-24&&dernier.clientX<=q.right+24});
      if(!col){if(place.parentElement)place.remove();return}
      const ref=[...col.children].filter(n=>n!==p&&estRangee(n)).find(n=>{const q=n.getBoundingClientRect();return q.top+q.height/2>dernier.clientY})||null;
      let n=place.parentElement===col?place.nextElementSibling:undefined;while(n&&n!==ref&&!estRangee(n))n=n.nextElementSibling;

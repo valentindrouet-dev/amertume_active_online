@@ -516,10 +516,12 @@ Il reprend l'ossature du § 12 bis (mêmes boîtes, mêmes découpes, mêmes mes
 - **Échelle** `--e` (`maps.js`) : 1 à 1400 × 780, de 0,62 à 1,4. Les colonnes s'arrêtent au-dessus de ce qui est dans leur coin.
 - Les images sortent de `kit.mjs`, sans dessin fourni.
 
-**Le groupe actif et les adversaires** (`#groupes-table`, écran de plus de 900 px), en haut à droite, contre le bord : une ligne de 178 × 78 px par combattant, sur une bande `#0C1534` (adversaire : `#3A1420`) qui s'efface vers la gauche, un filet au-dessus. De gauche à droite : **sa cible** dans un anneau `kit-manette` de 60 px (pâlie si c'est seulement celle que l'attaque prendrait d'elle-même, anneau vide sans cible), ses points, son portrait rond de 62 px, son niveau à cheval en bas à droite du portrait. Dessous, sa barre de PV, **sans aucun chiffre**. Celui qu'on tient : bande d'or `#C98A2B` → `#F0C44F` et pointe. Un clic le prend ; un joueur ne prend que le sien.
+**Le groupe actif et les adversaires** (`.ga`, écran de plus de 900 px), contre les bords de l'écran, aventuriers à droite, adversaires à gauche en miroir : une ligne de 178 × 78 px par combattant, sur une bande `#0C1534` (adversaire : `#3A1420`) qui s'efface vers la gauche, un filet au-dessus. De gauche à droite : **sa cible** dans un anneau `kit-manette` de 60 px (pâlie si c'est seulement celle que l'attaque prendrait d'elle-même, anneau vide sans cible), ses points, son portrait rond de 62 px, son niveau à cheval en bas à droite du portrait. Dessous, sa barre de PV, **sans aucun chiffre**. Celui qu'on tient : bande d'or `#C98A2B` → `#F0C44F` et pointe. Mêmes gestes que sur son socle (clic, touches, clic droit pour ses états, double clic pour y centrer la carte) ; un joueur ne prend que le sien.
 
 - **Aventuriers** (`#groupe-actif`) : ceux cochés pour l'aventure et présents sur la carte.
-- **Adversaires** (`#groupe-adverses`), à leur gauche, **au MJ seul** : les révélés encore debout, boss d'abord. Taille : standard et PNJ 70 %, solitaire et élite 100 %, boss 118 %. Leur numéro en haut à gauche du portrait quand ils sont plusieurs du même nom.
+- **Adversaires** (`#groupe-adverses`), contre le bord gauche, **au MJ seul** : les révélés encore debout, boss d'abord. Taille : standard et PNJ 70 %, solitaire et élite 100 %, boss 130 %. Leur numéro en haut à gauche du portrait quand ils sont plusieurs du même nom.
+
+**Combattants et Points de vie cachés** : la classe `sans-combattants` de `<body>` cache ces deux blocs ; l'ôter les ramène. Le **Tour de combat** flotte alors (200 px, entre la carte et le groupe actif) ; on le déplace, il ne se range dans aucune colonne, un double clic sur sa barrette le remet à sa place.
 
 **Journal caché** : la classe `sans-journal` de `<body>` cache le journal et son chat ; il continue de s'écrire, et l'ôter le ramène.
 

@@ -240,8 +240,8 @@ const pilesSpheres=new Map();
 /* v1.444 : plus sur le terrain, où elle prenait trop de place — sur le token du combattant, dans la fenêtre des combattants : la gemme
    y paraît, brille un instant et s'efface en montant. Plusieurs à la suite s'étagent vers le bas. Pas de token dans la liste (fenêtre
    repliée, combattant absent) : rien. Posée sur la page, pas dans la liste, qu'un rendu rebâtit. */
-function flotteGemme(a,taille,variete,n){if(!a)return;const i=typeof actors!=='undefined'?actors.indexOf(a):-1,sel='#actors .actor[data-index="'+i+'"] .avatar',av=i<0?null:document.querySelector(sel);
- if(!av||!av.offsetParent)return;const q=av.getBoundingClientRect(),t=performance.now(),pile=(pilesSpheres.get(a.id)||[]).filter(x=>t-x<1600),rang=pile.length;pile.push(t);pilesSpheres.set(a.id,pile);
+function flotteGemme(a,taille,variete,n){if(!a)return;const i=typeof actors!=='undefined'?actors.indexOf(a):-1,jeton=()=>[...document.querySelectorAll('#actors .actor[data-index="'+i+'"] .avatar,.ga[data-index="'+i+'"] .ga-portrait')].find(x=>x.offsetParent),av=i<0?null:jeton();
+ if(!av)return;const q=av.getBoundingClientRect(),t=performance.now(),pile=(pilesSpheres.get(a.id)||[]).filter(x=>t-x<1600),rang=pile.length;pile.push(t);pilesSpheres.set(a.id,pile);
  const calme=matchMedia('(prefers-reduced-motion: reduce)').matches,cote=Math.round(Math.max(16,q.width*.62));
  const el=document.createElement('span');el.className='flotte-sphere';el.style.cssText='position:fixed;z-index:1000;left:'+(q.left+q.width/2)+'px;top:'+(q.top+q.height/2+rang*cote*.45)+'px';el.style.setProperty('--t',cote+'px');
  const im=document.createElement('img');poseGemme(im,taille,variete);im.alt=nomGemme(taille,variete,false);im.draggable=false;el.append(im);
@@ -249,7 +249,7 @@ function flotteGemme(a,taille,variete,n){if(!a)return;const i=typeof actors!=='u
  if(n>1){const b=document.createElement('b');b.textContent='+'+n;el.append(b)}
  document.body.append(el);
  // Elle suit le token tant qu'elle vit : la liste se recale, défile ou se rebâtit sous elle.
- const suit=()=>{if(!el.isConnected)return;const v=document.querySelector(sel);if(v&&v.offsetParent){const r=v.getBoundingClientRect();el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top+r.height/2+rang*cote*.45)+'px'}requestAnimationFrame(suit)};requestAnimationFrame(suit);
+ const suit=()=>{if(!el.isConnected)return;const v=jeton();if(v){const r=v.getBoundingClientRect();el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top+r.height/2+rang*cote*.45)+'px'}requestAnimationFrame(suit)};requestAnimationFrame(suit);
  const fin=el.animate(calme?[{opacity:0,transform:'translate(-50%,-50%)'},{opacity:1,offset:.15},{opacity:1,offset:.75},{opacity:0,transform:'translate(-50%,-50%)'}]
   :[{transform:'translate(-50%,-50%) scale(.3)',opacity:0,filter:'brightness(1)'},{transform:'translate(-50%,-50%) scale(1.25)',opacity:1,filter:'brightness(1.9)',offset:.16},
     {transform:'translate(-50%,-50%) scale(1)',opacity:1,filter:'brightness(1)',offset:.32},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.8},{transform:'translate(-50%,-90%) scale(.92)',opacity:0}],

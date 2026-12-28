@@ -105,18 +105,18 @@ try{
  /* ---------- Le journal se filtre, les touches 1 à 9 jouent la barre, Maj compare une pièce à celle qu'on porte ---------- */
  // Le journal est caché (sans-journal) au profit du groupe actif ; il se rouvre pour les essais qui le lisent.
  etape='Groupe actif, journal caché';console.log(etape);
- {const r=await p.evaluate(()=>{showPage('table');const G=document.getElementById('groupe-actif'),J=document.querySelector('.journal-panel'),l=actors.filter(a=>prendPartAventure(a)&&!a.horsCarte),l0=l.length,v0=view,s0=selected,m0=[...marked],o={cache:!J.offsetParent};
+ {const r=await p.evaluate(()=>{showPage('table');const G=document.getElementById('groupe-actif'),J=document.querySelector('.journal-panel'),l=actors.filter(a=>prendPartAventure(a)&&!a.horsCarte),l0=l.length,v0=view,s0=selected,m0=[...marked],o={cache:!J.offsetParent&&!document.getElementById('actors').offsetParent&&!document.getElementById('pv-panel').offsetParent&&getComputedStyle(document.getElementById('round').closest('.panel')).position==='fixed'};
    const a=l[l.length-1],xp=a.xp,b=()=>[...G.children];a.xp=NIVEAUX_XP[2];render();o.n=b().length===l.length;o.niveau=b().map(x=>x.querySelector('.ga-niveau').textContent).join()===l.map(x=>niveauPaliers(x)).join()&&niveauPaliers(a)===3;
    b()[l.length-1].click();o.clic=actors[selected]===a&&b()[l.length-1].classList.contains('actif')&&G.querySelectorAll('.actif').length===1;a.xp=xp;
    {const D=document.getElementById('groupe-adverses'),e=actors.find(x=>x.hero===false&&campDe(x)==='adverse'),g=['vu','hidden','type','pnj','hp','horsCarte'].map(k=>[k,e[k]]),gc=ciblesDe(a).slice(),de=()=>[...D.children].find(x=>x.title.startsWith(nomNum(e)+' ·')),l=t=>{e.type=t;render();return de().offsetWidth};
-    Object.assign(e,{vu:true,hidden:false,hp:e.max,horsCarte:false,pnj:false});const H=b()[0].offsetWidth;o.tailles=l('standard')<H&&l('solitaire')===H&&l('alpha')===H&&l('boss')>H;
+    Object.assign(e,{vu:true,hidden:false,hp:e.max,horsCarte:false,pnj:false});const H=b()[0].offsetWidth;const x=D.getBoundingClientRect();o.bords=Math.abs(x.left)<=1&&Math.abs(G.getBoundingClientRect().right-innerWidth)<=1;o.tailles=l('standard')<H&&l('solitaire')===H&&l('alpha')===H&&l('boss')>H;
     poseCibles(a,[actors.indexOf(e)]);render();const c=b()[l0-1].querySelector('.ga-cible');o.cible=!c.classList.contains('auto')&&!!c.querySelector('.ga-visage')&&b()[l0-1].title.endsWith('vise '+nomNum(e));
     const ar=a.armure;donneArmure(a,2);render();o.sansChiffre=[...G.querySelectorAll('.lifebar b')].every(x=>!x.offsetParent)&&[...G.querySelectorAll('.lifebar-text')].every(x=>!x.textContent);a.armure=ar;
     e.hidden=true;render();o.masque=!de();e.hidden=false;view='player';render();o.mjSeul=!D.children.length;view=v0;poseCibles(a,gc);g.forEach(([k,v])=>{if(v===undefined)delete e[k];else e[k]=v})}
    a.surBanc=true;render();o.banc=b().length===l.length-1;delete a.surBanc;view='player';render();o.joueur=b().every((x,k)=>x.disabled===!controlled(actors.indexOf(l[k])));
-   view=v0;selected=s0;marked=new Set(m0);render();document.body.classList.remove('sans-journal');o.revient=!!J.offsetParent;return o});
-  dit(Object.values(r).every(Boolean),'groupe actif : un aventurier par ligne, son niveau, sa cible, sans chiffre de PV, un clic le prend, pas le banc ; adversaires révélés au MJ seul, à la taille de leur type ; journal caché, qui revient sans sa classe',JSON.stringify(r))}
- await p.addInitScript(()=>addEventListener('DOMContentLoaded',()=>document.body.classList.remove('sans-journal')));
+   view=v0;selected=s0;marked=new Set(m0);render();document.body.classList.remove('sans-journal','sans-combattants');o.revient=!!J.offsetParent&&!!document.getElementById('actors').offsetParent;return o});
+  dit(Object.values(r).every(Boolean),'groupe actif : un aventurier par ligne, son niveau, sa cible, sans chiffre de PV, un clic le prend, pas le banc ; adversaires révélés au MJ seul, contre le bord gauche, à la taille de leur type ; journal, Combattants et Points de vie cachés, qui reviennent sans leur classe ; Tour de combat flottant',JSON.stringify(r))}
+ await p.addInitScript(()=>addEventListener('DOMContentLoaded',()=>document.body.classList.remove('sans-journal','sans-combattants')));
  etape='Journal, touches, comparaison';console.log(etape);
  {const r=await p.evaluate(async()=>{logChat({name:'Jasnah',hero:true},'On y va ?');log('Éla fouille la salle.',{ton:'carte'});log('Kaël · Feu : 3 PV perdus.',{ton:'degats'});
    // v1.416 — Le bouton « Filtres » ouvre la liste à cocher ; chaque catégorie décochée cache ses lignes, sans rien retirer.
