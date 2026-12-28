@@ -221,7 +221,8 @@ REGLES_SECTIONS.push(
  // 12. Les adversaires.
  ()=>rgSection('adversaires','Les adversaires',RG.rouge,'Un adversaire a ses PV, sa DEF, ses Dégâts, ses attaques, sa Vitesse et son XP.',
   rgEl('div','rg-puces',...Object.values(typeof TYPE_NOMS!=='undefined'?TYPE_NOMS:{}).map(n=>rgEl('span','rg-puce',n))),
-  rgListe(['<b>Type</b> : il règle l’ordre des cibles (Standard d’abord, Boss en dernier), la Garde rapprochée (Standards) et le butin forgé : 15, 25, 40, 50 % de chances.',
+  rgListe(['<b>Niveau</b> : sa fiche du Bestiaire vaut au <b>niveau 1</b>. Chaque niveau de plus ajoute <b>10 %</b> de ces valeurs à ses <b>PV</b>, sa <b>DEF</b>, ses <b>Dégâts</b> et son <b>XP</b>, arrondis au plus proche (niveau 6 : + 50 %) ; la DEF reste plafonnée à '+DEF_MAX+', ses dés ne changent pas. Le MJ règle le niveau au clic droit sur l’adversaire, ou dans l’éditeur de carte.',
+   '<b>Type</b> : il règle l’ordre des cibles (Standard d’abord, Boss en dernier), la Garde rapprochée (Standards) et le butin forgé : 15, 25, 40, 50 % de chances.',
    '<b>Nature</b> : vivant, mort-vivant ou mécanique ; certains talents en dépendent.',
    '<b>Pièce de la Chambre forte</b> : chaque adversaire posé d’un même modèle la porte et s’en sert, mais seul le premier peut la lâcher en butin : elle reste unique pour la troupe.',
    '<b>Intangible</b> (talent) : spectres, ectoplasmes, arcaniques. Les coups et les sorts ne lui font <b>aucun dégât</b>, à moins qu’il ne soit <b>Tangible</b>, ou que l’Onguent de lest (coups d’arme) ou l’Élixir de seuil (coups et sorts) ne le percent, jusqu’à la fin du combat. Il ne franchit pas un seuil de Sel bleu.',

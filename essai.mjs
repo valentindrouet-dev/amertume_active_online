@@ -1429,6 +1429,18 @@ try{
    showPage('heroes');[...document.querySelectorAll('#arbres .vit-onglet')].find(b=>b.textContent.includes('Statistiques')).click();const s=document.querySelector('.vie-ligne span');v.stats=s?parseFloat(getComputedStyle(s).fontSize):0;v.zoom=document.querySelector('.vie-stats').style.zoom;showPage('table');return v});
   dit(r.n>10&&r.n===r.sections&&r.lue&&r.trouve&&r.vide&&r.tout&&r.stats>=16&&!r.zoom,'Règles en livre : sommaire, recherche ; Statistiques lisibles',JSON.stringify(r))}
 
+ // v1.641 : le niveau d'un adversaire — 10 % de la fiche par niveau, sans perte au retour ; le menu, le modèle corrigé, la carte et son XP.
+ {const r=await p.evaluate(()=>{const v={},m={...structuredClone(catalog.monsters.find(x=>!x.pnj)),id:'essai-niv',pv:23,def:2,damage:6,xp:15,inventaire:[],armures:[],shieldId:'',weapons:[],defBonus:0,talents:[]},lit=a=>[a.level,a.hp,a.max,defenseOf(a,items()),a.dmg,a.xp].join();
+   catalog.monsters.push(m);const a=fromMonster(m);a.x=a.y=50;a.vu=true;actors.push(a);const i=actors.indexOf(a);
+   v.un=lit(a)==='1,23,23,2,6,15';poseNiveauAdv(a,6);v.six=lit(a)==='6,35,35,3,9,23';
+   v.retour=Array.from({length:30},(_,n)=>lit(poseNiveauAdv(poseNiveauAdv(a,30-n),1))).every(t=>t==='1,23,23,2,6,15');
+   openStateMenu(i,300,300);const b=()=>document.querySelectorAll('#state-menu .menu-niveau button');v.bas=b()[0].disabled;b()[1].click();b()[1].click();v.menu=lit(a)==='3,28,28,2,7,18'&&/3/.test(document.querySelector('.menu-niveau b').textContent);closeStateMenu();
+   a.hp=14;m.pv=50;syncFromTemplate(m);v.modele=a.level===3&&a.max===60&&a.hp===14&&a.dmg===7;v.copie=toMonster(a).pv===50&&toMonster(a).damage===6&&a.level===3;
+   const f=cleanMap({ratio:1,foes:[{x:9,y:9,tpl:m,niveau:6},{x:9,y:9,tpl:m,niveau:99}]});v.carte=f.foes[0].niveau===6&&f.foes[1].niveau===undefined&&xpDeCarte(f)===38;
+   const h=actors.find(x=>x.hero),pv=h.max;poseNiveauAdv(h,9);v.heros=h.max===pv;
+   actors.splice(i,1);catalog.monsters.pop();render();return v});
+  dit(Object.values(r).every(Boolean),'Niveau d’un adversaire : + 10 % par niveau sur PV, DEF, Dégâts et XP, au menu, au modèle et sur la carte',JSON.stringify(r))}
+
  // v1.640 : les Talents en livre — comme l'Armurerie, et la banque des effets que la recherche filtre ; la bande d'un adversaire à la couleur de son type.
  {const r=await p.evaluate(()=>{const v={},$=s=>document.querySelector('#talent'+s),$$=s=>[...document.querySelectorAll('#talent'+s)],ouvert=()=>[...document.querySelectorAll('dialog[open]')].pop(),cherche=x=>{const c=$('-search');c.value=x;c.dispatchEvent(new Event('input'))};
    showPage('talents');const cartes=$$('-cols .cat-carte'),nomDe=c=>c.querySelector('.nom-carte').textContent,nom=()=>$('-fiche h2').textContent,ligne=n=>$$('-cats .livre-ligne').find(b=>b.firstChild.textContent===n);
