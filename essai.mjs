@@ -700,18 +700,18 @@ try{
   // v1.569 : deux onglets d'états (subis en rouge clair, qui servent en vert clair) ; la bulle d'un état porte son icône en grand ; la Marque s'ouvre toujours sur l'arbre.
   {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero);if(i<0||!document.body.classList.contains('ui-refonte'))return {absent:true};const a=actors[i],sauve=JSON.stringify(a.states||null),se=selected,ma=new Set(marked),o={};
     try{setState(a,'Nécrose',true);setState(a,'Gardé',true);selected=i;marked=new Set([i]);render();const fond=c=>getComputedStyle(document.querySelector('.o-etats .cibles-groupe.'+c)).backgroundImage;
-     o.mal=fond('adverses').includes('kit-barre-onglet-mal');o.bon=fond('allies').includes('kit-barre-onglet-bon');
+     {const lis=k=>{const x=document.querySelector('.barre-onglets .etats-tete.'+k);return x?getComputedStyle(x).borderTopColor:''};o.mal=lis('adverses')==='rgb(240, 138, 91)';o.bon=lis('allies')==='rgb(121, 207, 109)'}
      bulleEtat(document.querySelector('.o-etats .etat-tete'),a,'Nécrose');o.ico=!!document.querySelector('.bulle-etat .talent-tete>.talent-ico>*');fermerBulle();
      o.clic=document.querySelector('.map-panel>.barre-actions>.barre-xp-marque').classList.contains('cliquable')===peutVoirArbres(a)}
     finally{a.states=JSON.parse(sauve)||a.states;selected=se;marked=ma;render()}return o});
-   dit(r.absent||(r.mal&&r.bon&&r.ico&&r.clic),'États : onglet rouge clair des subis, vert clair de ceux qui servent ; icône en grand dans la bulle ; Marque cliquable',JSON.stringify(r))}
+   dit(r.absent||(r.mal&&r.bon&&r.ico&&r.clic),'États : liseré orangé des subis, vert de ceux qui servent ; icône en grand dans la bulle ; Marque cliquable',JSON.stringify(r))}
   // v1.572 : la barre du Grimoire — les sorts inscrits y sont, à la taille des Actions, plus dans la barre d'action ; les onglets à sa droite.
   {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero);if(i<0||typeof barreGrimoire!=='function'||!ongletsActifs()||!catalog.talents.some(t=>t.id==='talent-magicien-trame'))return {absent:true};
     const a=actors[i],sauve=JSON.stringify(a),se=selected,ma=new Set(marked),o={};
     try{a.role='Arcaniste';a.talents=catalog.talents.filter(t=>t.famille==='Arcaniste'&&t.effet!=='traitarcaniquerouge').map(t=>t.id);a.grimoire=['talent-magicien-trame'];selected=i;marked=new Set([i]);render();
      const g=document.querySelector('.map-panel>.barre-actions>.barre-grimoire'),b=g&&g.querySelector('button[data-talent="talent-magicien-trame"]'),act=document.querySelector('#attack-choices>button:not([data-talent])');
      o.g=!!g&&g.querySelectorAll('.grimoire-case').length===6;o.sort=!!b&&!b.dataset.place&&!!act&&Math.abs(b.offsetWidth-act.offsetWidth)<1;o.hors=!document.querySelector('#attack-choices>button[data-talent="talent-magicien-trame"]');
-     o.onglets=document.querySelector('.barre-onglets').getBoundingClientRect().left>=g.getBoundingClientRect().right}
+     o.onglets=(()=>{const x=document.querySelector('.barre-onglets').getBoundingClientRect(),y=g.getBoundingClientRect();return x.right<=y.left||x.left>=y.right})()}
     finally{actors[i]=JSON.parse(sauve);selected=se;marked=ma;render()}o.sans=!document.querySelector('.barre-grimoire');return o});
    dit(r.absent||(r.g&&r.sort&&r.hors&&r.onglets&&r.sans),'Barre du Grimoire : les sorts inscrits dans ses cases, à la taille des Actions, hors de la barre d’action',JSON.stringify(r))}
   // v1.575 : les sorts de l'Arcaniste se voient : le Trait file puis éclate ; la Trame tire un trait par allié au contact de la cible ; rien ne reste.
@@ -884,6 +884,7 @@ try{
   // v1.522 : un faux départ — tiré puis lâché près de sa place — ne coûte rien et remet le socle à sa place exacte, en combat comme hors combat.
   {const prep=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0)return null;window.__fd={sel:selected,v:view,m:mode,i};selected=i;view='player';render();const a=actors[i],t=document.querySelector('#map-view .token[data-id="'+CSS.escape(a.id)+'"]').getBoundingClientRect();return {x:t.x+t.width/2,y:t.y+t.height/2}});
    const o={};if(prep){for(const m of ['exploration','combat']){
+     await p.waitForTimeout(500); // l'essai d'avant finit de se redessiner : un rendu en plein geste lâcherait le socle
      const avant=await p.evaluate(m=>{mode=m;gelCombatJusqua=0;const a=actors[window.__fd.i];a.points={...(a.points||{})};render();return {x:a.x,y:a.y,pm:pointsRestants(a,'mouvement')}},m);
      await p.mouse.move(prep.x,prep.y);await p.mouse.down();for(let k=1;k<=6;k++){await p.mouse.move(prep.x+k*6,prep.y);await p.waitForTimeout(16)}for(let k=5;k>=0;k--){await p.mouse.move(prep.x+k*6+5,prep.y);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(250);
      o[m]=await p.evaluate(av=>{const a=actors[window.__fd.i];return {place:a.x===av.x&&a.y===av.y,pm:pointsRestants(a,'mouvement')===av.pm}},avant)}}
@@ -1021,7 +1022,7 @@ try{
   {const r=await p.evaluate(()=>({bord:typeof prendFenetres==='function'&&String(prendFenetres).includes('nwse-resize')}));dit(r.bord,'mode ⇔ : chaque bord d’une boîte la redimensionne',JSON.stringify(r))}
   // v1.456 : un état au journal en icône ; Analyser au bleu de Savoir.
   {const r=await p.evaluate(()=>{const o={};log('Essai et Poison.',{ton:'attaque',toujours:true});const li=document.getElementById('journal').lastElementChild;o.icone=!!li.querySelector('.etat-texte img')&&!/Poison/.test(li.textContent);li.remove();
-    const rv=document.getElementById('reveal');o.savoir=!rv||rv.hidden||getComputedStyle(rv).backgroundImage.includes('kit-btn-savoir')||!document.body.classList.contains('ui-refonte');return o});
+    const rv=document.getElementById('reveal');o.savoir=!rv||rv.hidden||getComputedStyle(rv).backgroundImage.includes('74, 143, 224')||!document.body.classList.contains('ui-refonte');return o});
    dit(r.icone&&r.savoir,'un état au journal en icône ; Analyser au bleu de Savoir',JSON.stringify(r))}
   // v1.458 : vignettes du journal aux 4/5 de la ligne, sans tête de mort ; la Nécrose collée au bout des PV ; bulle d'un état au survol au journal.
   {const r=await p.evaluate(()=>{const o={},J=document.getElementById('journal');log('Essai et Poison. 💀',{ton:'attaque',toujours:true});const li=J.lastElementChild;
@@ -1218,11 +1219,10 @@ try{
    dit(r.absent||(r.ordre&&r.vide&&r.barre&&r.joueur.join()==='false,false,true'&&r.mj.join()==='true,true'),'barre d’action : onglets Plasma, états, mouvement de gauche à droite ; PA/PM dépensé en vide noir ; vue des joueurs : journal seul, outils de la carte dans la barre des menus',JSON.stringify(r))}
   // v1.467 : Dégâts, DEF et PV centrés sur l'intérieur dessiné du bandeau (milieu à 71 px des 192 de la barre ; v1.558, sous la jauge d'XP d'un aventurier : 78 px) ; Soin et camp à 100 % lèvent Armure et Nécrose.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const B=document.querySelector('.map-panel>.barre-actions'),P=B&&B.querySelector('.portrait-actif');if(!P||!P.querySelector('.pa-chiffres'))return {absent:true};
-    const rb=B.getBoundingClientRect(),e=rb.height/192,m=rb.top+(B.classList.contains('adverse')?71:78)*e,ec=s=>{const x=P.querySelector(s).getBoundingClientRect();return Math.round((x.top+x.height/2-m)*10)/10};
-    const o={dmg:ec('.t-dmg'),def:ec('.t-def'),pv:ec('.pa-pv')};h.armure=3;h.necrose=0;appliqueNecrose(h,2);h.hp=1;
+    const q=s=>P.querySelector(s).getBoundingClientRect(),o={ligne:Math.abs(q('.t-dmg').top-q('.t-def').top),dessus:q('.t-dmg').bottom<=q('.pa-pv').top+4,cote:q('.pa-token').right<=q('.pa-pv').left+8};h.armure=3;h.necrose=0;appliqueNecrose(h,2);h.hp=1;
     const b=[...document.querySelectorAll('#hp-buttons button')].find(x=>x.textContent==='Soin');markOnly(actors.indexOf(h));b.click();o.soin=[armureDe(h),necroseDe(h),h.hp===h.max];
     h.armure=2;appliqueNecrose(h,2);remettreCamp(true);o.camp=[armureDe(h),necroseDe(h),h.hp===h.max];return o});
-   dit(r.absent||([r.dmg,r.def,r.pv].every(v=>Math.abs(v)<=1.5)&&r.soin.join()==='0,0,true'&&r.camp.join()==='0,0,true'),'barre d’action : Dégâts, DEF et PV centrés dans le bandeau ; Soin et 100 % lèvent Armure et Nécrose',JSON.stringify(r))}
+   dit(r.absent||(r.ligne<=1&&r.dessus&&r.cote&&r.soin.join()==='0,0,true'&&r.camp.join()==='0,0,true'),'barre d’action : Dégâts et DEF sur une ligne, au-dessus des PV, à droite du médaillon ; Soin et 100 % lèvent Armure et Nécrose',JSON.stringify(r))}
   // v1.448 : un état posé joue sa planche sur le socle, une seule fois.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};setState(e,'Poison',false);vfxRecents.clear();
     const n=()=>document.querySelectorAll('#floaters .vfx-etat-poison').length,n0=n();o.res=infligeEtat(e,'Poison');o.une=n()-n0;setState(e,'Poison',false);setState(e,'Poison',true);o.double=n()-n0;
@@ -1295,8 +1295,8 @@ try{
    {const n0=activeAttack(h).name,f=nom=>vfxArme({hero:false,weapons:[],attacks:[{name:nom}]});v.vfx=[vfxArme(h),f('Lance rouillée'),f('Masse'),f('Morsure'),f('Griffes')];
     plancheVfx('taillade',h,e,0);const el=document.querySelector('#floaters>.vfx-planche');v.vfxPose=!!el&&getComputedStyle(el).backgroundImage.includes('img/vfx/taillade.webp');if(el)el.remove();v.vfxArme=n0}
    const J=document.querySelector('.journal-panel'),t0=lisTailles();gardeTailles({...t0,j:260});appliqueTailles();v.haut=Math.round(J.getBoundingClientRect().height);gardeTailles(t0);appliqueTailles();v.rendu=Math.round(J.getBoundingClientRect().height);return v});
-  dit(r.adverse&&r.heros&&r.lAdv<r.lHeros,'barre d’action d’un adversaire : à la largeur de ce qu’il a, sans places libres ni grands boutons',JSON.stringify(r));
-  dit(Math.abs(r.r1[0]-r.r2[0])<=1&&Math.abs(r.r1[1]-r.r2[1])<=1&&r.bas>=9,'barre d’action : les deux rangées commencent et finissent au même endroit, de la marge sous la seconde',JSON.stringify(r));
+  dit(r.adverse&&r.heros,'manette d’un adversaire : sans places libres ni grands boutons',JSON.stringify(r));
+  dit(r.r1[0]>r.r2[1]&&r.bas>=5,'manette : les ronds des talents à droite des petits ronds du bas, sans se toucher',JSON.stringify(r));
   dit(r.gauche&&r.droite,'journal : plus de vignette ni de flèche, d’un camp comme de l’autre',JSON.stringify(r));
   dit(r.vfx.join()===(/[ÉE]p[ée]e/.test(r.vfxArme)?'taillade':r.vfx[0])+',estoc,contondant,contondant,griffes'&&r.vfxPose,'au contact, la planche VFX de l’arme sur la cible (taillade, estoc, choc, griffes)',JSON.stringify(r));
   // v1.444 : les VFX passent au-dessus des socles ; les chiffres des raccourcis, cachés sauf réglage ; la sphère gagnée sans « +1 ».
@@ -1309,7 +1309,7 @@ try{
   dit(r.titre&&r.haut===260&&r.rendu!==260,'barre de carte sans le nom du lieu ; hauteur du journal réglable',JSON.stringify(r))}
  // v1.435 : barre grise d'un adversaire standard, jetons et taille du texte du journal, boîtes et barre d'action redimensionnables et déplaçables.
  {const r=await p.evaluate(()=>{showPage('table');const h=actors.find(x=>x.hero),e=actors.find(x=>!x.hero&&alive(x)&&(x.type||'standard')==='standard'),B=document.querySelector('.map-panel>.barre-actions'),L=document.querySelector('main.layout'),v={};
-   if(e){pick(actors.indexOf(e));render();v.gris=B.classList.contains('type-standard')&&getComputedStyle(B,'::before').borderImageSource.includes('kit-barre-action-gris')}else v.gris=true;
+   if(e){pick(actors.indexOf(e));render();v.gris=B.classList.contains('type-standard')&&getComputedStyle(B.querySelector('.pa-pv')).borderImageSource.includes('kit-jauge-gris')}else v.gris=true;
    pick(actors.indexOf(h));render();v.beige=!B.classList.contains('type-standard');
    log(h.name+' fouille.',{ton:'carte',toujours:true});const li=document.getElementById('journal').lastElementChild,n=li.querySelector('.j-name');
    v.jeton=!!n&&n.dataset.qui===String(h.id)&&n.title.includes(h.name)&&n.getBoundingClientRect().width<40&&n.textContent===nomNum(h);
@@ -1317,11 +1317,10 @@ try{
    const P=document.querySelector('main.layout>.stack.left>.panel:has(#actors)')||document.querySelector('main.layout>.stack.left>.panel'),k=P.dataset.fenetre /* v1.489 : la fenêtre des PV épouse ses boutons, on essaie sur Combattants */,f0=lisFenetres();v.coin=!!P.querySelector(':scope>.poignee-coin')&&!!B.querySelector(':scope>.poignee-coin');
    gardeFenetres({...f0,[k]:{x:300,y:200,w:333,h:222}});placeTablePleine();const q=P.getBoundingClientRect(),lr=L.getBoundingClientRect();v.boite=P.classList.contains('flottante')&&Math.round(q.width)===333&&Math.round(q.height)===222&&Math.round(q.left-lr.left)===300;
    gardeFenetres(f0);placeTablePleine();v.rangee=!P.classList.contains('flottante');
-   const t0=lisTailles(),b0=B.getBoundingClientRect();gardeTailles({...t0,bx:-80,by:-120,be:.8});mesureZoneLibre(B.parentElement);const b1=B.getBoundingClientRect();
-   v.barre=Math.abs(b1.width-B.offsetWidth*.8)<2&&b1.bottom<b0.bottom-100;gardeTailles(t0);mesureZoneLibre(B.parentElement);const b2=B.getBoundingClientRect();v.remise=Math.abs(b2.left-b0.left)<2&&Math.abs(b2.width-b0.width)<2;return v});
-  dit(r.gris&&r.beige,'barre d’action d’un adversaire standard : le modèle gris',JSON.stringify(r));
+   return v});
+  dit(r.gris&&r.beige,'manette d’un adversaire standard : sa jauge grise',JSON.stringify(r));
   dit(r.jeton&&r.grand&&r.rendu,'journal : le combattant en jeton, son nom au survol (rétabli v1.489) ; la taille du texte se règle',JSON.stringify(r));
-  dit(r.coin&&r.boite&&r.rangee&&r.barre&&r.remise,'mode ⇔ : boîtes et barre d’action redimensionnables et déplaçables, places gardées',JSON.stringify(r))}
+  dit(r.coin&&r.boite&&r.rangee,'mode ⇔ : boîtes redimensionnables et déplaçables, places gardées',JSON.stringify(r))}
  // v1.437 : huit places principales, un bouton déplacé garde sa place et son raccourci suit ; le focus dans sa sphère ; l'indice de performance dans la bande du menu.
  {const r=await p.evaluate(()=>{showPage('table');const h=actors.find(x=>x.hero),e=actors.findIndex(x=>!x.hero&&alive(x)),B=document.querySelector('.map-panel>.barre-actions'),v={};pick(actors.indexOf(h));render();tailleRondsBarre(B);
    const haut=()=>[...B.querySelectorAll('[data-place]')].filter(x=>x.offsetParent&&+x.dataset.place<8).length,b=B.querySelector('#attack-choices button.btn-action[data-place]'),cle=cleBouton(b),b0=h.barre;
@@ -1365,11 +1364,15 @@ try{
    const av=ligne&&ligne.querySelector('.avatar'),v={pv:1,attendu:1,jeton:!!av&&getComputedStyle(av).borderTopColor==='rgb(159, 200, 177)'&&[...ligne.querySelectorAll('.pastilles .pt')].every(x=>x.classList.contains('mvt')?getComputedStyle(x).display==='none':getComputedStyle(x).display!=='none')&&!ligne.querySelector('.vie-ligne:not([style])')?.offsetParent,caches:getComputedStyle(document.getElementById('piste-des')).display==='none'&&getComputedStyle(document.getElementById('sheet')).display==='none',token:!!(pa&&pa.querySelector('.pa-token')),barre:!!(pa&&pa.querySelector('.lifebar')),
     pilules:pa?pa.parentElement.querySelectorAll('.barre-onglets .pa-pilule').length:0,billes:pa?pa.parentElement.querySelectorAll('.barre-onglets .pa-pilule .pt:not(.vide)').length:-1,places:pa?pa.parentElement.querySelectorAll('.barre-onglets .pa-pilule.pa-action .pt').length:-1,
     anneau:!!pa&&pa.querySelectorAll(':scope>.pa-billes>.pt').length===pa.parentElement.querySelectorAll('.barre-onglets .pa-pilule .pt').length&&pa.querySelectorAll(':scope>.pa-billes>.pt').length>0&&getComputedStyle(pa.parentElement.querySelector('.barre-onglets>.o-pa')).display==='none',
-    onglets:(()=>{const B=pa.parentElement,og=B.querySelector(':scope>.barre-onglets'),o=og.querySelector('.o-pa'),b=B.getBoundingClientRect(),q=o.getBoundingClientRect();return getComputedStyle(o).backgroundImage.includes('kit-barre-onglet-g')&&q.bottom<=b.top+50*b.height/192&&q.top<b.top+41*b.height/192&&document.getElementById('targets').parentElement.classList.contains('o-etats')&&!pa.querySelector('.pa-pilule')})(),placesMax:pointsMax(h,'action'),
-    libres:(()=>{const B=pa.parentElement;tailleRondsBarre(B);const r1=[...B.querySelectorAll('#attack-choices>button')].filter(x=>x.offsetParent&&x.dataset.genre!=='bonus').length;return B.querySelectorAll(':scope>.emplacement.r1').length+r1>=7&&B.querySelectorAll(':scope>.emplacement.r2').length>0})(),coins:getComputedStyle(pa.parentElement.querySelector('#attack-choices button')).borderTopLeftRadius==='11%',
-    colonne:(()=>{const j=document.querySelector('main.layout>.stack.right>.panel'),B=pa.parentElement.getBoundingClientRect();return !j||j.getBoundingClientRect().left>B.right||j.getBoundingClientRect().bottom<=B.top+41*B.height/192+1})(),gros:pa.parentElement.querySelectorAll('.gros-boutons>*').length,talents:!!pa.parentElement.querySelector('.gros-boutons>button'),support:getComputedStyle(pa.parentElement.querySelector('#attack-choices button')).backgroundImage.includes('kit-btn-action'),attendues:(pastillesPoints(h).match(/class="pt /g)||[]).length,gabarit:/kit-barre-(action|xp)/.test(getComputedStyle(pa.parentElement,'::before').backgroundImage),dedans:(()=>{const B=pa.parentElement.getBoundingClientRect();return [...pa.parentElement.querySelectorAll('button.btn-action')].filter(x=>x.offsetParent).every(x=>{const q=x.getBoundingClientRect();return q.left>=B.left+170&&q.right<=B.right-20&&q.top>=B.top+90&&q.bottom<=B.bottom})})(),
+    onglets:(()=>{const og=pa.parentElement.querySelector(':scope>.barre-onglets');return og.getBoundingClientRect().bottom<=pa.querySelector('.pa-token').getBoundingClientRect().top+1&&document.getElementById('targets').parentElement.classList.contains('o-etats')&&!pa.querySelector('.pa-pilule')})(),placesMax:pointsMax(h,'action'),
+    libres:(()=>{const B=pa.parentElement;tailleRondsBarre(B);const r1=[...B.querySelectorAll('#attack-choices>button')].filter(x=>x.offsetParent&&x.dataset.genre!=='bonus').length;return B.querySelectorAll(':scope>.emplacement.r1').length+r1>=7&&B.querySelectorAll(':scope>.emplacement.r2').length>0})(),...(()=>{const B=pa.parentElement,R=n=>B.querySelector('[data-rang="'+n+'"]'),q=x=>x.getBoundingClientRect(),c=x=>{const y=q(x);return [y.left+y.width/2,y.top+y.height/2]},l=[0,1,2,3,4].map(R);
+     const J=document.querySelector('main.layout>.stack.right>.panel'),bas=l.every(Boolean)?Math.min(...l.map(x=>q(x).top)):0;
+     return {coins:l.every(x=>x&&getComputedStyle(x).borderTopLeftRadius==='50%'),gros5:l.every(Boolean)&&!l[0].dataset.talent&&l.slice(1).every(x=>q(x).width<q(l[0]).width),
+      ecart:l.every((x,i)=>x&&l.every((y,j)=>{if(i>=j)return true;const a=c(x),b=c(y);return Math.hypot(a[0]-b[0],a[1]-b[1])>=(q(x).width+q(y).width)/2-2})),
+      colonne:!J||q(J).bottom<=bas+1,
+      carte:(()=>{const m=document.getElementById('map').getBoundingClientRect(),z=document.elementFromPoint(m.left+m.width/2,m.top+m.height/2);return !!z&&!z.closest('.barre-actions')})(),support:/kit-manette/.test(getComputedStyle(l[0]||B).backgroundImage)}})(),gros:pa.parentElement.querySelectorAll('.gros-boutons>*').length,talents:!!pa.parentElement.querySelector('.gros-boutons>button'),attendues:(pastillesPoints(h).match(/class="pt /g)||[]).length,dedans:(()=>{const B=pa.parentElement.getBoundingClientRect();return [...pa.parentElement.querySelectorAll('button.btn-action')].filter(x=>x.offsetParent).every(x=>{const q=x.getBoundingClientRect();return q.left>=B.left&&q.right<=B.right&&q.top>=B.top&&q.bottom<=B.bottom})})(),
     cachee:(()=>{document.body.classList.add('actions-autrui');const c=getComputedStyle(pa.parentElement).display==='none';document.body.classList.remove('actions-autrui');return c})()};h.hp=avant;render();return v});
-  dit(r.pilules===2&&r.billes===r.attendues&&r.places===r.placesMax&&r.gabarit&&r.dedans&&r.cachee&&r.gros===2&&r.talents&&r.support&&r.libres&&r.coins&&r.colonne&&r.onglets&&r.anneau,'barre d’action : la barre dessinée, boutons carrés sur leur support, places libres montrées, PA et PM autour du médaillon, états dans les onglets au-dessus d’elle, deux grands boutons, le journal au-dessus d’elle ; cachée pour les actions d’un autre',JSON.stringify(r));
+  dit(r.pilules===2&&r.billes===r.attendues&&r.places===r.placesMax&&r.gros5&&r.ecart&&r.carte&&r.dedans&&r.cachee&&r.gros===2&&r.talents&&r.support&&r.libres&&r.coins&&r.colonne&&r.onglets&&r.anneau,'manette : l’Attaque sur le gros rond, quatre ronds autour sans se toucher, la carte prise dessous, PA et PM autour du médaillon, états au-dessus, Inventaire et Talents, le journal au-dessus d’elle ; cachée pour les actions d’un autre',JSON.stringify(r));
   dit(r.jeton&&r.caches&&r.token&&r.barre,'Table : combattants en simples jetons de la carte, piste de dés et fiche cachées, le sélectionné dans la barre d’action',JSON.stringify(r))}
  {const r=await p.evaluate(()=>{showPage('accueil');const B=document.getElementById('accueil-actifs'),n=()=>B.querySelectorAll('.accueil-heros').length,v={tous:n()};
    document.querySelector('#accueil-page [data-vue="liste"]').click();v.liste=B.classList.contains('en-liste');document.querySelector('#accueil-page [data-vue="grille"]').click();

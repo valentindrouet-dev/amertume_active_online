@@ -153,23 +153,9 @@ body.ui-refonte .barre-actions:not(.adverse)>.portrait-actif>.pa-billes{display:
   left:calc((100% - 368px - var(--l,366px)) / 2);right:auto;margin:0;width:calc(368px + var(--l,366px));min-width:0;max-width:none;height:192px;translate:var(--barre-dx,0px) var(--barre-dy,0px);transform:scale(var(--ech,1));transform-origin:50% 100%;
   padding:104px 184px 0 184px;border:0;border-image:none;border-radius:0;background:none;
   box-shadow:none;filter:drop-shadow(0 8px 12px #00000080);color:var(--rf-encre);overflow:visible}
- /* Le dessin de la barre est posé par-dessus le portrait (qui passe dessous, z-index -1) et sous tout le reste : le portrait remplit le médaillon. */
- /* v1.443 : la barre d'un aventurier suit sa ligne de boutons (184 + --l + 184 px, 734 à 366) : le dessin en trois couches
-    qui se chevauchent — le médaillon (v1.558 : kit-barre-xp-g, 210 px), le bout droit (-d, 79 px), et entre eux le milieu (-m), étiré en largeur seulement :
-    pas de jointure de neuf-zones sur la barre mise à l'échelle. */
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions::before{content:'';position:absolute;inset:0;pointer-events:none;
-  background:url(img/ui/kit-barre-xp-g.webp) left top/auto 100% no-repeat,url(img/ui/kit-barre-xp-d.webp) right top/auto 100% no-repeat,url(img/ui/kit-barre-xp-m.webp) 205px 0/calc(100% - 205px - 75px) 100% no-repeat}
- /* Un adversaire : la barre à la largeur de ce qu'il a (--l), sans places libres ni grands boutons ; le médaillon et le bout à pointe gardent leur dessin, seul le milieu s'adapte. */
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.adverse{width:calc(218px + var(--l,230px));left:calc((100% - 218px - var(--l,230px)) / 2);padding-right:34px;justify-content:flex-start;gap:3.5px 10px}
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.adverse::before{border:0 solid transparent;border-image:url(img/ui/kit-barre-action.webp) 229 131 229 429 fill/96px 55px 96px 180px stretch;
-  background:linear-gradient(#1C2A5E,#1C2A5E) 170px 46px/calc(100% - 200px) 140px no-repeat}
  /* v1.435 — Un adversaire standard : la même barre, en gris (kit-barre-action-gris, kit-jauge-gris, kit-rond-gris). */
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.adverse.type-standard::before{border-image-source:url(img/ui/kit-barre-action-gris.webp);border-image-slice:150 85 150 280 fill;background-image:linear-gradient(#39435A,#39435A)}
  body.ui-refonte .barre-actions.type-standard .portrait-actif .pa-pv{border-image-source:url(img/ui/kit-jauge-gris.webp);border-image-slice:26 fill}
  body.ui-refonte .barre-actions.type-standard .portrait-actif .pa-token.enemy{background:color-mix(in srgb,var(--rf-rouge) 16%,#39435A)}
- /* En mode ⇔, son coin : sur le bout droit de la barre. */
- body.ui-refonte.redim main.layout .map-panel>.attack-card.barre-actions{cursor:grab}
- body.ui-refonte.redim main.layout .map-panel>.attack-card.barre-actions>.poignee-coin{right:26px;bottom:8px;width:22px;height:22px;z-index:3}
  /* v1.436 — Les onglets (img/ui/kit-barre-onglet.webp, bas ouvert) : posés sur le bord haut de la barre, à droite du médaillon, glissés sous son cadre. Un onglet par
     chose à lire : points d'Action, points de Mouvement, états, cases de déplacement, ressource de classe ; un onglet sans rien ne se montre pas. */
  body.ui-refonte main.layout .barre-actions>.barre-onglets{position:absolute;z-index:-1;left:190px;bottom:148px;width:max-content;justify-content:flex-start;align-items:flex-end;gap:3px}
@@ -204,7 +190,6 @@ body.ui-refonte .barre-actions:not(.adverse)>.portrait-actif>.pa-billes{display:
     sépare la première de la seconde. 7 px sous le trait, 7 px entre les rangées, 12 px au-dessus du bord : rien ne se touche. Les deux rangées, réparties, commencent et finissent au même endroit. */
  body.ui-refonte main.layout .barre-actions:not(.vide)>#attack-choices:not([hidden]),body.ui-refonte main.layout .barre-actions>#attack-row:not([hidden]),
  body.ui-refonte main.layout .barre-actions :is(#etat-actions,#actions-contexte:not(:empty)){display:contents}
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions::after{content:'';flex:0 0 100%;height:0;order:200}
  body.ui-refonte main.layout .barre-actions :is(#attack-choices,#attack-row,#etat-actions,#actions-contexte)>*,body.ui-refonte main.layout .barre-actions>.emplacement.r2{order:300}
  body.ui-refonte main.layout .barre-actions #attack-choices>button:not([data-genre=bonus]),body.ui-refonte main.layout .barre-actions>.emplacement.r1{order:100}
  /* v1.437 — Chaque bouton et chaque place libre porte sa place en ligne (order : 100 + place sur la première rangée, 300 + place sur la seconde ; tailleRondsBarre). */
@@ -215,15 +200,8 @@ body.ui-refonte .barre-actions:not(.adverse)>.portrait-actif>.pa-billes{display:
  body.ui-refonte main.layout .barre-actions>.emplacement.cible-place,body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond.cible-place{opacity:1;outline:2px solid #C79A3B;outline-offset:1px}
  body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond.deplace{position:relative;z-index:6;pointer-events:none;opacity:.9;filter:drop-shadow(0 4px 6px #00000080);cursor:grabbing}
  /* Un bouton : son support carré, tel que dessiné (l'arrondi du bouton reste en deçà du sien, pour ne pas le rogner), l'icône au centre. */
- body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond{--t:var(--b2,33px);touch-action:none;flex:none;width:var(--t);height:var(--t);margin:0;padding:0;border:0;border-radius:11%;
-  background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat;box-shadow:none;font-size:calc(var(--t)*.46);color:#F6EDDC}
+ body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond{--t:var(--b2,33px);touch-action:none;flex:none;width:var(--t);height:var(--t);margin:0;padding:0;border:0;box-shadow:none;font-size:calc(var(--t)*.46);color:#F6EDDC}
  body.ui-refonte main.layout .map-panel .barre-actions #attack-choices>button.btn-action.rond.rond:not([data-genre=bonus]){--t:var(--b1,40px)}
- body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond[data-genre=action]{background-image:url(img/ui/kit-btn-action.webp)}
- body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond[data-genre=maitrise]{background-image:url(img/ui/kit-btn-maitrise.webp)}
- body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond[data-genre=mouvement]{background-image:url(img/ui/kit-btn-mouvement.webp)}
- body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond[data-genre=reaction]{background-image:url(img/ui/kit-btn-reaction.webp)}
- body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond[data-genre=bonus]{background-image:url(img/ui/kit-btn-bonus.webp)}
- body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond[data-genre=passif]{background-image:url(img/ui/kit-btn-passif.webp)}
  body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond :is(.logo-equip,img:not(.pt)){width:calc(var(--t)*.68);height:calc(var(--t)*.68);object-fit:contain}
  body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond .glyphe{font-size:calc(var(--t)*.46)}
  body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond:hover:not(:disabled,.inerte){filter:brightness(1.08)}
@@ -515,7 +493,6 @@ body.ui-refonte .portrait-actif .pa-pv .lifebar-text .pv-ico{flex:none;width:22p
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.t-dmg strong{word-spacing:-2px}
 body.ui-refonte #arbres.fiche-aventurier .dialog-head .sheet-class.avec-extension{overflow:visible}
 /* v1.456 : Analyser, au bleu de la compétence Savoir (kit-btn-savoir). */
-body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond#reveal{background-image:url(img/ui/kit-btn-savoir.webp)}
 /* v1.457 : sur les vignettes de la page Aventuriers, les six boutons de la fiche sur le carré des boutons de la barre d'action (kit-btn-autre). */
 body.ui-refonte #heroes-page #hero-grid .fiche-icones>*{box-sizing:border-box;border:0!important;border-image:none!important;border-radius:11%;background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat!important;box-shadow:none!important}
 body.ui-refonte #heroes-page #hero-grid .fiche-icones>*:hover{filter:brightness(1.06)}
@@ -617,7 +594,6 @@ body.ui-refonte main.layout #journal::after{content:'';flex:none;display:block;h
 .pt.mvt.infini::after{content:'∞';position:absolute;left:50%;top:100%;translate:-50% -58%;display:block;color:#fff;font:900 66cqh/1 'Killam',AaoTexte,system-ui;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill;pointer-events:none;z-index:2;white-space:nowrap}
 
 /* v1.507 — Le bouton des soins (Repos court) sur son support vert soin (img/ui/kit-btn-soin.webp, le support turquoise passé au vert). */
-body.ui-refonte main.layout .map-panel .barre-actions button.btn-action.rond.rond.btn-repos{background-image:url(img/ui/kit-btn-soin.webp)}
 /* v1.529 : la Vie et l'Endurance s'écartent des Dégâts vers le médaillon : un jour plus large, et égal, entre les trois icônes. */
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.t-vie{translate:-16px 0}
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.t-endu{translate:-8px 0}
@@ -725,3 +701,69 @@ body.ui-refonte .portrait-actif .pa-token.enemy{color:#FFC2AE}
 body.ui-refonte{--map-bg:#1B2C5C}
 body.ui-refonte :is(#hero-grid,#accueil-page) .fiche-icone:not(:disabled){color:#FFF6E2}
 body.ui-refonte #accueil-page .accueil-v2 #accueil-creer{border-color:#FFF1B4;background:linear-gradient(#FFE07A,#D9A530);color:var(--on-accent);text-shadow:0 1px 0 #ffffff59}
+/* ---------- La manette : plus de barre d'action. À droite, l'Attaque sur un gros disque et les talents sur des ronds autour ; en bas au milieu, les petites
+   actions et la jauge d'XP ; à gauche, le combattant. Tout est posé dans le panneau de la carte, sans fond : la carte se voit et se prend dessous.
+   --e : l'échelle (maps.js) ; data-rang : 0 l'Attaque, 1 à 4 les talents, 5 à 7 l'arc du dehors, u les petits ronds (poseManette, index.html). ---------- */
+@media(min-width:901px){
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette{--u:calc(var(--e,1)*1px);--ech:1;position:absolute;inset:0;left:0;width:auto;height:auto;margin:0;padding:0;translate:none;transform:none;filter:none;pointer-events:none}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.poignee-coin{display:none}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette :is(button,.emplacement,.pa-pv,.stat-tile,.de-plasma,.onglet,.targets,.barre-xp){pointer-events:auto}
+ /* Les ronds. --x et --y : du centre de l'Attaque au centre du rond ; --t : son diamètre. */
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang]{--x:0;--y:0;--g1:#6f83b8;--g2:#1d2b5e;position:absolute;box-sizing:border-box;margin:0;width:var(--t);height:var(--t);border:0;border-radius:50%;opacity:1;
+  right:calc((132 - var(--x))*var(--u) - var(--t)/2);bottom:calc((140 - var(--y))*var(--u) - var(--t)/2);
+  background:url(img/ui/kit-manette.webp) center/100% 100% no-repeat,radial-gradient(circle closest-side at 50% 50%,var(--g1),var(--g2) 84%,transparent 86%);font-size:calc(var(--t)*.4);color:#FFF6E2}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang][data-rang]{--t:calc(84*var(--u))!important}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-genre=action]{--g1:#5fb2ff;--g2:#123c86}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-genre=bonus]{--g1:#46dcc0;--g2:#0b564e}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-genre=maitrise]{--g1:#ffd65e;--g2:#8a5408}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-genre=mouvement]{--g1:#e39a5f;--g2:#5c2f14}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-genre=reaction]{--g1:#bd8ff5;--g2:#452080}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-genre=passif]{--g1:#a9b4cc;--g2:#3a435c}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="0"][data-rang]{--t:calc(128*var(--u))!important;background:url(img/ui/kit-manette-gros.webp) center/100% 100% no-repeat}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="1"]{--x:-141;--y:58}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="2"]{--x:-131;--y:-37}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="3"]{--x:-70;--y:-112}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="4"][data-rang]{--x:34;--y:-134;--t:calc(108*var(--u))!important;background:url(img/ui/kit-manette-or.webp) center/100% 100% no-repeat,radial-gradient(circle closest-side at 50% 50%,var(--g1),var(--g2) 74%,transparent 76%)}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="5"][data-rang]{--x:-236;--y:72;--t:calc(66*var(--u))!important}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="6"][data-rang]{--x:-228;--y:-14;--t:calc(66*var(--u))!important}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="7"][data-rang]{--x:-198;--y:-96;--t:calc(66*var(--u))!important}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette button[data-rang]:is([data-rang="0"],[data-rang="1"],[data-rang="2"],[data-rang="3"],[data-rang="4"],[data-rang="5"],[data-rang="6"],[data-rang="7"]) :is(.logo-equip,img:not(.pt)){width:calc(var(--t)*.54);height:calc(var(--t)*.54);filter:drop-shadow(0 2px 3px #0009)}
+ /* Une place libre : l'anneau seul, sombre ; celles de l'arc du dehors et du bas ne paraissent que pendant qu'on glisse un bouton. */
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.emplacement[data-rang]{--g1:#0c1534a6;--g2:#0c1534a6;opacity:.6}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.emplacement:not([data-rang]){display:none}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(:has(.deplace))>.emplacement:is([data-rang="5"],[data-rang="6"],[data-rang="7"],[data-rang=u]){opacity:0;pointer-events:none}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang].deplace{position:absolute;pointer-events:none}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang].cible-place{opacity:1;outline:3px solid #F0C44F;outline-offset:2px}
+ /* Les petits ronds, au bas de l'écran : Inventaire, Talents, puis les autres actions. */
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang=u][data-rang]{--t:calc(42*var(--u))!important;right:auto;left:calc(50% + (var(--i,0) - (var(--n,1) - 1)/2)*49*var(--u) - var(--t)/2);bottom:calc(32*var(--u));
+  background:radial-gradient(circle at 50% 35%,#2b3f86e6,#0c1534e6);border:2px solid #C9B98F}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette #reveal[data-rang=u][data-rang]{background:radial-gradient(circle at 50% 35%,#4a8fe0,#1c4c9a)}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette #repos[data-rang=u][data-rang]{background:radial-gradient(circle at 50% 35%,#4ed873,#168a42)}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.gros-boutons{position:absolute;left:calc(50% - (var(--n,1) - 1)/2*49*var(--u) - 21*var(--u));top:auto;bottom:calc(32*var(--u));gap:calc(7*var(--u))}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.gros-boutons>*{width:calc(42*var(--u));height:calc(42*var(--u));border:2px solid #F0C44F;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2b3f86e6,#0c1534e6)}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.gros-boutons :is(svg,img){width:calc(24*var(--u));height:calc(24*var(--u))}
+ /* Le combattant, en bas à gauche : son médaillon, ses chiffres, ses PV. */
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif{display:contents}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif::before{content:'';position:absolute;z-index:1;left:calc(20*var(--u));bottom:calc(20*var(--u));width:calc(124*var(--u));height:calc(124*var(--u));background:url(img/ui/kit-manette.webp) center/100% 100% no-repeat}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>.pa-token{z-index:0;left:calc(28*var(--u));bottom:calc(28*var(--u));top:auto;width:calc(108*var(--u));height:calc(108*var(--u));font-size:calc(48*var(--u))}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>:is(.pa-billes,.cellule-plasma){z-index:2;left:calc(82*var(--u));bottom:calc(82*var(--u));top:auto;scale:calc(var(--e,1)*.8)}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>.pa-pv{position:absolute;box-sizing:border-box;translate:none;transform-origin:0 100%;scale:var(--e,1);left:calc(148*var(--u));bottom:calc(30*var(--u));width:210px}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>.pa-chiffres{position:absolute;translate:none;transform-origin:0 100%;scale:var(--e,1);left:calc(160*var(--u));bottom:calc(74*var(--u))}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>.pa-chiffres.pa-def{left:calc(300*var(--u))}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.barre-onglets{z-index:2;left:calc(20*var(--u));bottom:calc(150*var(--u));flex-wrap:wrap}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.barre-onglets :is(.onglet:not(.o-etats),.cibles-groupe.etats-tete){height:auto;min-height:32px;padding:3px 12px;border:1px solid #C9B98F!important;border-radius:999px!important;background:#0C1534D9!important}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.barre-onglets .cibles-groupe.etats-tete.adverses{border-color:#F08A5B!important}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.barre-onglets .cibles-groupe.etats-tete.allies{border-color:#79CF6D!important}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette.adverse>.portrait-actif>.pa-chiffres.pa-def{left:calc(212*var(--u))}
+ /* La cible, contre l'Attaque. */
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.portrait-actif>.pa-focus{left:auto;top:auto;right:calc(14*var(--u));bottom:calc(12*var(--u));transform-origin:100% 100%;scale:calc(var(--e,1)*.86)}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.attack-info{left:50%;right:auto;top:auto;bottom:calc(84*var(--u));translate:-50% 0;max-width:46%;text-align:center}
+ /* L'XP : un trait d'or à pointes, tout en bas. */
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(.adverse)>.barre-xp:not([hidden]){z-index:0;left:calc(50% - 190*var(--u));right:auto;top:auto;bottom:calc(9*var(--u));width:calc(380*var(--u));height:calc(13*var(--u));border-radius:0;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.barre-xp>.xp-plein{background:linear-gradient(#FFE07A,#D9A530)}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette>.barre-xp>.xp-traits{display:none}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(.adverse)>.barre-xp-marque:not([hidden]){right:auto;top:auto;left:calc(50% + 194*var(--u));bottom:calc(2*var(--u))}
+ /* Le Grimoire, au-dessus des petits ronds. */
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(.adverse)>.barre-grimoire{z-index:0;left:50%;bottom:calc(84*var(--u));translate:-50% 0}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(.adverse)>.barre-grimoire button{--t:40px}
+}

@@ -58,6 +58,16 @@ const B={'':['#2b3c7c','#1d2d63','#c9b98f'],'-action':['#1f4578','#173259','#6db
 for(const k in B){const [a,b,l]=B[k];K['bulle'+k]=boite(522,150,{haut:a,bas:b,bord:l,filet:l+'40',c:15,e:4});
  K['bulle-pointe'+k]=svg(80,46,`<path d="M0 0H80V8H62L40 38L18 8H0Z" fill="${b}"/><path d="M0 8H18L40 38L62 8H80" fill="none" stroke="${l}" stroke-width="4"/>`);}
 
+/* La manette de la Table : l'anneau d'un talent, le grand disque de l'Attaque, l'anneau à pointes du quatrième talent. Le dedans reste libre, teinté par refonte.css. */
+{const anneau=(s,r,e,cl,x='')=>svg(s,s,x+`<circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="#0b1230" stroke-opacity=".75" stroke-width="${e+7}"/><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="url(#f)" stroke-width="${e}"/><circle cx="${s/2}" cy="${s/2}" r="${r-e/2-3}" fill="none" stroke="#fff6e2" stroke-opacity=".35" stroke-width="1.6"/>`,`<linearGradient id="f" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="${cl[0]}"/><stop offset=".5" stop-color="${cl[1]}"/><stop offset="1" stop-color="${cl[2]}"/></linearGradient>`);
+ const CREME=['#fffaf0','#d9c9a4','#8f7c58'],OR3=['#fff3c0','#f0b545','#a5631c'];
+ const pointes=(s,r,k,f)=>[0,90,180,270].map(a=>`<path transform="rotate(${a} ${s/2} ${s/2})" d="M${s/2} ${s/2-r-k}L${s/2+k} ${s/2-r+4}H${s/2-k}Z" fill="${f}" stroke="#0b1230" stroke-width="2"/>`).join('');
+ const cadre=(s,m,l,c)=>[0,90,180,270].map(a=>`<path transform="rotate(${a} ${s/2} ${s/2})" d="M${m} ${m+l}V${m}H${m+l}M${m+9} ${m+l-8}V${m+9}H${m+l-8}" fill="none" stroke="${c}" stroke-width="3"/>`).join('');
+ K.manette=anneau(200,86,10,CREME,pointes(200,88,9,'#e9dcb9'));
+ K['manette-or']=anneau(240,96,13,OR3,cadre(240,17,44,'#e9dcb9')+pointes(240,97,17,'#f6cf74'));
+ K['manette-gros']=svg(320,320,'<circle cx="160" cy="160" r="152" fill="#0b1636" fill-opacity=".55" stroke="#e9dcb9" stroke-opacity=".55" stroke-width="3"/><circle cx="160" cy="160" r="132" fill="url(#f)" stroke="#e9dcb9" stroke-width="5"/><circle cx="160" cy="160" r="122" fill="none" stroke="#e9dcb9" stroke-opacity=".3" stroke-width="2"/>'+[45,135,225,315].map(a=>`<path transform="rotate(${a} 160 160)" d="M160 2L170 12L160 22L150 12Z" fill="#f3d27a" stroke="#0b1230" stroke-width="2"/>`).join(''),
+  '<radialGradient id="f" cx=".5" cy=".38" r=".62"><stop offset="0" stop-color="#3f7a86"/><stop offset=".65" stop-color="#1c4560"/><stop offset="1" stop-color="#10264a"/></radialGradient>');}
+
 const n=await chromium.launch(),p=await n.newPage();
 const seul=process.argv.slice(2);
 for(const k in K){if(seul.length&&!seul.includes(k))continue;

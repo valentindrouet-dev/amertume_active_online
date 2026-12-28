@@ -506,6 +506,15 @@ Il reprend l'ossature du § 12 bis (mêmes boîtes, mêmes découpes, mêmes mes
 - **Annonces** : bandeau bleu nuit à filet d'or.
 - **Mode nuit** : l'habillage est déjà sombre ; le réglage « Mode nuit » n'apparaît que lorsqu'il est désactivé.
 
+**La manette de la Table** (écran de plus de 900 px, `.barre-actions.manette`) remplace la barre d'action dessinée ; ce que le § 12 bis dit de son cadre, de ses deux rangées, de ses boutons carrés, de sa version grise et de son déplacement en mode ⇔ ne s'applique plus. Rien n'a de fond : la carte se voit et se prend entre les ronds.
+
+- **À droite** : l'Attaque sur un disque de 128 px (`kit-manette-gros`), quatre talents autour : trois ronds de 84 px (`kit-manette`), le quatrième de 108 px à anneau d'or (`kit-manette-or`). Au-delà, trois ronds de 66 px sur un arc extérieur, puis les petits ronds du bas. Le dedans est un dégradé à la couleur du genre. Une place libre des quatre : l'anneau seul. La cible, contre l'Attaque.
+- **En bas au milieu** : Inventaire, Talents et les autres actions en ronds de 42 px, Analyser au bleu, Repos au vert ; dessous, la jauge d'XP, un trait d'or à pointes.
+- **En bas à gauche** : le médaillon du combattant, ses PA et PM, ses chiffres, ses PV ; ses états au-dessus, en pilules (liseré `#F08A5B` subis, `#79CF6D` utiles).
+- **Glisser** un bouton sur une autre place l'y pose ; lâché à plus de 140 px, hors d'une place, il quitte la manette.
+- **Échelle** `--e` (`maps.js`) : 1 à 1400 × 780, de 0,62 à 1,4. Les colonnes s'arrêtent au-dessus de ce qui est dans leur coin.
+- Les images sortent de `kit.mjs`, sans dessin fourni.
+
 **Pendants sombres en usage** (claire → sombre) : `#000` → `#f4ecdc`, `#000` → `#fff`, `#521820` → `#f1a7ab`, `#6b4320` → `#e3b38d`, `#7a5a1a` → `#dcb879`, `#8fd3f7` → `#00384f`, `#9d7b1e` → `#ddb961`, `#F3E7D3` → `#202f54`, `#a0761a` → `#e3b661`, `#b03a48` → `#fe9fa3`, `#b8352f` → `#ffa195`, `#cdeae6` → `#15413d`, `#cfdcea` → `#26394c`, `#d3e5cd` → `#293f22`, `#d6e8f7` → `#243c50`, `#d9efd5` → `#284223`, `#dcd8cf` → `#1c2b50`, `#ddd3ea` → `#3d304c`, `#dff0da` → `#2c4126`, `#eccfd0` → `#4d2b2e`, `#ecebe6` → `#213055`, `#eee2d4` → `#4a3527`, `#f0e0bd` → `#483601`, `#f3d9b8` → `#4e3100`, `#f6cfcf` → `#53282a`, `#f6e8cf` → `#202f55`, `#f6ebc8` → `#473a07`, `#f6edc2` → `#463b00`, `#f8d9d4` → `#512d28`, `#f8dcc0` → `#503109`, `#fbf0d4` → `#223156`, `#fbf3e2` → `#233257`, `#fff` → `#25355a`.
 
 ## 13. Contrôles automatiques

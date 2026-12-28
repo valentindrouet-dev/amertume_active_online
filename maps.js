@@ -4337,6 +4337,9 @@ function mesureZoneLibre(p){const pr=p.getBoundingClientRect(),g=colonneTable('l
   L.style.setProperty('--ech',String(ech));L.style.setProperty('--barre-dx',dx+'px');L.style.setProperty('--barre-dy',dy+'px');
   const bas=q=>Math.max(0,Math.round(pr.height-12-haut-q+8))+'px',sous=c=>{if(!c||!enBas)return false;const q=c.getBoundingClientRect();return q.right-pr.left>bx+4&&q.left-pr.left<bx+bw-4};
   L.style.setProperty('--bas-g',sous(g)?bas(0):'0px');L.style.setProperty('--bas-d',sous(d)?bas(41*ech):'0px')}
+ /* La manette : rien au milieu de l'écran que la rangée des petits ronds ; --e, son échelle ; chaque colonne s'arrête au-dessus de ce qui est dans son coin. */
+ if(act&&act.classList.contains('manette')){const L=p.closest('main.layout')||p,e=Math.round(Math.max(.62,Math.min(pr.width/1400,pr.height/780,1.4))*1000)/1000,la=act.offsetHeight>0;
+  L.style.setProperty('--e',String(e));L.style.setProperty('--bas-g',la?Math.round(190*e)+'px':'0px');L.style.setProperty('--bas-d',la?Math.round(338*e)+'px':'0px');b=pr.height-Math.round(86*e);if(b-t<200)b=pr.height-12}
  return {l,t,r,b}}
 {const ar=applyMapRatio;applyMapRatio=function(){const el=$('map'),avant=el?[el.style.width,el.style.height,el.style.marginLeft,el.style.marginTop].join():'';
  const change=ar.apply(this,arguments),p=el&&el.closest('.map-panel');
@@ -4425,7 +4428,7 @@ prendFenetres();placeTablePleine();
    sont gardées sur l'appareil avec celles des panneaux. Double clic sur le coin : elle revient au bas de l'écran, à sa taille d'elle-même. */
 {const B=document.querySelector('.map-panel>.barre-actions');if(B){const coin=document.createElement('div');coin.className='poignee-taille poignee-coin';coin.setAttribute('aria-hidden','true');B.append(coin);
   let glisse=false;const pose=()=>{mesureZoneLibre(B.parentElement)};
-  B.addEventListener('pointerdown',e=>{if(e.button!==0||!document.body.classList.contains('redim')||!cartePleine())return;
+  B.addEventListener('pointerdown',e=>{if(e.button!==0||!document.body.classList.contains('redim')||!cartePleine()||B.classList.contains('manette'))return;
    const surCoin=e.target===coin,T0=lisTailles(),r=B.getBoundingClientRect(),P=B.parentElement.getBoundingClientRect(),x0=e.clientX,y0=e.clientY;
    const ech0=parseFloat(getComputedStyle(B).getPropertyValue('--ech'))||1,dx0=Number(T0.bx)||0,dy0=Number(T0.by)||0;let parti=false;
    const bouge=ev=>{if(!parti){if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<4)return;parti=true;glisse=true;try{B.setPointerCapture(e.pointerId)}catch(err){}}
