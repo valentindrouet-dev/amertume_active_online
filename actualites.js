@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.615","d":"2026-12-28","t":"Le cadrage du token sur l'Accueil"},
 {"v":"1.614","d":"2026-12-28","t":"Recadrer le token des aventuriers"},
 {"v":"1.613","d":"2026-12-28","t":"Tri par classe sur l'Accueil"},
 {"v":"1.612","d":"2026-12-28","t":"Survol des onglets et cartes de l'Accueil"},

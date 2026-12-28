@@ -5170,6 +5170,8 @@ function renderActifs(){const boite=$('accueil-actifs');if(!boite)return;
   c.type='button';c.className='accueil-carte';if(teinte)c.style.setProperty('--teinte',teinte);
   const pt=document.createElement('span');pt.className='accueil-portrait';
   pt.append(a.image?Object.assign(document.createElement('img'),{src:a.image,alt:''}):String(a.name||'?').trim().charAt(0).toUpperCase(),dit('b',niveauAccueil(a)));
+  // Le cadrage du token (v1.615), sans sa découpe ronde : le portrait est carré.
+  if(a.image){poseCadrage(pt.firstChild,a.cadrage);pt.firstChild.style.clipPath=''}
   const cl=dit('small',classeDeA(a)||'Aventurier'),qui=proprioDe(a);cl.className='accueil-classe';c.append(pt,dit('strong',a.name),cl);
   if(qui){const j=dit('small',qui);j.className='accueil-joueur';c.append(j)}
   c.title=a.name+' · '+(classeDeA(a)||'Aventurier')+' · Niveau '+niveauAccueil(a);c.setAttribute('aria-label',c.title);
