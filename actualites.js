@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.623","d":"2026-12-28","t":"Dégâts : la police Frappe AAO et les coups enchaînés"},
 {"v":"1.622","d":"2026-12-28","t":"Rosaces, flèches et combat qui ne se fige plus"},
 {"v":"1.621","d":"2026-12-28","t":"Sélection par les colonnes, ordres sur la carte"},
 {"v":"1.620","d":"2026-12-28","t":"Caméra fixe, flèche de cible, chiffres"},

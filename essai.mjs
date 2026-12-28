@@ -206,14 +206,14 @@ try{
    const m=ensure(newMap());m.echelle.t=.8;m.echelle.x=m.echelle.y=50;showPage('table');currentMapId=m.id;a.x=a.y=50;a.horsCarte=false;render();mapZoom=6;applyMapZoom();
    const t=document.querySelector('#map-view .token[data-id="'+a.id+'"]'),e=t.getBoundingClientRect(),c=document.getElementById('map').getBoundingClientRect(),v=t.getBoundingClientRect().width/t.offsetWidth;
    o.taille=+(e.width/(c.width*.8/100*6)).toFixed(2);o.bord=+(t.clientLeft*v/e.width).toFixed(3);
-   plancheVfx('contondant',a,a,0);floatNumber(a,'−7','degats');volOrbe({x:45,y:50},a,'red','Gel');o.effets=[...document.querySelectorAll('#floaters .vfx,#floaters .orbe-vol')].map(x=>+(x.offsetWidth/tokenOf(a)).toFixed(1));await new Promise(ok=>setTimeout(ok,120));
-   {const f=[...document.querySelectorAll('#floaters .floater')].find(x=>x.textContent.includes('7'));o.chiffre=f&&+(parseFloat(f.style.fontSize)/tokenOf(a)).toFixed(2)}document.getElementById('floaters').replaceChildren();
+   plancheVfx('contondant',a,a,0);floatNumber(a,'✦ Gel','perte');volOrbe({x:45,y:50},a,'red','Gel');o.effets=[...document.querySelectorAll('#floaters .vfx,#floaters .orbe-vol')].map(x=>+(x.offsetWidth/tokenOf(a)).toFixed(1));await new Promise(ok=>setTimeout(ok,120));
+   {const f=[...document.querySelectorAll('#floaters .floater')].find(x=>x.textContent.includes('Gel'));o.chiffre=f&&+(parseFloat(f.style.fontSize)/tokenOf(a)).toFixed(2)}document.getElementById('floaters').replaceChildren();
    o.centre=Math.hypot(e.left+e.width/2-(c.left+mapPanX+c.width/2*6),e.top+e.height/2-(c.top+mapPanY+c.height/2*6))<3;
    mapDraft=m;showPage('maps');renderCanvas();zoomC=6;applyCanvasZoom();const s=document.querySelector('.echelle-token').getBoundingClientRect(),q=document.querySelector('.echelle-grip').getBoundingClientRect(),W=document.getElementById('map-canvas').clientWidth;
    o.socle=+(s.width/(W*.8/100*6)).toFixed(2);o.poignee=Math.round(q.width);o.dehors=q.left>=s.right-1&&q.top>=s.bottom-1;
   }finally{zoomC=1;panCX=panCY=0;applyCanvasZoom();maps.splice(n0);currentMapId=id0;mapDraft=draft;[mapZoom,mapPanX,mapPanY]=vue;Object.assign(a,{x:g.x,y:g.y,horsCarte:g.h});showPage('table');render();applyMapZoom();saveMaps()}return o});
   dit(r.taille===1&&r.bord<.05&&r.centre,'Très grande carte : un petit token garde sa taille, sa place et un bord fin',JSON.stringify(r));
-  dit(r.effets.length===2&&r.effets.every(x=>x<2.2)&&r.chiffre>.3&&r.chiffre<1,'… un effet d’attaque et un chiffre de dégâts restent à sa mesure',JSON.stringify(r));
+  dit(r.effets.length===2&&r.effets.every(x=>x<2.2)&&r.chiffre>.3&&r.chiffre<1,'… un effet d’attaque et un mot d’état restent à sa mesure',JSON.stringify(r));
   dit(r.socle===1&&r.poignee===14&&r.dehors,'… le socle témoin se voit en entier, sa poignée reste petite et à côté',JSON.stringify(r))}
  /* ---------- Une porte derrière un mur ne se voit pas, si près soit-elle ; de face, dans son mur ou de biais, oui ; close, elle a sa plaque ---------- */
  etape='Portes et vue';console.log(etape);
@@ -675,27 +675,25 @@ try{
      idIconeMarque=()=>P[0].fichier+'#1';render();const m=document.querySelector('.map-panel>.barre-actions>.barre-xp-marque'),n=xpDisponible(actors[i],catalog.talents);o.apres=!!m&&!!m.querySelector(':scope>img.marque-ico')&&m.querySelectorAll('.marque-ico').length===1&&document.querySelectorAll('.barre-xp-marque').length===1&&m.querySelector('b').textContent===String(marquesGagnees(actors[i]))&&m.classList.contains('a-depenser')===(n>=1)}
     finally{idIconeMarque=f;selected=sel;render()}return o});
    dit(r.absent||(r.avant&&r.apres),'Jauge d’XP : l’icône de la Marque remplace l’étoile de secours une fois chargée ; les Marques à dépenser dessus',JSON.stringify(r))}
-  // v1.589 : un coup, un chiffre — jamais de somme ; il grossit avec la part des PV retirée ; un critique a sa couleur ; rien ne se touche.
-  {const r=await p.evaluate(async()=>{showPage('table');render();const m=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x)),h=actors.filter(x=>x.hero),av={hp:m.hp,max:m.max,armure:m.armure,states:m.states};document.querySelectorAll('.floater').forEach(x=>x.remove());pilesFlottants.clear();
-    m.max=m.hp=1000;m.states=[];delete m.armure;encaisse(m,10,h[0]);encaisse(m,10,h[1]||h[0]);encaisse(m,500,h[0]);encaisse(m,200,h[0],'critique');
-    // Relevé à chaque image : une lame par coup, deux pour le critique, puis plus aucune ; aucun texte n'en croise un autre.
-    let croise='';const lames=new Set(),t0=performance.now();while(performance.now()-t0<1400){await new Promise(requestAnimationFrame);
-     document.querySelectorAll('.entaille').forEach(x=>lames.add(x));const v=[...document.querySelectorAll('.floater')].filter(x=>/^\d/.test(x.textContent)&&+getComputedStyle(x).opacity>.3).map(x=>{const q=x.getBoundingClientRect(),z=x.offsetHeight?new DOMMatrix(getComputedStyle(x).transform).d:1;return {c:(q.top+q.bottom)/2,f:q.height*.65}});
-     v.forEach((u,i)=>v.forEach((w,j)=>{if(i<j&&w.c-u.c<(u.f+w.f)/2)croise=croise||i+'/'+j+' à '+Math.round(performance.now()-t0)}))}
-    const l=[...document.querySelectorAll('.floater')].filter(x=>/^\d/.test(x.textContent)),b=l.map(x=>x.getBoundingClientRect()),o={lames:lames.size,reste:document.querySelectorAll('.entaille').length,croise,dit:l.map(x=>x.textContent).join(),crit:l.map(x=>+x.classList.contains('critique')).join(''),fs:l.map(x=>parseFloat(x.style.fontSize)),
-     milieu:(z=>b.every(u=>Math.abs((u.left+u.right-z.left-z.right)/2)<3))(document.querySelector('#map-view .token[data-id="'+CSS.escape(m.id)+'"]').getBoundingClientRect()),
-     bas:b.every((u,i)=>i===3||u.bottom<b[3].bottom),police:document.fonts.check("italic 900 22px AaoTexte")&&[...document.fonts].filter(f=>/AaoTexte|Killam/.test(f.family)).length===4,
-     touche:b.some((u,i)=>b.some((v,j)=>i<j&&Math.abs((u.top+u.bottom-v.top-v.bottom)/2)<(l[i].style.fontSize.slice(0,-2)*1+l[j].style.fontSize.slice(0,-2)*1)/2*u.height/l[i].offsetHeight*.95))};
-    l.forEach(x=>x.remove());pilesFlottants.clear();Object.assign(m,av);if(av.armure===undefined)delete m.armure;render();return o});
-   dit(r.dit==='10,10,500,200'&&r.crit==='0001'&&Math.abs(r.fs[2]/r.fs[0]-1.6/1.012)<.01&&r.fs[3]>r.fs[0]&&!r.touche&&r.lames===5&&!r.reste&&!r.croise&&r.milieu&&r.bas&&r.police,'Chiffres : un par coup, sans somme ; la taille suit le coup, le critique est à part ; le dernier en bas pousse les autres, une lame par coup, deux au critique, rien ne se croise',JSON.stringify(r))}
+  // v1.623 : Frappe AAO — un chiffre par coup, un critique à part, 0 hors du compte, « 5 HITS 711 » par attaquant ; plus d'ancien chiffre ; le calque se vide.
+  {const r=await p.evaluate(async()=>{showPage('table');render();const m=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x)),h=actors.filter(x=>x.hero),av={hp:m.hp,max:m.max,armure:m.armure,states:m.states},att=t=>new Promise(k=>setTimeout(k,t)),o={},frappe=frappes.hit,push=[],c=document.querySelector('#calque-frappes>.aao-frappe-layer'),
+     plein=()=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v);
+    document.querySelectorAll('.floater').forEach(x=>x.remove());await att(1200);m.max=m.hp=5000;m.states=[];delete m.armure;frappes.hit=(k,n,q)=>{if(k===m.id)push.push([n,+!!q.crit,q.label||'',q.tone||'',q.series===h[0].id]);return frappe(k,n,q)};
+    try{[145,98,228,109,131].forEach((n,i)=>encaisse(m,n,h[0],i===2?'critique':undefined));floatNumber(m,'Échec','nul');await att(300);o.plein=plein();await att(900);
+     o.dit=push.map(x=>x.slice(0,3).join('')).join();o.serie=push.slice(0,5).every(x=>x[4]);o.anciens=[...document.querySelectorAll('.floater')].filter(x=>/^\d/.test(x.textContent)).length;
+     push.length=0;couleurFlottant=COULEURS_ETATS.Poison;floatNumber(m,'−3','perte');couleurFlottant='#bfc65e';floatNumber(m,'4','perte');couleurFlottant=null;await att(260);o.teintes=push.map(x=>x[3]+x[2]).join();
+     await att(1200);o.vide=!plein();o.police=document.fonts.check('italic 900 60px "Frappe AAO"');o.un=document.querySelectorAll('.aao-frappe-layer').length===1}
+    finally{couleurFlottant=null;frappes.hit=frappe;Object.assign(m,av);if(av.armure===undefined)delete m.armure;render()}return o});
+   dit(r.plein&&r.dit==='1450,980,2281,1090,1310,000'&&r.serie&&!r.anciens&&r.teintes==='poison,necrose4'&&r.vide&&r.police&&r.un,'Frappe AAO : un chiffre par coup, dans l’ordre, le critique et les teintes à part, l’ancien chiffre éteint, le calque vide ensuite',JSON.stringify(r))}
   // v1.582 : dés en relief — éteints d'origine ; allumés, le chiffre, le journal et les PV attendent l'arrêt des dés, qu'une touche avance.
   {const r=await p.evaluate(async()=>{const o={eteint:!desRelief()},b=$('des-relief-switch');b.click();o.allume=desRelief()&&b.textContent==='Désactiver';showPage('table');render();
-    const h=actors.find(x=>x.hero&&!x.horsCarte),m=actors.find(x=>x!==h&&!x.horsCarte&&alive(x)),hp=m.hp,att=t=>new Promise(k=>setTimeout(k,t)),vu=()=>{const f=[...document.querySelectorAll('.floater')].some(x=>x.textContent==='777'),l=[...document.querySelectorAll('#journal li')].find(x=>/Essai des dés/.test(x.textContent));return [f,!!l&&getComputedStyle(l).visibility==='visible',!!jetEnRelief&&jetEnRelief.rendu]};
-    const jet=async()=>{document.querySelectorAll('.floater').forEach(x=>x.remove());floatNumber(m,'−777','perte');rollOnBoard([{dice:[[6,2],[5,3]]}],h,m);log('Essai des dés '+Math.random(),{local:true,toujours:true});render();await att(60)};
+    const h=actors.find(x=>x.hero&&!x.horsCarte),m=actors.find(x=>x!==h&&!x.horsCarte&&alive(x)),hp=m.hp,att=t=>new Promise(k=>setTimeout(k,t)),vu=()=>{const f=vuFrappe,l=[...document.querySelectorAll('#journal li')].find(x=>/Essai des dés/.test(x.textContent));return [f,!!l&&getComputedStyle(l).visibility==='visible',!!jetEnRelief&&jetEnRelief.rendu]};
+    let vuFrappe=false;const frappe=frappes.hit;frappes.hit=(k,n,q)=>{if(n===777)vuFrappe=true;return frappe(k,n,q)};
+    const jet=async()=>{vuFrappe=false;departsFlottants.clear();floatNumber(m,'−777','perte');rollOnBoard([{dice:[[6,2],[5,3]]}],h,m);log('Essai des dés '+Math.random(),{local:true,toujours:true});render();await att(60)};
     await jet();o.pendant=vu();o.faces=[...document.querySelectorAll('.de-relief')].map(x=>x.dataset.v+x.querySelector('b:not(.cote)').textContent).join();await att(1300);o.apres=vu();
     [...document.querySelectorAll('#journal li')].forEach(x=>{if(/Essai des dés/.test(x.textContent))x.remove()});
     await jet();dispatchEvent(new KeyboardEvent('keydown',{key:'Shift'}));await att(30);o.touche=vu();
-    b.click();document.querySelectorAll('.des-relief').forEach(x=>x.remove());floatNumber(m,'−777','perte');rollOnBoard([{dice:[[6,2]]}],h,m);o.off=!desRelief()&&!jetEnRelief&&!document.querySelector('.de-relief')&&vu()[0];
+    b.click();document.querySelectorAll('.des-relief').forEach(x=>x.remove());departsFlottants.clear();vuFrappe=false;floatNumber(m,'−777','perte');rollOnBoard([{dice:[[6,2]]}],h,m);frappes.hit=frappe;o.off=!desRelief()&&!jetEnRelief&&!document.querySelector('.de-relief')&&vu()[0];
     [...document.querySelectorAll('#journal li')].forEach(x=>{if(/Essai des dés/.test(x.textContent))x.remove()});return o});
    dit(r.eteint&&r.allume&&r.pendant.join()==='false,false,true'&&r.faces==='66,55'&&r.apres.join()==='true,true,false'&&r.touche.join()==='true,true,false'&&r.off,
     'Dés en relief : rien ne dit le résultat avant l’arrêt des dés ; une touche les arrête ; éteints, tout paraît aussitôt',JSON.stringify(r))}

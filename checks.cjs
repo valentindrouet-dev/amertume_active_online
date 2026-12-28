@@ -6785,3 +6785,10 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
    x.entre('h',3,5);x.entre('a',6,5);x.demarre();x.ordre({type:'marche',id:'h',x:6,y:5});for(let i=0;i<240;i++)x.avance(1/60);return x.distance('h','a')};
   assert.ok(va(i=>i==='h')<.15&&va(()=>false)>1,'temps réel : Nuée et Glissant laissent passer, les autres non')}
  const tr=fs.readFileSync('temps-reel.js','utf8');assert.ok([...tr.matchAll(/:'(aao[a-z-]*)'/g)].length===3&&!/localStorage\.\w+\('(?!aao)/.test(tr),'temps réel : ses clés commencent par « aao »')}
+/* v1.623 — Frappe AAO : le compte des coups suit l'attaquant ; un autre repart de zéro sans effacer les chiffres lisibles ; un 0 ne compte pas. */
+{const c={window:{devicePixelRatio:1}};vm.createContext(c);vm.runInContext(fs.readFileSync('frappe.js','utf8'),c);const F=c.window.FrappeAAO;let d;
+ [145,98,228,109,131].forEach((value,i)=>{d=F.push(d,{value,t:i*185,series:'a'})});assert.deepStrictEqual([d.count,d.total,d.hits.length],[5,711,4],'5 HITS 711');
+ d=F.push(d,{value:0,label:'0',t:900,series:'b'});assert.deepStrictEqual([d.count,d.total],[5,711],'un 0 ne compte pas');
+ d=F.push(d,{value:7,t:1000,series:'b'});assert.deepStrictEqual([d.count,d.total,d.hits.length],[1,7,4],'un autre attaquant');
+ d=F.push(d,{value:8,t:1700,series:'b'});assert.deepStrictEqual([d.count,d.total,d.hits.length],[1,8,1],'après 630 ms');
+ const css=fs.readFileSync('frappe.css','utf8');['woff2','ttf'].forEach(x=>assert.ok(css.includes('fonts/frappe-aao.'+x)&&fs.existsSync('fonts/frappe-aao.'+x),'police '+x))}
