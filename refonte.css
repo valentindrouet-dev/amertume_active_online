@@ -47,38 +47,95 @@ body.ui-refonte input:is([type=checkbox],[type=radio]):disabled{opacity:.5}
 
 /* ---------- Niveau 1 : les grands conteneurs — le panneau du kit (kit-panneau.webp, en neuf zones) ----------
    Le cadre garde son épaisseur, quelle que soit la taille ; son centre, une vignette sans motif, s'étire sans se déformer. */
-body.ui-refonte :is(body>main>.panel,body>main>aside.panel,body>main>section.panel,#accueil-page .accueil-bloc,#regles-page .rg-sommaire,#regles-page .rg-section),
+body.ui-refonte :is(body>main>.panel,body>main>aside.panel,body>main>section.panel,#regles-page .rg-sommaire,#regles-page .rg-section),
 body.ui-refonte dialog:not(#stats-combat){border:11px solid transparent;border-image:var(--rf-cadre);border-radius:12px;background:none;box-shadow:none}
 body.ui-refonte dialog:not(#stats-combat){border-image:var(--rf-cadre-plein);box-shadow:0 25px 64px #01081780}
 body.ui-refonte dialog::backdrop{background:#080813C4}
 /* ---------- Niveau 2 : les modules — un filet fin, une surface sobre, des angles à peine arrondis ---------- */
 body.ui-refonte :is(details.bloc-replie,.tool-bar,.reglage,.hero-card,.cibles-groupe,.dom-carte,.dom-bloc,#picker-body,.arbres-detail,.maj-carte,.planche-panneau){border-radius:10px;border-image:var(--k-cadre)}
 /* Les dernières surfaces blanches écrites en dur passent à l'ivoire de la palette. */
-body.ui-refonte :is(#accueil-page .accueil-v2,#hero-grid) .accueil-heros{background-color:var(--panel);border-radius:10px}
+body.ui-refonte #hero-grid.en-vignettes .accueil-heros{background-color:var(--panel);border-radius:10px}
 body.ui-refonte :is(.planche-panneau,.planche-panneau .planche-bloc>summary,.zone-nom-champ){background-color:var(--panel)}
 body.ui-refonte .arbres-v2 .arbres-detail{background-color:var(--panel-2)}
 
-/* ---------- Navigation : le logo sur le parchemin, les onglets sur une bande sombre, une seule hauteur ---------- */
-body.ui-refonte>header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 18px;padding:8px 20px 6px;background:none;border-bottom:0}
-body.ui-refonte>header>.brand{grid-column:1;grid-row:1;display:flex;flex-flow:row wrap;align-items:baseline;gap:0 .32em;font-size:clamp(24px,2.3vw,38px);line-height:1.15}
-body.ui-refonte>header>.brand>.brand-ligne{display:contents}
-body.ui-refonte>header>.brand .brand-online{font:inherit;letter-spacing:inherit;color:var(--accent)}
-body.ui-refonte>header>.brand .ver{order:1}
-body.ui-refonte>header>.view-controls{grid-column:3;grid-row:1;gap:6px}
-/* Les onglets, sur le rail de l'habillage ; à droite, la place de l'indice de performance (placeIndicePerf). */
-body.ui-refonte>header>nav.tabs{grid-column:1/-1;grid-row:2;justify-self:stretch;align-items:stretch;margin:0;padding:0 172px 0 24px;gap:0;flex-wrap:wrap;
- background:var(--ao-img-rail-onglets) center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none}
-body.ui-refonte>header>nav.tabs button[data-page]{position:relative;flex:1 1 auto;min-height:46px;padding:4px clamp(4px,.7vw,14px);border:0;border-radius:0;background:center/100% 100% no-repeat;box-shadow:none;color:var(--ink);font-size:clamp(13px,1.16vw,21px);font-weight:500;letter-spacing:0;text-shadow:var(--ao-ombre)}
-body.ui-refonte>header>nav.tabs button[data-page]:hover{filter:brightness(1.13) drop-shadow(0 0 5px #EFDC9B67)}
-body.ui-refonte>header>nav.tabs button.on[data-page]{background-image:var(--ao-img-onglet-actif);color:var(--on-accent);text-shadow:0 1px 0 #FFF2C180}
-/* Un onglet ouvert aux joueurs garde sa marque : un fin trait cyan sous son nom. */
-body.ui-refonte>header>nav.tabs button.ouvert-joueurs:not(.on){background:linear-gradient(90deg,transparent,#50D9FF,transparent) 50% calc(100% - 7px)/62% 2px no-repeat}
-/* Vue des joueurs : les outils de la carte se posent à droite des onglets, qui ne s'étirent donc pas. */
-@media(min-width:901px){body.ui-refonte.vue-joueurs>header>nav.tabs button[data-page]{flex:0 0 auto}}
-body.ui-refonte>header .view-controls select,body.ui-refonte>header .view-controls button{height:32px;padding:0 12px;border:1px solid #B4D7FF80;border-radius:var(--rf-rayon);background-color:#0D193C9E;color:var(--rf-encre);font-size:13.5px}
-body.ui-refonte>header .view-controls button{border-color:transparent;border-image:var(--k-bouton);background:none}
-body.ui-refonte>header .view-controls button:hover{filter:brightness(1.05)}
-body.ui-refonte>header .view-controls label{color:var(--rf-encre-2);font-size:13px}
+/* ---------- L'en-tête (v1.611, maquette « Amertume-Refonte ») : la marque et sa version, sept onglets, la vue et « ••• » ---------- */
+#accueil-page,body>header{--ac-police:'Aspre AO',Georgia,serif}
+body.ui-refonte{--ac-corps:clamp(16px,1.16vw,22px);--ac-note:clamp(13px,.97vw,17px);--ac-pad:clamp(18px,2.4vw,48px)}
+body.ui-refonte>header{position:relative;z-index:290;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;height:77px;padding:0 max(var(--ac-pad),calc(50vw - 1000px + var(--ac-pad)));
+ background:linear-gradient(180deg,#091731f5,#122953e6);border-bottom:1px solid #F4D2968C;box-shadow:0 6px 24px #020D233B;font-family:var(--ac-police);text-shadow:var(--ao-ombre)}
+body.ui-refonte>header>.brand{position:relative;display:block;font:400 clamp(21px,1.71vw,32px)/1 var(--ac-police);letter-spacing:.02em;text-align:center;text-transform:uppercase;white-space:nowrap}
+body.ui-refonte>header>.brand>.brand-ligne{display:block}
+body.ui-refonte>header>.brand .brand-online{display:block;margin-top:4px;font:400 .47em/1.24 var(--ac-police);letter-spacing:.28em;color:var(--accent)}
+body.ui-refonte>header>.brand .ver{position:absolute;left:100%;bottom:0;margin-left:10px;font-size:13px;line-height:1;letter-spacing:.03em;text-transform:none}
+body.ui-refonte>header>nav.tabs{position:static;flex-wrap:nowrap;align-items:center;gap:1px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+body.ui-refonte>header>nav.tabs>button[data-page]{min-height:50px;padding:12px clamp(11px,1.34vw,27px);border:0;border-radius:0;background:center/100% 100% no-repeat;box-shadow:none;color:var(--ink);font-size:var(--ac-corps);font-weight:500;letter-spacing:0;white-space:nowrap;text-shadow:inherit}
+body.ui-refonte>header>nav.tabs button[data-page]:hover{filter:brightness(1.13);color:#FFE8B5}
+body.ui-refonte>header>nav.tabs>button.on[data-page]{background-image:var(--ao-img-onglet-actif);color:var(--on-accent);text-shadow:none}
+body.ui-refonte>header>.view-controls{position:relative;flex-wrap:nowrap;gap:7px}
+body.ui-refonte>header>.view-controls>label{position:absolute;clip-path:inset(50%)}
+body.ui-refonte>header>.view-controls>:is(select,#plus){width:auto;min-height:0;margin:0;padding:.56em .86em;border:1px solid #90B3DA80;border-radius:4px;border-image:none;background:#0D1F42A6;box-shadow:none;color:#E1EEFF;font-size:var(--ac-note);line-height:1.25;appearance:none;text-shadow:inherit}
+body.ui-refonte>header>.view-controls>#plus{position:relative;color:var(--accent);letter-spacing:.13em}
+body.ui-refonte>header>.view-controls>:is(select,#plus):hover{border-color:#C9DFFF;filter:brightness(1.13)}
+/* « ••• » s'allume quand la page ouverte est derrière lui, et porte un point quand un outil appelle le MJ. */
+body.ui-refonte>header:has(#autres-rubriques .on)>.view-controls>#plus{border-color:var(--accent)}
+body>header:has(#open-share.has-news:not([hidden]),#open-joueurs.attente:not([hidden])) #plus::after{content:'';position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+#autres-rubriques{position:absolute;inset:77px 0 auto;width:auto;margin:0;box-sizing:border-box;border:0;border-bottom:1px solid #F4D2968C;background:#091839;box-shadow:0 10px 24px #020D2366;color:#FFF8E9;font-size:15px}
+#autres-rubriques:popover-open{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 25px;padding:11px}
+#autres-rubriques>span{color:#F6CB73}
+#autres-rubriques>i{width:6px;height:6px;transform:rotate(45deg);background:#FFD571}
+#autres-rubriques>button{min-height:32px;padding:4px 2px;border:0;border-image:none;border-radius:0;background:none;box-shadow:none;color:inherit;font:400 15px var(--ac-police)}
+#autres-rubriques>button:hover{color:#FFE8B5}
+#autres-rubriques>button.on{color:#F6CB73;box-shadow:0 1px #F6CB73}
+
+/* ---------- L'Accueil (v1.611, même maquette) ---------- */
+#accueil-page{--ac-corps:clamp(16px,1.16vw,22px);--ac-note:clamp(13px,.97vw,17px);box-sizing:border-box;max-width:2000px;margin:auto;padding:clamp(16px,2.3vh,32px) clamp(18px,2.4vw,48px) 24px;font:400 var(--ac-corps)/1.24 var(--ac-police)}
+/* Sans l'habillage, la page garde sa nuit : ses textes sont clairs. */
+body:not(.ui-refonte) #accueil-page{max-width:none;background:#16285A;color:#FFF8E9}
+body:not(.ui-refonte) #accueil-page .ao-btn{color:#462D15}
+#accueil-page .accueil-filtres :is(select,input){color:#FFF8E9}
+#accueil-page>.accueil{max-width:1740px;margin:auto}
+#accueil-page .accueil-tete{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;min-height:clamp(125px,18vh,230px);padding:18px 0}
+#accueil-page .accueil-tete h2{margin:0 0 6px;font:500 clamp(45px,4vw,82px)/1.13 var(--ac-police);letter-spacing:0}
+#accueil-page .accueil-tete p{margin:0;color:#D5EAFF}
+#accueil-page .accueil-ville{position:absolute;z-index:-1;right:7%;top:50%;width:55%;aspect-ratio:420/112;transform:translateY(-50%);background:url(img/decor/accueil-paysage.webp) 13% 21%/165% no-repeat;pointer-events:none;
+ -webkit-mask-image:radial-gradient(ellipse,#000 26%,transparent 70%);mask-image:radial-gradient(ellipse,#000 26%,transparent 70%);filter:sepia(1) hue-rotate(188deg) saturate(2.4) brightness(.72);opacity:.72}
+#accueil-page .accueil-creer[hidden]{display:none}
+#accueil-page .ao-btn{box-sizing:border-box;min-width:0;min-height:42px;padding:1px .52em;border-width:9px;border-radius:0;font-size:clamp(14px,1.13vw,20px);cursor:pointer}
+#accueil-page #accueil-creer{min-height:52px;padding-inline:1.2em}
+#accueil-page .accueil-titre{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+#accueil-page .accueil-titre h3{margin:0;font:500 1em/1.1 var(--ac-police);letter-spacing:.04em;text-transform:uppercase;color:#FFE7B0}
+#accueil-page .accueil-titre i{position:relative;flex:1;height:1px;background:linear-gradient(90deg,#FBD8949E,#ECDBB645 50%,transparent)}
+#accueil-page .accueil-titre i::before{content:'';position:absolute;left:2px;top:-2px;width:5px;height:5px;transform:rotate(45deg);background:#FFE4A8}
+#accueil-page .accueil-filtres{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+#accueil-page .accueil-filtres .accueil-titre{flex:1;margin:0}
+#accueil-page .accueil-compte{padding:7px 17px;background:var(--ao-img-ressource) center/100% 100% no-repeat;font:500 16px/1.2 var(--ac-police);color:#FFE4A9}
+#accueil-page .accueil-filtres :is(select,input){box-sizing:border-box;width:auto;height:39px;margin:0;padding:.56em .7em;border:1px solid #89B3E288;border-radius:4px;background-color:#0D1D41B8;font-size:var(--ac-note)}
+#accueil-page .accueil-filtres select{padding-right:2em}
+#accueil-page .accueil-filtres input::placeholder{color:#C3D6E5;opacity:1}
+#accueil-page .accueil-filtres input{width:13vw;min-width:170px}
+#accueil-page #accueil-actifs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(10px,1vw,22px)}
+#accueil-page #accueil-actifs>.muted{grid-column:1/-1}
+#accueil-page .accueil-carte{--teinte:#8FC4FF;--vif:oklch(from var(--teinte) .81 .12 h);display:block;min-width:0;margin:0;padding:6px 6px 11px;border:1px solid #9BCEF448;border-image:none;border-radius:7px;background:linear-gradient(180deg,#0D234447,#0D1B3D96);box-shadow:0 6px 14px #03102236;color:#C2D6F2;font:400 var(--ac-corps)/1.24 var(--ac-police);text-align:center;text-shadow:inherit;transition:.15s}
+#accueil-page .accueil-carte:hover{background:#2A4472;filter:brightness(1.13)}
+#accueil-page .accueil-portrait{position:relative;display:grid;place-items:center;aspect-ratio:1;border:2px solid var(--vif);border-radius:5px;background:#112242;box-shadow:0 3px 9px #0E173382;font-size:3em;font-weight:500;color:var(--vif)}
+#accueil-page .accueil-portrait::after{content:'';position:absolute;inset:0;border-radius:4px;box-shadow:inset 0 -12px 15px #050B21A8}
+#accueil-page .accueil-portrait img{position:absolute;inset:0;width:100%;height:100%;border-radius:3px;object-fit:cover;object-position:50% 0}
+#accueil-page .accueil-portrait b{position:absolute;z-index:1;right:-4px;bottom:-4px;display:grid;place-items:center;box-sizing:border-box;min-width:24px;height:23px;padding:1px 5px;border:1px solid #E6C27A;border-radius:5px;background:#0C1A32;color:#FFF4D6;font:500 14px/1 var(--ac-police)}
+#accueil-page .accueil-carte :is(strong,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#accueil-page .accueil-carte strong{padding-top:7px;font-size:1.02em;font-weight:500;color:var(--vif)}
+#accueil-page .accueil-carte small{font-size:.77em}
+#accueil-page .accueil-carte small:last-child{margin-top:4px;color:#DFE9FF}
+#accueil-page .accueil-bas{display:grid;grid-template-columns:1.55fr 1fr;gap:26px;margin-top:32px}
+#accueil-page .ao-panneau{padding:clamp(14px,1.5vw,25px)}
+#accueil-page .accueil-version{min-height:0;padding:0;border:0;border-image:none;background:none;box-shadow:none;color:#C2D6F2;font:400 var(--ac-note)/1.2 var(--ac-police);text-shadow:inherit}
+#accueil-page .accueil-version:hover{color:#FFE8B5}
+#accueil-page .accueil-liste{list-style:none;margin:0;padding:0}
+#accueil-page .accueil-liste li{display:flex;align-items:center;gap:15px;padding:10px 0;font-size:.95em}
+#accueil-page .accueil-liste li::before{content:'';flex:none;width:6px;height:6px;transform:rotate(45deg);background:#FFD571}
+#accueil-page .accueil-liste li+li{border-top:1px solid #ADCFFD38}
+#accueil-page .accueil-liste small{flex:none;margin-left:auto;font-size:var(--ac-note);color:#C2D6F2}
+#accueil-page .accueil-tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#accueil-page .accueil-tuile{min-height:55px}
 
 /* ---------- Panneaux latéraux : le cadre commun (niveau 1) ---------- */
 body.ui-refonte main.layout>.stack.left>.panel,body.ui-refonte main.layout>.stack.right>.panel{
@@ -387,23 +444,11 @@ body.ui-refonte #heroes-page #hero-grid .fiche-icone{border:1px solid transparen
 body.ui-refonte #heroes-page #hero-grid .fiche-icone:hover{filter:brightness(1.06) drop-shadow(0 2px 3px #060C2440)}
 body.ui-refonte #heroes-page #hero-grid .fiche-icone.absente{filter:grayscale(.9);opacity:.5}
 body.ui-refonte #heroes-page #hero-grid label.vignette-talents-libres{font:600 14px 'Killam',Georgia,serif;color:var(--rf-encre)}
-/* v1.426 — Accueil : les blocs au cadre bronze de la page Aventuriers, les tuiles et les cartes de la fiche, l'illustration des actualités cerclée de bronze. */
-body.ui-refonte #accueil-page .accueil-bloc{border:14px solid transparent;border-image:var(--rf-cadre);border-radius:12px;background:none;box-shadow:0 4px 14px #060C2438}
-body.ui-refonte #accueil-page .accueil-tuile{border:1px solid transparent;border-image:var(--k-carte);background:none;box-shadow:0 2px 4px #060C2426}
-body.ui-refonte #accueil-page .accueil-tuile:hover{filter:brightness(1.04)}
-body.ui-refonte #accueil-page .accueil-actions .fiche-icone{border:1px solid transparent;border-image:var(--k-carre);background:none}
-body.ui-refonte #accueil-page #accueil-actifs .accueil-heros{border:1px solid transparent;border-image:var(--k-carte);background:none;box-shadow:0 3px 6px #060C2433}
-body.ui-refonte #accueil-page .accueil-actus-image{border:1px solid transparent;border-image:var(--k-cadre);border-radius:10px}
-body.ui-refonte #accueil-page .accueil-actus-image button{border:1px solid transparent;border-image:var(--k-bouton);background:none;font:600 15px 'Killam',Georgia,serif}
-/* v1.427 — Le reste des boîtes au kit : pastilles (classe, niveau, compte, version), recherche, bascule Grille / Liste, liseré de classe des cartes de l'Accueil, gros token. */
-body.ui-refonte :is(.sheet-class,.vignette-classe,.chip,#accueil-page .accueil-pastille-classe,#accueil-page .accueil-niv,#hero-grid .vignette-niv,#accueil-page .accueil-compte,#accueil-page .accueil-version){border:1px solid transparent;border-image:var(--k-pilule);background:none;box-shadow:none}
-body.ui-refonte #accueil-page .accueil-cherche{border-color:var(--line-strong);border-radius:var(--rf-rayon);box-shadow:inset 0 1px 2px #060C2466}
-body.ui-refonte #accueil-page .accueil-cherche input{box-shadow:none}
-body.ui-refonte #accueil-page .accueil-vues button{border:1px solid transparent;border-image:var(--k-bouton);background:none;border-radius:0}
-body.ui-refonte #accueil-page .accueil-vues button.on{border-image:var(--k-bouton-or);color:var(--on-accent)}
-body.ui-refonte #accueil-page #accueil-actifs .accueil-heros::before{content:'';position:absolute;top:2px;left:11px;right:11px;height:4px;border-radius:0 0 3px 3px;background:var(--teinte);pointer-events:none}
-/* v1.437 — L'indice de performance dans la bande du menu (placé par placeIndicePerf, editor.js) : plus fin, sans ombre. */
-body.ui-refonte .indice-perf{padding:2px 4px 2px 9px;gap:7px;border-color:#B8935A8c;background:#1919178c;box-shadow:none;font-size:12.5px}
+/* v1.427 — Le reste des boîtes au kit : pastilles (classe, niveau, compte, version), gros token. */
+body.ui-refonte :is(.sheet-class,.vignette-classe,.chip,#hero-grid .vignette-niv){border:1px solid transparent;border-image:var(--k-pilule);background:none;box-shadow:none}
+/* v1.437, v1.611 — L'indice de performance, dans l'en-tête à gauche de la vue ; l'Accueil s'en passe. */
+body.ui-refonte .indice-perf{position:absolute;left:auto;right:calc(100% + 12px);bottom:auto;top:50%;translate:0 -50%;padding:2px 4px 2px 9px;gap:7px;border-color:#B4D7FF66;background:#091328B3;box-shadow:none;font-size:12.5px;white-space:nowrap}
+body.ui-refonte.page-accueil .indice-perf{display:none}
 body.ui-refonte .indice-perf .indice-perf-fermer{width:17px;height:17px;font:700 12px/17px AaoTexte,system-ui}
 
 /* ---------- v1.438 — Infobulles : toutes dans le cadre de la planche (img/ui/kit-bulle.webp, neuf zones 34 → 17 px), sa pointe prise sur une bulle de la
@@ -656,7 +701,7 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ti
 /* Le décor des menus (.ao-scene, habillage.css) : une seule couche, fixe derrière les pages (index.html). La carte garde son fond. */
 body.ui-refonte{background:#14284F}
 .decor-ao{display:none}
-body.ui-refonte>.decor-ao{display:block;position:fixed;inset:0;z-index:-1;min-height:0;pointer-events:none}
+body.ui-refonte>.decor-ao{--ao-nuages:.5;--ao-grain:.55;--ao-astres:.16;display:block;position:fixed;inset:0;z-index:-1;min-height:0;pointer-events:none}
 /* L'enveloppe .ao apporte ses couleurs et ses ressources ; les tailles du site restent les siennes. */
 body.ui-refonte.ao{font:16px/1.5 AaoTexte,system-ui,sans-serif}
 body.ui-refonte :is(main.layout,.bulle,.gear-carre){text-shadow:none}
@@ -666,7 +711,7 @@ body.ui-refonte :is(dialog .dialog-head h2,body>main>.panel>h2){text-transform:u
 body.ui-refonte :is(.mot-cle,.j-name,.j-comp-nom,.creation-nom,.vignette-nom,.creation-espece-nom)[style*=color]{filter:brightness(1.6) saturate(.9)}
 body.ui-refonte :is(b,strong,h1,h2,h3,h4,dd,.sheet-class,.arbres-classe,.creation-pastille):not(.mot-cle,.j-name,.j-comp-nom,.vignette-nom,.creation-espece-nom)[style*="color: rgb"]:not([style*=background]):not(#map-view *){filter:brightness(1.6) saturate(.9)}
 /* Les noms et cartouches à la couleur de l'aventurier ou de sa classe : la même teinte, éclaircie. */
-body.ui-refonte :is(.accueil-avatar,.accueil-heros-texte b,.vignette-classe,.accueil-pastille-classe,.portrait-actif .pa-token:not(.enemy),.portrait-actif .pa-focus-image:not(.enemy)){color:color-mix(in srgb,var(--teinte,#8FC4FF) 55%,#fff)!important}
+body.ui-refonte :is(.accueil-avatar,.accueil-heros-texte b,.vignette-classe,.portrait-actif .pa-token:not(.enemy),.portrait-actif .pa-focus-image:not(.enemy)){color:color-mix(in srgb,var(--teinte,#8FC4FF) 55%,#fff)!important}
 body.ui-refonte :is(.arbres-classe,.arbres-fleche,.sheet-class){color:color-mix(in srgb,var(--encre,var(--ink)) 55%,#fff)}
 body.ui-refonte #regles-page :is(.rg-titre,.rg-carte-titre,.rg-terme,.rg-espece h4,.rg-classe h4){color:color-mix(in srgb,var(--teinte,#8FC4FF) 45%,#fff)}
 body.ui-refonte #regles-page b[style*=color],body.ui-refonte #regles-page .rg-etat b{filter:brightness(1.7) saturate(.8)}
@@ -684,11 +729,10 @@ body.ui-refonte #arbres.fiche-aventurier .arbres-onglets .vit-onglet.actif{borde
 body.ui-refonte #arbres.fiche-aventurier .arbres-onglets .vit-onglet.actif::before{display:none}
 /* Bandeaux et annonces : bleu nuit à filets d'or, plus le brun d'Amertume Online. */
 body.ui-refonte :is(.sas-message,.interface-message){background:linear-gradient(90deg,#0F1A40D9,#1D3A78F2 25%,#1D3A78F2 75%,#0F1A40D9);color:#FFF8E9;border:1px solid #F6CB73;border-radius:0;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);padding-left:34px;padding-right:34px}
-body.ui-refonte .indice-perf{background:#091328B3;border-color:#B4D7FF66}
 /* Champs : un filet uni (le navigateur, en sombre, dessinait un biseau). */
 :where(body.ui-refonte) :is(select,textarea,input):where(:not([type=checkbox],[type=radio],[type=range],[type=color])){border-style:solid;border-width:1px}
-/* Le paysage gravé de l'Accueil et la silhouette de l'inventaire : la même gravure, au clair de lune. */
-body.ui-refonte :is(#accueil-page img[src*=accueil-paysage],.corps .silhouette){filter:sepia(1) hue-rotate(185deg) saturate(1.7) brightness(.85)}
+/* La silhouette de l'inventaire, au clair de lune. */
+body.ui-refonte .corps .silhouette{filter:sepia(1) hue-rotate(185deg) saturate(1.7) brightness(.85)}
 body.ui-refonte .corps .silhouette{opacity:.38}
 body.ui-refonte :is(dialog h2,.verrou-carte h2,.bulle-comp-nom,.best-bulle-nom,.bulle-inconnu b,.creation-fiche-classe h3){font-family:'Killam',Georgia,serif;font-weight:700}
 body.ui-refonte .annonce-flottante:not(.annonce-tour,.annonce-victoire){background:linear-gradient(90deg,#0F1A40F2,#24489CF2 50%,#0F1A40F2);color:#FFF8E9;border:1px solid #F6CB73;border-radius:4px;box-shadow:0 0 0 3px #0F1A40CC,0 0 22px #F6CB7366,0 10px 30px #0008}
@@ -699,13 +743,11 @@ body.ui-refonte .gemmes-seuil.seuil-2{background:#26476B}body.ui-refonte .gemmes
 body.ui-refonte #heroes-page #hero-grid .hero-vignette::after{background:linear-gradient(120deg,color-mix(in srgb,var(--teinte) 34%,transparent),color-mix(in srgb,var(--teinte) 8%,transparent) 70%);mix-blend-mode:normal}
 body.ui-refonte #hero-grid .fiche-icone svg{stroke:#FFF8E9}
 body.ui-refonte .vit-onglet.actif :is(.marque-glyphe,.marque-ico){color:var(--on-accent)}
-body.ui-refonte>header .view-controls select{padding-right:28px;min-width:138px}
 body.ui-refonte :is(.sheet-class,.arbres-classe,#arbres .arbres-fleche)[class]{color:color-mix(in srgb,var(--encre,var(--accent)) 50%,#fff)!important}
 body.ui-refonte #arbres .arbres-onglets .vit-onglet:not(.actif){color:var(--ink)!important}
 body.ui-refonte .portrait-actif .pa-token.enemy{color:#FFC2AE}
 body.ui-refonte{--map-bg:#1B2C5C}
-body.ui-refonte :is(#hero-grid,#accueil-page) .fiche-icone:not(:disabled){color:#FFF8E9}
-body.ui-refonte #accueil-page .accueil-v2 #accueil-creer{border-color:transparent;border-image:var(--k-bouton-or);background:none;box-shadow:none;color:var(--on-accent);text-shadow:0 1px #FFF2C4}
+body.ui-refonte #hero-grid .fiche-icone:not(:disabled){color:#FFF8E9}
 /* ---------- La manette : plus de barre d'action. À droite, l'Attaque sur un gros disque et les talents sur des ronds autour ; en bas au milieu, les petites
    actions et la jauge d'XP ; à gauche, le combattant. Tout est posé dans le panneau de la carte, sans fond : la carte se voit et se prend dessous.
    --e : l'échelle (maps.js) ; data-rang : 0 l'Attaque, 1 à 4 les talents, 5 à 7 l'arc du dehors, u les petits ronds (poseManette, index.html). ---------- */

@@ -1489,7 +1489,7 @@ settingsPage.innerHTML='<section class="cat-panel panel">'
  +'<div class="reglage"><div><strong>Journal en transparence</strong></div><button id="journal-translucide-switch"></button></div>'
  +'<div class="reglage"><div><strong>Dés en relief</strong><p class="muted">Les dés roulent sur la Table ; le résultat ne paraît qu’à leur arrêt. Un clic les arrête.</p></div><button id="des-relief-switch"></button></div>'
  +'<div class="reglage"><div><strong>Afficher les raccourcis claviers</strong></div><button id="raccourcis-chiffres-switch"></button></div>'
- +'<div id="bloc-perf" class="reglage" hidden><div><strong>Indice de performance</strong><p class="muted">En bas à gauche, pour le MJ seul : images par seconde et plus longue image.</p></div><button id="perf-switch"></button></div>'
+ +'<div id="bloc-perf" class="reglage" hidden><div><strong>Indice de performance</strong><p class="muted">Dans l’en-tête, sauf sur l’Accueil : images par seconde et plus longue image.</p></div><button id="perf-switch"></button></div>'
  +'<div class="divider"></div><h3 class="reglage-titre">Raccourcis de la carte</h3>'
  +'<p class="muted">La touche à maintenir en cliquant sur un combattant. Deux gestes ne peuvent pas partager la même touche.</p>'
  +'<div id="raccourcis"></div>'
@@ -1563,19 +1563,16 @@ bestiaryPage.innerHTML='<section class="cat-panel panel">'
    Le seuil de la campagne : créer un aventurier, les dernières actualités de la table, les aventuriers présents au domaine, les
    hauts faits. */
 const accueilPage=document.createElement('main');accueilPage.id='accueil-page';
-accueilPage.innerHTML='<section class="accueil accueil-v2"><header class="accueil-tete"><div class="accueil-titres"><h2>Accueil</h2><p class="accueil-sous">Retrouvez vos aventuriers et les nouvelles de votre campagne.</p></div><div class="accueil-ville" aria-hidden="true"><img src="./img/decor/accueil-paysage.webp" alt="" decoding="async" width="1200" height="451" onerror="this.parentNode.hidden=true"></div><div class="accueil-creer"><button id="accueil-creer" type="button" class="primary">+ Créer un aventurier</button></div></header>'
- // v1.426 : la maquette de l'Accueil — les aventuriers en bandeau pleine largeur (grille ou liste, tri, lieu, recherche), puis Actualités et Accès rapides.
- +'<div class="accueil-haut"><section class="accueil-bloc accueil-actifs"><div class="accueil-actifs-tete"><h3>Vos aventuriers <span class="accueil-compte" id="accueil-compte"></span></h3>'
- +'<div class="accueil-outils"><span class="accueil-vues" role="group" aria-label="Affichage"><button type="button" data-vue="grille" aria-label="Grille"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></button>'
- +'<button type="button" data-vue="liste" aria-label="Liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></span>'
- +'<select id="accueil-tri" aria-label="Tri"><option value="nom">Tri : Nom</option><option value="classe">Tri : Classe</option><option value="niveau">Tri : Niveau</option><option value="lieu">Tri : Lieu</option></select>'
- +'<select id="accueil-lieu" aria-label="Lieu"><option value="">Tous les états</option><option value="domaine">Au domaine</option><option value="route">Sur la route</option><option value="aventure">En aventure</option></select>'
- +'<label class="accueil-cherche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input id="accueil-cherche" type="search" placeholder="Rechercher un aventurier…" aria-label="Rechercher un aventurier"></label></div></div>'
- +'<div id="accueil-actifs"></div></section></div>'
- +'<div class="accueil-bas"><section class="accueil-bloc accueil-actus"><h3><span class="accueil-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>Dernières actualités <span class="accueil-version" id="accueil-version"></span></h3>'
- +'<div class="accueil-actus-corps"><div class="accueil-actus-image"><img src="./img/decor/accueil-paysage.webp" alt="" decoding="async"><button type="button" id="accueil-details">Lire les détails →</button></div><div id="accueil-actus"></div></div></section>'
- +'<section class="accueil-bloc accueil-rapides"><h3><span class="accueil-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 4 16 16M20 4 4 20M4 4h4M4 4v4M20 4h-4M20 4v4"/></svg></span>Accès rapides</h3><div class="accueil-tuiles" id="accueil-tuiles"></div></section></div>'
- +'<p class="accueil-pied" id="accueil-pied"></p></section>';
+// v1.611 — La maquette « Amertume-Refonte » : le titre et la ville, les aventuriers dix par ligne, puis Actualités et Accès rapides.
+const titreAccueil=(t,fin)=>'<div class="accueil-titre"><h3>'+t+'</h3><i aria-hidden="true"></i>'+fin+'</div>';
+accueilPage.innerHTML='<section class="accueil"><div class="accueil-tete"><div class="accueil-ville" aria-hidden="true"></div><div><h2>Accueil</h2><p>Vos aventuriers et les nouvelles de votre campagne.</p></div>'
+ +'<div class="accueil-creer"><button id="accueil-creer" type="button" class="ao-btn" data-ao-ton="or">+ Créer un aventurier</button></div></div>'
+ +'<div class="accueil-filtres">'+titreAccueil('Vos aventuriers','<b class="accueil-compte" id="accueil-compte"></b>')
+ +'<select id="accueil-tri" aria-label="Tri"><option value="groupe">Groupe</option><option value="niveau">Niveau</option><option value="nom">Nom</option></select>'
+ +'<input id="accueil-cherche" type="search" autocomplete="off" placeholder="Rechercher…" aria-label="Rechercher un aventurier"></div>'
+ +'<div id="accueil-actifs"></div>'
+ +'<div class="accueil-bas"><section class="ao-panneau">'+titreAccueil('Dernières actualités','<button type="button" class="accueil-version" id="accueil-version" title="Toutes les versions"></button>')+'<div id="accueil-actus"></div></section>'
+ +'<section class="ao-panneau">'+titreAccueil('Accès rapides','')+'<div class="accueil-tuiles" id="accueil-tuiles"></div></section></div></section>';
 document.querySelector('main.layout').after(accueilPage,heroesPage,talentsPage,armoryPage,bestiaryPage,settingsPage);majNoms();
 /* Un sous-titre de carte, avec son « + » : équiper ou attribuer sans ouvrir la fiche. */
 // « fn » nul : l'intitulé paraît sans son bouton — un outil que ce regard n'a pas.
@@ -2214,10 +2211,10 @@ function renderConversion(){const boite=$('conversion-resultat'),err=$('conversi
 let conversionMinuteur=0;
 const conversionPlusTard=()=>{clearTimeout(conversionMinuteur);conversionMinuteur=setTimeout(renderConversion,180)};
 $('conversion-dnd').oninput=conversionPlusTard;
-{const b=document.createElement('button');b.type='button';b.id='conversion-ouvre';b.className='conversion-bouton';b.textContent='🎲';
+{const b=document.createElement('button');b.type='button';b.id='conversion-ouvre';b.textContent='Conversion D&D';
  b.title='Conversion des dégâts';b.setAttribute('aria-label','Conversion des dégâts D&D 5.5 en dés d’Amertüme');
  b.onclick=()=>{renderConversion();conversionDialog.showModal();$('conversion-dnd').focus();$('conversion-dnd').select()};
- b.hidden=view!=='mj';$('view').after(b)}
+ b.hidden=view!=='mj';$('autres-rubriques').append(b)}
 // Le même convertisseur, depuis la fiche d'adversaire : il s'ouvre par-dessus, la fiche reste derrière.
 {const b=$('actor-conversion');b.title='Conversion des dégâts';b.setAttribute('aria-label','Conversion des dégâts D&D 5.5 en dés d’Amertüme');
  b.onclick=()=>{renderConversion();conversionDialog.showModal();$('conversion-dnd').focus();$('conversion-dnd').select()}}
@@ -5143,7 +5140,7 @@ function oublieForge(a,id){if(a&&Array.isArray(a.forges)&&!(a.inventaire||[]).in
 /* Les dernières actualités : le résumé des dix dernières publications, s'il est à jour ; sinon leurs titres, les plus récents. */
 function renderActualites(){const boite=$('accueil-actus');if(!boite)return;boite.replaceChildren();
  const A=typeof ACTUALITES!=='undefined'?ACTUALITES:{versions:[]},v=(A.versions||[]).slice(0,5);
- {const e=$('accueil-version');if(e)e.textContent=v.length?'v'+v[0].v:''}
+ {const e=$('accueil-version');e.textContent=v.length?'v'+v[0].v:'';e.onclick=()=>showPage('maj')}
  // v1.426 : chaque publication avec sa date — « Aujourd'hui », « Hier », sinon le jour et le mois.
  const jour=d=>{const t=new Date(),k=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'),h=new Date(t);h.setDate(t.getDate()-1);
   return d===k(t)?'Aujourd’hui':d===k(h)?'Hier':d?new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):''};
@@ -5154,60 +5151,34 @@ function iconeLieuAccueil(lieu,nom){const ns='http://www.w3.org/2000/svg',svg=do
  svg.innerHTML=lieu==='route'||lieu==='aventure'?'<path d="M2 20 9 8l4 6 2.5-3.5L22 20Z"/><path d="m7.5 10.5 1.5 1.5 1.5-1.5"/>'
   :/taverne|auberge/i.test(nom||'')?'<path d="M5 7h10v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"/><path d="M15 10h2.5a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H15"/><path d="M5 7c0-2 1.5-3 3-3 .8-1.2 3.4-1.2 4.2 0 1.6 0 2.8 1 2.8 3"/><path d="M8.5 11v7M11.5 11v7"/>'
   :'<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>';return svg}
-// v1.426 : l'affichage, le tri, le lieu et la recherche des aventuriers de l'Accueil ; l'affichage et le tri restent sur l'appareil.
-const ACCUEIL_CLE='aao-accueil';let accueilChoix={vue:'grille',tri:'nom',lieu:'',cherche:''};
-try{Object.assign(accueilChoix,JSON.parse(localStorage.getItem(ACCUEIL_CLE)||'{}'),{lieu:'',cherche:''})}catch(e){}
+// v1.611 : le tri et la recherche des aventuriers de l'Accueil ; le tri reste sur l'appareil. « Groupe » : le groupe actif d'abord, puis l'ordre de la page Aventuriers.
+const ACCUEIL_CLE='aao-accueil';let accueilTri='groupe',accueilCherche='';
+try{const t=JSON.parse(localStorage.getItem(ACCUEIL_CLE)||'{}').tri;if(t==='niveau'||t==='nom')accueilTri=t}catch(e){}
 const normeAccueil=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const niveauAccueil=a=>{const m=/niveau\s*(\d+)/i.exec(String(a.role||''));return m?+m[1]:(+a.level||1)};
-const lieuAccueil=l=>l==='route'||l==='aventure'?l:l==='absent'?'absent':'domaine';
-function renderActifs(){const boite=$('accueil-actifs');if(!boite)return;boite.replaceChildren();
- const garde=()=>{try{localStorage.setItem(ACCUEIL_CLE,JSON.stringify({vue:accueilChoix.vue,tri:accueilChoix.tri}))}catch(e){}renderActifs()};
- document.querySelectorAll('#accueil-page .accueil-vues button').forEach(b=>{const on=b.dataset.vue===accueilChoix.vue;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));b.onclick=()=>{accueilChoix.vue=b.dataset.vue;garde()}});
- {const t=$('accueil-tri');if(t){t.value=accueilChoix.tri;t.onchange=()=>{accueilChoix.tri=t.value;garde()}}}
- {const l=$('accueil-lieu');if(l){l.value=accueilChoix.lieu;l.onchange=()=>{accueilChoix.lieu=l.value;renderActifs()}}}
- {const c=$('accueil-cherche');if(c&&c.value!==accueilChoix.cherche)c.value=accueilChoix.cherche;if(c)c.oninput=()=>{accueilChoix.cherche=c.value;renderActifs()}}
- boite.className=accueilChoix.vue==='liste'?'en-liste':'en-grille';
- const lieuDeA=a=>typeof lieuDe==='function'?lieuDe(a):'',q=normeAccueil(accueilChoix.cherche.trim());
- const classeDeA=a=>String((a.role||'').split('·')[0]).trim();
- const l=actors.filter(a=>a&&a.hero&&voitAventurier(a)&&(!accueilChoix.lieu||lieuAccueil(lieuDeA(a))===accueilChoix.lieu)&&(!q||normeAccueil(a.name).includes(q)));
- const parNom=(x,y)=>String(x.name||'').localeCompare(String(y.name||''),'fr');
- l.sort(accueilChoix.tri==='classe'?(x,y)=>classeDeA(x).localeCompare(classeDeA(y),'fr')||parNom(x,y):accueilChoix.tri==='niveau'?(x,y)=>niveauAccueil(y)-niveauAccueil(x)||parNom(x,y)
-  :accueilChoix.tri==='lieu'&&typeof nomLieu==='function'?(x,y)=>nomLieu(lieuDeA(x)).localeCompare(nomLieu(lieuDeA(y)),'fr')||parNom(x,y):parNom);
- {const n=$('accueil-compte');if(n){n.textContent=l.length?String(l.length):'';n.hidden=!l.length}}
- if(!l.length){const p=document.createElement('p');p.className='muted';p.textContent='Aucun aventurier.';boite.append(p);return}
- /* Une carte par aventurier : son portrait au cadre de la couleur de sa classe, son nom à cette couleur, sa classe et son niveau, où il se trouve,
-    et trois boutons qui ouvrent sa fiche sur Caractéristiques, Inventaire, Talents. Un clic sur la carte le montre dans l'onglet Aventuriers. */
- l.forEach(a=>{const c=document.createElement('div');c.className='accueil-heros';c.tabIndex=0;c.setAttribute('role','button');const classe=classeDe(catalog.classes,a.role);
-  {const tt=(classe&&classe.tint)||(typeof actorTint==='function'&&actorTint(a));if(tt)c.style.setProperty('--teinte',tt)}
-  const av=document.createElement('span');av.className='accueil-avatar';
-  if(a.image){const im=document.createElement('img');im.src=a.image;im.alt='';av.append(im)}else av.textContent=String(a.name||'?').trim().charAt(0).toUpperCase();
-  const t=document.createElement('span');t.className='accueil-heros-texte';const n=document.createElement('b');n.textContent=a.name;
-  const d=document.createElement('small');d.className='accueil-classe';d.textContent=String(a.role||'');
-  const pp=document.createElement('span');pp.className='accueil-pastilles';const pc=document.createElement('span');pc.className='accueil-pastille-classe';pc.textContent=classeDeA(a)||'Aventurier';
-  const pn=document.createElement('span');pn.className='accueil-niv';pn.textContent='Niv. '+niveauAccueil(a);pp.append(pc,pn);
-  const lieu=lieuDeA(a),nomL=typeof nomLieu==='function'?nomLieu(lieu):'';
-  // v1.455 : sous le niveau, à qui est l'aventurier (son joueur ; « MJ » sans joueur), à la place de où il se trouve.
-  const ou=document.createElement('small');ou.className='accueil-lieu accueil-proprio';ou.textContent=proprioDe(a);void nomL;
-  t.append(n,d,pp,ou);const fl=document.createElement('span');fl.className='accueil-fleche';fl.setAttribute('aria-hidden','true');fl.textContent='›';
-  const ic=iconesFiche(a),act=document.createElement('span');act.className='accueil-actions';act.append(...[...ic.children].slice(0,3));
-  c.append(av,t,act,fl);c.setAttribute('aria-label',a.name);
-  const ouvre=()=>{if(typeof showPage!=='function')return;showPage('heroes');requestAnimationFrame(()=>{const f=document.querySelector('#hero-grid>[data-heros="'+a.id+'"]');if(f)f.scrollIntoView({block:'center',behavior:'smooth'})})};
-  c.onclick=ouvre;c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();ouvre()}};
-  boite.append(c)})}
+function renderActifs(){const boite=$('accueil-actifs');if(!boite)return;
+ {const t=$('accueil-tri');t.value=accueilTri;t.onchange=()=>{accueilTri=t.value;try{localStorage.setItem(ACCUEIL_CLE,JSON.stringify({tri:accueilTri}))}catch(e){}renderActifs()}}
+ $('accueil-cherche').oninput=e=>{accueilCherche=e.target.value;renderActifs()};
+ const q=normeAccueil(accueilCherche.trim()),classeDeA=a=>String(a.role||'').split('·')[0].trim();
+ const l=actors.filter(a=>a&&a.hero&&voitAventurier(a)&&(!q||normeAccueil(a.name+' '+classeDeA(a)).includes(q)));
+ l.sort(accueilTri==='nom'?(x,y)=>String(x.name||'').localeCompare(String(y.name||''),'fr'):accueilTri==='niveau'?(x,y)=>niveauAccueil(y)-niveauAccueil(x):(x,y)=>(y.enAventure===true)-(x.enAventure===true));
+ $('accueil-compte').textContent=l.length;
+ if(!l.length){const p=document.createElement('p');p.className='muted';p.textContent='Aucun aventurier.';boite.replaceChildren(p);return}
+ // Une carte par aventurier : portrait au cadre de sa classe, niveau dans le coin, nom, classe, joueur. Un clic ouvre sa fiche ; celle d'un autre, l'onglet Aventuriers.
+ boite.replaceChildren(...l.map(a=>{const c=document.createElement('button'),classe=classeDe(catalog.classes,a.role),teinte=(classe&&classe.tint)||actorTint(a),dit=(tag,texte)=>Object.assign(document.createElement(tag),{textContent:texte});
+  c.type='button';c.className='accueil-carte';if(teinte)c.style.setProperty('--teinte',teinte);
+  const pt=document.createElement('span');pt.className='accueil-portrait';
+  pt.append(a.image?Object.assign(document.createElement('img'),{src:a.image,alt:''}):String(a.name||'?').trim().charAt(0).toUpperCase(),dit('b',niveauAccueil(a)));
+  c.append(pt,dit('strong',a.name),dit('small',classeDeA(a)||'Aventurier'),dit('small',proprioDe(a)));
+  c.title=a.name+' · '+(classeDeA(a)||'Aventurier')+' · Niveau '+niveauAccueil(a);c.setAttribute('aria-label',c.title);
+  c.onclick=()=>{if(peutVoirArbres(a))openArbres(a);else showPage('heroes')};return c}))}
 // Le nom du joueur d'un aventurier, tel que la table le connaît ; « MJ » s'il n'en a pas.
 function proprioDe(a){const s=a&&a.joueur&&typeof sieges!=='undefined'&&sieges[a.joueur];return (s&&typeof s.nom==='string'&&s.nom.trim())||(a&&a.joueurNom)||(a&&a.joueur?'Joueur':'MJ')}
 // Les accès rapides : un onglet par tuile, seulement ceux que la vue ouvre.
-const ACCES_RAPIDES=[['heroes','Mes aventuriers','<circle cx="12" cy="8" r="3.2"/><path d="M6 19c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6"/><circle cx="5.5" cy="10" r="2.3"/><circle cx="18.5" cy="10" r="2.3"/>'],
- ['table','Table de jeu','<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="M12 12 20 7.5M12 12 4 7.5M12 12v9"/><circle cx="12" cy="7.5" r=".9"/><circle cx="8" cy="13" r=".9"/><circle cx="16" cy="13" r=".9"/>'],
- ['maps','Cartes','<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2Z"/><path d="M9 4v14M15 6v14"/>'],
- ['domaine','Domaine','<path d="M4 20V9l3 2V7l3 2V5l2-2 2 2v4l3-2v4l3-2v11Z"/><path d="M10 20v-4h4v4"/>'],
- ['bestiary','Bestiaire','<circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M12 11c3 0 5 3.5 5 6 0 1.5-1.2 2.5-2.6 2.2-1-.2-1.6-.7-2.4-.7s-1.4.5-2.4.7C8.2 19.5 7 18.5 7 17c0-2.5 2-6 5-6Z"/>'],
- ['regles','Règles','<path d="M4 5c3-1.5 6-1 8 1 2-2 5-2.5 8-1v14c-3-1.5-6-1-8 1-2-2-5-2.5-8-1Z"/><path d="M12 6v14"/>']];
+const ACCES_RAPIDES=[['heroes','Aventuriers'],['table','Table'],['maps','Cartes'],['armory','Armurerie'],['bestiary','Bestiaire'],['regles','Règles']];
 function renderTuiles(){const b=$('accueil-tuiles');if(!b)return;const vus=view==='mj'?null:ongletsJoueurs();
- b.replaceChildren(...ACCES_RAPIDES.filter(([k])=>!vus||vus.includes(k)).map(([k,nom,svg])=>{const t=document.createElement('button');t.type='button';t.className='accueil-tuile';
-  t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg>';const n=document.createElement('span');n.textContent=nom;t.append(n);t.onclick=()=>showPage(k);return t}));
- const d=$('accueil-details');if(d)d.onclick=()=>showPage('maj')}
-function renderAccueil(){{const b=document.querySelector('.accueil-creer');if(b)b.hidden=!peutCreerAventurier()}{const v=document.querySelector('.brand .ver'),p=$('accueil-pied');if(p)p.textContent=v?v.textContent:''}renderActualites();renderActifs();renderTuiles()}
+ b.replaceChildren(...ACCES_RAPIDES.filter(([k])=>!vus||vus.includes(k)).map(([k,nom])=>{const t=document.createElement('button');t.type='button';t.className='ao-btn accueil-tuile';t.dataset.aoTon='verre';t.textContent=nom;t.onclick=()=>showPage(k);return t}))}
+function renderAccueil(){{const b=document.querySelector('.accueil-creer');if(b)b.hidden=!peutCreerAventurier()}renderActualites();renderActifs();renderTuiles()}
 /* ---------- Créer un aventurier ----------
    Onglet par onglet : identité, classe, caractéristiques, compétences, puis le récapitulatif. L'aventurier rejoint la campagne,
    au domaine : la page Aventuriers du MJ, et la fiche du joueur qui l'a créé. Il est prêt pour une mission, une aventure. */
@@ -7992,9 +7963,9 @@ const HABILLAGE_CLE='aao-habillage';
 const habillageVoulu=()=>{try{return localStorage.getItem(HABILLAGE_CLE)!=='0'}catch(e){return true}};
 function poseHabillage(){const on=habillageVoulu(),avant=document.body.classList.contains('ui-refonte'),pris=on;
  if(on){document.body.classList.remove('sombre');const m=document.querySelector('meta[name="theme-color"]'),s=document.querySelector('meta[name="color-scheme"]');if(m)m.content='#14284F';if(s)s.content='dark'}
- document.body.classList.toggle('ui-refonte',pris);document.body.classList.toggle('ao',pris);{const t=$('theme-switch');if(t)t.closest('.reglage').hidden=on}if(typeof placeIndicePerf==='function')requestAnimationFrame(placeIndicePerf);const b=$('habillage-switch');if(b)b.textContent=on?'Désactiver':'Activer';
+ document.body.classList.toggle('ui-refonte',pris);document.body.classList.toggle('ao',pris);{const t=$('theme-switch');if(t)t.closest('.reglage').hidden=on}const b=$('habillage-switch');if(b)b.textContent=on?'Désactiver':'Activer';
  // La hauteur de l'en-tête change : la Table se recale.
- if(pris!==avant&&typeof placeTablePleine==='function')requestAnimationFrame(()=>{placeTablePleine();if(typeof applyMapZoom==='function')applyMapZoom();if(typeof render==='function')render();placeIndicePerf();if(typeof placeMvtCle!=='undefined'){placeMvtCle='';if(typeof placeBarreMouvement==='function')placeBarreMouvement()}})}
+ if(pris!==avant&&typeof placeTablePleine==='function')requestAnimationFrame(()=>{placeTablePleine();if(typeof applyMapZoom==='function')applyMapZoom();if(typeof render==='function')render();if(typeof placeMvtCle!=='undefined'){placeMvtCle='';if(typeof placeBarreMouvement==='function')placeBarreMouvement()}})}
 poseHabillage();
 {const t=applyTheme;applyTheme=function(...x){const o=t.apply(this,x);poseHabillage();return o}}
 $('habillage-switch').onclick=()=>{try{localStorage.setItem(HABILLAGE_CLE,habillageVoulu()?'0':'1')}catch(e){}applyTheme();if(typeof renderSettings==='function')renderSettings()};
@@ -9624,17 +9595,12 @@ function enteteTalent(d,t,o={}){const nomP=d.querySelector(':scope>.talent-bulle
    jusqu'à 50 ms, à l'orange jusqu'à 150 ms, au rouge au-delà. Sa croix le cache sur cet appareil ; les Réglages le rendent. */
 const INDICE_PERF_CLE='aao-indice-perf';
 function indicePerfVoulu(){try{return localStorage.getItem(INDICE_PERF_CLE)!=='0'}catch(e){return true}}
-/* v1.437 : avec l'habillage, l'indice se tient dans la bande sombre des onglets du menu, à droite, centré sur sa hauteur ; il la suit quand la page défile.
-   Sans l'habillage, en bas à gauche comme avant. */
-function placeIndicePerf(){const e=$('indice-perf');if(!e)return;const n=document.querySelector('body.ui-refonte>header>nav.tabs'),r=n&&n.offsetParent?n.getBoundingClientRect():null;
- if(!r){['left','right','top','bottom'].forEach(k=>e.style[k]='');return}
- e.style.left='auto';e.style.bottom='auto';e.style.right=Math.max(8,Math.round(innerWidth-r.right+36))+'px';e.style.top=Math.round(r.top+(r.height-e.offsetHeight)/2)+'px'}
-addEventListener('resize',placeIndicePerf);addEventListener('scroll',placeIndicePerf,{passive:true});
-/* v1.470 — Vue des joueurs : plus de barre brune au-dessus de la carte ; ses outils se posent dans la barre noire des menus, à gauche de l'indice
-   de performance (ou au bout de la barre sans lui). refonte.css (body.vue-joueurs) la fixe là ; ici, sa place. */
-function placeBarreCarte(){const m=document.querySelector('main.layout .map-panel>.mapbar');if(!m)return;const n=document.querySelector('body.ui-refonte.vue-joueurs>header>nav.tabs'),r=n&&n.offsetParent?n.getBoundingClientRect():null;
- if(!r){m.style.removeProperty('--bc-r');m.style.removeProperty('--bc-t');return}
- const ip=$('indice-perf'),fin=ip&&ip.getClientRects().length?ip.getBoundingClientRect().left-12:r.right-16;m.style.setProperty('--bc-r',Math.round(innerWidth-fin)+'px');m.style.setProperty('--bc-t',Math.round(r.top+(r.height-m.offsetHeight)/2)+'px')}
+/* v1.470, v1.611 — Vue des joueurs : plus de barre brune au-dessus de la carte ; ses outils se posent dans l'en-tête, entre les onglets et l'indice de performance ;
+   quand la place manque, juste sous l'en-tête. refonte.css (body.vue-joueurs) les fixe là ; ici, leur place. */
+function placeBarreCarte(){const m=document.querySelector('main.layout .map-panel>.mapbar');if(!m)return;const n=document.querySelector('body.ui-refonte.vue-joueurs>header>nav.tabs');
+ if(!n||!n.offsetParent){m.style.removeProperty('--bc-r');m.style.removeProperty('--bc-t');return}
+ const ip=$('indice-perf'),h=n.parentElement.getBoundingClientRect(),fin=(ip&&ip.offsetWidth?ip:document.querySelector('.view-controls')).getBoundingClientRect().left-12,tient=fin-n.getBoundingClientRect().right>=m.offsetWidth+12;
+ m.style.setProperty('--bc-r',Math.round(tient?innerWidth-fin:200)+'px');m.style.setProperty('--bc-t',Math.round(tient?h.top+(h.height-m.offsetHeight)/2:h.bottom+8)+'px')}
 addEventListener('resize',placeBarreCarte);addEventListener('scroll',placeBarreCarte,{passive:true});
 // v1.488 : chez les joueurs aussi — c'est chez eux qu'on mesure la lenteur d'une table en ligne ; la croix le masque sur leur appareil.
 function poseIndicePerf(){const b=$('indice-perf');
@@ -9643,14 +9609,14 @@ function poseIndicePerf(){const b=$('indice-perf');
  const pt=document.createElement('i'),ips=document.createElement('b'),max=document.createElement('span'),x=document.createElement('button');
  x.type='button';x.className='indice-perf-fermer';x.textContent='×';x.setAttribute('aria-label','Masquer l’indice de performance');
  x.onclick=()=>{try{localStorage.setItem(INDICE_PERF_CLE,'0')}catch(err){}poseIndicePerf();if($('bloc-perf')&&!$('bloc-perf').hidden)renderSettings()};
- e.append(pt,ips,max,x);document.body.append(e);placeIndicePerf();
+ e.append(pt,ips,max,x);document.querySelector('.view-controls').prepend(e);
  // v1.447 : plus dans la couche du dessus — les fenêtres qui s'ouvrent passent devant lui, leur bouton de fermeture reste à portée.
  // Chaque image du navigateur se date ; toutes les 500 ms, le compte de la dernière seconde et le plus long creux des deux dernières.
  const images=[];let affiche=0;
  const pas=t=>{if(!e.isConnected)return;images.push(t);while(images.length&&t-images[0]>2000)images.shift();
   // La première lecture attend une seconde pleine : un compte partiel afficherait trop peu d'images.
   if(t-affiche>=500&&t-images[0]>=1000){affiche=t;let n=0,m=0;for(let k=1;k<images.length;k++){const d=images[k]-images[k-1];if(d>2000)continue;if(d>m)m=d;if(t-images[k]<=1000)n++}
-   ips.textContent=n+' i/s';max.textContent=Math.round(m)+' ms';placeIndicePerf();e.classList.toggle('moyen',m>50&&m<=150);e.classList.toggle('mauvais',m>150)}
+   ips.textContent=n+' i/s';max.textContent=Math.round(m)+' ms';e.classList.toggle('moyen',m>50&&m<=150);e.classList.toggle('mauvais',m>150)}
   requestAnimationFrame(pas)};
  requestAnimationFrame(pas)}
 poseIndicePerf();document.addEventListener('amertume-mj-change',poseIndicePerf);

@@ -913,7 +913,7 @@ const liveDialog=dialog('live-panel','Table en ligne',
 const ouvreTable=()=>{if(!liveDialog.open)liveDialog.showModal()};
 const liveButton=document.createElement('button');liveButton.id='open-live';
 liveButton.textContent='Table en ligne';liveButton.onclick=()=>{renderSieges();majTable();liveDialog.showModal()};
-document.querySelector('.view-controls').append(liveButton);
+$('autres-rubriques').append(liveButton);
 // À côté, les joueurs connectés : leur nombre sur le bouton, leur liste dans la fenêtre.
 const joueursDialog=dialog('joueurs-connectes','Joueurs connectés','<div id="joueurs-liste" class="joueurs-connectes"></div>');
 const joueursButton=document.createElement('button');joueursButton.id='open-joueurs';joueursButton.type='button';

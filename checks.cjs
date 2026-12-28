@@ -1267,8 +1267,8 @@ assert.ok(src.includes("const porteurs=(catalog.talents||[]).map((t,i)=>[t,i]).f
    panachées, sans bonus, dont la moyenne, lancée par le moteur, s'en approche ; des mélanges différents d'abord. */
 {assert.deepEqual(C.lireDegatsDnd('2d6+3'),{des:[{n:2,f:6}],bonus:3,moyenne:10,min:5,max:15});
  assert.equal(C.lireDegatsDnd('d8 + 1d4 - 1').moyenne,6);assert.ok(C.lireDegatsDnd('1d20').erreur,'un d20 ne se convertit pas');assert.ok(C.lireDegatsDnd('abc').erreur);
- assert.ok(src.includes("const conversionDialog=dialog('conversion-des','Conversion des dégâts',")&&src.includes("b.id='conversion-ouvre';b.className='conversion-bouton';b.textContent='🎲';")
-  &&src.includes("$('view').after(b)")&&!src.includes("conversion-dit")&&!src.includes("conversion-def")&&feuille.includes('.conversion-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));'),'le dé à côté de la vue ouvre la conversion');}
+ assert.ok(src.includes("const conversionDialog=dialog('conversion-des','Conversion des dégâts',")&&src.includes("b.id='conversion-ouvre';b.textContent='Conversion D&D';")
+  &&src.includes("$('autres-rubriques').append(b)")&&!src.includes("conversion-dit")&&!src.includes("conversion-def")&&feuille.includes('.conversion-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));'),'le dé à côté de la vue ouvre la conversion');}
 /* Un test de compétence tient sur une ligne au journal : la compétence, les réussites, les dés — 4+ en vert, en
    dessous en rouge —, sans « Test de », ni nombre de dés, ni six explosifs. La classe dit aussi ses compétences. */
 assert.ok(page.includes(" log(nomNum(a)+' : ⟬'+i+'|'+jet.reussites+'|'+jet.des.slice(0,40).join(',')+'⟭',{ton:'competence'});")
@@ -3802,7 +3802,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes("#heroes-page .cat-actio
 /* v0.709 — La liste des combattants ne garde que les aventuriers chargés sur la carte ; l'Accueil montre tous les
    aventuriers et leur emplacement ; un aventurier créé est sur la route. */
 {const ed=fs.readFileSync('editor.js','utf8'),dm=fs.readFileSync('domaine.js','utf8');
- assert.ok(ed.includes("const l=actors.filter(a=>a&&a.hero&&voitAventurier(a)&&")&&ed.includes("t.append(n,d,pp,ou);")&&ed.includes("<h3>Vos aventuriers ")&&dm.includes("if(lieu==='route')return 'Sur la route';")
+ assert.ok(ed.includes("const l=actors.filter(a=>a&&a.hero&&voitAventurier(a)&&")&&ed.includes("titreAccueil('Vos aventuriers',")&&dm.includes("if(lieu==='route')return 'Sur la route';")
   &&dm.includes("l==='absent'||l==='route')return;"),'route et Accueil');}
 /* v0.708 — L'équipement de départ : un lot d'armes, une armure, dix rations, trouvés au catalogue par leur nom ; l'objet
    inhabituel tiré à la création seulement, selon la classe. La bulle d'une compétence dit son usage ; plus de Gnome. */
@@ -4488,7 +4488,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
  assert.ok(src.includes(" grille.classList.toggle('une-fiche',heros.length===1);")&&css.includes(".hero-grid.une-fiche{grid-template-columns:minmax(0,880px)!important}"),'une fiche seule prend la place');
  assert.ok(vif.includes("function envoyerOnglet(p){if(!estMJ()||!enLigne||!p)return;envoiOnglet={page:String(p),pn:Date.now()};pousserPlusTard()}")
   &&vif.includes("if(ongletConnu&&pn!==null&&pn!==ongletVu&&typeof showPage==='function')showPage(String(d.fogReset.page||'table'));ongletVu=pn;ongletConnu=true}")
-  &&carto.includes("const montre=!!b&&view==='mj'&&typeof estMJ==='function'&&estMJ()&&typeof enLigne!=='undefined'&&enLigne&&ongletsJoueurs().includes(p);")
+  &&carto.includes("const montre=!!b&&!b.closest('#autres-rubriques')&&view==='mj'&&typeof estMJ==='function'&&estMJ()&&typeof enLigne!=='undefined'&&enLigne&&ongletsJoueurs().includes(p);")
   &&carto.includes("tabs.querySelectorAll('button[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));"),'le viseur du MJ envoie la troupe sur l’onglet');
  assert.ok(src.includes("if(typeof c.pageAccueil!=='string'||!ONGLETS.some(([k])=>k===c.pageAccueil)||c.pageAccueil==='maps')delete c.pageAccueil;")
   &&src.includes("accueilAFaire=!sessionStorage.getItem('aao-session');")&&src.includes("if(typeof admin!=='undefined'&&admin)return;const p=cat.pageAccueil;")
@@ -5354,7 +5354,7 @@ assert.ok(fs.existsSync('img/planches/ETATS.webp')&&fs.readFileSync('editor.js',
 assert.ok(fs.readFileSync('maps.js','utf8').includes("b.classList.toggle('ouvert-joueurs',view==='mj'&&ouverts.includes(b.dataset.page))")&&fs.readFileSync('editor.css','utf8').includes('.tabs button.ouvert-joueurs:not(.on){'),'v0.925');
 /* v0.924 — L'onglet Règles, pour tous, tiré du moteur. */
 {const rg=fs.readFileSync('regles.js','utf8'),mp=fs.readFileSync('maps.js','utf8');
- assert.ok(rg.includes('function renderRegles()')&&rg.includes('REGLES_SECTIONS.push(')&&mp.includes('<button data-page="regles">Règles</button><button data-page="settings">Paramètres</button>')
+ assert.ok(rg.includes('function renderRegles()')&&rg.includes('REGLES_SECTIONS.push(')&&mp.includes('<button data-page="regles">Règles</button>')&&mp.includes('<button data-page="settings">Paramètres</button>')
   &&fs.readFileSync('editor.js','utf8').includes("(k==='regles'||l.includes(k))")&&fs.readFileSync('index.html','utf8').includes('<script src="./regles.js?v=')&&fs.readFileSync('CLAUDE.md','utf8').includes('regles.js'),'v0.924');}
 /* v0.923 — Les actions bonus en turquoise dans la barre d'actions. */
 assert.ok(fs.readFileSync('editor.css','utf8').includes('button.btn-talent.t-act.t-bonus{--fond:#2a9d8f}')&&fs.readFileSync('CHARTE.md','utf8').includes('`#2a9d8f`'),'v0.923');
@@ -5985,11 +5985,10 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("+(n>1?' suite':max>1?' p
 {const src=fs.readFileSync('editor.js','utf8');
  assert.ok(src.includes("limiteVue=view==='mj'&&!arbresVueJoueur&&!a,")&&src.includes("arbresXp.hidden=view!=='mj'||(arbresEnMasse&&!a)||V2;")&&src.includes("tete.onclick=()=>el.agir();")
   &&src.includes("c.classList.add('rendable');")&&src.includes("panneau.className='detail-defile'")&&src.includes("g.className='detail-bonus-grille'"),'l’arbre v2, v0.812');}
-/* v0.811 — L'Accueil refait : titre, ville en filigrane, cartes d'aventuriers, actualités à puces, joueurs et hauts faits dessous. */
-{const src=fs.readFileSync('editor.js','utf8');
- assert.ok(src.includes('<section class="accueil accueil-v2">')&&src.includes('id="accueil-creer"')&&src.includes("function iconeLieuAccueil(lieu,nom)"),'l’Accueil refait');}
-/* v1.426 — L'Accueil à la maquette : plus de blocs Joueurs connectés ni Hauts faits (les joueurs se lisent par le bouton de l'en-tête). */
-{const src=fs.readFileSync('editor.js','utf8');assert.ok(!src.includes('id="accueil-joueurs"')&&src.includes('id="accueil-tuiles"')&&src.includes('function renderTuiles()'),'Accueil v1.426');}
+/* v1.611 — L'Accueil et l'en-tête à la maquette « Amertume-Refonte » : sept onglets, les autres derrière « ••• », la version à côté de la marque ; plus d'états ni de lieu. */
+{const src=fs.readFileSync('editor.js','utf8'),mp=fs.readFileSync('maps.js','utf8'),ix=fs.readFileSync('index.html','utf8');
+ assert.ok(src.includes('id="accueil-creer"')&&src.includes('id="accueil-tuiles"')&&src.includes("function iconeLieuAccueil(lieu,nom)")&&!/id="accueil-(lieu|joueurs)"|Tous les états/.test(src),'l’Accueil');
+ assert.ok(ix.includes('popovertarget="autres-rubriques"')&&ix.includes('<span class="ver">v')&&mp.includes('tabs.append(autresRubriques);'),'l’en-tête');}
 /* v0.810 — Plus de petits ronds dans l'arbre v2 : améliorations et bonus vivent dans le panneau, s'y achètent, s'y ajoutent et s'y
    réordonnent ; ils restent au catalogue avec leur chemin. La vue joueur de l'éditeur suit celle d'un aventurier. */
 {const src=fs.readFileSync('editor.js','utf8');
@@ -6683,7 +6682,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 /* v1.365 — Le voile de la table se pose dès la première ligne de la page chez un joueur. */
 {const ix=fs.readFileSync('index.html','utf8');assert.ok(ix.includes("Chargement de la partie enregistrée…</div><script>/* v1.488")&&ix.includes("/* v1.365 : chez un joueur qui revient à sa table")&&fs.readFileSync('editor.css','utf8').includes('body.partie-attendue #map-view{visibility:hidden}')&&fs.readFileSync('editor.css','utf8').includes('body.table-attendue #map-view{visibility:hidden}'),'v1.365');}
 /* v1.366 — En-tête d'un joueur figé (onglets au centre) ; sur chaque vignette, à qui est l'aventurier. */
-{const ed=fs.readFileSync('editor.js','utf8'),lv=fs.readFileSync('live.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(lv.includes("document.body.classList.toggle('joueur-en-ligne',inv);")&&css.includes('body.joueur-en-ligne>header>nav.tabs{grid-column:2;justify-self:center}')&&ed.includes("ou.className='accueil-lieu accueil-proprio';ou.textContent=proprioDe(a);"),'v1.366, v1.455');}
+{const ed=fs.readFileSync('editor.js','utf8'),lv=fs.readFileSync('live.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(lv.includes("document.body.classList.toggle('joueur-en-ligne',inv);")&&css.includes('body.joueur-en-ligne>header>nav.tabs{grid-column:2;justify-self:center}')&&ed.includes("dit('small',proprioDe(a))"),'v1.366, v1.455');}
 /* v1.367 — Chacun peut changer son nom à la table, depuis sa ligne des joueurs connectés. */
 {const lv=fs.readFileSync('live.js','utf8');assert.ok(lv.includes("if(boite.id&&j.uid===monUid){const r=document.createElement('button');r.type='button';r.className='renommer';")&&lv.includes("await u.updateProfile({displayName:n});if(siegesRef&&monUid)await siegesRef.doc(monUid).update({nom:n});"),'v1.367');}
 /* v1.368 — Fragment d'Âme donné par le MJ à un joueur : un aventurier de plus ; « Talents libres » coché par le MJ sur une vignette. */

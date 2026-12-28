@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.611","d":"2026-12-28","t":"L'Accueil et l'en-tête à la maquette"},
 {"v":"1.610","d":"2026-12-28","t":"Ordinateur seulement"},
 {"v":"1.609","d":"2026-12-28","t":"Nouvel habillage de tout le site"},
 {"v":"1.608","d":"2026-12-28","t":"Niveau sans pastille, cible plus petite"},

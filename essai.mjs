@@ -1235,8 +1235,8 @@ try{
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const og=document.querySelector('.map-panel>.barre-actions>.barre-onglets');if(!og)return {absent:true};
     const k=['ressource','etats','mvt'].map(c=>og.querySelector(':scope>.o-'+c));k.forEach(o=>o.style.display='flex');const x=k.map(o=>o.getBoundingClientRect().left);k.forEach(o=>o.style.display='');
     const o={ordre:x[0]<x[1]&&x[1]<x[2]},b=document.querySelector('.map-panel>.barre-actions .pa-billes>.pt.vide');o.vide=!b||/rgb\(0, 0, 0\)/.test(getComputedStyle(b).backgroundImage);
-    const v0=view;view='player';render();{const m=document.querySelector('.map-panel>.mapbar').getBoundingClientRect(),n=document.querySelector('header>nav.tabs'),rn=n.getBoundingClientRect(),dern=[...n.children].filter(x=>x.offsetWidth).pop(),ip=document.getElementById('indice-perf');
-     o.barre=m.top>=rn.top&&m.bottom<=rn.bottom&&(!dern||m.left>dern.getBoundingClientRect().right)&&(!ip||!ip.getClientRects().length||m.right<=ip.getBoundingClientRect().left)}const vis=q=>{const e=document.querySelector(q);const pn=e&&e.closest('.panel');return !!pn&&getComputedStyle(pn).display!=='none'};o.joueur=[vis('#round'),vis('#actors'),vis('#journal')];view=v0;render();o.mj=[vis('#round'),vis('#actors')];return o});
+    const v0=view;view='player';render();{const m=document.querySelector('.map-panel>.mapbar').getBoundingClientRect(),n=document.querySelector('header>nav.tabs'),rn=n.getBoundingClientRect(),ip=document.getElementById('indice-perf');
+     o.barre=(m.top>=rn.bottom||m.left>rn.right)&&m.bottom<rn.bottom+60&&(m.top>=rn.bottom||!ip||!ip.getClientRects().length||m.right<=ip.getBoundingClientRect().left)}const vis=q=>{const e=document.querySelector(q);const pn=e&&e.closest('.panel');return !!pn&&getComputedStyle(pn).display!=='none'};o.joueur=[vis('#round'),vis('#actors'),vis('#journal')];view=v0;render();o.mj=[vis('#round'),vis('#actors')];return o});
    dit(r.absent||(r.ordre&&r.vide&&r.barre&&r.joueur.join()==='false,false,true'&&r.mj.join()==='true,true'),'barre d’action : onglets Plasma, états, mouvement de gauche à droite ; PA/PM dépensé en vide noir ; vue des joueurs : journal seul, outils de la carte dans la barre des menus',JSON.stringify(r))}
   // v1.467 : Dégâts, DEF et PV centrés sur l'intérieur dessiné du bandeau (milieu à 71 px des 192 de la barre ; v1.558, sous la jauge d'XP d'un aventurier : 78 px) ; Soin et camp à 100 % lèvent Armure et Nécrose.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const B=document.querySelector('.map-panel>.barre-actions'),P=B&&B.querySelector('.portrait-actif');if(!P||!P.querySelector('.pa-chiffres'))return {absent:true};
@@ -1349,7 +1349,7 @@ try{
    h.barre={[cle]:5};tailleRondsBarre(B);v.place=b.dataset.place==='5'&&b.style.order==='105'&&b.dataset.touche==='1'&&haut()===8;h.barre={[cle]:12};tailleRondsBarre(B);v.bas=b.dataset.place==='12'&&b.style.getPropertyValue('--t')==='var(--b2)';
    if(b0===undefined)delete h.barre;else h.barre=b0;tailleRondsBarre(B);v.rendu=b.dataset.place==='0';
    const c0=ciblesDe(h).slice();poseCibles(h,[e]);render();const f=B.querySelector('.pa-focus');v.focus=!!f&&!f.classList.contains('auto')&&f.title===nomNum(actors[e])&&getComputedStyle(f).backgroundImage.includes('kit-focus');poseCibles(h,c0);render();
-   const ip=document.getElementById('indice-perf');if(ip){placeIndicePerf();const q=ip.getBoundingClientRect(),n=document.querySelector('header>nav.tabs').getBoundingClientRect();v.indice=q.top>=n.top&&q.bottom<=n.bottom&&q.right>n.right-60}else v.indice=true;return v});
+   const ip=document.getElementById('indice-perf');if(ip){const q=ip.getBoundingClientRect(),n=document.querySelector('header>nav.tabs').getBoundingClientRect(),d=document.getElementById('view').getBoundingClientRect();v.indice=q.top>=n.top&&q.bottom<=n.bottom&&q.left>=n.right&&q.right<=d.left}else v.indice=true;return v});
   dit(r.huit&&r.place&&r.bas&&r.rendu,'barre d’action : huit places principales, deux grands boutons ; un bouton déplacé garde sa place, son raccourci suit',JSON.stringify(r));
   dit(r.focus&&r.indice,'le focus dans sa sphère, sur le médaillon ; l’indice de performance dans la bande du menu',JSON.stringify(r))}
  // v1.438 : toutes les infobulles dans le cadre de la planche, la pointe raccordée ; la teinte en filet ; sans l'habillage, la bulle d'avant.
@@ -1377,7 +1377,7 @@ try{
   dit(!!r&&r.ordre==='1,2,3'&&r.titre&&r.billes&&r.cache&&r.quatre,'combattants : quatre par ligne, une bille par PA restant, adversaires dans l’ordre, cachés grisés',JSON.stringify(r))}
  // v1.427 : une seule famille de boîtes — toute image de l'habillage vient du kit (ou est le casque), et chaque fichier cité existe.
  {const r=await p.evaluate(async()=>{const lis=async f=>[...new Set([...(await (await fetch(f)).text()).matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]))],urls=await lis('./refonte.css'),ao=await lis('./habillage.css');
-   const hors=urls.filter(u=>!/img\/ui\/(kit-[a-z-]+|casque)\.webp$/.test(u)),manque=[];for(const u of [...urls,...ao]){const q=await fetch('./'+u,{method:'HEAD'});if(!q.ok)manque.push(u)}
+   const hors=urls.filter(u=>!/img\/(ui\/(kit-[a-z-]+|casque)|decor\/accueil-paysage)\.webp$/.test(u)),manque=[];for(const u of [...urls,...ao]){const q=await fetch('./'+u,{method:'HEAD'});if(!q.ok)manque.push(u)}
    const c=document.createElement('input');c.type='checkbox';document.body.append(c);const img=getComputedStyle(c).backgroundImage.includes('kit-case');c.remove();
    // Le décor : une couche derrière la page ; l'onglet ouvert le dit aussi aux lecteurs d'écran.
    const d=document.querySelector('.decor-ao'),decor=getComputedStyle(d).position==='fixed'&&getComputedStyle(d,'::before').backgroundImage.includes('brume'),o=document.querySelectorAll('nav.tabs [aria-current=page]'),onglet=o.length===1&&o[0].classList.contains('on');
@@ -1398,13 +1398,14 @@ try{
     cachee:(()=>{document.body.classList.add('actions-autrui');const c=getComputedStyle(pa.parentElement).display==='none';document.body.classList.remove('actions-autrui');return c})()};h.hp=avant;render();return v});
   dit(r.pilules===2&&r.billes===r.attendues&&r.places===r.placesMax&&r.gros5&&r.ecart&&r.carte&&r.dedans&&r.cachee&&r.gros===2&&r.talents&&r.support&&r.libres&&r.coins&&r.colonne&&r.onglets&&r.anneau,'manette : l’Attaque sur le gros rond, quatre ronds autour sans se toucher, la carte prise dessous, PA et PM autour du médaillon, états au-dessus, Inventaire et Talents, le journal au-dessus d’elle ; cachée pour les actions d’un autre',JSON.stringify(r));
   dit(r.jeton&&r.caches&&r.token&&r.barre,'Table : combattants en simples jetons de la carte, piste de dés et fiche cachées, le sélectionné dans la barre d’action',JSON.stringify(r))}
- {const r=await p.evaluate(()=>{showPage('accueil');const B=document.getElementById('accueil-actifs'),n=()=>B.querySelectorAll('.accueil-heros').length,v={tous:n()};
-   document.querySelector('#accueil-page [data-vue="liste"]').click();v.liste=B.classList.contains('en-liste');document.querySelector('#accueil-page [data-vue="grille"]').click();
-   const h=actors.find(x=>x.hero),c=document.getElementById('accueil-cherche');c.value=h.name.slice(0,3);c.dispatchEvent(new Event('input'));v.cherche=n();c.value='zzzz';c.dispatchEvent(new Event('input'));v.aucun=n();c.value='';c.dispatchEvent(new Event('input'));
-   v.joueurs=!!document.getElementById('accueil-joueurs');v.tuiles=document.querySelectorAll('.accueil-tuile').length;
-   const b=B.querySelectorAll('.accueil-heros .accueil-actions .fiche-icone')[1];if(b)b.click();v.fiche=arbresDialog.open&&arbresOnglet;if(arbresDialog.open)arbresDialog.close();
-   document.querySelectorAll('.accueil-tuile')[2].click();v.page=document.body.classList.contains('page-maps');showPage('table');return v});
-  dit(r.tous>0&&r.liste&&r.cherche>=1&&r.cherche<=r.tous&&r.aucun===0&&!r.joueurs&&r.tuiles===6&&r.fiche==='inventaire'&&r.page,'Accueil à la maquette : grille / liste, recherche, bouton Inventaire de la carte, accès rapides',JSON.stringify(r))}
+ {const r=await p.evaluate(()=>{showPage('accueil');const B=document.getElementById('accueil-actifs'),n=()=>B.querySelectorAll('.accueil-carte').length,v={tous:n()},t=document.getElementById('accueil-tri'),c=document.getElementById('accueil-cherche'),cherche=x=>{c.value=x;c.dispatchEvent(new Event('input'));return n()};
+   t.value='nom';t.dispatchEvent(new Event('change'));const noms=[...B.querySelectorAll('strong')].map(x=>x.textContent);v.nom=noms.join()===[...noms].sort((a,b)=>a.localeCompare(b,'fr')).join();t.value='groupe';t.dispatchEvent(new Event('change'));
+   v.cherche=cherche(actors.find(x=>x.hero).name.slice(0,3));v.aucun=cherche('zzzz');cherche('');v.tuiles=document.querySelectorAll('.accueil-tuile').length;v.version=document.querySelector('.brand .ver').offsetWidth>0;
+   B.querySelector('.accueil-carte').click();v.fiche=arbresDialog.open;arbresDialog.close();document.querySelectorAll('.accueil-tuile')[2].click();v.page=document.body.classList.contains('page-maps');
+   // Les rubriques derrière « ••• » : le panneau s'ouvre, un choix y mène et le referme.
+   const P=document.getElementById('autres-rubriques');document.getElementById('plus').click();v.ouvert=P.matches(':popover-open');P.querySelector('[data-page=domaine]').click();v.domaine=document.body.classList.contains('page-domaine')&&!P.matches(':popover-open');
+   v.outils=['conversion-ouvre','open-share','open-live'].every(id=>P.contains(document.getElementById(id)));showPage('table');return v});
+  dit(r.tous>0&&r.nom&&r.cherche>=1&&r.cherche<=r.tous&&r.aucun===0&&r.tuiles===6&&r.version&&r.fiche&&r.page&&r.ouvert&&r.domaine&&r.outils,'Accueil à la maquette : tri, recherche, fiche au clic, accès rapides ; les autres rubriques derrière « ••• »',JSON.stringify(r))}
 
  /* ---------- 4. Chaque onglet s'ouvre ---------- */
  etape='Onglets';console.log(etape);
