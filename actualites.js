@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.601","d":"2026-12-28","t":"Nouvel aspect : bleu nuit, crème et or"},
 {"v":"1.600","d":"2026-12-28","t":"Amertume Active Online, copie indépendante"},
 {"v":"1.599","d":"2026-12-27","t":"Portes closes : cadre noir, pierre usée, plus de trait orange"},
 {"v":"1.598","d":"2026-12-27","t":"Portes cachées par les murs, et leur intérieur"},
