@@ -101,8 +101,10 @@ function creer(pont, reglages) {
   const libreAutour = (e, x, y) => { for (let L = 0; L < 8; L += .3) for (let k = 0; k < 12; k++) { const X = x + Math.cos(k * .5236) * L, Y = y + Math.sin(k * .5236) * L; if (libre(e, X, Y)) return { x: X, y: Y }; } return { x, y }; };
 
   /* ----- Chemins ----- */
-  function chemin(e, but) { e.attend = false; let c = trace(e, but, e.r - .02, true); if (c.length) return c; e.attend = true; for (const m of [.95, .7, .5]) { c = trace(e, but, e.r * m, false); if (c.length) return c; } return []; }
-  function trace(e, but, marge, dur) {
+  function chemin(e, but) { e.attend = false; let c = trace(e, but, e.r - .02, true); if (c.length) return c; e.attend = true; for (const m of [.95, .7, .5]) { c = trace(e, but, e.r * m, false); if (c.length) return c; }
+    // AAO v1.627 : une marche vers un point hors d'atteinte mène au plus près.
+    e.attend = false; return but.type === "marche" ? trace(e, but, e.r - .02, true, true) : []; }
+  function trace(e, but, marge, dur, auPlusPres) {
     const OB = []; OCC.fill(0);
     for (const u of U) if (u !== e && vivant(u)) {
       const ferme = dur && (!u.bouge || e.coince > .25), L = mini(e, u); if (ferme) OB.push([u, L - .03]);
@@ -110,7 +112,7 @@ function creer(pont, reglages) {
     }
     const ok = c => CLEAR[c] >= marge && OCC[c] < 99;
     const proche = c => { if (ok(c)) return c; const ci = c % NX, cj = (c / NX) | 0; for (let L = 1; L < 24; L++) { let b = -1, bd = 1e9; for (let j = -L; j <= L; j++) for (let i = -L; i <= L; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== L) continue; const x = ci + i, y = cj + j; if (x < 0 || y < 0 || x >= NX || y >= NY) continue; const k = y * NX + x, d = i * i + j * j; if (d < bd && ok(k)) { bd = d; b = k; } } if (b >= 0) return b; } return c; };
-    const S = proche(caseDe(e.x, e.y)), B = proche(caseDe(but.x, but.y)), bx = B % NX, by = (B / NX) | 0;
+    const S = proche(caseDe(e.x, e.y)); let B = proche(caseDe(but.x, but.y)); const bx = B % NX, by = (B / NX) | 0;
     V.fill(0); G.fill(1e9); G[S] = 0; P[S] = -1; const tas = [[0, S]];
     const met = n => { tas.push(n); let i = tas.length - 1; while (i) { const p = (i - 1) >> 1; if (tas[p][0] <= tas[i][0]) break; const w = tas[p]; tas[p] = tas[i]; tas[i] = w; i = p; } };
     const sors = () => { const r = tas[0], d = tas.pop(); if (tas.length) { tas[0] = d; let i = 0; for (;;) { const l = 2 * i + 1; let m = i; if (l < tas.length && tas[l][0] < tas[m][0]) m = l; if (l + 1 < tas.length && tas[l + 1][0] < tas[m][0]) m = l + 1; if (m === i) break; const w = tas[m]; tas[m] = tas[i]; tas[i] = w; i = m; } } return r; };
@@ -119,9 +121,9 @@ function creer(pont, reglages) {
       const c = sors()[1]; if (c === B) { trouve = true; break; } if (V[c]) continue; V[c] = 1; const ci = c % NX, cj = (c / NX) | 0;
       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const x = ci + di, y = cj + dj; if (x < 0 || y < 0 || x >= NX || y >= NY) continue; const k = y * NX + x; if (V[k] || !ok(k)) continue; const g = G[c] + (di && dj ? 1.414 : 1) * (1 + OCC[k]); if (g < G[k]) { G[k] = g; P[k] = c; met([g + Math.hypot(x - bx, y - by), k]); } }
     }
-    if (!trouve) return [];
+    if (!trouve) { if (!auPlusPres) return []; let bd = 1e9; for (let c = 0; c < NX * NY; c++) if (V[c]) { const d = Math.hypot(c % NX + .5 - but.x / CS, ((c / NX) | 0) + .5 - but.y / CS); if (d < bd) { bd = d; B = c; } } }
     const pts = []; for (let c = B; c !== -1; c = P[c]) pts.push({ x: (c % NX + .5) * CS, y: (((c / NX) | 0) + .5) * CS }); pts.reverse();
-    if (ok(caseDe(but.x, but.y))) pts[pts.length - 1] = { x: but.x, y: but.y };
+    if (trouve && ok(caseDe(but.x, but.y))) pts[pts.length - 1] = { x: but.x, y: but.y };
     const seg = (a, b, u) => { const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy, k = L ? Math.max(0, Math.min(1, ((u.x - a.x) * dx + (u.y - a.y) * dy) / L)) : 0; return Math.hypot(a.x + dx * k - u.x, a.y + dy * k - u.y); };
     const droit = (a, b) => { for (const [u, L] of OB) { const s = seg(a, b, u); if (s < L && s < Math.hypot(a.x - u.x, a.y - u.y) - .01) return false; } const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / .12); for (let k = 1; k <= n; k++) if (CLEAR[caseDe(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n)] < marge) return false; return true; };
     const out = []; let a = { x: e.x, y: e.y }, i = pts.length > 1 ? 1 : 0;
@@ -139,11 +141,13 @@ function creer(pont, reglages) {
     const p = libreAutour(u, x, y); u.x = p.x; u.y = p.y; u.atk = cadence(u) * .5; emet("entre", { id, x: u.x, y: u.y }); return { x: u.x, y: u.y };
   }
   function sort(id) { U = U.filter(u => u.id !== id); F.delete(id); for (const k of [...contacts]) if (k.split("|").includes(String(id))) contacts.delete(k); }
+  // AAO v1.627 : la Rapidité, en % : attaques et recharge des PA / PM.
+  const hate = f => 1 + Math.max(0, f.rapidite || 0) / 100;
   // cadence d'une arme, d'après sa catégorie ; arme.cadence (en secondes) l'emporte si elle existe
   function cadence(u) {
     const f = fiche(u), a = f.arme || {}, C = R.cadence;
     const s = a.cadence || (f.camp !== "heros" ? (f.type === "petit" || a.petit ? C.adversairePetit : C.adversaire) : a.distance ? (a.lourde ? C.distanceLourde : a.legere ? C.distanceLegere : C.distance) : a.mains === 2 ? (a.lourde ? C.main2Lourde : C.main2) : a.desDouble ? C.main1Double : C.main1);
-    return s * R.facteurCadence;
+    return s * R.facteurCadence / hate(f);
   }
 
   /* ----- Contact et opportunité ----- */
@@ -301,8 +305,8 @@ function creer(pont, reglages) {
       for (const k of ["bonus", "reaction", "entre", "bloqueT", "tenir", "delai"]) if (u[k] > 0) u[k] = Math.max(0, u[k] - dt);
       for (const k in u.etats) if ((u.etats[k].reste -= dt) <= 0) { delete u.etats[k]; if (pont.finEtat) pont.finEtat(u.id, k); emet("finEtat", { id: u.id, nom: k }); }
       const f = fiche(u), mxA = f.paMax || R.pa.max, mxM = f.pmMax || R.pm.max;       // paParTour : 2 = un PA toutes les 3 s
-      if (u.pa < mxA) { if ((u.paT += dt) >= R.pa.recharge / (f.paParTour || 1)) { u.pa++; u.paT = 0; } } else u.paT = 0;
-      if (u.pm < mxM) { if ((u.pmT += dt) >= R.pm.recharge / (f.pmParTour || 1)) { u.pm++; u.pmT = 0; } } else u.pmT = 0;
+      if (u.pa < mxA) { if ((u.paT += dt) >= R.pa.recharge / (f.paParTour || 1) / hate(f)) { u.pa++; u.paT = 0; } } else u.paT = 0;
+      if (u.pm < mxM) { if ((u.pmT += dt) >= R.pm.recharge / (f.pmParTour || 1) / hate(f)) { u.pm++; u.pmT = 0; } } else u.pmT = 0;
       if (u.charge) u.charge.t = Math.min(u.charge.duree, u.charge.t + dt);
       if (role === "joueur") { if (u.path.length && !u.charge && !bloque(u)) { u.bouge = true; suit(u, (f.mouvement ?? 9) / R.diviseurMouvement * dt, dt); if (pont.position) pont.position(u.id, u.x, u.y); } u.atk = Math.min(cadence(u), u.atk + dt); continue; }
       if (u.camp === "heros") { cibleHeros(u); if (u.attente && tente(u)) u.attente = null; } else if (!(u.delai > 0) && !bloque(u)) iaAdversaire(u, dt);
@@ -329,7 +333,7 @@ function creer(pont, reglages) {
   /* ----- Pour l'affichage et le réseau ----- */
   function lire(id) {
     const u = par(id); if (!u) return null; const f = fiche(u);
-    return { id, x: u.x, y: u.y, pa: u.pa, paMax: f.paMax || R.pa.max, paProgres: u.paT * (f.paParTour || 1) / R.pa.recharge, pm: u.pm, pmMax: f.pmMax || R.pm.max, pmProgres: u.pmT * (f.pmParTour || 1) / R.pm.recharge, cadence: cadence(u), cadenceProgres: u.atk / cadence(u), bonusReste: u.bonus, reactionReste: u.reaction, bloqueReste: u.bloqueT, chargement: u.charge && { talent: u.charge.talent, progres: u.charge.t / u.charge.duree, x: u.charge.x, y: u.charge.y, rayon: u.charge.rayon }, enAttente: u.attente && (u.attente.ruee ? "ruee" : u.attente.talent), mode: u.mode, cible: u.cible, enMouvement: u.bouge, chemin: u.path.map(p => ({ ...p })), etats: Object.fromEntries(Object.entries(u.etats).map(([k, v]) => [k, v.reste])) };
+    return { id, x: u.x, y: u.y, pa: u.pa, paMax: f.paMax || R.pa.max, paProgres: u.paT * (f.paParTour || 1) * hate(f) / R.pa.recharge, pm: u.pm, pmMax: f.pmMax || R.pm.max, pmProgres: u.pmT * (f.pmParTour || 1) * hate(f) / R.pm.recharge, cadence: cadence(u), cadenceProgres: u.atk / cadence(u), bonusReste: u.bonus, reactionReste: u.reaction, bloqueReste: u.bloqueT, chargement: u.charge && { talent: u.charge.talent, progres: u.charge.t / u.charge.duree, x: u.charge.x, y: u.charge.y, rayon: u.charge.rayon }, enAttente: u.attente && (u.attente.ruee ? "ruee" : u.attente.talent), mode: u.mode, cible: u.cible, enMouvement: u.bouge, marche: !!u.but && u.but.type === "marche", chemin: u.path.map(p => ({ ...p })), etats: Object.fromEntries(Object.entries(u.etats).map(([k, v]) => [k, v.reste])) };
   }
   const a2 = n => Math.round(n * 100) / 100;
   // une photo légère, à envoyer par le MJ ; les écrans des joueurs animent entre deux photos

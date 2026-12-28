@@ -2164,13 +2164,13 @@ assert.ok(src.includes('function traceChemins(){const corps=$(\'arbres-corps\');
   {id:'b3',name:'Souffle',effet:'bonus',params:{carac:'endu',valeur:1}},{id:'b4',name:'Tranchant',effet:'bonus',params:{carac:'dmg',valeur:3}},
   {id:'b5',name:'Sève',effet:'bonus',params:{carac:'vie',valeur:2}},{id:'t',name:'Lamevent',effet:'lamevent'}];
  const a={vie:6,endu:3,role:'x',talents:['b1','b2','b3','b4','b5','t']};
- assert.deepEqual(C.bonusDe(a,cat),{pv:4,endu:1,vie:2,def:0,dmg:3,skills:[0,2,0,0,0,0,0,0]});
+ assert.deepEqual(C.bonusDe(a,cat),{pv:4,endu:1,vie:2,def:0,dmg:3,rapidite:0,skills:[0,2,0,0,0,0,0,0]});
  assert.equal(C.pvMaximum([],a,cat),(6+2)*(3+1)+4);assert.equal(C.pvMaximum([],a),18,'sans catalogue, la fiche seule');
  assert.equal(C.vieDe(a,cat),8);assert.equal(C.enduDe(a,cat),4);assert.equal(C.vieDe({vie:'x'},cat),0);
  assert.equal(C.libelleBonus({carac:'comp',valeur:2,comp:'1'}),'+2 Force');assert.equal(C.libelleBonus({carac:'pv',valeur:4}),'+4 PV max');assert.equal(C.libelleBonus({carac:'pv',valeur:4},true),'+4 PV');
  assert.equal(C.libelleBonus({carac:'dmg',valeur:1},true),'+1 Dég.');assert.equal(C.libelleBonus({}),'+1 PV max');
  assert.deepEqual(C.paramsTalent({effet:'bonus',params:{carac:'zzz',valeur:99,comp:'9'}}),{carac:'pv',valeur:20,comp:'0',etat:'Rage'},'relu au travers de la déclaration');
- assert.deepEqual(C.bonusDe({talents:['b1']},[]),{pv:0,endu:0,vie:0,def:0,dmg:0,skills:[0,0,0,0,0,0,0,0]},'un nœud absent du catalogue ne donne rien');
+ assert.deepEqual(C.bonusDe({talents:['b1']},[]),{pv:0,endu:0,vie:0,def:0,dmg:0,rapidite:0,skills:[0,0,0,0,0,0,0,0]},'un nœud absent du catalogue ne donne rien');
  assert.equal(C.COMPETENCES.length,8);assert.ok(page.includes('const skillNames=COMPETENCES;'));
  assert.match(C.phraseTalent('bonus',{carac:'endu',valeur:2}),/<b>\+2 Endurance<\/b>/);}
 /* Meneur : un passif qui augmente les dégâts, la DEF ou les PV max temporaires des alliés
@@ -2221,11 +2221,11 @@ assert.ok(page.includes(" b.dataset.index=i;")&&page.includes("if(e.shiftKey&&!e
 {const it=[{id:'w',category:'weapon',hands:1,rarete:'rare',bonus:[{carac:'dmg',valeur:2},{carac:'comp',valeur:1,comp:'3'}]},
   {id:'r',category:'armor',slot:'anneau',bonus:[{carac:'pv',valeur:3},{carac:'def',valeur:1}]},{id:'x',category:'armor',slot:'torse',rarete:'zzz',bonus:'nope'},{id:'s',category:'armor',slot:'shield',bonus:[{carac:'endu',valeur:1},{carac:'vie',valeur:1}]}];
  const a={weapons:['w'],armures:['r','r','x'],shieldId:'s',vie:6,endu:3,talents:[]};
- assert.deepEqual(C.bonusEquipement(a,it),{pv:6,endu:1,vie:1,def:2,dmg:2,skills:[0,0,0,1,0,0,0,0]});
+ assert.deepEqual(C.bonusEquipement(a,it),{pv:6,endu:1,vie:1,def:2,dmg:2,rapidite:0,skills:[0,0,0,1,0,0,0,0]});
  assert.equal(C.rareteDe(it[0]),'rare');assert.equal(C.rareteDe(it[2]),'commun');assert.equal(C.rareteDe(null),'commun');assert.equal(C.NOM_RARETE('epique'),'Légendaire');assert.equal(C.NOM_RARETE('zzz'),'Commun');
  assert.deepEqual(C.normaliseBonusEquip(it[2].bonus),[]);assert.deepEqual(C.normaliseBonusEquip([{carac:'zzz',valeur:0,comp:'99'},null,{carac:'comp',valeur:150,comp:'2'}]),[{carac:'pv',valeur:1,comp:'7'},{carac:'comp',valeur:99,comp:'2'}],'bornés : la compétence à la dernière, la valeur à 99');
  assert.equal(C.pvMaximum([],a,[],it),(6+1)*(3+1)+6);assert.equal(C.vieDe(a,[],it),7);assert.equal(C.enduDe(a,[],it),4);
- assert.deepEqual(C.bonusDe(a,[],it),{pv:6,endu:1,vie:1,def:2,dmg:2,skills:[0,0,0,1,0,0,0,0]});
+ assert.deepEqual(C.bonusDe(a,[],it),{pv:6,endu:1,vie:1,def:2,dmg:2,rapidite:0,skills:[0,0,0,1,0,0,0,0]});
  assert.deepEqual(C.bonusDe(a,[]),C.bonusVide(),'sans équipement passé, les talents seuls — ici aucun');
  assert.equal(C.libelleBonus({carac:'def',valeur:1}),'+1 DEF');
  assert.ok(src.includes("o.rarete=rareteDe(o);o.bonus=normaliseBonusEquip(o.bonus);")&&src.includes("+(a.category==='ressource'?'':sel('Rareté','rarete',rareteDe(a),RARETES))")
@@ -2636,7 +2636,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
 {assert.ok(src.includes("['pv','PV max',a.max],['def','DEF',defAffichee(a),true],")&&src.includes("tuilesVives(a,tuiles,[['vie','vieMax'],['endu'],[],['def'],['dmg'],['xp']],c);")
   &&src.includes(" bullesChiffres(a,tuiles);")&&src.includes("function bullesChiffres(a,tuiles){const quoi={vie:detailVie,endu:detailEndu,pv:detailPv,def:detailDef,dmg:detailDegats,xp:detailXp};")&&page.includes("if(typeof bullesChiffres==='function'&&!secret)bullesChiffres(a,tuiles);")&&src.includes(" ecrire('.stat-tile.t-pv strong',a.max);")
   &&feuille.includes('.calcul-ligne.total{'),'PV max et leur calcul, Dégâts détaillés');
- const ctxD={catalog:{talents:[],items:[],classes:[{name:'Gardien',pv:2}]},bonusDe:()=>({pv:0,vie:0,endu:0,dmg:2,def:0,skills:[]}),classeDe:(cl,r)=>cl.find(c=>c.name===r),pvEspece:()=>0,bonusEspece:()=>({pv:0,vie:0,endu:0,dmg:0,skills:[]}),bonusCreation:()=>({pv:0,vie:0,endu:0,dmg:0}),especeDe:()=>null,auraMeneur:()=>0,degatsDe:a=>a.dmg+2};
+ const ctxD={catalog:{talents:[],items:[],classes:[{name:'Gardien',pv:2}]},bonusDe:()=>({pv:0,vie:0,endu:0,dmg:2,rapidite:0,def:0,skills:[]}),classeDe:(cl,r)=>cl.find(c=>c.name===r),pvEspece:()=>0,bonusEspece:()=>({pv:0,vie:0,endu:0,dmg:0,skills:[]}),bonusCreation:()=>({pv:0,vie:0,endu:0,dmg:0}),especeDe:()=>null,auraMeneur:()=>0,degatsDe:a=>a.dmg+2};
  vm.createContext(ctxD);vm.runInContext(src.slice(src.indexOf('function detailPvMax(a)'),src.indexOf('function calculAuSurvol(')),ctxD);
  const pv=ctxD.detailPvMax({vie:5,endu:4,role:'Gardien',max:22});
  assert.equal(JSON.stringify(pv.slice(3)),JSON.stringify([['Endu × Vie','4 × 5 = 20'],['Classe (Gardien)','+ 2'],['Total','22']]));
@@ -3844,7 +3844,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(ty
 {const C26=require('./combat.js'),page=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8');
  assert.deepEqual([C26.TALENTS_CODES.pointsaction.type,C26.TALENTS_CODES.pointsmouvement.phrase({x:2})],['pass','Le porteur dispose de <b>+2 points de Mouvement</b> à chaque tour.']);
  assert.ok(page.includes("+c.filter(t=>t.code.cle===(quoi==='action'?'pointsaction':quoi==='mouvement'?'pointsmouvement':'')).reduce(")
-  &&ed.includes("[['pv','PV max'],['endu','Endurance'],['vie','Vie'],['def','DEF'],['dmg','Dégâts'],['metres','m de mouvement'],['armure','Armure au début du combat'],['etat','Rage au début du combat','Rage'],['etatadv','Feu infligé à un adversaire au début du combat','Feu'],...skillNames.map((n,k)=>['comp',n,k])]"),'points de talent');}
+  &&ed.includes("[['pv','PV max'],['endu','Endurance'],['vie','Vie'],['def','DEF'],['dmg','Dégâts'],['rapidite','Rapidité'],['metres','m de mouvement'],['armure','Armure au début du combat'],['etat','Rage au début du combat','Rage'],['etatadv','Feu infligé à un adversaire au début du combat','Feu'],...skillNames.map((n,k)=>['comp',n,k])]"),'points de talent');}
 /* v0.699 — Le carré de blocage et le carré impraticable : seul le contour, de l'épaisseur d'une ligne. */
 {const mp=fs.readFileSync('maps.js','utf8');const C25=require('./combat.js');
  const f=new Function('TRAIT_EPAISSEUR','rectPolygon',mp.match(/function cadreFormes\(r,ratio\)\{[^\n]*\n[^\n]*\n/)[0]+'return cadreFormes')(C25.TRAIT_EPAISSEUR,C25.rectPolygon);
@@ -4407,7 +4407,7 @@ assert.ok(page.includes("const elem=(activeAttack(a).etats||[]).find(e=>['Feu','
  assert.deepEqual(K.cleanPertes([{carac:'zzz',valeur:500,duree:'x'}]),[{carac:'pv',valeur:99,comp:'0',duree:'perm'}]);
  assert.equal(K.cleanMap({pieges:[{x:1,y:1,w:2,h:2},null]}).pieges.length,1);assert.deepEqual(K.cleanMap({}).pieges,[]);
  const a={vie:6,endu:3,talents:[],malusPieges:[{carac:'comp',comp:'0',valeur:1,duree:'repos'},{carac:'vie',valeur:1,duree:'perm'}]};
- assert.deepEqual(K.bonusDe(a,[]),{pv:0,endu:0,vie:-1,def:0,dmg:0,skills:[-1,0,0,0,0,0,0,0]},'les pertes se retranchent de la fiche');
+ assert.deepEqual(K.bonusDe(a,[]),{pv:0,endu:0,vie:-1,def:0,dmg:0,rapidite:0,skills:[-1,0,0,0,0,0,0,0]},'les pertes se retranchent de la fiche');
  assert.equal(K.vieDe(a,[]),5);assert.deepEqual(K.malusDe({}),[]);assert.ok(K.TALENT_CODES?K.TALENT_CODES.reamorcage:fs.readFileSync('combat.js','utf8').includes("reamorcage:{cle:'reamorcage',nom:'Réamorceur',type:'pass',"),'le talent Réamorceur');
  assert.ok(carto.includes('<button data-tool="piege">Piège</button>')&&carto.includes('function openPiege(i){')&&carto.includes('function declencheursEl(i,p){')
   &&carto.includes('function piegeAuPassage(o,de){')&&carto.includes('function declenchePiege(p,o,contact){')&&carto.includes('function renderPieges(){')
@@ -5102,7 +5102,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
    caractéristiques (Vie, Endu, PV, Dégâts, DEF), orbes et propres à une classe, compétences par ordre alphabétique. */
 {const src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8');
  assert.ok(src.includes("const v=carac==='endu'?2:1,params={carac,valeur:v,")&&src.includes("b.onclick=()=>pose(params,libelleBonus(params));"),'Endurance à +2');
- assert.ok(src.includes("const CARACS=['vie','endu','pv','dmg','def'],")&&src.includes("groupes[k.startsWith('comp:')?2:CARACS.includes(k)?0:1].push(e)")
+ assert.ok(src.includes("const CARACS=['vie','endu','pv','dmg','def','rapidite'],")&&src.includes("groupes[k.startsWith('comp:')?2:CARACS.includes(k)?0:1].push(e)")
   &&src.includes(".localeCompare(nomComp('comp:'+y.p.comp),'fr')")&&feuille.includes('#arbres .dialog-head .arbres-bonus-ligne{display:flex;'),'trois lignes');}
 /* v0.558 — La piste des dés : une ligne qui ne tient pas passe à la rangée suivante, le « + » du critique avec ses dés ; la
    place des visages d'après ceux qui paraissent ; la piste change de largeur, le dernier lancer s'y repose sans tomber. */
@@ -5721,7 +5721,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("ctx.lineJoin='round';ct
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("if(Array.isArray(c.semisForge)&&!c.semisForge.includes('sans-bonus-arbres')){c.talents=(c.talents||[]).filter(t=>!(t&&t.effet==='bonus'&&t.spherier!==true));")
  &&ed.includes("if(carac==='pa'||carac==='pm'){el=document.createElement('img');el.src=imgUrl('points/'+carac+'.webp');")&&fs.readFileSync('index.html','utf8').includes("im.src=imgUrl('BONUS_DEF.webp')});"),'v1.140');}
 /* v1.139 — Le bloc d'un bonus : sa nature sous le nom, le trait, l'usage des tests d'une compétence. */
-assert.ok(fs.readFileSync('editor.js','utf8').includes("function natureBonus(p){const c=p&&p.carac||'pv';return c==='comp'?'Compétence':['pv','endu','vie','def','dmg'].includes(c)?'Caractéristique':'Bonus'}"),'v1.139');
+assert.ok(fs.readFileSync('editor.js','utf8').includes("function natureBonus(p){const c=p&&p.carac||'pv';return c==='comp'?'Compétence':['pv','endu','vie','def','dmg','rapidite'].includes(c)?'Caractéristique':'Bonus'}"),'v1.139');
 /* v1.138 / v1.142 — Sphérier : un seul bloc à droite, sa description ; les bonus se paient en gemmes, marqués puis infusés. */
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("desc.className='detail-desc-bonus';desc.textContent=descriptionBonus(p);")
  &&ed.includes("else el.onclick=()=>{sphereSel=t.id;renderArbres()};")&&ed.includes("function infuseSpheres(ctx,l,seul){")&&ed.includes("bt.append('Infuser les Sphères');")
@@ -6777,6 +6777,12 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  {const va=traverse=>{const x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:id==='h'?9:0,rayon:.39,arme:null,mode:'manuel'}),carte:()=>({largeur:10,hauteur:10,mur:()=>false}),attaque(){},talent:()=>({}),joueTalent(){},traverse},{jeu:.28});
    x.entre('h',3,5);x.entre('a',6,5);x.demarre();x.ordre({type:'marche',id:'h',x:6,y:5});for(let i=0;i<240;i++)x.avance(1/60);return x.distance('h','a')};
   assert.ok(va(i=>i==='h')<.15&&va(()=>false)>1,'temps réel : Nuée et Glissant laissent passer, les autres non')}
+/* v1.627 — Rapidité : 100 points doublent la cadence et la recharge ; une marche vers un point muré mène au plus près, et « lire » dit quand elle finit. */
+ {const essai=(rapidite,mur)=>{const c=[],x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:9,rayon:.39,rapidite:id==='h'?rapidite:0,mode:mur?'manuel':'auto',arme:id==='h'&&!mur?{mains:1}:null}),carte:()=>({largeur:20,hauteur:10,mur:x=>!!mur&&x>=8}),
+    attaque:()=>c.push(x.temps),talent:()=>({}),joueTalent(){}},{jeu:.28,contactEntree:.62,contactSortie:.92});x.entre('h',4,5);x.entre('a',mur?1:5.2,mur?1:5);x.demarre();return {x,c,va:s=>{for(let i=0;i<s*60;i++)x.avance(1/60)}}};
+  const a=essai(100);a.va(5);assert.ok(Math.abs(a.c[1]-a.c[0]-1)<.03,'Rapidité 100 : un coup par seconde');
+  const b=essai(0,true);b.x.ordre({type:'marche',id:'h',x:12,y:5});b.va(.3);assert.ok(b.x.lire('h').marche,'marche en cours');b.va(6);assert.ok(b.x.lire('h').x>7&&b.x.lire('h').x<8&&!b.x.lire('h').marche,'marche au plus près, puis finie')}
+ {const C=require('./combat.js');assert.deepEqual([C.spriteDe({sprite:'loup'}),C.spriteDe({sprite:'../x'}),C.spriteDe({}),C.spriteDe({sprite:'a"b'})],['loup','','',''],'planche de sprites : un nom de fichier, rien d’autre');}
  const tr=fs.readFileSync('temps-reel.js','utf8');assert.ok([...tr.matchAll(/:'(aao[a-z-]*)'/g)].length===3&&!/localStorage\.\w+\('(?!aao)/.test(tr),'temps réel : ses clés commencent par « aao »')}
 /* v1.623 — Frappe AAO : le compte des coups suit l'attaquant ; un autre repart de zéro sans effacer les chiffres lisibles ; un 0 ne compte pas. */
 {const c={window:{devicePixelRatio:1}};vm.createContext(c);vm.runInContext(fs.readFileSync('frappe.js','utf8'),c);const F=c.window.FrappeAAO;let d;
