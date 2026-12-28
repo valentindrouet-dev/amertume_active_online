@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.632","d":"2026-12-28","t":"Le Poison blesse à chaque attaque et perd ses charges"},
 {"v":"1.631","d":"2026-12-28","t":"rythme d'attaque des adversaires"},
 {"v":"1.630","d":"2026-12-28","t":"vitesse des armes, dégâts moyens dans les infobulles"},
 {"v":"1.629","d":"2026-12-28","t":"Le Feu perd ses charges, niveaux dans la police des dégâts"},
