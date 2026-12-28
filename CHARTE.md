@@ -515,6 +515,10 @@ Il reprend l'ossature du § 12 bis (mêmes boîtes, mêmes découpes, mêmes mes
 - **Échelle** `--e` (`maps.js`) : 1 à 1400 × 780, de 0,62 à 1,4. Les colonnes s'arrêtent au-dessus de ce qui est dans leur coin.
 - Les images sortent de `kit.mjs`, sans dessin fourni.
 
+**Le groupe actif** (`#groupe-actif`, écran de plus de 900 px), en haut à droite, contre le bord : une ligne de 218 × 76 px par aventurier coché pour l'aventure et présent sur la carte, sur une bande `#0C1534` qui s'efface vers la gauche, un filet `#F3EAD0` au-dessus. De gauche à droite : son premier talent actif dans un anneau `kit-manette` de 60 px, son niveau (23 px, étiquette à pointe), ses points dessous, son portrait rond de 62 px, sa barre de PV. Celui qu'on tient : bande d'or `#C98A2B` → `#F0C44F` et pointe. Un clic le prend ; un joueur ne prend que le sien. Suit l'échelle `--e`.
+
+**Journal caché** : la classe `sans-journal` de `<body>` cache le journal et son chat ; il continue de s'écrire, et l'ôter le ramène.
+
 **Pendants sombres en usage** (claire → sombre) : `#000` → `#f4ecdc`, `#000` → `#fff`, `#521820` → `#f1a7ab`, `#6b4320` → `#e3b38d`, `#7a5a1a` → `#dcb879`, `#8fd3f7` → `#00384f`, `#9d7b1e` → `#ddb961`, `#F3E7D3` → `#202f54`, `#a0761a` → `#e3b661`, `#b03a48` → `#fe9fa3`, `#b8352f` → `#ffa195`, `#cdeae6` → `#15413d`, `#cfdcea` → `#26394c`, `#d3e5cd` → `#293f22`, `#d6e8f7` → `#243c50`, `#d9efd5` → `#284223`, `#dcd8cf` → `#1c2b50`, `#ddd3ea` → `#3d304c`, `#dff0da` → `#2c4126`, `#eccfd0` → `#4d2b2e`, `#ecebe6` → `#213055`, `#eee2d4` → `#4a3527`, `#f0e0bd` → `#483601`, `#f3d9b8` → `#4e3100`, `#f6cfcf` → `#53282a`, `#f6e8cf` → `#202f55`, `#f6ebc8` → `#473a07`, `#f6edc2` → `#463b00`, `#f8d9d4` → `#512d28`, `#f8dcc0` → `#503109`, `#fbf0d4` → `#223156`, `#fbf3e2` → `#233257`, `#fff` → `#25355a`.
 
 ## 13. Contrôles automatiques

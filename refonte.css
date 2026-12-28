@@ -767,3 +767,24 @@ body.ui-refonte #accueil-page .accueil-v2 #accueil-creer{border-color:#FFF1B4;ba
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(.adverse)>.barre-grimoire{z-index:0;left:50%;bottom:calc(84*var(--u));translate:-50% 0}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette:not(.adverse)>.barre-grimoire button{--t:40px}
 }
+/* ---------- Le groupe actif, en haut à droite, à la place du journal. Le journal est caché, pas retiré : ôter la classe « sans-journal » de <body> (index.html) le ramène. ---------- */
+body.sans-journal main.layout .journal-panel{display:none!important}
+#groupe-actif{display:none}
+@media(min-width:901px){
+ body.ui-refonte.carte-pleine main.layout #groupe-actif{--u:calc(var(--e,1)*1px);display:flex;flex-direction:column;align-items:flex-end;gap:calc(4*var(--u));pointer-events:auto;align-self:flex-end;margin-right:-12px}
+ body.ui-refonte #groupe-actif>.ga{position:relative;flex:none;width:calc(218*var(--u));height:calc(76*var(--u));padding:0;border:0;border-radius:0;box-shadow:none;text-shadow:none;transform:none;opacity:1;color:#FFF6E2;cursor:pointer;
+  background:linear-gradient(#F3EAD0,#F3EAD0) 100% 0/75% 1px no-repeat,linear-gradient(90deg,transparent 12%,#0C1534D9 45%,#0C1534A6)}
+ body.ui-refonte #groupe-actif>.ga:disabled{cursor:default;filter:none}
+ body.ui-refonte #groupe-actif>.ga.actif{background:linear-gradient(#F0C44F,#F0C44F) 100% 0/75% 1px no-repeat,linear-gradient(90deg,transparent 12%,#C98A2B 60%,#F0C44F)}
+ body.ui-refonte #groupe-actif>.ga.actif::after{content:'';position:absolute;right:calc(3*var(--u));top:calc(29*var(--u));width:calc(13*var(--u));height:calc(13*var(--u));rotate:45deg;border:solid #FFF6E2;border-width:0 0 calc(3*var(--u)) calc(3*var(--u))}
+ body.ui-refonte #groupe-actif>.ga>span{position:absolute}
+ body.ui-refonte #groupe-actif .ga-talent{font-size:calc(25*var(--u));line-height:1;left:0;top:calc(8*var(--u));width:calc(60*var(--u));height:calc(60*var(--u));display:grid;place-items:center;background:url(img/ui/kit-manette.webp) center/100% 100% no-repeat,radial-gradient(circle closest-side,#2b3f86,#0c1534 84%,transparent 86%)}
+ body.ui-refonte #groupe-actif .ga-talent>*{width:54%;height:54%;object-fit:contain}
+ body.ui-refonte #groupe-actif .ga-niveau{left:calc(70*var(--u));top:calc(10*var(--u));width:calc(48*var(--u));height:calc(28*var(--u));padding-left:calc(8*var(--u));box-sizing:border-box;display:grid;place-items:center;font:700 calc(23*var(--u))/1 AaoTexte,system-ui;background:linear-gradient(90deg,#0C1534D9 60%,transparent);clip-path:polygon(calc(9*var(--u)) 0,100% 0,100% 100%,calc(9*var(--u)) 100%,0 50%)}
+ body.ui-refonte #groupe-actif .ga-points{left:calc(74*var(--u));right:auto;top:calc(44*var(--u));display:flex;gap:calc(3*var(--u))}
+ body.ui-refonte #groupe-actif .ga-points .pt{width:calc(19*var(--u));height:calc(19*var(--u));margin:0}
+ body.ui-refonte #groupe-actif .ga-portrait{right:calc(30*var(--u));top:calc(4*var(--u));width:calc(62*var(--u));height:calc(62*var(--u));border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--teinte);font:700 calc(28*var(--u))/1 'Killam',Georgia,serif}
+ body.ui-refonte #groupe-actif .ga-portrait>img{width:100%;height:100%;object-fit:cover}
+ body.ui-refonte #groupe-actif .ga>.lifebar{position:absolute;right:calc(26*var(--u));bottom:calc(5*var(--u));width:calc(70*var(--u));height:calc(9*var(--u));margin:0}
+ body.ui-refonte #groupe-actif .ga.ko :is(.ga-portrait,.ga-talent){filter:grayscale(1) brightness(.6)}
+}

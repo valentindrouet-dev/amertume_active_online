@@ -103,6 +103,15 @@ try{
  await p.evaluate(()=>{actors.forEach(a=>{if(!a.hero)a.vu=false})});await p.waitForTimeout(200);
 
  /* ---------- Le journal se filtre, les touches 1 à 9 jouent la barre, Maj compare une pièce à celle qu'on porte ---------- */
+ // Le journal est caché (sans-journal) au profit du groupe actif ; il se rouvre pour les essais qui le lisent.
+ etape='Groupe actif, journal caché';console.log(etape);
+ {const r=await p.evaluate(()=>{showPage('table');const G=document.getElementById('groupe-actif'),J=document.querySelector('.journal-panel'),l=actors.filter(a=>prendPartAventure(a)&&!a.horsCarte),v0=view,s0=selected,m0=[...marked],o={cache:!J.offsetParent};
+   const a=l[l.length-1],xp=a.xp,b=()=>[...G.children];a.xp=NIVEAUX_XP[2];render();o.n=b().length===l.length;o.niveau=b().map(x=>x.querySelector('.ga-niveau').textContent).join()===l.map(x=>niveauPaliers(x)).join()&&niveauPaliers(a)===3;
+   b()[l.length-1].click();o.clic=actors[selected]===a&&b()[l.length-1].classList.contains('actif')&&G.querySelectorAll('.actif').length===1;a.xp=xp;
+   a.surBanc=true;render();o.banc=b().length===l.length-1;delete a.surBanc;view='player';render();o.joueur=b().every((x,k)=>x.disabled===!controlled(actors.indexOf(l[k])));
+   view=v0;selected=s0;marked=new Set(m0);render();document.body.classList.remove('sans-journal');o.revient=!!J.offsetParent;return o});
+  dit(Object.values(r).every(Boolean),'groupe actif : un aventurier par ligne, son niveau, un clic le prend, pas le banc ; journal caché, qui revient sans sa classe',JSON.stringify(r))}
+ await p.addInitScript(()=>addEventListener('DOMContentLoaded',()=>document.body.classList.remove('sans-journal')));
  etape='Journal, touches, comparaison';console.log(etape);
  {const r=await p.evaluate(async()=>{logChat({name:'Jasnah',hero:true},'On y va ?');log('Éla fouille la salle.',{ton:'carte'});log('Kaël · Feu : 3 PV perdus.',{ton:'degats'});
    // v1.416 — Le bouton « Filtres » ouvre la liste à cocher ; chaque catégorie décochée cache ses lignes, sans rien retirer.
@@ -884,11 +893,10 @@ try{
   // v1.522 : un faux départ — tiré puis lâché près de sa place — ne coûte rien et remet le socle à sa place exacte, en combat comme hors combat.
   {const prep=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0)return null;window.__fd={sel:selected,v:view,m:mode,i};selected=i;view='player';render();const a=actors[i],t=document.querySelector('#map-view .token[data-id="'+CSS.escape(a.id)+'"]').getBoundingClientRect();return {x:t.x+t.width/2,y:t.y+t.height/2}});
    const o={};if(prep){for(const m of ['exploration','combat']){
-     await p.waitForTimeout(500); // l'essai d'avant finit de se redessiner : un rendu en plein geste lâcherait le socle
-     const avant=await p.evaluate(m=>{mode=m;gelCombatJusqua=0;const a=actors[window.__fd.i];a.points={...(a.points||{})};render();return {x:a.x,y:a.y,pm:pointsRestants(a,'mouvement')}},m);
+     const avant=await p.evaluate(m=>{mode=m;gelCombatJusqua=0;/* le combat parti tout seul interromprait le geste */actors.forEach(x=>{if(!x.hero)toleresHorsCombat.add(x.id)});const a=actors[window.__fd.i];a.points={...(a.points||{})};render();return {x:a.x,y:a.y,pm:pointsRestants(a,'mouvement')}},m);
      await p.mouse.move(prep.x,prep.y);await p.mouse.down();for(let k=1;k<=6;k++){await p.mouse.move(prep.x+k*6,prep.y);await p.waitForTimeout(16)}for(let k=5;k>=0;k--){await p.mouse.move(prep.x+k*6+5,prep.y);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(250);
      o[m]=await p.evaluate(av=>{const a=actors[window.__fd.i];return {place:a.x===av.x&&a.y===av.y,pm:pointsRestants(a,'mouvement')===av.pm}},avant)}}
-   await p.evaluate(()=>{if(!window.__fd)return;selected=window.__fd.sel;view=window.__fd.v;mode=window.__fd.m;render()});
+   await p.evaluate(()=>{if(!window.__fd)return;selected=window.__fd.sel;view=window.__fd.v;mode=window.__fd.m;toleresHorsCombat.clear();render()});
    dit(!prep||(o.exploration.place&&o.exploration.pm&&o.combat.place&&o.combat.pm),'Faux départ : ni point de Mouvement, ni déplacement',JSON.stringify(o))}
   // v1.521 : le bouton « Tests » de la barre d'actions ouvre les huit compétences ; un clic lance le test et referme la bulle.
   {const r=await p.evaluate(()=>{const t=document.getElementById('tests-comp'),i=actors.findIndex(x=>x.hero&&!x.horsCarte);if(!t||i<0)return {absent:true};const sel=selected;selected=i;render();const o={visible:!t.hidden};

@@ -6442,7 +6442,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
    page dès le premier affichage. La planche Compétences est au dépôt et se propose en tête des
    icônes de compétences, comme la planche Caractéristiques. */
 {const src=fs.readFileSync('editor.js','utf8'),html=fs.readFileSync('index.html','utf8');
- assert.ok(/<body><div id="busy-cover">Chargement de la partie enregistrée…<\/div>/.test(html),'le voile est là avant la scène');
+ assert.ok(/<body[^>]*><div id="busy-cover">Chargement de la partie enregistrée…<\/div>/.test(html),'le voile est là avant la scène');
  assert.ok(src.includes("const cover=document.getElementById('busy-cover')||")&&!src.includes("const cover=document.createElement('div');cover.id='busy-cover'"),'editor.js reprend le voile de la page');
  assert.ok(fs.existsSync('img/planches/competences_1.webp'),'la planche Compétences est au dépôt');
  const ctxG={catalog:{planches:[{fichier:'planches/competences_1.webp',cases:[[0,0,1,1]],icones:[]},{fichier:'planches/talents_1.webp',cases:[[0,0,1,1]],icones:[]}]},FAMILLES_LOGOS:[]};vm.createContext(ctxG);
