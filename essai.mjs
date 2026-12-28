@@ -1419,7 +1419,15 @@ try{
    // Les rubriques derrière « ••• » : le panneau s'ouvre, un choix y mène et le referme.
    const P=document.getElementById('autres-rubriques');document.getElementById('plus').click();v.ouvert=P.matches(':popover-open');P.querySelector('[data-page=domaine]').click();v.domaine=document.body.classList.contains('page-domaine')&&!P.matches(':popover-open');
    v.outils=['conversion-ouvre','open-share','open-live'].every(id=>P.contains(document.getElementById(id)));showPage('table');return v});
-  dit(r.tous>0&&r.nom&&r.classe&&r.cherche>=1&&r.cherche<=r.tous&&r.aucun===0&&r.tuiles===6&&r.ordre&&r.sansMJ&&r.version&&r.fiche&&r.page&&r.ouvert&&r.domaine&&r.outils,'Accueil à la maquette : tri, recherche, fiche au clic, accès rapides ; les autres rubriques derrière « ••• »',JSON.stringify(r))}
+  dit(r.tous>0&&r.nom&&r.classe&&r.cherche>=1&&r.cherche<=r.tous&&r.aucun===0&&r.tuiles===7&&r.ordre&&r.sansMJ&&r.version&&r.fiche&&r.page&&r.ouvert&&r.domaine&&r.outils,'Accueil à la maquette : tri, recherche, fiche au clic, accès rapides ; les autres rubriques derrière « ••• »',JSON.stringify(r))}
+
+ // v1.636 : les Règles — la section choisie s'allume et vient en tête, la recherche ne laisse que ce qui porte le mot ; Statistiques à la taille du texte.
+ {const r=await p.evaluate(async()=>{showPage('regles');const P=document.getElementById('regles-page'),l=[...P.querySelectorAll('.livre-ligne')],c=document.getElementById('regles-recherche'),v={n:l.length,sections:P.querySelectorAll('.rg-section').length};
+   l.at(-1).click();await new Promise(f=>setTimeout(f,300));v.lue=l.at(-1).classList.contains('on')&&P.querySelectorAll('.livre-ligne.on').length===1;
+   c.value='CRITIQUE';c.dispatchEvent(new Event('input'));const vues=[...P.querySelectorAll('.rg-section:not([hidden])')];v.trouve=vues.length>0&&vues.length<v.sections&&vues.every(s=>/critique/i.test(s.textContent))&&vues.length===l.filter(x=>!x.hidden).length;
+   c.value='zzzz';c.dispatchEvent(new Event('input'));v.vide=!P.querySelector('.rg-section:not([hidden])')&&!P.querySelector('.livre-corps>.rg-intro').hidden;c.value='';c.dispatchEvent(new Event('input'));v.tout=!P.querySelector('.rg-section [hidden],.rg-section[hidden]');
+   showPage('heroes');[...document.querySelectorAll('#arbres .vit-onglet')].find(b=>b.textContent.includes('Statistiques')).click();const s=document.querySelector('.vie-ligne span');v.stats=s?parseFloat(getComputedStyle(s).fontSize):0;v.zoom=document.querySelector('.vie-stats').style.zoom;showPage('table');return v});
+  dit(r.n>10&&r.n===r.sections&&r.lue&&r.trouve&&r.vide&&r.tout&&r.stats>=16&&!r.zoom,'Règles en livre : sommaire, recherche ; Statistiques lisibles',JSON.stringify(r))}
 
  /* ---------- 4. Chaque onglet s'ouvre ---------- */
  etape='Onglets';console.log(etape);

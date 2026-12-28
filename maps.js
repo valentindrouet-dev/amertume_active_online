@@ -1767,9 +1767,9 @@ function ouvreCarte(m,reprendre){const id=m.id;
 /* ---------- Onglets de page, réservés au MJ ---------- */
 const tabs=document.createElement('nav');tabs.className='tabs';
 tabs.innerHTML='<button data-page="accueil">Accueil</button><button data-page="table" class="on">Table</button><button data-page="maps">Cartes</button>'
- +'<button data-page="heroes">Aventuriers</button><button data-page="armory">Armurerie</button><button data-page="bestiary">Bestiaire</button><button data-page="regles">Règles</button>';
+ +'<button data-page="heroes">Aventuriers</button><button data-page="talents">Talents</button><button data-page="armory">Armurerie</button><button data-page="bestiary">Bestiaire</button><button data-page="regles">Règles</button>';
 /* v1.611 — Derrière « ••• » : les autres rubriques, puis les outils de l'en-tête (Conversion, Partager, Table en ligne, Joueurs connectés s'y ajoutent). */
-const autresRubriques=$('autres-rubriques');autresRubriques.insertAdjacentHTML('afterbegin','<span>Autres rubriques</span><button data-page="domaine">Domaine</button><button data-page="talents">Talents</button>'
+const autresRubriques=$('autres-rubriques');autresRubriques.insertAdjacentHTML('afterbegin','<span>Autres rubriques</span><button data-page="domaine">Domaine</button>'
  +'<button data-page="icones">Icônes</button><button data-page="gemmes">Sphères</button><button data-page="settings">Paramètres</button><button data-page="maj">Versions</button><i aria-hidden="true"></i>');
 tabs.append(autresRubriques);
 // Un choix fait, le panneau se referme ; ailleurs et Échap, le navigateur s'en charge.
