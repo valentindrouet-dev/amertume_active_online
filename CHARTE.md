@@ -92,7 +92,7 @@ Les chiffres, `xdy` et `%` d'un texte de jeu sont en **gras** (section 4).
 
 **Toujours un fond.** Toute bulle a le fond pâle de sa teinte et son liseré : un talent par sa classe `t-…`, un objet par sa rareté, tout le reste par `.bulle-teintee` et sa `--teinte` (ou une classe dédiée comme `bulle-extension`). Un `.talent-detail` sans teinte ne s'ouvre jamais.
 
-**Dégâts d'une attaque ou d'une arme (v1.630)** (`lignesDegats`, `.bulle-degats`) : sous les dés, en colonnes — « Moyenne », « Min », « Max », « Un coup toutes les » (en secondes) —, le mot en 13 px atténué, le chiffre dessous en Killam 18 px. Quand elle touche, bonus compris, avant la DEF ; le maximum sans les dés en plus d'un critique.
+**Dégâts d'une attaque ou d'une arme (v1.633)** (`lignesDegats`, `.bulle-degats`) : dans l'en-tête, à droite, sous les dés et au-dessus du trait, sur une ligne : « 12,7 dps (6-20) - 1,5 s » — la moyenne quand elle touche, bonus compris, avant la DEF ; le moins et le plus, sans les dés en plus d'un critique ; le temps entre deux coups. Killam 14 px atténué, la moyenne en 16 px gras à l'encre. Pour une arme, dés et dégâts se rangent sous la valeur.
 
 **Interdit** : une bulle en simple texte, un fond blanc ou gris sans liseré, un `title=` du navigateur à la place d'une bulle.
 
@@ -575,7 +575,7 @@ Les autres règles (texte non demandé, `texteEnrichi()` pour les textes de jeu,
 
 **Zone d'un objet lancé** (`#zone-lancer`) : la zone de contact de la taille réglée, coupée par les murs, qui suit le pointeur : voile et tirets orange `#c2692a` (voile à 18 %) ; grisée `#7d7a74` là où l'objet ne peut pas tomber.
 
-**Bulle d'une pièce de l'Armurerie** (`.gear-detail` dans `bulle-gear`) : en tête (`.gear-tete`), l'icône de la pièce (64 px) à gauche ; le nom en Killam gras 20 px et, dessous, sa sorte en italique `--muted` (sous-type d'une potion, sorte d'arme, emplacement d'une armure…) ; la valeur en haut à droite, chiffre en Killam doré `#a0761a` 20 px et pièce d'or ; texte du corps en 14 px. Le nom (sauf au-delà de 28 caractères) et la sorte tiennent chacun sur une ligne : la bulle s'élargit jusqu'à 480 px. Un trait fin (`.gear-trait`), puis le reste — dés, défense, bonus, notes. Fond et liseré gauche restent ceux de la rareté.
+**Bulle d'une pièce de l'Armurerie** (`.gear-detail` dans `bulle-gear`) : en tête (`.gear-tete`), l'icône de la pièce (64 px) à gauche ; le nom en Killam gras 20 px et, dessous, sa sorte en italique `--muted` (sous-type d'une potion, sorte d'arme, emplacement d'une armure…) ; la valeur en haut à droite, chiffre en Killam doré `#a0761a` 20 px et pièce d'or ; texte du corps en 14 px. Le nom (sauf au-delà de 28 caractères) et la sorte tiennent chacun sur une ligne : la bulle s'élargit jusqu'à 480 px. Un trait fin (`.gear-trait`), puis le reste — défense, bonus, notes. Fond et liseré gauche restent ceux de la rareté.
 
 **Bulle d'un talent** (`.talent-detail` dans `bulle-talent`) : comme celle d'une pièce. En tête (`.talent-tete`), l'icône du talent (56 px) à gauche ; le nom en Killam gras 20 px (son coût en PA/PM juste devant, son palier en chiffre romain derrière) et, dessous, sa nature et son déclencheur en italique `--muted` (« Action · Début de combat », « Passif · À 50% des PV »… ; une limite déjà prise en rouge `#b03a48`) ; à droite, à la place de l'or, ses dés et les états qu'il porte. Un trait fin (`.talent-trait`), puis le texte du talent, comme avant. Fond et liseré gauche : la teinte de sa nature. Un bonus de caractéristique garde sa bulle.
 

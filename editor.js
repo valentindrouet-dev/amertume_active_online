@@ -576,7 +576,7 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   c.semisForge.push('espece-hephosien')}
  /* v0.935 — Les Talents d'Espèce du Gnome, posés une fois. */
  if(!c.semisForge.includes('espece-gnome')&&Array.isArray(c.talents)){
-  [{id:'talent-gnome-chanceux',name:'Chanceux',type:'reac',effet:'chanceux',params:{},effects:'Quand vous obtenez un double 1, vous pouvez relancer un des deux dés, et devez garder le nouveau résultat.'},
+  [{id:'talent-gnome-chanceux',name:'Chanceux',type:'reac',effet:'chanceux',params:{},effects:'Quand vous obtenez un triple 1, vous pouvez relancer un des trois dés, et devez garder le nouveau résultat.'},
    {id:'talent-gnome-petit',name:'Petit et Vif',type:'pass',effet:'petitetvif',params:{},effects:'Vous ignorez les dégâts d’opportunité des adversaires plus grands que vous, et vous pouvez traverser leurs tokens.'},
    {id:'talent-gnome-bricoleur',name:'Bricoleur',type:'pass',effet:'bricoleur',params:{},effects:'Vous obtenez +1 réussite automatique pour tous les tests de crochetage, de désamorçage ou de fabrication d’objet.'},
    {id:'talent-gnome-illusionniste',name:'Illusionniste',type:'mvt',effet:'illusionniste',params:{},effects:'Vous devenez invisible si aucun adversaire n’est présent à votre contact. Vous perdez tous vos PM et PA restants.'}]
@@ -974,6 +974,9 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   if(g&&!M.some(t=>t.flottant===true)){Object.assign(g,{voie:'',prerequis:'',flottant:true,flottantPose:true});['horsArbre','pos','liens','chemin','branche'].forEach(k=>delete g[k])}
   M.forEach(t=>{const k=typeof TALENTS_CODES!=='undefined'&&TALENTS_CODES[t.effet];if(k&&!t.effects&&k.phrase)t.effects=k.phrase().replace(/<[^>]+>/g,'')});
   c.semisForge.push('magicien-arbre')}
+ // v1.633 — L'échec est un triple 1 : les textes déjà rangés des talents qui en parlent, une fois.
+ if(!c.semisForge.includes('echec-triple')){c.talents.forEach(t=>{if(t&&['destructeur','orbesinratables','chanceux','debrouillard'].includes(t.effet))[t,...Object.values(t.paliers||{})].forEach(p=>{
+   if(p&&/double 1/.test(p.effects))p.effects=p.effects.replace(/double 1/g,'triple 1').replace('un des deux dés','un des trois dés')})});c.semisForge.push('echec-triple')}
  c.talents.forEach(t=>{if(!t)return;
   // Sa case dans la grille de son arbre, et les deux lignes au plus qui en partent, vers des talents qui existent.
   const p=t.pos;if(p&&typeof p==='object'&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&Math.abs(p.x)<=60&&Math.abs(p.y)<=120)t.pos={x:p.x,y:p.y};else delete t.pos;
@@ -1106,11 +1109,11 @@ function desEtBonus(dice,bonus,toujours,jeton=true,etat=''){const bas=document.c
 const boutonGrise=b=>!!b&&(b.disabled||b.classList.contains('inerte'));
 /* Les dés de dégâts d'une bulle : sur la ligne du titre, tout à droite. La ligne ne se coupe jamais : trop longue,
    elle élargit la bulle. */
-/* v1.630 — Sous les dés d'une attaque ou d'une arme : ce qu'elle inflige quand elle touche (moyenne, moins, plus), et sa vitesse. */
+/* v1.630 — Sous les dés d'une attaque ou d'une arme : « 12,7 dps (6-20) - 1,5 s », ce qu'elle inflige quand elle touche
+   (moyenne, moins, plus), et sa vitesse. Dans l'en-tête, à droite, au-dessus du trait. */
 function lignesDegats(dice,bonus,cadence){const s=degatsPoignee(dice,bonus),d=document.createElement('p');d.className='bulle-degats';if(!s)return null;
  const n=v=>String(Math.round(v*100)/100).replace('.',',');
- [['Moyenne',n(Math.round(s.moyenne*10)/10)],['Min',n(s.min)],['Max',n(s.max)],...(cadence?[['Un coup toutes les',n(Math.round(cadence*10)/10)+' s']]:[])].forEach(([nom,v])=>{
-  const c=document.createElement('span'),b=document.createElement('b');b.textContent=v;c.append(nom,b);d.append(c)});return d}
+ const b=document.createElement('b');b.textContent=n(Math.round(s.moyenne*10)/10);d.append(b,' dps ('+n(s.min)+'-'+n(s.max)+')'+(cadence?' - '+n(Math.round(cadence*10)/10)+' s':''));return d}
 function desAuTitre(tete,des){des.classList.add('bulle-des');tete.classList.add('avec-des');tete.append(des)}
 /* Le coût d'un geste en points : un point bleu par point d'Action, un point ocre par point de Mouvement, aux
    couleurs des pastilles des combattants. Rien sans coût. */
@@ -1176,13 +1179,15 @@ function enteteCommeTalent(d,logo,sous){const nomP=d.querySelector(':scope>.tale
  const ti=document.createElement('div');ti.className='talent-titres';const so=document.createElement('p');so.className='talent-sous';so.textContent=sous||'';
  const des=nomP.querySelector('.bulle-des');if(des){des.remove();nomP.classList.remove('avec-des')}
  nomP.replaceWith(T);ti.append(nomP,so);T.append(ico,ti);
- if(des){const v=document.createElement('div');v.className='talent-valeur';v.append(des);deuxLignesDes(des);T.append(v)}
+ if(des){const v=document.createElement('div');v.className='talent-valeur';v.append(des);deuxLignesDes(des);const l=d.querySelector(':scope>.bulle-degats');if(l)v.append(l);T.append(v)}
  const trait=document.createElement('div');trait.className='talent-trait';T.after(trait)}
 // v1.526 : les dés d'un coup (états compris) restent sur une ligne jusqu'à 6 icônes ; au-delà, deux lignes équilibrées.
 function deuxLignesDes(des){const pips=des&&des.querySelector('.pips'),n=pips?pips.children.length:0;if(n>6){des.classList.add('deux-lignes');pips.style.setProperty('--par-ligne',String(Math.ceil(n/2)))}}
 // Le logo de l'arme en main droite : un bouton de talent sans icône prend celui-là.
 // Les logos d'une attaque : ceux de ses armes ; à mains nues, celui que le MJ a choisi pour l'Attaque sans arme.
 function logosDeAttaque(at){const l=at&&Array.isArray(at.logos)?at.logos:[];return l.length?l:at&&at.mainsNues&&typeof catalog!=='undefined'&&catalog.logoAttaqueBase?[catalog.logoAttaqueBase]:[]}
+// L'icône en tête de la bulle d'une attaque : le logo de son arme, sinon un signe.
+function logoDeBulleAttaque(at){const l=logosDeAttaque(at)[0];return l?logoAttaque(l,'talent-ico-img'):Object.assign(document.createElement('span'),{className:'glyphe',textContent:at&&at.range==='distance'?'🏹':'⚔'})}
 function logoArmeEquipee(a){const at=a&&typeof activeAttack==='function'?activeAttack(a):null,l=at&&(at.logos||[])[0];return l?logoAttaque(l,'bouton'):null}
 /* Les orbes d'un Mystique, à droite des dégâts de son arme : le logo des orbes, les dés d'un orbe
    et l'état qu'il porte, son bonus s'il en a un. */
@@ -1268,7 +1273,7 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
   // Sa bulle, celle d'un talent : le nom, les dés et le bonus de dégâts, rien de plus.
   surveille(b,()=>{const ap=antiApercu(a,typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):[]);
    const des=ajouteDes(desAttaque(a,at.dice),ap.dice),bonus=bonusDe(at)+(at.useOwnDamage!==false?ap.bonus:0);
-   return bulleAction(b,{nom:libelle,des:voit?desEtBonus(des,bonus,at.useOwnDamage!==false,false):null,degats:voit?lignesDegats(des,bonus,typeof trCadence==='function'?trCadence(a):0):null,lignes:voit?[...lignesAttaque(a),...ap.lignes]:null,descr:texteAttaque(at),points:enReel?false:{pa:1,pm:0},a,cibles:typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):null,entete:{logo:(l=>l?logoAttaque(l,'talent-ico-img'):Object.assign(document.createElement('span'),{className:'glyphe',textContent:at.range==='distance'?'🏹':'⚔'}))(logosDeAttaque(at)[0]),sous:'Action'}})});
+   return bulleAction(b,{nom:libelle,des:voit?desEtBonus(des,bonus,at.useOwnDamage!==false,false):null,degats:voit?lignesDegats(des,bonus,typeof trCadence==='function'?trCadence(a):0):null,lignes:voit?[...lignesAttaque(a),...ap.lignes]:null,descr:texteAttaque(at),points:enReel?false:{pa:1,pm:0},a,cibles:typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):null,entete:{logo:logoDeBulleAttaque(at),sous:'Action'}})});
   /* Le bouton n'arme plus l'attaque : il la porte. On retient laquelle est partie —
      les dés affichés la suivent — puis le coup part aussitôt. */
   b.onclick=()=>{if(estInerte(b))return;a.activeAttack=i;
@@ -3423,7 +3428,7 @@ function bulleAttaque(a){const at=typeof activeAttack==='function'?activeAttack(
  {const c=pointsDeCout({pa:1,pm:0});if(c)tete.prepend(c)}
  if(at&&at.dice){const l=lignesDegats(desAttaque(a,at.dice),bonusAttaque(a,at),typeof trCadence==='function'?trCadence(a):0);if(l)d.append(l)}
  {const p=document.createElement('p');p.className='palier-effet';texteEnrichi(p,texteAttaque(at),null,a);d.append(p)}
- lignesEnPastilles(d,lignesAttaque(a));return d}
+ lignesEnPastilles(d,lignesAttaque(a));enteteCommeTalent(d,logoDeBulleAttaque(at),'Action');return d}
 // Son rond sur la fiche, au logo de l'arme en main droite, comme dans la barre d'Actions.
 function carteAttaque(a){const at=typeof activeAttack==='function'?activeAttack(a):null,l=logosDeAttaque(at)[0];
  const carte=talentCarte({id:'attaque',name:'Attaque',type:'act'},l?logoAttaque(l):null),pill=carte.firstChild;
@@ -9559,6 +9564,8 @@ function sortePiece(o){const c=o&&o.category;
  {const def=d.querySelector(':scope > .gear-def'),e=def&&def.querySelector('.ecu');if(e){ico.append(e);def.remove()}}
  tete.append(ico,titres);
  const val=d.querySelector(':scope > .gear-valeur');if(val){val.classList.add('gear-prix');tete.append(val)}
+ // v1.633 : une arme, sous sa valeur : ses dés, puis ses dégâts.
+ {const l=d.querySelector(':scope > .bulle-degats');if(l){const v=document.createElement('div');v.className='gear-valeurs';if(val)v.append(val);v.append(d.querySelector(':scope > .gear-des'),l);tete.append(v)}}
  d.prepend(tete);if(d.children.length>1){const t=document.createElement('div');t.className='gear-trait';tete.after(t)}}catch(e){signaleErreur(e,'logoEquipement')}return d}}
 /* v1.055 — Le métier d'une Recette, celui de la pièce qu'elle fait : la forge, la tannerie, sinon l'herboristerie. Sans icône à
    elle, la Recette prend celle des recettes de son métier. */
@@ -11027,7 +11034,7 @@ document.addEventListener('dragend',e=>{const t=arbreGlisse&&arbresActeur&&(arbr
  o=typeof objetGlisse!=='undefined'&&objetGlisse&&objetPourBarre(objetDe(objetGlisse.id))?'o:'+objetGlisse.id:'';if(t||o)deposeDansBarre(t||o,e.clientX,e.clientY)},true);
 
 /* ---------- v1.536 — Le banc d'équilibrage (Bestiaire, MJ) ----------
-   Chaque coup est joué par le moteur du jeu (resolveAttack) : dés, DEF, échec au double 1, critique relancé, Lourd et Mortel,
+   Chaque coup est joué par le moteur du jeu (resolveAttack) : dés, DEF, échec au triple 1, critique relancé, Lourd et Mortel,
    Phase au tour du combat, Poison ; seule l'attaque de base de chacun (sa première attaque, son équipement), sans talents,
    sans états qui durent ni déplacements. Les aventuriers sont ceux de la table, avec leur équipement ; les monstres, ceux du
    Bestiaire, tels qu'ils seraient posés. Trois outils : le duel, la matrice (tous contre tous), la rencontre (un combat entier). */

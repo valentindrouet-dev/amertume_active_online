@@ -5,7 +5,7 @@
    sa valeur sortent du compte des dégâts. « bleed » est la saignée de la cible, qui
    s'ajoute à tout coup qui passe. */
 /* « doublesCritiques » : Destructeur — n'importe quel double vaut un critique, pas
-   seulement deux 6 ; un double 1 reste un échec, il est jugé avant. */
+   seulement deux 6 ; un triple 1 reste un échec, il est jugé avant (v1.633 ; un double 1 est un double comme un autre). */
 /* « facesEnPlus » (v0.873) : les faces de dés lancés à part — les dés de Plasma —, avec lesquelles un dé Mystique (bleu) double aussi. */
 /* v1.006 : le dé de Poison (violet, 7) blesse comme un dé Simple et, s'il passe la DEF, empoisonne la cible de sa face :
    « poison » somme les faces des dés violets qui passent. */
@@ -20,12 +20,12 @@ function resolveAttack({dice,def,dmg,round=1,criticalColor=0,roll,faille=false,b
     un 6 blanc ne font donc pas de critique — l'os est parti avant qu'on les compte. */
  const faces0={};all.forEach(([v])=>faces0[v]=(faces0[v]||0)+1);
  const vifs=all.filter(([v,c])=>!(c===1&&faces0[v]>1));
- // Dominateur : contre un adversaire au sol, le double 1 n'est pas un échec.
+ // Dominateur : contre un adversaire au sol, le triple 1 n'est pas un échec.
  // v1.332 : les 1 du dé violet, comme ceux du Mortel, ne comptent pas pour l'échec.
- if(!sansEchec&&vifs.filter(([v,c])=>v===1&&c!==5&&c!==7).length>=2)return {dice:all,failleFace:null,bleed:0,damage:0,failed:true,critical:false,poison:0};
+ if(!sansEchec&&vifs.filter(([v,c])=>v===1&&c!==5&&c!==7).length>=3)return {dice:all,failleFace:null,bleed:0,damage:0,failed:true,critical:false,poison:0};
  const faces={};vifs.forEach(([v])=>faces[v]=(faces[v]||0)+1);
  // « sansCritique » : un orbe ne fait pas de critique, sauf amélioration (Orbes critiques).
- const critical=!sansCritique&&(faces[6]>=2||(doublesCritiques&&Object.keys(faces).some(v=>Number(v)!==1&&faces[v]>=2)));
+ const critical=!sansCritique&&(faces[6]>=2||(doublesCritiques&&Object.values(faces).some(n=>n>=2)));
  if(critical){if(!vifs.some(([,c])=>c===criticalColor))throw Error('Couleur critique absente');let v;let count=0;do{v=roll();all.push([v,criticalColor]);vifs.push([v,criticalColor]);if(++count>=100&&v===6)throw Error('Limite de relances atteinte, attaque non appliquée');}while(v===6)}
  const failleFace=faille?roll():null;
  const kept=vifs.filter(([v])=>v!==failleFace);const remaining={};kept.forEach(([v])=>remaining[v]=(remaining[v]||0)+1);
@@ -1897,7 +1897,7 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   aide:'Amélioration de Gardien : le porteur désigne deux alliés Gardés.',
   params:[],phrase(){return 'Vous désignez <b>deux alliés</b> <b>Gardés</b>.'}},
  /* Destructeur : une maîtrise. Avec une arme au contact, tous les doubles sont des
-    critiques, pas seulement les 6 ; le double 1 reste ce qu'il est, un échec. Ni les
+    critiques, pas seulement les 6 ; le triple 1 reste ce qu'il est, un échec. Ni les
     armes à distance, ni les orbes, ni les attaques de fiche n'en profitent. */
  /* La Rage du Destructeur : un état qui s'empile, chaque cran +1 aux dégâts, gagné au combat — Frappe Furieuse en donne un.
     La maîtrise Rage le dit ; c'est l'état qui compte. Il tombe, comme les autres, à la fin du combat. */
@@ -1960,7 +1960,7 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  destructeur:{cle:'destructeur',nom:'Destructeur',type:'mait',
   aide:'Maîtrise : avec une arme au contact, le porteur réussit un critique sur tous ses doubles, pas seulement les 6.',
   params:[],
-  phrase(){return 'Le porteur réalise des <b>critiques sur tous ses doubles</b> avec une <b>arme au contact</b> ; un double 1 reste un échec.'}},
+  phrase(){return 'Le porteur réalise des <b>critiques sur tous ses doubles</b> avec une <b>arme au contact</b> ; un triple 1 reste un échec.'}},
  /* Point supplémentaire : une maîtrise. Le porteur a un point d'Action, ou de Mouvement, de plus à chaque tour,
     au-delà du plafond ordinaire ; deux de ces maîtrises en donnent deux. */
  pointsupp:{cle:'pointsupp',nom:'Point supplémentaire',type:'mait',retire:true,
@@ -2363,11 +2363,11 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
    return 'La <b>Contagion</b> touche <b>tous les adversaires '+(k>0&&n>=k?'visibles':'au contact')+'</b>.'}},
  contagionvue:{cle:'contagionvue',nom:'Contagion en vue',court:'en vue',type:'ame',retire:true,aide:'Amélioration de Contagion : tous les adversaires visibles la subissent.',params:[],
   phrase(){return 'La <b>Contagion</b> touche <b>tous les adversaires visibles</b>.'}},
- /* Orbes inratables : une amélioration. Les orbes du porteur ne font jamais d'échec sur un double 1. */
+ /* Orbes inratables : une amélioration. Les orbes du porteur ne font jamais d'échec sur un triple 1. */
  orbesinratables:{cle:'orbesinratables',nom:'Orbes inratables',court:'inratables',type:'ame',
-  aide:'Amélioration : les Orbes mystiques du porteur ne peuvent pas produire d’échec (double 1).',
+  aide:'Amélioration : les Orbes mystiques du porteur ne peuvent pas produire d’échec (triple 1).',
   params:[],
-  phrase(){return 'Vos <b>Orbes mystiques</b> ne peuvent pas produire d’<b>échec</b> (double 1).'}},
+  phrase(){return 'Vos <b>Orbes mystiques</b> ne peuvent pas produire d’<b>échec</b> (triple 1).'}},
  orbescritiques:{cle:'orbescritiques',nom:'Orbes critiques',court:'critiques',type:'ame',
   aide:'Amélioration : les Orbes mystiques du porteur peuvent produire des critiques (double 6).',
   params:[],
@@ -2437,8 +2437,8 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   params:[],phrase(){return 'Chaque <b>critique</b> qu’un adversaire vous inflige vous donne, pour toujours, <b>+1 dégât</b> contre les adversaires identiques.'}},
  /* v0.935 — Talents d'Espèce du Gnome. */
  chanceux:{cle:'chanceux',nom:'Chanceux',type:'reac',espece:true,
-  aide:'Réaction, une fois par tour : sur un double 1 à une attaque, le porteur peut relancer un des deux dés, et garde le nouveau résultat.',
-  params:[],phrase(){return 'Quand vous obtenez un <b>double 1</b>, vous pouvez relancer un des deux dés, et devez garder le nouveau résultat.'}},
+  aide:'Réaction, une fois par tour : sur un triple 1 à une attaque, le porteur peut relancer un des trois dés, et garde le nouveau résultat.',
+  params:[],phrase(){return 'Quand vous obtenez un <b>triple 1</b>, vous pouvez relancer un des trois dés, et devez garder le nouveau résultat.'}},
  petitetvif:{cle:'petitetvif',nom:'Petit et Vif',type:'pass',espece:true,
   aide:'Passif : aucune opportunité des adversaires plus grands que le porteur, et il traverse leurs socles.',
   params:[],phrase(){return 'Vous ignorez les dégâts d’<b>opportunité</b> des adversaires plus grands que vous, et traversez leurs tokens.'}},
@@ -2538,7 +2538,7 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   aide:'Gratuit, une fois entre deux repos courts : le porteur récupère 1 dé vert de PV.',
   params:[],phrase(){return 'Vous récupérez <b>1 dé vert</b> de PV. Une fois entre deux repos courts.'}},
  debrouillard:{cle:'debrouillard',nom:'Débrouillard',type:'reac',espece:true,
-  aide:'Réaction, une fois par tour : sur un échec (double 1) à une attaque, le porteur peut relancer un des 1 et garder le nouveau résultat.',
+  aide:'Réaction, une fois par tour : sur un échec (triple 1) à une attaque, le porteur peut relancer un des 1 et garder le nouveau résultat.',
   params:[],phrase(){return 'Quand vous réalisez un <b>échec</b> sur une attaque, vous pouvez relancer un des dés ayant produit un <b>1</b> et garder le nouveau résultat.'}},
  ingenieux:{cle:'ingenieux',nom:'Ingénieux',type:'abon',bouton:'Ingénieux',espece:true,gratuit:true,
   aide:'Action bonus, une fois entre deux repos courts : 1 dé noir de plus à la prochaine Attaque ou au prochain test de compétence.',
@@ -3508,7 +3508,7 @@ function readStat(cle,texte,avant){const bornes=STAT_LIMITS[cle];
    Des dés de D&D — « 3d8 », « d8 + 1d4 », des d4 aux d12 — se lisent en leur moyenne ; un bonus fixe
    tapé quand même n'y entre pas : il se garde à part, comme le bonus de dégâts d'Amertüme. Les dés
    d'Amertüme sont tous des d6, mais chaque couleur a sa règle : le Lourd passe la DEF, le Mystique double
-   sur une paire, un double 1 fait échec, un double 6 critique. Leur moyenne n'est donc pas écrite à la
+   sur une paire, un triple 1 fait échec, un double 6 critique. Leur moyenne n'est donc pas écrite à la
    main : le moteur lui-même lance les dés, contre la DEF donnée, et la conversion cherche, pour chaque
    couleur, le nombre de dés — sans bonus — qui s'en approche le plus. */
 const FACES_DND=[4,6,8,10,12];
@@ -3546,7 +3546,7 @@ function degatsPoignee(dice,bonus=0){const n=DICE_KEYS.map(k=>Math.max(0,Number(
  if(!v){const m=moyennePoignee(dice,0,6000),k=couleurs.length;let min=Infinity,max=0;
   const essaie=f=>{const r=resolveAttack({dice:couleurs.map((c,i)=>[f(i),c]),def:0,dmg:0,sansCritique:true,roll:()=>1});if(r.hit){min=Math.min(min,r.damage);max=Math.max(max,r.damage)}};
   // shortcut: au-delà de 5 dés, le moins se cherche parmi les faces 1 à 3 (8 dés au plus) ; à énumérer autrement si de telles armes arrivent.
-  const base=k<=5?6:3;for(let t=0;k<=8&&t<base**k;t++)essaie(i=>Math.floor(t/base**i)%base+1);essaie(()=>6);if(k>8)essaie(i=>i?2:1);
+  const base=k<=5?6:3;for(let t=0;k<=8&&t<base**k;t++)essaie(i=>Math.floor(t/base**i)%base+1);essaie(()=>6);if(k>8)essaie(i=>i>1?2:1);
   v={moyenne:m.touche?m.moyenne/m.touche:0,min,max};degatsVus.set(n.join(),v)}
  return {moyenne:v.moyenne+bonus,min:v.min+bonus,max:v.max+bonus}}
 function moyenneDesAmertume(couleur,n,def,essais=1600){return moyennePoignee({[couleur]:n},def,essais)}

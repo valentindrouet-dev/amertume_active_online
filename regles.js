@@ -98,7 +98,7 @@ REGLES_SECTIONS.push(
  ()=>rgSection('attaque','Résoudre une attaque',RG.rouge,'⚔','On lance la réserve des armes — un aventurier frappe de <b>toutes ses armes équipées</b> à la fois, un seul bouton d’Attaque, tous leurs dés : au contact s’il tient une arme de contact, sinon à distance —, puis on lit les dés dans cet ordre.',
   rgEl('div','rg-grille',
    rgCarte(RG.pass,'1. Les dés Légers doublés',rgEl('p','','Un dé Léger qui a la face d’un autre dé s’en va.')),
-   rgCarte(RG.rouge,'2. Échec',rgEl('p','',rgHtml('<b>Deux 1</b> ou plus (hors dés Mortels et violets) : <b>échec</b>, rien ne porte.')),rgCalcul(rgDe(0,1),rgDe(2,1),'→','Échec')),
+   rgCarte(RG.rouge,'2. Échec',rgEl('p','',rgHtml('<b>Trois 1</b> ou plus (hors dés Mortels et violets) : <b>échec</b>, rien ne porte.')),rgCalcul(rgDe(0,1),rgDe(2,1),rgDe(0,1),'→','Échec')),
    rgCarte(RG.mait,'3. Critique',rgEl('p','',rgHtml('<b>Deux 6</b> ou plus : <b>critique</b>. On ajoute un dé de la première couleur de la réserve, et encore un tant qu’il fait 6.')),rgCalcul(rgDe(2,6),rgDe(0,6),'+',rgDe(2),'→','Critique')),
    rgCarte(RG.crit,'4. Faille',rgEl('p','','Si l’attaquant porte Faille, le dé rose écarte tous les dés de sa face.')),
    // v2.001 : sous Combat v2, la DEF se lance (voir la section Combat v2).

@@ -21,10 +21,12 @@ assert.equal(r({dice:[[6,0],[6,1]],def:0,dmg:0,roll:()=>2}).critical,false);    
 assert.equal(r({dice:[[6,0],[6,1]],def:0,dmg:0,roll:()=>2}).damage,6);            // Le seul 6 blanc compte.
 assert.equal(r({dice:[[6,0],[6,0],[6,1]],def:0,dmg:0,roll:()=>2}).critical,true); // Deux 6 blancs : critique, l'os parti.
 assert.equal(r({dice:[[6,0],[6,0],[6,1]],def:0,dmg:0,roll:()=>2}).damage,14);     // 6 + 6 + la relance à 2.
-assert.equal(r({dice:[[1,0],[1,1]],def:0,dmg:0,roll:()=>2}).failed,false);        // 1 blanc + 1 os : l'os parti, pas de double 1.
+assert.equal(r({dice:[[1,0],[1,1]],def:0,dmg:0,roll:()=>2}).failed,false);        // 1 blanc + 1 os : l'os parti.
+assert.equal(r({dice:[[1,0],[1,2]],def:0,dmg:0,roll:()=>2}).damage,2);               // v1.633 : un double 1 touche.
+assert.equal(r({dice:[[1,0],[1,2],[1,1]],def:0,dmg:0,roll:()=>2}).failed,false);  // L'os parti ne fait pas le triple 1.
 assert.equal(r({dice:[[3,1],[3,1]],def:0,dmg:0,roll:()=>2}).damage,0);            // Deux os qui doublent : plus rien.
 assert.equal(r({dice:[[4,0],[4,1]],def:0,dmg:0,roll:()=>2,doublesCritiques:true}).critical,false); // Destructeur non plus.
-assert.equal(r({dice:[[3,1],[6,0],[6,0]],def:0,dmg:0,roll:()=>3}).damage,18);     // La relance à 3 ne retire pas l'os 3 : 3 + 6 + 6 + 3.assert.equal(r({dice:[[5,0]],def:3,dmg:8,roll:()=>2}).damage,13);assert.equal(r({dice:[[1,0],[1,2]],def:0,dmg:8,roll:()=>2}).damage,0);
+assert.equal(r({dice:[[3,1],[6,0],[6,0]],def:0,dmg:0,roll:()=>3}).damage,18);     // La relance à 3 ne retire pas l'os 3 : 3 + 6 + 6 + 3.assert.equal(r({dice:[[5,0]],def:3,dmg:8,roll:()=>2}).damage,13);assert.equal(r({dice:[[1,0],[1,2],[1,0]],def:0,dmg:8,roll:()=>2}).damage,0);
 // Test de lecture des champs du formulaire sans navigateur.
 const read=editor.slice(editor.indexOf('function readActor()'),editor.indexOf('function toMonster'));
 const values={name:'<Éla>',role:'Gardienne',notes:'texte',state:'Aucun',socle:'medium',sexe:'Femme',race:'Humaine',hp:'99',max:'20',def:'7',dmg:'8',xp:'50',vie:'5',vieMax:'6',endu:'4',pvBonus:'0',level:'3',weapon1:'w',weapon2:'',armor:'a',shield:''};const elements=Object.fromEntries(Object.entries(values).map(([k,value])=>[k,{value}]));elements.rapide={checked:true};elements.esquive={checked:false};for(let i=0;i<8;i++)elements['skill'+i]={value:'4'};
@@ -183,12 +185,13 @@ assert.equal(gearApi.defenseOf({hero:false,def:4},ARSENAL),4);
  assert.equal(orbesPermis(tenus),2);assert.deepEqual(desOrbe(tenus),{n:3,couleur:'black',nom:'Mortel',plus:0});assert.equal(desOrbe([]),null);
  assert.equal(orbesPermis([]),0);
  assert.equal(etatDesOrbes(tenus),'Feu','v0.827 : les Orbes emportent le Feu d’office');
- /* Destructeur : tous les doubles sont des critiques ; le double 1 reste un échec. */
+ /* Destructeur : tous les doubles sont des critiques ; le triple 1 reste un échec. */
  assert.equal(TALENTS_CODES.destructeur.type,'mait');assert.match(phraseTalent('destructeur'),/<b>critiques sur tous ses doubles<\/b>/);
  assert.equal(resolveAttack({dice:[[3,0],[3,0]],def:0,dmg:0,roll:()=>2}).critical,false);
  const crit=resolveAttack({dice:[[3,0],[3,0]],def:0,dmg:0,roll:()=>2,doublesCritiques:true});
  assert.equal(crit.critical,true);assert.equal(crit.dice.length,3);
- assert.equal(resolveAttack({dice:[[1,0],[1,0]],def:0,dmg:0,roll:()=>2,doublesCritiques:true}).failed,true);
+ assert.equal(resolveAttack({dice:[[1,0],[1,0]],def:0,dmg:0,roll:()=>2,doublesCritiques:true}).critical,true);
+ assert.equal(resolveAttack({dice:[[1,0],[1,0],[1,0]],def:0,dmg:0,roll:()=>2,doublesCritiques:true}).failed,true);
  assert.equal(resolveAttack({dice:[[3,0],[4,0]],def:0,dmg:0,roll:()=>2,doublesCritiques:true}).critical,false);
  /* Orbes de feu : une amélioration libre. Le moteur ne réclame plus les orbes au-dessus —
     c'est le MJ qui nomme le prérequis, talent par talent ; Feu par défaut. */
@@ -970,7 +973,7 @@ assert.equal(r({dice:[[5,0]],def:0,dmg:0,faille:true,roll:rose(2)}).damage,5); /
 // Saignée : elle s'ajoute à tout coup qui passe, jamais à un coup qui rate.
 assert.equal(r({dice:[[5,0]],def:0,dmg:2,bleed:3,roll:()=>2}).damage,10);
 assert.equal(r({dice:[[5,0]],def:0,dmg:2,bleed:3,roll:()=>2}).bleed,3);
-assert.equal(r({dice:[[1,0],[1,0]],def:0,dmg:2,bleed:3,roll:()=>2}).damage,0);
+assert.equal(r({dice:[[1,0],[1,0],[1,0]],def:0,dmg:2,bleed:3,roll:()=>2}).damage,0);
 assert.equal(r({dice:[[2,0]],def:5,dmg:2,bleed:3,roll:()=>2}).damage,0); // Aucun dé ne passe la DEF.
 assert.equal(r({dice:[[5,0]],def:0,dmg:0,bleed:-4,roll:()=>2}).damage,5); // Une saignée négative ne soigne pas.
 // Cumul de saignée, purge par l'Onde, dégâts et soins d'effet.
@@ -6591,7 +6594,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("const e=especeFiche._act
 /* v1.332 — Ombrelame : Coupure d'Adieu sans palier, au départ du mouvement ; Repli et ses améliorations ; Lancer de Dagues au dé violet ; le dé violet hors de l'échec. */
 {const ix=fs.readFileSync('index.html','utf8'),C6=require('./combat.js');assert.ok(['repli','repliadistance','repliallie','repliviolet','lancerdaguesviolet'].every(k=>C6.TALENTS_CODES[k])&&C6.TALENTS_CODES.repliviolet.pour==='repli'
  &&ix.includes("function repli(a,p,talent){")&&ix.includes("(pousse||(d&&d.has(e.id)))")&&ix.includes("porteEffet(c,'lancerdaguesviolet')?DICE_KEYS.map(k=>k==='purple'?1:0)"),'v1.332 talents');
- assert.equal(C6.resolveAttack({dice:[[1,0],[1,7],[4,0]],def:0,dmg:0}).failed,false,'v1.332 : un 1 violet ne fait pas échouer');assert.equal(C6.resolveAttack({dice:[[1,0],[1,0]],def:0,dmg:0}).failed,true,'v1.332 : deux 1 blancs échouent');}
+ assert.equal(C6.resolveAttack({dice:[[1,0],[1,7],[4,0]],def:0,dmg:0}).failed,false,'v1.332 : un 1 violet ne fait pas échouer');assert.equal(C6.resolveAttack({dice:[[1,0],[1,0],[1,0]],def:0,dmg:0}).failed,true,'v1.633 : trois 1 blancs échouent');}
 /* v1.333 — Le compte des Marques par palier ne garde que ce qui a son rond dans l'arbre ; un élément sans nom se dit par sa mécanique. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("const somme=l.filter(x=>vu(x.id)).reduce((n,x)=>n+x.c,0)")&&fs.readFileSync('editor.js','utf8').includes("'(sans nom'+(nomEffet(r.effet)?' — '+nomEffet(r.effet):'')"),'v1.333');
 /* v1.334 — Lame Empoisonnée : Attaque Empoisonnée et Lame empoisonnée fusionnées, au contact seulement ; Poison Mortel. */
@@ -6784,7 +6787,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
   assert.deepEqual(l.map(C.cadenceArme),[1.5,2.5,2,2.5,2]);assert.equal(C.attackChoices({hero:true,weapons:['e','l']},l)[0].cadence,2);
   assert.deepEqual([C.poseCadence({cadence:3},1.5),C.poseCadence({},.1).cadence,C.poseCadence({cadence:3},'')],[{},.5,{}]);
   assert.deepEqual([{},{lourde:true},{distance:true,lourde:true},{cadence:2.5,lourde:true}].map(arme=>M.cadenceMoyenne({camp:'adversaire',arme})),[1.5,3,2,2.5],'rythme des adversaires');
-  const p=C.degatsPoignee({red:2,bone:1},3);assert.deepEqual([p.min,p.max],[6,20]);assert.ok(p.moyenne>12&&p.moyenne<15);assert.equal(C.degatsPoignee({green:1},0),null);
+  const p=C.degatsPoignee({red:2,bone:1},3);assert.deepEqual([p.min,p.max],[5,20]);assert.ok(p.moyenne>12&&p.moyenne<15);assert.equal(C.degatsPoignee({green:1},0),null);
   const c=[],x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:0,rayon:.39,paMax:9,pmMax:9,arme:id==='h'?{cadence:2}:null}),carte:()=>({largeur:10,hauteur:10,mur:()=>false}),attaque:()=>c.push(x.temps),talent:()=>({}),joueTalent(){}},{jeu:.28,contactEntree:.62,contactSortie:.92});
   x.entre('h',4,5);x.entre('a',5.2,5);x.demarre();for(let i=0;i<60*10.1;i++)x.avance(1/60);assert.deepEqual([x.lire('h').pa,x.lire('h').pm],[6,3],'5 PA et 2 PM de plus en 10 s');
   for(let i=0;i<60*120;i++)x.avance(1/60);const e=c.slice(1).map((t,i)=>t-c[i]);assert.ok(Math.min(...e)>=1.69&&Math.max(...e)<=2.34&&Math.max(...e)-Math.min(...e)>.3,'écart de 15 %')}
