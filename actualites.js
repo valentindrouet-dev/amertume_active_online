@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.637","d":"2026-12-28","t":"Troupe à terre : le dernier coup se voit"},
 {"v":"1.636","d":"2026-12-28","t":"Règles, Statistiques et Talents"},
 {"v":"1.635","d":"2026-12-28","t":"PV des adversaires, ceux de leur fiche"},
 {"v":"1.634","d":"2026-12-28","t":"0 PV : le coma, sans perte de VIE ni mort ; relancer un combat perdu"},
