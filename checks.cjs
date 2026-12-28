@@ -1965,8 +1965,8 @@ assert.ok(src.includes('const BULLES=true;')&&src.includes('function ouvrirBulle
   assert.equal(C.poseImmunite(null,'etats','Feu'),false);assert.equal(C.poseImmunite(a,'etats',''),false);}}
 /* À la table et à l'armurerie : la banque au-dessus des objets, l'effet et son usage au
    formulaire, le bouton qui l'emploie, la charge du jour et les dés écartés. */
-assert.ok(src.includes("function renderBiblioObjets()")&&src.includes("function renderArmory(){renderBiblioObjets();")
- &&src.includes('📖 Banque des effets d’équipement')&&src.includes("const porteurs=(catalog.items||[]).filter(o=>o&&o.effet===c.cle).map(o=>o.name);")
+assert.ok(src.includes("function renderBiblioObjets()")&&src.includes("if(effets)renderBiblioObjets();if(prix)renderGuidePrix();")
+ &&src.includes("'Banque des effets'")&&src.includes("const porteurs=(catalog.items||[]).filter(o=>o&&o.effet===c.cle).map(o=>o.name);")
  &&src.includes("o.effet=OBJETS_CODES[o.effet]?o.effet:'';")&&src.includes("o.usage=usageObjet(o);o.consumable=usageConsomme(o.usage);")
  &&src.includes("+sel('Usage','usage',usageObjet(a),USAGES_OBJET)")&&src.includes('function dessineReglagesObjet()')
  &&src.includes("a.params=a.effet?paramsObjet({effet:a.effet,params:lireReglagesObjet()}):{};")&&!src.includes(">Consommable</label>')")
@@ -2326,7 +2326,7 @@ assert.ok(page.includes(" b.dataset.index=i;")&&page.includes("if(e.shiftKey&&!e
   &&feuille.includes('#dom-plan.sans-contours .dom-zone{stroke:transparent;fill:transparent}')&&feuille.includes('.dom-etiquette.deplacable{pointer-events:auto;cursor:grab;'),'le nom d’un bâtiment se glisse, les contours sur un bouton');
  assert.ok(src.includes("function armoryRow(a,i){const carte=document.createElement('div');carte.className='cat-carte';")
   &&src.includes(" const p=gearCarre(a,1,0);p.classList.remove('dispo');const coche=p.querySelector('.marque-porte');if(coche)coche.remove();")
-  &&src.includes("bloc.className='cat-col armurerie-grille';")&&src.includes(" outils.append(crayon,double);carte.append(p,nom,outils);return carte}")
+  &&src.includes("sectionLivre('cat-col armurerie-grille',titre,liste.length)")&&src.includes(" outils.append(crayon,double);carte.append(p,nom,outils);return carte}")
   &&feuille.includes('.cat-col.armurerie-grille{display:flex;flex-wrap:wrap;')&&feuille.includes('.cat-carte .nom-carte{'),'l’armurerie en carrés teintés de leur rareté');}
 /* L'écu de DEF se dessine : l'écu vide et le chiffre en Killam Bold, noir pur, mesuré sur la
    police, pour n'importe quelle valeur — deux chiffres se serrent. Une fois par valeur ; en
@@ -3053,7 +3053,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.deepEqual((({name,logo,effects})=>[name,logo,effects])(C.talentPourElement({name:'Orbes de {élémént}',logo:'spell_orbes_feu',effects:'{Élement} et {truc}'},G)),['Orbes de Gel','spell_orbes_gel','Gel et {truc}'],'accents indifférents, accolade inconnue intacte, logo qui suit');
  assert.ok(!C.aDesAccolades('Le {truc}')&&C.aDesAccolades('{ETAT}'),'une accolade inconnue ne rend pas élémentaire');
  assert.ok(src.includes("p.className='cat-pill gear-carre talent-carre t-'+talentType(t)[0];")&&src.includes("if(mj){p.onclick=()=>openTalent(i);")&&src.includes("bloc.className='cat-col armurerie-grille'+(famille===GENERIQUES?' c-generique':'');")
-  &&src.includes("bloc.className='cat-col armurerie-grille c-'+key;")&&src.includes("if(BULLES)surveille(p,()=>ouvrirBulle(p,bulleModele(m),'bulle-modele'));")&&src.includes("function bulleModele(m){")&&css.includes('.cat-pill.gear-carre.talent-carre{border:3px solid var(--teinte,#8a8474);width:69px;height:69px;min-width:0;min-height:0;padding:0;border-radius:50%}'),'talents et bestiaire en carrés');
+  &&src.includes("p.ondblclick=()=>openActor(null,false,i);")&&src.includes("if(BULLES)surveille(p,()=>ouvrirBulle(p,bulleModele(m),'bulle-modele'));")&&src.includes("function bulleModele(m){")&&css.includes('.cat-pill.gear-carre.talent-carre{border:3px solid var(--teinte,#8a8474);width:69px;height:69px;min-width:0;min-height:0;padding:0;border-radius:50%}'),'talents et bestiaire en carrés');
  assert.ok(!src.includes('function talentBloc(')&&!src.includes('bestiaireOuverts')&&!src.includes('talentCorrige'),'plus de dépliant au clic');}
 /* v0.299 — Le palier d'un talent tenu, en chiffre romain à la Killam après son nom : dans le
    titre de sa bulle, sur la fiche, sur les boutons de la table. */
@@ -3270,7 +3270,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.equal(sp.total,218,'la somme, multipliée par la rareté');assert.ok(ctxG.detailPrix(sp).includes('1 dé Lourd : 12')&&ctxG.detailPrix(sp).includes('Rare : × 2')&&ctxG.detailPrix(sp).endsWith('= 218 or'));
  assert.equal(ctxG.prixSuggere({category:'armor',def:3,rarete:'commun'},g).total,10+75,'une armure : sa base et sa DEF');
  assert.equal(ctxG.prixSuggere({category:'ressource',ressource1:'fer'},g).total,0,'une ressource ne compte pas d’autres ressources');
- assert.ok(src.includes(" c.guidePrix=normaliseGuidePrix(c.guidePrix);")&&src.includes("function renderGuidePrix(){")&&src.includes("function renderArmory(){renderBiblioObjets();renderGuidePrix();")
+ assert.ok(src.includes(" c.guidePrix=normaliseGuidePrix(c.guidePrix);")&&src.includes("function renderGuidePrix(){")&&src.includes("function ficheObjet(a){")
   &&src.includes("if(c.cle==='price'){const b=boutonSuggestion(),maj=()=>majSuggestion(b,o,c.lit(o));maj();majLigne.push(maj);")&&src.includes("sug.onclick=()=>pourTous(c,o=>c.ecrit(o,prixSuggere(o).total),'Prix suggérés par le guide')")
   &&src.includes("const ligne=document.createElement('span');ligne.className='prix-ligne';f.price.before(ligne);ligne.append(f.price,b);")&&css.includes('.prix-suggere{'),'le prix suggéré, en masse et au formulaire');
  // Les ressources : leur rareté à elles, ni effet, ni usage, ni bonus.
@@ -3349,7 +3349,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
    neuve de cette catégorie. La famille de talents « Génériques » disparaît : un talent resté sans
    classe se range sous « Sans classe », qui ne paraît que s'il en reste un. */
 {const src=fs.readFileSync('editor.js','utf8');
- assert.ok(src.includes("function openItem(i=null,apres=null,defauts=null){")&&src.includes("plus.onclick=e=>{e.stopPropagation();openItem(null,null,PIECE_NEUVE[key])};h.append(plus)}")
+ assert.ok(src.includes("function openItem(i=null,apres=null,defauts=null){")&&src.includes("plus.onclick=()=>openItem(null,null,PIECE_NEUVE[key]);bloc.firstChild.append(plus)}")
   &&src.includes("const PIECE_NEUVE={melee:{category:'weapon',ranged:false,hands:1,"),'le + de chaque colonne de l’Armurerie');
  assert.ok(src.includes("return [...classes,'Espèces',...autres,...(orphelins?[GENERIQUES]:[])]}")&&src.includes("const nomFamille=f=>f===GENERIQUES?'Sans classe':f;")
   &&src.includes("  const tete=classe?[classe]:[];")&&src.includes(" const tete=!draft.hero?[ADVERSAIRES]:sienne&&toutes.includes(sienne)?[sienne]:[];")&&!src.includes("famille:GENERIQUES,type:'act'"),'plus de famille Génériques');}
@@ -3359,7 +3359,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
 {const src=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');
  assert.ok(src.includes("types.forEach(k=>{const lot=ordre.filter(([t])=>talentType(t)[0]===k);if(!lot.length)return;")
   &&css.includes('.talent-rangee{flex-basis:100%;display:flex;flex-wrap:wrap;')&&css.includes('.talent-rangee .cat-carte{width:auto;min-width:0}'),'une rangée par type de talent');
- assert.ok(src.includes("let nomsCaches=false;try{nomsCaches=localStorage.getItem('aao-noms')==='0'}catch(e){}")&&src.includes("[armoryPage,talentsPage,bestiaryPage].forEach(p=>{const a=p.querySelector('.cat-actions');if(a)a.prepend(boutonNoms())});")
+ assert.ok(src.includes("let nomsCaches=false;try{nomsCaches=localStorage.getItem('aao-noms')==='0'}catch(e){}")&&src.includes("talentsPage.querySelector('.cat-actions').prepend(boutonNoms());")&&src.includes("[armoryPage,bestiaryPage].forEach(p=>{const b=boutonNoms();")
   &&css.includes('body.sans-noms :is(#armory-page,#talents-page,#bestiary-page) .nom-carte{display:none}'),'un bouton Noms commun aux trois pages de catalogue');}
 /* v0.339 — Les planches Armures 1 à 5, en tête pour l'icône d'une armure ; les Restes en tête aussi
    pour une ressource. Un reste vaut 25 % de ce que ses composants rapportent, arrondi en dessous. */
@@ -3422,7 +3422,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
   &&src.includes("const CATS_INV_ADV=[['armes','Armes',")&&src.includes("if(!draft.hero){inventaireAdversaire(boite,draft,refreshEquip);if($('restes-edit'))inventaireAdversaire($('restes-edit'),draft,refreshEquip,'restes');return}"),'inventaire d’adversaire : familles, pioche, butin, tout porté');
  assert.ok(src.includes("r.classList.add('mini');const n=nomEnClair(t.name);r.title=n;")&&css.includes('.bulle-modele .stat-tile strong{font-size:22px;line-height:1.05;margin-top:1px}')
   &&css.includes('.cat-pill.gear-carre.talent-carre.mini{width:28px;height:28px;'),'la bulle : petites tuiles, talents en petits ronds');
- assert.ok(src.includes('<button id="bestiary-masse" type="button" aria-pressed="false"')&&src.includes("function tableMasseBestiaire(boite,liste){")
+ assert.ok(src.includes('<button id="bestiary-masse" type="button" class="ao-btn" aria-pressed="false"')&&src.includes("function tableMasseBestiaire(boite,liste){")
   &&src.includes("if(masse){barreMasseBestiaire(cols);tableMasseBestiaire(cols,tous);bulleOrpheline()}}")&&src.includes("if(masseTriBest)o.masseBest=masseTriBest;")
   &&css.includes('#bestiary-cols.en-masse{display:block}'),'le Bestiaire en masse');}
 /* v0.344 — L'inventaire d'un adversaire en petits carrés, pioche comprise ; le Bestiaire en masse
@@ -6103,8 +6103,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
  assert.equal(C.alignementDe({pnj:true,alignement:'neutre',alignementJeu:'bof'}),'neutre');
  const t=C.cleanMap({foes:[{x:1,y:1,tpl:{name:'Garde',pnj:true,alignement:'allie',unique:true}},{x:2,y:2,tpl:{name:'Loup',unique:true}}]}).foes;
  assert.ok(t[0].tpl.unique===true&&!('unique' in t[1].tpl),'un PNJ seul garde « unique »');
- // Le Bestiaire : cinq colonnes par catégorie.
- assert.ok(feuille.includes('#bestiary-cols .cat-col.armurerie-grille{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));')&&feuille.includes('#bestiary-cols .cat-pill.gear-carre.best-carre{width:100%;max-width:69px;height:auto;aspect-ratio:1}'),'cinq jetons par ligne');
+ assert.ok(fs.readFileSync('refonte.css','utf8').includes('.livre .cat-col.armurerie-grille{display:grid;grid-template-columns:repeat(auto-fill,'),'les vignettes d’un livre, autant par ligne qu’il en tient');
  // La fiche : la case Unique ; le modèle garde l'alignement du Bestiaire, pas celui du moment.
  assert.ok(src.includes('>Unique</label>\':\'\')')&&src.includes("if(a.pnj&&f.unique){if(f.unique.checked)a.unique=true;else delete a.unique}")
   &&src.includes("alignement:alignementDe({pnj:true,alignement:a.alignement}),...(a.unique===true?{unique:true}:{})")&&src.includes("'pool','pnj','alignement','unique','mouvement'])]"),'la case Unique');
@@ -6158,7 +6157,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
  assert.ok(t[0].tpl.pnj===true&&t[0].tpl.alignement==='allie'&&!('pnj' in t[1].tpl),'la carte garde l’alignement de son PNJ');
  // Le Bestiaire : une colonne PNJ, un bouton, l'alignement dans la fiche, porté du modèle à la créature et retour.
  assert.ok(ed.includes("['boss','Boss'],['pnj','PNJ']];")&&ed.includes("filter(([m])=>(key==='pnj'?!!m.pnj:!m.pnj&&(m.type||'standard')===key)")
-  &&ed.includes('<button id="bestiary-pnj">+ Nouveau PNJ</button>')&&ed.includes("$('bestiary-pnj').onclick=()=>openActor(null,false,null,true,true);")
+  &&ed.includes('<button id="bestiary-pnj" type="button" class="ao-btn">+ PNJ</button>')&&ed.includes("$('bestiary-pnj').onclick=()=>openActor(null,false,null,true,true);")
   &&ed.includes("if(templateNeuf&&pnj)Object.assign(draft,{name:'Nouveau PNJ',role:'PNJ',pnj:true,alignement:'neutre'});")
   &&ed.includes("+(a.pnj?sel('Alignement','alignement',alignementDe({pnj:true,alignement:a.alignement}),ALIGNEMENTS)+'<label class=\"field-check\"><input name=\"unique\" type=\"checkbox\" '+(a.unique===true?'checked':'')+'>Unique</label>':'')"),'la colonne, le bouton et le menu Alignement');
  assert.ok(ed.includes("butin:normaliseButin(m.butin),bourse:normaliseBourse(m.bourse),...(m.pnj?{pnj:true,alignement:alignementDe(m),...(m.unique===true?{unique:true}:{})}:{})}}")&&ed.includes("butin:normaliseButin(a.butin,a.inventaire),bourse:normaliseBourse(a.bourse),...(a.pnj?{pnj:true,alignement:alignementDe({pnj:true,alignement:a.alignement}),...(a.unique===true?{unique:true}:{})}:{})}}")

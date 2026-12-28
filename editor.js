@@ -1458,28 +1458,21 @@ function ouvrirStatsCombat(brut){const b=lisBilan(brut);if(!b)return;const corps
 // Les tris de l'Armurerie, déclarés avant sa page, qui en fait son menu (voir trieObjets).
 const TRIS_ARMURERIE=[['','Ordre de création'],['nom','Nom (A → Z)'],['rarete','Rareté'],['prix','Prix croissant'],['prix-','Prix décroissant'],
  ['emplacement','Emplacement'],['mains','Nombre de mains'],['def','DEF'],['des','Dés d’attaque']];
-const armoryPage=document.createElement('main');armoryPage.id='armory-page';
-armoryPage.innerHTML='<section class="cat-panel panel">'
- +'<header class="cat-head"><h2>Armurerie</h2><div class="cat-actions">'
- +'<button id="armory-masse" type="button" aria-pressed="false" title="Modifier prix, raretés, ressources… de toutes les pièces affichées">✎ Modifier en masse</button>'
- +'<button id="armory-forge" type="button" title="Les affixes, le tirage et le générateur d’objets rares">✦ Forge</button>'
- +'<button id="armory-chambre" type="button">◈ Chambre forte</button>'
- +'<button id="armory-add" class="primary">+ Ajouter</button></div></header>'
- 
- +'<div class="cat-filters"><input id="armory-search" placeholder="Rechercher…" aria-label="Rechercher un objet">'
- +'<select id="armory-cat" aria-label="Catégorie"><option value="">Toutes catégories</option>'
- +'<option value="melee">Armes de Mêlée (1 main)</option><option value="melee2">Armes de Mêlée (2 mains)</option><option value="ranged">Armes à Distance (1 main)</option><option value="ranged2">Armes à Distance (2 mains)</option>'
- +'<option value="armor">Armures</option><option value="object">Objets</option><option value="cle">Clés</option><option value="ressource">Ressources</option><option value="restes">Restes</option><option value="herbe">Herboristerie</option><option value="treasure">Trésors</option></select>'
+// v1.638 — Un livre (maquette « Amertume-Refonte ») : le titre et ses réglages ; les catégories et les outils du MJ, les vignettes, la fiche de celle qu'on a choisie.
+const pageLivre=(id,titre,reglages,outils,suite='')=>'<div class="livre-tete"><h1>'+titre+' <span class="accueil-compte" id="'+id+'-compte"></span></h1><div class="livre-outils">'+reglages+'</div></div>'
+ +'<div class="livre-cols"><aside class="livre-cote"><nav class="livre-liste" id="'+id+'-cats"></nav><div class="cat-actions">'+outils+'</div></aside>'
+ +'<div class="livre-corps"><div class="cat-cols" id="'+id+'-cols"></div>'+suite+'</div><aside class="livre-fiche ao-panneau"><div id="'+id+'-fiche"></div></aside></div>';
+const armoryPage=document.createElement('main');armoryPage.id='armory-page';armoryPage.className='livre';
+armoryPage.innerHTML=pageLivre('armory','Armurerie','<input id="armory-search" type="search" placeholder="Chercher un objet…" aria-label="Rechercher un objet">'
  +'<select id="armory-sort" aria-label="Trier">'+TRIS_ARMURERIE.map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('')+'</select>'
  // v1.027 : un second tri départage les pièces que le premier laisse à égalité.
- +'<select id="armory-sort2" aria-label="Puis trier">'+[['','Puis : —'],...TRIS_ARMURERIE.filter(([k])=>k).map(([k,n])=>[k,'Puis : '+n])].map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('')+'</select></div>'
- /* La banque des effets d'équipement, comme celle des talents : ce que le moteur sait
-    faire quand on se sert d'un objet, replié par défaut. */
- +'<details class="bloc-replie biblio"><summary><span class="bloc-titre">📖 Banque des effets d’équipement</span>'
- +'<span class="compte" id="biblio-objets-compte"></span></summary><div id="biblio-objets"></div></details>'
- /* Le guide des prix : ce que vaut chaque élément d'une pièce ; le prix suggéré en découle. */
- +'<details class="bloc-replie biblio" id="bloc-guide-prix"><summary><span class="bloc-titre">💰 Guide des prix</span></summary><div id="guide-prix"></div></details>'
- +'<div class="cat-cols" id="armory-cols"></div></section>';
+ +'<select id="armory-sort2" aria-label="Puis trier">'+[['','Puis : —'],...TRIS_ARMURERIE.filter(([k])=>k).map(([k,n])=>[k,'Puis : '+n])].map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('')+'</select>',
+ '<button id="armory-masse" type="button" class="ao-btn" aria-pressed="false" title="Modifier prix, raretés, ressources… de toutes les pièces affichées">En masse</button>'
+ +'<button id="armory-forge" type="button" class="ao-btn" title="Les affixes, le tirage et le générateur d’objets rares">Forge</button>'
+ +'<button id="armory-chambre" type="button" class="ao-btn">Chambre forte</button>'
+ +'<button id="armory-add" type="button" class="ao-btn" data-ao-ton="or">+ Ajouter</button>',
+ // La banque des effets d'équipement, ce que le moteur sait faire quand on se sert d'un objet ; le guide des prix, d'où découle le prix suggéré.
+ '<div id="biblio-objets" hidden></div><div id="guide-prix" hidden></div>');
 const heroesPage=document.createElement('main');heroesPage.id='heroes-page';
 heroesPage.innerHTML='<aside class="troupe">'
  +'<div class="troupe-tete"><h2>Aventuriers</h2><button id="hero-add" type="button" aria-label="Nouvel aventurier" title="Nouvel aventurier">+</button></div>'
@@ -1555,26 +1548,41 @@ talentsPage.innerHTML='<section class="cat-panel panel">'
    Aventuriers : l'un bascule, tous suivent. Le choix vaut pour l'appareil. */
 let nomsCaches=false;try{nomsCaches=localStorage.getItem('aao-noms')==='0'}catch(e){}
 function majNoms(){document.body.classList.toggle('sans-noms',nomsCaches);
- document.querySelectorAll('.bouton-noms').forEach(b=>{b.setAttribute('aria-pressed',String(!nomsCaches));b.classList.toggle('on',!nomsCaches);
+ document.querySelectorAll('.bouton-noms').forEach(b=>{b.setAttribute('aria-pressed',String(!nomsCaches));b.classList.toggle('on',!nomsCaches);if(b.classList.contains('ao-btn'))b.textContent=nomsCaches?'Afficher les noms':'Masquer les noms';
   b.title=nomsCaches?'Afficher les noms sous les talents, pièces et adversaires':'Cacher les noms sous les talents, pièces et adversaires'})}
 function boutonNoms(){const b=document.createElement('button');b.type='button';b.className='bouton-noms';b.textContent='🏷 Noms';
  b.onclick=()=>{nomsCaches=!nomsCaches;try{localStorage.setItem('aao-noms',nomsCaches?'0':'1')}catch(e){}majNoms()};return b}
-const bestiaryPage=document.createElement('main');bestiaryPage.id='bestiary-page';
-bestiaryPage.innerHTML='<section class="cat-panel panel">'
- +'<header class="cat-head"><h2>Bestiaire</h2><div class="cat-actions">'
- +'<button id="bestiary-masse" type="button" aria-pressed="false" title="Modifier PV, DEF, dégâts, XP… de tous les adversaires affichés">✎ Modifier en masse</button>'
- +'<button id="bestiary-analyses" type="button" title="Effacer tout ce que la troupe a appris des adversaires par l’Analyse">↺ Réinitialiser les analyses</button>'
- +'<button id="bestiary-equilibrage" type="button" aria-pressed="false" title="Simuler les combats : dégâts, tours pour tuer, difficulté d’une rencontre">⚖ Équilibrage</button>'
- +'<button id="bestiary-pnj">+ Nouveau PNJ</button><button id="bestiary-add" class="primary">+ Nouveau monstre</button></div></header>'
- 
- +'<div class="cat-filters"><input id="bestiary-search" placeholder="Rechercher…" aria-label="Rechercher un monstre">'
+const bestiaryPage=document.createElement('main');bestiaryPage.id='bestiary-page';bestiaryPage.className='livre';
+bestiaryPage.innerHTML=pageLivre('bestiary','Bestiaire','<input id="bestiary-search" type="search" placeholder="Chercher une créature…" aria-label="Rechercher une créature">'
  +'<select id="bestiary-family" aria-label="Famille"></select>'
  +'<select id="bestiary-lieu" aria-label="Lieu"></select>'
  +'<select id="bestiary-sort" aria-label="Tri"><option value="danger">Tri : danger ↓</option>'
- +'<option value="danger-">Tri : danger ↑</option><option value="nom">Tri : nom</option></select></div>'
- +'<div class="cat-cols" id="bestiary-cols"></div></section>';
-// Le bouton « Noms » en tête des actions de chaque page qui montre des cartes.
-[armoryPage,talentsPage,bestiaryPage].forEach(p=>{const a=p.querySelector('.cat-actions');if(a)a.prepend(boutonNoms())});
+ +'<option value="danger-">Tri : danger ↑</option><option value="nom">Tri : nom</option></select>',
+ '<button id="bestiary-masse" type="button" class="ao-btn" aria-pressed="false" title="Modifier PV, DEF, dégâts, XP… de tous les adversaires affichés">En masse</button>'
+ +'<button id="bestiary-equilibrage" type="button" class="ao-btn" aria-pressed="false" title="Simuler les combats : dégâts, tours pour tuer, difficulté d’une rencontre">Équilibrage</button>'
+ +'<button id="bestiary-pnj" type="button" class="ao-btn">+ PNJ</button><button id="bestiary-add" type="button" class="ao-btn" data-ao-ton="or">+ Monstre</button>'
+ +'<button id="bestiary-analyses" type="button" class="ao-btn" title="Effacer tout ce que la troupe a appris des adversaires par l’Analyse">Réinitialiser les analyses</button>');
+// Le bouton « Noms » : en tête des actions des Talents, au bout des réglages des livres.
+talentsPage.querySelector('.cat-actions').prepend(boutonNoms());
+[armoryPage,bestiaryPage].forEach(p=>{const b=boutonNoms();b.classList.add('ao-btn');p.querySelector('.livre-outils').append(b)});
+/* La liste d'un livre : tout, puis chaque catégorie et son compte ; « suite », des pages à part. Rend la clé choisie, « » pour tout. */
+const livreChoix={armory:'',bestiary:''},livreVu={armory:null,bestiary:null};
+function listeLivre(id,titre,cats,rendre,suite=[]){const l=$(id+'-cats'),total=cats.reduce((s,c)=>s+c[2],0);
+ if(![...cats,...suite].some(([k])=>k===livreChoix[id]))livreChoix[id]='';
+ l.innerHTML=titreAccueil(titre,'');$(id+'-compte').textContent=total;
+ [['','Tout afficher',total],...cats,...suite].forEach(([k,nom,n])=>{const b=document.createElement('button'),on=k===livreChoix[id];b.type='button';b.className='livre-ligne'+(on?' on':'');if(on)b.setAttribute('aria-current','true');
+  const c=document.createElement('b');c.textContent=n;b.append(nom,c);b.onclick=()=>{livreChoix[id]=k;$(id+'-cols').parentNode.scrollTop=0;rendre()};l.append(b)});
+ return livreChoix[id]}
+// Le titre d'une catégorie, son compte au bout du filet.
+function sectionLivre(classe,titre,n){const bloc=document.createElement('div');bloc.className=classe;bloc.innerHTML=titreAccueil(titre,'<small>'+n+'</small>');return bloc}
+/* Choisir une vignette : elle s'allume et sa fiche paraît à droite. Au premier affichage, ou si elle a quitté la page, la première. */
+function choisitLivre(id,cartes,fiche){const boite=$(id+'-fiche'),montre=(o,carte)=>{livreVu[id]=o.id;cartes.forEach(([,c])=>c.classList.toggle('choisi',c===carte));boite.replaceChildren(...fiche(o))};
+ boite.closest('.livre-cols').classList.toggle('sans-fiche',!cartes.length);boite.replaceChildren();if(!cartes.length)return;
+ cartes.forEach(([o,carte])=>{carte.firstChild.addEventListener('click',()=>montre(o,carte))});montre(...(cartes.find(([o])=>o.id===livreVu[id])||cartes[0]))}
+function ficheLivre(rubrique,image,nom,lignes,corps,boutons){const el=(tag,cls,...x)=>{const e=document.createElement(tag);e.className=cls;e.append(...x);return e};
+ return [el('p','livre-rubrique',rubrique),el('div','livre-image',image),el('h2','',nom),el('i','ao-separateur'),
+  el('div','livre-lignes',...lignes.filter(Boolean).map(([k,v])=>el('p','',el('span','',k),el('b','',v)))),...corps,
+  el('div','livre-boutons',...boutons.map(([texte,fn,ton])=>{const b=el('button','ao-btn',texte);b.type='button';if(ton)b.dataset.aoTon=ton;b.onclick=fn;return b}))]}
 /* ---------- L'Accueil ----------
    Le seuil de la campagne : créer un aventurier, les dernières actualités de la table, les aventuriers présents au domaine, les
    hauts faits. */
@@ -3507,7 +3515,7 @@ function talentPills(a,cases,deuxRangs){const out=document.createElement('div');
 // Les Trésors : trésors et objets rares, qui se gardent, se montrent et se vendent, sans s'utiliser.
 // Quatre colonnes par rangée : les Ressources et les Trésors passent en dessous.
 // v1.026 : les armes se rangent aussi par leurs mains — une, ou deux.
-const ARMORY_COLS=[['melee','Armes de Mêlée (1 main)'],['melee2','Armes de Mêlée (2 mains)'],['ranged','Armes à Distance (1 main)'],['ranged2','Armes à Distance (2 mains)'],['armor','Armures'],['object','Objets'],['cle','Clés'],['ressource','Ressources'],['restes','Restes'],['herbe','Herboristerie'],['potion','Potions'],['recette','Recettes'],['treasure','Trésors']];
+const ARMORY_COLS=[['melee','Mêlée · 1 main'],['melee2','Mêlée · 2 mains'],['ranged','Distance · 1 main'],['ranged2','Distance · 2 mains'],['armor','Armures'],['object','Objets'],['cle','Clés'],['ressource','Ressources'],['restes','Restes'],['herbe','Herboristerie'],['potion','Potions'],['recette','Recettes'],['treasure','Trésors']];
 /* ---------- Trier l'Armurerie, et la modifier en masse ----------
    Le tri vaut dans chaque colonne, et dans le tableau du mode en masse. Sans tri choisi, l'ordre
    de création. */
@@ -3671,9 +3679,10 @@ function armoryRow(a,i){const carte=document.createElement('div');carte.classNam
  const p=gearCarre(a,1,0);p.classList.remove('dispo');const coche=p.querySelector('.marque-porte');if(coche)coche.remove();
  // Unique et dans le sac d'un aventurier : une petite coche.
  if(porteursUnique(a).length){const m=document.createElement('span');m.className='marque-porte';m.textContent='✓';p.classList.add('unique-pris');p.append(m)}
- p.removeAttribute('title');p.setAttribute('aria-label','Modifier '+a.name);
+ p.removeAttribute('title');p.setAttribute('aria-label',a.name);
  if(BULLES)surveille(p,()=>{const d=gearDetail(a,null,false);d.hidden=false;d.classList.add('large');ouvrirBulle(p,d,'bulle-gear')});
- p.onclick=()=>openItem(i);p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openItem(i)}};
+ // Un clic la choisit (choisitLivre), un double clic l'ouvre.
+ p.ondblclick=()=>openItem(i);p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.click()}};
  const nom=document.createElement('span');nom.className='nom-carte';nom.textContent=a.name;
  const outils=document.createElement('span');outils.className='cat-tools';
  const crayon=document.createElement('button');crayon.className='ico';crayon.textContent='✎';
@@ -3686,8 +3695,7 @@ function armoryRow(a,i){const carte=document.createElement('div');carte.classNam
  outils.append(crayon,double);carte.append(p,nom,outils);return carte}
 /* Le guide des prix, dans l'Armurerie : des groupes de champs, chacun enregistré dès qu'il
    change ; les prix suggérés suivent. Les valeurs des ressources sont celles de leurs pièces. */
-function renderGuidePrix(){const boite=$('guide-prix'),bloc=$('bloc-guide-prix');if(!boite||!bloc)return;bloc.hidden=view!=='mj';
- if(bloc.hidden||boite.contains(document.activeElement))return;boite.replaceChildren();
+function renderGuidePrix(){const boite=$('guide-prix');if(boite.contains(document.activeElement))return;boite.replaceChildren();
  const g=catalog.guidePrix=normaliseGuidePrix(catalog.guidePrix);
  const change=()=>{scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'));if(armoryMasse)renderArmory()};
  const groupe=(titre,aide)=>{const f=document.createElement('fieldset');f.className='guide-groupe';const l=document.createElement('legend');l.textContent=titre;f.append(l);
@@ -3717,26 +3725,30 @@ function renderGuidePrix(){const boite=$('guide-prix'),bloc=$('bloc-guide-prix')
  ressourcesJeu().filter(r=>r.piece).sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).forEach(r=>champ(fr,r.nom,()=>r.piece.price||0,v=>{r.piece.price=Math.max(0,Math.min(999999,Math.round(Number(v))||0))},'or',logoEquipement(r.piece,'guide-logo')||undefined));
  const fq=groupe('Rareté','Multiplie le total : 100 % le laisse tel quel.');
  RARETES.forEach(([k,n])=>champ(fq,n,()=>G().rarete[k],v=>{G().rarete[k]=v},'%'));}
-function renderArmory(){renderBiblioObjets();renderGuidePrix();const cols=$('armory-cols');if(!cols)return;cols.replaceChildren();
- const q=($('armory-search').value||'').trim().toLowerCase(),choisie=$('armory-cat').value,tri=$('armory-sort').value,tri2=$('armory-sort2')?$('armory-sort2').value:'';
- const masse=armoryMasse&&view==='mj';$('armory-masse').setAttribute('aria-pressed',String(masse));$('armory-masse').classList.toggle('on',masse);
- cols.classList.toggle('en-masse',masse);
- const visibles=key=>trieObjets(catalog.items.map((a,i)=>[a,i]).filter(([a])=>!a.forge&&colonneArmurerie(a)===key&&(!q||a.name.toLowerCase().includes(q))),tri,tri2);
- if(masse){barreMasse(cols,choisie);tableMasse(cols,ARMORY_COLS.filter(([k])=>!choisie||choisie===k).flatMap(([k])=>visibles(k)));bulleOrpheline();return}
- for(const [key,titre] of ARMORY_COLS){
-  if(choisie&&choisie!==key)continue;
-  const liste=visibles(key);
-  const bloc=document.createElement('div');bloc.className='cat-col armurerie-grille';
-  const h=document.createElement('h3');h.textContent=titre;
-  const compte=document.createElement('span');compte.className='compte';compte.textContent=liste.length;
-  h.append(compte);
-  // Le « + » de la colonne ouvre l'éditeur sur une pièce neuve de cette catégorie.
-  if(view==='mj'){const plus=document.createElement('button');plus.type='button';plus.className='ico plus cat-ajout';plus.textContent='+';
-   plus.title='Ajouter : '+titre.toLowerCase();plus.setAttribute('aria-label',plus.title);plus.onclick=e=>{e.stopPropagation();openItem(null,null,PIECE_NEUVE[key])};h.append(plus)}
-  bloc.append(h);
-  liste.forEach(([a,i])=>bloc.append(armoryRow(a,i)));
+function renderArmory(){const cols=$('armory-cols');if(!cols)return;cols.replaceChildren();
+ const q=($('armory-search').value||'').trim().toLowerCase(),tri=$('armory-sort').value,tri2=$('armory-sort2').value;
+ const masse=armoryMasse&&view==='mj';$('armory-masse').setAttribute('aria-pressed',String(masse));
+ const parCat=new Map(ARMORY_COLS.map(([k])=>[k,[]]));catalog.items.forEach((a,i)=>{const l=!a.forge&&parCat.get(colonneArmurerie(a));if(l&&(!q||a.name.toLowerCase().includes(q)))l.push([a,i])});
+ const choisie=listeLivre('armory','Catégories',ARMORY_COLS.map(([k,n])=>[k,n,parCat.get(k).length]),renderArmory,[['effets','Banque des effets',Object.keys(OBJETS_CODES).length],...(view==='mj'?[['prix','Guide des prix','']]:[])]);
+ const effets=choisie==='effets',prix=choisie==='prix';$('biblio-objets').hidden=!effets;$('guide-prix').hidden=!prix;cols.hidden=effets||prix;cols.classList.toggle('en-masse',masse);
+ if(effets)renderBiblioObjets();if(prix)renderGuidePrix();
+ const visibles=effets||prix?[]:ARMORY_COLS.filter(([k])=>!choisie||choisie===k).map(([k,titre])=>[k,titre,trieObjets(parCat.get(k),tri,tri2)]),cartes=[];
+ if(masse&&visibles.length){barreMasse(cols,choisie);tableMasse(cols,visibles.flatMap(([,,l])=>l))}
+ else for(const [key,titre,liste] of visibles){if(!liste.length&&!choisie)continue;
+  const bloc=sectionLivre('cat-col armurerie-grille',titre,liste.length);
+  // Le « + » de la catégorie ouvre l'éditeur sur une pièce neuve.
+  if(view==='mj'&&PIECE_NEUVE[key]){const plus=document.createElement('button');plus.type='button';plus.className='livre-plus';plus.textContent='+';
+   plus.title='Ajouter : '+titre.toLowerCase();plus.setAttribute('aria-label',plus.title);plus.onclick=()=>openItem(null,null,PIECE_NEUVE[key]);bloc.firstChild.append(plus)}
+  liste.forEach(([a,i])=>{const c=armoryRow(a,i);cartes.push([a,c]);bloc.append(c)});
   cols.append(bloc)}
- bulleOrpheline()}
+ choisitLivre('armory',cartes,ficheObjet);bulleOrpheline()}
+/* La fiche d'une pièce : sa vignette en grand, ce qu'elle est, ce qu'elle vaut ; puis ce que dit sa bulle, sans son en-tête. */
+function ficheObjet(a){const col=colonneArmurerie(a),titre=(ARMORY_COLS.find(([k])=>k===col)||[])[1]||'',image=gearCarre(a,1,0),d=gearDetail(a,null,false);d.hidden=false;
+ image.classList.remove('dispo');image.removeAttribute('role');image.removeAttribute('title');image.tabIndex=-1;
+ const des=d.querySelector('.gear-des'),degats=d.querySelector('.bulle-degats'),or=d.querySelector('.gear-prix'),sorte=d.querySelector('.gear-sous');
+ const lignes=[['Type',titre],sorte&&!/main/.test(sorte.textContent)&&!titre.startsWith(sorte.textContent)&&['Sorte',sorte.textContent],['Rareté',NOM_RARETE(rareteDe(a))],des&&des.childNodes.length&&['Dés',des],degats&&['Dégâts',degats],or&&['Valeur',or],['Référence','N° '+(catalog.items.indexOf(a)+1)]];
+ d.querySelectorAll('.gear-tete,.gear-trait').forEach(x=>x.remove());
+ return ficheLivre(titre,image,a.name,lignes,d.childElementCount?[d]:[],[['Voir l’inventaire',()=>{arbresOnglet='inventaire';showPage('heroes')},'or'],...(view==='mj'?[['Modifier',()=>openItem(catalog.items.indexOf(a))]]:[])])}
 // Quatre types d'adversaires, quatre colonnes : les Élites manquaient, et leurs
 // modèles ne paraissaient donc nulle part.
 const BEST_COLS=[['standard','Sbires'],['alpha','Élites'],['solitaire','Solitaires'],['boss','Boss'],['pnj','PNJ']];
@@ -3749,15 +3761,15 @@ const PRIORITES_IA=[['contact','Au contact d’abord'],['distance','À distance 
 function prioriteDe(a){if(a&&(a.priorite==='contact'||a.priorite==='distance'))return a.priorite;
  try{const l=attackChoices(a,items());return l.length&&(l[0].range||'contact')==='distance'?'distance':'contact'}catch(e){return 'contact'}}
 /* Un modèle du bestiaire en rond, comme un talent : son jeton tout simplement, cerclé de la
-   couleur de son type, le nom dessous ; ses PV et sa DEF sont dans la bulle. Le survol montre sa fiche, le clic du MJ
+   couleur de son type, le nom dessous ; ses PV et sa DEF sont dans la bulle. Un clic montre sa fiche à droite, un double clic du MJ
    ouvre son formulaire. La coche verte dit que la troupe l'a analysé : un clic la lève. */
 function bestiaryRow(m,i){const carte=document.createElement('div');carte.className='cat-carte';const mj=view==='mj';
  const p=document.createElement('span');p.className='cat-pill gear-carre best-carre k-'+(m.type||'standard')+(m.pnj?' al-'+alignementDe(m):'');p.setAttribute('role','button');p.tabIndex=0;
  p.append(jetonRond(m.image,m.name,'plein',m.cadrage));
  {const px=pastilleExtension(m.extension);if(px)p.append(px)}
- p.setAttribute('aria-label',(mj?'Modifier ':'')+m.name);
+ p.setAttribute('aria-label',m.name);
  if(BULLES)surveille(p,()=>ouvrirBulle(p,bulleModele(m),'bulle-modele'));
- if(mj){p.onclick=()=>openActor(null,false,i);p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openActor(null,false,i)}}}
+ if(mj)p.ondblclick=()=>openActor(null,false,i);p.onkeydown=e=>{if(e.target===p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();p.click()}};
  if(mj&&modeleAnalyse(m)){const coche=document.createElement('span');coche.className='coche-modele';coche.textContent='✓';
   coche.setAttribute('role','button');coche.tabIndex=0;coche.setAttribute('aria-label','Analysé par la troupe : cliquer pour le lui reprendre, '+m.name);
   const lever=e=>{e.stopPropagation();e.preventDefault();const n=oublierAnalyse(m);if(!n)return;
@@ -3863,10 +3875,10 @@ function oublierAnalyse(m){let n=catalog.analyses&&catalog.analyses[m.id]?1:0;if
 function oublierAnalyses(){delete catalog.analyses;actors.forEach(a=>{if(!a)return;if(a.hero)delete a.analysesFaites;else{a.revealed=false;delete a.connu}})}
 function renderBestiary(){const cols=$('bestiary-cols');if(!cols)return;cols.replaceChildren();
  // v1.536 : le banc d'équilibrage, au MJ seul, à la place des colonnes.
- {const be=$('bestiary-equilibrage'),on=equilibrageOuvert&&view==='mj';if(be){be.hidden=view!=='mj';be.setAttribute('aria-pressed',String(on));be.classList.toggle('on',on)}
-  const f=bestiaryPage.querySelector('.cat-filters');if(f)f.hidden=on;cols.hidden=on;let e=$('equilibrage');if(on&&!e){e=document.createElement('section');e.id='equilibrage';e.className='equilibrage';cols.after(e);dessineEquilibrage(e)}if(e)e.hidden=!on;if(on)return}
+ {const be=$('bestiary-equilibrage'),on=equilibrageOuvert&&view==='mj';if(be){be.hidden=view!=='mj';be.setAttribute('aria-pressed',String(on))}
+  bestiaryPage.querySelector('.livre-cols').classList.toggle('sans-fiche',on);cols.hidden=on;let e=$('equilibrage');if(on&&!e){e=document.createElement('section');e.id='equilibrage';e.className='equilibrage';cols.after(e);dessineEquilibrage(e)}if(e)e.hidden=!on;if(on)return}
  if($('bestiary-analyses'))$('bestiary-analyses').hidden=view!=='mj';
- const masse=bestiaryMasse&&view==='mj',bm=$('bestiary-masse');if(bm){bm.hidden=view!=='mj';bm.setAttribute('aria-pressed',String(masse));bm.classList.toggle('on',masse)}
+ const masse=bestiaryMasse&&view==='mj',bm=$('bestiary-masse');if(bm){bm.hidden=view!=='mj';bm.setAttribute('aria-pressed',String(masse))}
  cols.classList.toggle('en-masse',masse);const tous=[];
  // La troupe ne lit au bestiaire que ce qu'elle a analysé.
  const troupeSeule=view!=='mj';
@@ -3883,20 +3895,24 @@ function renderBestiary(){const cols=$('bestiary-cols');if(!cols)return;cols.rep
  if(selL){selL.replaceChildren(new Option('Tous les lieux',''),...lieux.map(l=>new Option(l,l)));selL.value=lieux.includes(avantL)?avantL:'';selL.hidden=!lieux.length}
  const posesIci=selL&&selL.value?(()=>{const ids=new Set(),noms=new Set();(typeof maps!=='undefined'?maps:[]).filter(c=>c&&typeof c.lieu==='string'&&c.lieu.trim()===selL.value)
   .forEach(c=>(c.foes||[]).forEach(f=>{const t=f&&f.tpl;if(t){if(t.id)ids.add(t.id);if(t.name)noms.add(t.name)}}));return m=>ids.has(m.id)||noms.has(m.name)})():null;
- for(const [key,titre] of BEST_COLS){
-  let liste=catalog.monsters.map((m,i)=>[m,i]).filter(([m])=>(key==='pnj'?!!m.pnj:!m.pnj&&(m.type||'standard')===key)
+ const parType=BEST_COLS.map(([key,titre])=>{const liste=catalog.monsters.map((m,i)=>[m,i]).filter(([m])=>(key==='pnj'?!!m.pnj:!m.pnj&&(m.type||'standard')===key)
    &&(!q||m.name.toLowerCase().includes(q))&&(!sel.value||normaliseFamillesMonstre(m.familles).includes(sel.value))&&(!posesIci||posesIci(m))
    &&(!troupeSeule||modeleAnalyse(m)));
   liste.sort((a,b)=>tri==='nom'?a[0].name.localeCompare(b[0].name)
    :tri==='danger-'?danger(a[0])-danger(b[0]):danger(b[0])-danger(a[0]));
+  return [key,titre,liste]});
+ const choisie=listeLivre('bestiary','Catégories',parType.map(([k,n,l])=>[k,n,l.length]),renderBestiary),cartes=[];
+ for(const [key,titre,liste] of parType){if(choisie?choisie!==key:!liste.length)continue;
   if(masse){tous.push(...liste);continue}
-  const bloc=document.createElement('div');bloc.className='cat-col armurerie-grille c-'+key;
-  const h=document.createElement('h3');h.textContent=titre;
-  const compte=document.createElement('span');compte.className='compte';compte.textContent=liste.length;
-  h.append(compte);bloc.append(h);
-  liste.forEach(([m,i])=>bloc.append(bestiaryRow(m,i)));
+  const bloc=sectionLivre('cat-col armurerie-grille',titre,liste.length);
+  liste.forEach(([m,i])=>{const c=bestiaryRow(m,i);cartes.push([m,c]);bloc.append(c)});
   cols.append(bloc)}
+ choisitLivre('bestiary',cartes,ficheModele);
  if(masse){barreMasseBestiaire(cols);tableMasseBestiaire(cols,tous);bulleOrpheline()}}
+/* La fiche d'une créature : son jeton en grand, ses familles, puis le corps de sa bulle — la troupe n'y lit que ce qu'elle a analysé. */
+function ficheModele(m){const titre=(BEST_COLS.find(([k])=>k===(m.pnj?'pnj':m.type||'standard'))||[])[1]||'',d=bulleModele(m),fam=normaliseFamillesMonstre(m.familles).map(nomFamilleMonstre).join(', ');d.querySelector('.best-bulle-nom').remove();
+ return ficheLivre(titre,jetonRond(m.image,m.name,'plein',m.cadrage),m.name,[['Catégorie',titre],fam&&['Famille',fam],['Référence','N° '+(catalog.monsters.indexOf(m)+1)]],[d],
+  view==='mj'?[['Sur la table',()=>poserAdversaire(catalog.monsters.indexOf(m),placeLibre(),false,1),'or'],['Modifier',()=>openActor(null,false,catalog.monsters.indexOf(m))]]:[])}
 /* ---------- Le Bestiaire en masse ----------
    Comme l'Armurerie : tous les adversaires affichés, recherche, famille et tri compris, en un
    tableau, chaque valeur modifiable sur place. En tête de colonne, de quoi la changer pour tous
@@ -4121,7 +4137,6 @@ function talentRow(t,i,elem){const carte=document.createElement('div');carte.cla
    l'écrira, et la coche verte des effets déjà portés par un objet du catalogue. */
 function renderBiblioObjets(){const boite=$('biblio-objets');if(!boite)return;
  const codes=Object.values(OBJETS_CODES);
- const compte=$('biblio-objets-compte');if(compte)compte.textContent=codes.length;
  boite.replaceChildren();
  codes.forEach(c=>{const bloc=document.createElement('div');bloc.className='effet-fiche';
   const porteurs=(catalog.items||[]).filter(o=>o&&o.effet===c.cle).map(o=>o.name);
@@ -7998,7 +8013,7 @@ function noterReglage(texte){const n=$('raccourcis-erreur');if(!n)return;
 /* v1.080 : seule la page affichée se redessine ; une autre le fait en s'ouvrant (showPage). */
 function renderCatalogPages(){const vue=p=>document.body.classList.contains('page-'+p);
  if(vue('heroes'))renderHeroes();if(vue('talents'))renderTalents();if(vue('armory'))renderArmory();if(vue('bestiary'))renderBestiary();if(vue('accueil'))renderAccueil()}
-$('armory-search').oninput=renderArmory;$('armory-cat').onchange=renderArmory;$('armory-sort').onchange=renderArmory;if($('armory-sort2'))$('armory-sort2').onchange=renderArmory;
+$('armory-search').oninput=renderArmory;$('armory-sort').onchange=renderArmory;$('armory-sort2').onchange=renderArmory;
 $('armory-masse').onclick=()=>{armoryMasse=!armoryMasse;renderArmory()};
 $('armory-add').onclick=()=>openItem(null);$('armory-forge').onclick=()=>openForge();$('armory-chambre').onclick=()=>openChambre();
 $('bestiary-search').oninput=renderBestiary;$('bestiary-family').onchange=renderBestiary;$('bestiary-lieu').onchange=renderBestiary;
@@ -9030,14 +9045,15 @@ function openScenePicker(mode){if(view!=='mj')return;scenePickerMode=mode;
  $('scene-picker-new').textContent=mode==='foe'?'+ Créer un monstre au bestiaire':'+ Créer un aventurier';
  $('scene-picker-search').value='';$('scene-picker-search').oninput=renderScenePicker;
  renderScenePicker();sceneDialog2.showModal()}
+// Au hasard du milieu de la carte.
+const placeLibre=()=>({x:34+Math.random()*32,y:30+Math.random()*26});
 function renderScenePicker(){const corps=$('scene-picker-body');if(!corps)return;corps.replaceChildren();
  const q=($('scene-picker-search').value||'').trim().toLowerCase();
- const libre=()=>({x:34+Math.random()*32,y:30+Math.random()*26});
  if(scenePickerMode==='foe'){
   const liste=catalog.monsters.map((m,i)=>[m,i]).filter(([m])=>!q||m.name.toLowerCase().includes(q));
   liste.forEach(([m,i])=>corps.append(ligneScene(m.name,m.image,
    (m.pv||0)+' PV · DEF '+(m.def||0)+' · '+(m.family||'sans famille'),
-   ()=>poserAdversaire(i,libre(),false,1),(x,y,n)=>poserAdversaire(i,{x,y},true,n),
+   ()=>poserAdversaire(i,placeLibre(),false,1),(x,y,n)=>poserAdversaire(i,{x,y},true,n),
    {hero:false,cadrage:m.cadrage,pv:m.pv||0,def:m.def||0,groupe:true})));
   if(!liste.length)corps.append(videScene(q?'Aucun modèle de ce nom.':'Le bestiaire est vide.'))}
  else{

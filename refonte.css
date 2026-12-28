@@ -299,15 +299,56 @@ body.vue-joueur .troupe-bas{display:none}
 .livre-outils select{padding-right:2em}
 .livre-outils input{width:13vw}
 .livre-outils input::placeholder{color:#C3D6E5;opacity:1}
-.livre-cols{display:grid;grid-template-columns:clamp(205px,17vw,310px) minmax(0,1fr) clamp(253px,21vw,370px);gap:var(--ac-pad);height:calc(100dvh - 77px - 68px - 2*clamp(16px,2.3vh,32px));min-height:440px}
+.livre-cols{display:grid;grid-template-columns:clamp(205px,17vw,310px) minmax(0,1fr) clamp(253px,21vw,370px);grid-template-rows:minmax(0,1fr);gap:var(--ac-pad);height:calc(100dvh - 77px - 68px - 2*clamp(16px,2.3vh,32px));min-height:440px}
 .livre-cols.deux{grid-template-columns:clamp(198px,16vw,305px) minmax(0,1fr)}
-.livre-liste{overflow:auto;min-width:0;padding:6px 12px 12px 4px;border-right:1px solid #B1D5FF47}
+.livre-cols>:first-child{border-right:1px solid #B1D5FF47}
+.livre-liste{overflow:auto;min-width:0;padding:6px 12px 12px 4px}
 .livre-ligne{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:42px;margin:0;padding:9px 15px;border:0;border-bottom:1px solid #B4D7FF21;border-image:none;border-radius:0;background:none;box-shadow:none;color:#FFF8E9;font:400 .94em/1.24 var(--ac-police);text-align:left;text-shadow:inherit}
 .livre-ligne b{font-size:.87em;font-weight:500;color:#BEDAFD}
 .livre-ligne:hover{background:#B9DAF01A;filter:none}
 .livre-ligne.on{padding-inline:22px;background:var(--ao-img-onglet-actif) center/100% 100% no-repeat;color:#492D0D;font-weight:500;text-shadow:none}
 .livre-ligne.on b{color:inherit}
 .livre-corps{overflow:auto;min-width:0;padding:6px 12px 12px 4px;scroll-padding-top:6px}
+/* Armurerie et Bestiaire (v1.638) : les catégories et, sous elles, les outils du MJ ; les vignettes ; la fiche de la vignette choisie. */
+.livre-tete .accueil-compte{display:inline-block;padding:7px 17px;background:var(--ao-img-ressource) center/100% 100% no-repeat;font:500 16px/1.2 var(--ac-police);vertical-align:middle;color:#FFE4A9;text-shadow:none}
+.livre-outils .ao-btn{white-space:nowrap}
+.livre-cote{display:flex;flex-direction:column;min-width:0;min-height:0}
+.livre-cote>.livre-liste{flex:1;min-height:0}
+.livre-cote>.cat-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 12px 14px 0}
+:is(#armory-page,#bestiary-page) .livre-cote .ao-btn{min-height:38px;padding:0;font-size:clamp(12px,.8vw,15px)}
+.livre-cote :is(#bestiary-analyses,#bestiary-vaincus){grid-column:1/-1}
+.livre-cote .ao-btn[aria-pressed=true]{--ao-peau:var(--ao-img-bouton-or);color:#462D15;text-shadow:0 1px #FFF2C4}
+.livre-liste .accueil-titre{margin:0 0 .7em}
+.livre-cols.sans-fiche{grid-template-columns:clamp(205px,17vw,310px) minmax(0,1fr)}
+.livre-cols.sans-fiche>.livre-fiche{display:none}
+.livre .cat-cols{display:block}
+.livre .cat-cols[hidden]{display:none}
+.livre .cat-col.armurerie-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(78px,6.1vw,110px),1fr));gap:14px 6px;padding-bottom:22px}
+.livre .cat-col>.accueil-titre{grid-column:1/-1;margin:0}
+.livre .cat-col>.accueil-titre h3{display:block;flex:none;width:auto;padding:0;border:0;border-radius:0;background:none}
+.livre .accueil-titre small{font-size:.87em;color:#BEDAFD}
+.livre-plus{width:22px;height:22px;min-height:0;margin:-4px 0;padding:0;border:0;border-image:none;border-radius:0;background:var(--ao-img-losange-or) center/contain no-repeat;box-shadow:none;color:#402919;font:500 15px/1 var(--ac-police);text-shadow:none}
+.livre .cat-carte{gap:7px;width:auto;min-width:0}
+.livre .cat-carte .nom-carte{display:block;max-width:100%;min-height:0;font:400 .8em/1.15 var(--ac-police);color:#E3EFFF}
+body.ui-refonte .livre :is(.cat-carte,.livre-image) .cat-pill.gear-carre{width:var(--case);min-width:0;height:var(--case);min-height:0}
+.livre .cat-carte{--case:clamp(54px,4.35vw,76px)}
+.livre .cat-carte.choisi>.cat-pill{outline:2px solid #28FFCE;outline-offset:2px;box-shadow:0 0 15px 3px #14FFD998}
+.livre .cat-carte.choisi>.nom-carte{color:#86FFE3}
+.livre .cat-cols:empty::before{content:'Rien à afficher.';color:#BEDAFD}
+.livre-fiche{display:flex;box-sizing:border-box;align-self:start;max-height:100%;padding:clamp(16px,1.8vw,30px) clamp(14px,1.4vw,24px);text-align:center}
+.livre-fiche>div{flex:1;min-width:0;overflow:auto}
+.livre-fiche h2{margin:0;font:500 1.28em/1.13 var(--ac-police);letter-spacing:0;text-transform:none;color:inherit;overflow-wrap:anywhere}
+.livre-fiche p{margin:0}
+.livre-rubrique{font-weight:500;font-size:.81em;letter-spacing:.13em;text-transform:uppercase;color:#F6CB73}
+.livre-image{--case:clamp(84px,7vw,125px);display:grid;place-items:center;margin:24px 0 16px}
+.livre-image .jeton-rond{display:grid;place-items:center;overflow:hidden;box-sizing:border-box;width:var(--case);height:var(--case);border:2px solid #D5C492;border-radius:50%;box-shadow:0 6px 14px #0A162F87;font-size:2.6em}
+.livre-fiche .ao-separateur{margin:20px auto}
+.livre-lignes>p{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:.42em .6em;text-align:left}
+.livre-lignes>p:nth-child(odd){background:#0D1B3B70}
+.livre-lignes b{font-weight:500;color:#FFE9B2;text-align:right}
+.livre-lignes b p{font:inherit;color:inherit}
+.livre-boutons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.livre-fiche :is(.gear-detail,.cat-detail){width:auto;min-width:0;margin:16px 0 0;padding:0;border:0;border-image:none;background:none;box-shadow:none;color:inherit;font:400 .94em/1.4 var(--ac-police);text-align:left}
 /* Les Règles : une page encadrée par section, ses fiches en colonnes ; la teinte ne reste que sur le nom de ce qui en a une. */
 .rg-section{margin-bottom:18px;padding:18px 22px 24px;border:1px solid #AAD7FD47;border-radius:8px;background:linear-gradient(106deg,#0E214999,#0D224950)}
 #regles-page .accueil-titre{margin-bottom:12px}
@@ -1044,9 +1085,9 @@ body.ui-refonte dialog>.dialog-head:has(>h2:first-child+[data-close]:last-child)
 body.ui-refonte dialog>.dialog-head>h2:first-child+[data-close]:last-child{position:absolute;right:-4px;top:-4px;width:44px;height:44px;min-width:0;padding:0;border:0;border-image:none;background:var(--ao-img-losange-or) center/contain no-repeat;color:var(--on-accent);font-size:16px}
 /* Boutons à classe que le site dessinait à plat. */
 body.ui-refonte :is(.dom-ajout,.dom-plus,.dom-moins,.gemmes-rafraichir,#map-tools .famille-outil){border:1px solid transparent;border-image:var(--k-bouton);background:none}
-body.ui-refonte .bouton-noms{border:1px solid transparent;border-image:var(--k-bouton);background:none}
+body.ui-refonte .bouton-noms:not(.ao-btn){border:1px solid transparent;border-image:var(--k-bouton);background:none}
 body.ui-refonte #campagne-creer{height:auto}
-body.ui-refonte :is(.bouton-noms.on,#map-tools .famille-outil.ouverte){border-image:var(--k-bouton-or);color:var(--on-accent)}
+body.ui-refonte :is(.bouton-noms.on:not(.ao-btn),#map-tools .famille-outil.ouverte){border-image:var(--k-bouton-or);color:var(--on-accent)}
 body.ui-refonte #map-tools button.on{border:1px solid transparent;border-image:var(--k-bouton-or);background:none;color:var(--on-accent)}
 /* Les quêtes, en lignes : le rang dans son médaillon, le texte, la récompense, les boutons. */
 body.ui-refonte .dom-quete{border:1px solid transparent;border-image:var(--k-carte);background:none;padding:12px 14px}

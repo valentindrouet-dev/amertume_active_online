@@ -1295,9 +1295,9 @@ try{
   dit(r.a.on&&r.a.cadre&&r.a.bouton==='Désactiver','le nouvel habillage est là par défaut',JSON.stringify(r.a));
   dit(!r.b.on&&!r.b.cadre&&r.b.bouton==='Activer'&&r.b.haut>r.a.haut,'« Désactiver » rend l’interface d’avant',JSON.stringify(r.b));
   dit(r.c.on&&r.nuit,'« Activer » le remet ; le mode nuit, réglé auparavant, ne l’enlève pas',JSON.stringify({c:r.c,nuit:r.nuit}))}
- {const r=await p.evaluate(()=>{const v=[];showPage('armory');v.push(getComputedStyle(document.querySelector('#armory-page>.panel')).borderImageSource.includes('kit-panneau'));
+ {const r=await p.evaluate(()=>{const v=[];showPage('talents');v.push(getComputedStyle(document.querySelector('#talents-page>.panel')).borderImageSource.includes('kit-panneau'));
    openItem(0);v.push(getComputedStyle(document.getElementById('item-editor')).borderImageSource.includes('kit-panneau'));document.getElementById('item-editor').close();
-   showPage('table');document.getElementById('habillage-switch').click();v.push(getComputedStyle(document.querySelector('#armory-page>.panel')).borderImageSource==='none');document.getElementById('habillage-switch').click();return v});
+   showPage('table');document.getElementById('habillage-switch').click();v.push(getComputedStyle(document.querySelector('#talents-page>.panel')).borderImageSource==='none');document.getElementById('habillage-switch').click();return v});
   dit(r.every(Boolean),'phase 2 : les pages et les fenêtres prennent le cadre commun ; le réglage l’enlève partout',JSON.stringify(r))}
  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero);if(!h)return null;openArbres(h);const D=document.getElementById('arbres'),fond=()=>getComputedStyle(D).borderImageSource.includes('kit-panneau');
    const v={fiche:D.classList.contains('fiche-aventurier'),on:fond()};document.getElementById('habillage-switch').click();v.off=fond();document.getElementById('habillage-switch').click();D.close();return v});
@@ -1428,6 +1428,18 @@ try{
    c.value='zzzz';c.dispatchEvent(new Event('input'));v.vide=!P.querySelector('.rg-section:not([hidden])')&&!P.querySelector('.livre-corps>.rg-intro').hidden;c.value='';c.dispatchEvent(new Event('input'));v.tout=!P.querySelector('.rg-section [hidden],.rg-section[hidden]');
    showPage('heroes');[...document.querySelectorAll('#arbres .vit-onglet')].find(b=>b.textContent.includes('Statistiques')).click();const s=document.querySelector('.vie-ligne span');v.stats=s?parseFloat(getComputedStyle(s).fontSize):0;v.zoom=document.querySelector('.vie-stats').style.zoom;showPage('table');return v});
   dit(r.n>10&&r.n===r.sections&&r.lue&&r.trouve&&r.vide&&r.tout&&r.stats>=16&&!r.zoom,'Règles en livre : sommaire, recherche ; Statistiques lisibles',JSON.stringify(r))}
+
+ // v1.638 : Armurerie et Bestiaire en livre — la première vignette a sa fiche, un clic en change, un double clic ouvre l'éditeur ; une catégorie, la recherche, « en masse ».
+ {const r=await p.evaluate(()=>{const v={},ouvert=()=>[...document.querySelectorAll('dialog[open]')].pop();for(const page of ['armory','bestiary']){showPage(page);const $=s=>document.querySelector('#'+page+s),$$=s=>[...document.querySelectorAll('#'+page+s)],o=v[page]={};
+    const cartes=$$('-cols .cat-carte'),nomDe=c=>c.querySelector('.nom-carte').textContent,nom=()=>$('-fiche h2').textContent,compte=()=>+$('-cats .livre-ligne.on b').textContent;
+    o.tout=cartes.length>3&&compte()===cartes.length&&+$('-compte').textContent===cartes.length&&nom()===nomDe(cartes[0]);
+    cartes[2].firstChild.click();o.choix=nom()===nomDe(cartes[2])&&$$('-cols .choisi').length===1&&!ouvert();
+    cartes[2].firstChild.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));const d=ouvert();o.edite=!!d;if(d)d.close();
+    $$('-cats .livre-ligne').slice(1).find(b=>+b.lastChild.textContent>0).click();o.cat=$$('-cols .cat-carte').length===compte()&&compte()<cartes.length;$$('-cats .livre-ligne')[0].click();
+    const c=$('-search');c.value='zzzz';c.dispatchEvent(new Event('input'));o.vide=!$$('-cols .cat-carte').length&&!$('-fiche').offsetParent;c.value='';c.dispatchEvent(new Event('input'));
+    $('-masse').click();o.masse=!!$('-cols table')&&!$('-fiche').offsetParent;$('-masse').click();o.rendu=!!$('-fiche').offsetParent&&$$('-cols .cat-carte').length===cartes.length}
+   showPage('table');return v});
+  dit(Object.values(r).every(o=>Object.values(o).every(Boolean)),'Armurerie et Bestiaire en livre : fiche au clic, éditeur au double clic, catégories, recherche, en masse',JSON.stringify(r))}
 
  /* ---------- 4. Chaque onglet s'ouvre ---------- */
  etape='Onglets';console.log(etape);
