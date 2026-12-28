@@ -315,7 +315,7 @@ body.vue-joueur .troupe-bas{display:none}
 .livre-cote{display:flex;flex-direction:column;min-width:0;min-height:0}
 .livre-cote>.livre-liste{flex:1;min-height:0}
 .livre-cote>.cat-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 12px 14px 0}
-:is(#armory-page,#bestiary-page) .livre-cote .ao-btn{min-height:38px;padding:0;font-size:clamp(12px,.8vw,15px)}
+:is(#talents-page,#armory-page,#bestiary-page) .livre-cote .ao-btn{min-height:38px;padding:0;font-size:clamp(12px,.8vw,15px)}
 .livre-cote :is(#bestiary-analyses,#bestiary-vaincus){grid-column:1/-1}
 .livre-cote .ao-btn[aria-pressed=true]{--ao-peau:var(--ao-img-bouton-or);color:#462D15;text-shadow:0 1px #FFF2C4}
 .livre-liste .accueil-titre{margin:0 0 .7em}
@@ -328,6 +328,15 @@ body.vue-joueur .troupe-bas{display:none}
 .livre .cat-col>.accueil-titre h3{display:block;flex:none;width:auto;padding:0;border:0;border-radius:0;background:none}
 .livre .accueil-titre small{font-size:.87em;color:#BEDAFD}
 .livre-plus{width:22px;height:22px;min-height:0;margin:-4px 0;padding:0;border:0;border-image:none;border-radius:0;background:var(--ao-img-losange-or) center/contain no-repeat;box-shadow:none;color:#402919;font:500 15px/1 var(--ac-police);text-shadow:none}
+.livre-reglages{min-height:0;margin:0;padding:0;border:0;border-image:none;border-radius:0;background:none;box-shadow:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-shadow:inherit}
+.livre-reglages:hover{color:#FFF8E9;filter:none;text-decoration:underline;text-underline-offset:4px}
+.livre-groupes{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(330px,24vw,470px),1fr));gap:0 clamp(18px,1.8vw,34px);align-items:start}
+.livre-fiche .palier-effet{font:inherit}
+.livre-lignes .cout-points{display:inline-flex;gap:3px;vertical-align:middle}
+.livre-lignes .cout-points .pt{width:20px;height:20px}
+.livre-groupes .cat-col.armurerie-grille{grid-template-columns:repeat(4,minmax(0,1fr))}
+#biblio-effets{zoom:1.15}
+.livre .biblio-groupe th *{color:color-mix(in srgb,var(--encre,#FFE7B0) 45%,#fff)}
 .livre .cat-carte{gap:7px;width:auto;min-width:0}
 .livre .cat-carte .nom-carte{display:block;max-width:100%;min-height:0;font:400 .8em/1.15 var(--ac-police);color:#E3EFFF}
 body.ui-refonte .livre :is(.cat-carte,.livre-image) .cat-pill.gear-carre{width:var(--case);min-width:0;height:var(--case);min-height:0}
@@ -348,7 +357,7 @@ body.ui-refonte .livre :is(.cat-carte,.livre-image) .cat-pill.gear-carre{width:v
 .livre-lignes b{font-weight:500;color:#FFE9B2;text-align:right}
 .livre-lignes b p{font:inherit;color:inherit}
 .livre-boutons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
-.livre-fiche :is(.gear-detail,.cat-detail){width:auto;min-width:0;margin:16px 0 0;padding:0;border:0;border-image:none;background:none;box-shadow:none;color:inherit;font:400 .94em/1.4 var(--ac-police);text-align:left}
+.livre-fiche :is(.gear-detail,.cat-detail,.talent-detail){width:auto;min-width:0;margin:16px 0 0;padding:0;border:0;border-image:none;background:none;box-shadow:none;color:inherit;font:400 .94em/1.4 var(--ac-police);text-align:left}
 /* La Forge (v1.639) : le tirage, les affixes par groupe, la fiche de l'affixe choisi. */
 #forge-page .livre-tete h1{display:flex;align-items:center;gap:12px}
 #forge-page .livre-tete .ao-separateur{flex:1;width:auto}
@@ -1134,7 +1143,11 @@ body.sans-journal main.layout .journal-panel{display:none!important}
   background:linear-gradient(#F3EAD0,#F3EAD0) 100% 0/72% 1px no-repeat,linear-gradient(90deg,transparent 14%,#091328D9 48%,#091328A6)}
  body.ui-refonte :is(#groupe-actif,#groupe-adverses) .ga:is(.t-standard,.t-pnj){--k:.7}
  body.ui-refonte :is(#groupe-actif,#groupe-adverses) .ga.t-boss{--k:1.3}
- body.ui-refonte #groupe-adverses .ga:not(.t-heros){background:linear-gradient(#D29180,#D29180) 0 0/72% 1px no-repeat,linear-gradient(270deg,transparent 14%,#3A1420D9 48%,#3A1420A6)}
+ /* v1.640 : la bande d'un adversaire a la couleur de son type, celle du Bestiaire ; d'un PNJ, celle de son alignement. */
+ body.ui-refonte :where(#groupe-adverses) .ga{--type:#8d9794}
+ body.ui-refonte #groupe-adverses .ga{background:linear-gradient(var(--type),var(--type)) 0 0/72% 1px no-repeat,linear-gradient(270deg,transparent 14%,color-mix(in srgb,var(--type) 45%,#091328D9) 55%,color-mix(in srgb,var(--type) 80%,#091328))}
+ body.ui-refonte #groupe-adverses .t-alpha{--type:#c9953f}body.ui-refonte #groupe-adverses .t-solitaire{--type:#c8523f}body.ui-refonte #groupe-adverses .t-boss{--type:#9b6fb5}
+ body.ui-refonte #groupe-adverses .al-allie{--type:#8fb6e0}body.ui-refonte #groupe-adverses .al-neutre{--type:#dcc074}body.ui-refonte #groupe-adverses .al-adverse{--type:#d29180}
  body.ui-refonte :is(#groupe-actif,#groupe-adverses) .ga:disabled{cursor:default;filter:none}
  body.ui-refonte :is(#groupe-actif,#groupe-adverses) .ga.ga.actif{background:linear-gradient(#F6CB73,#F6CB73) 100% 0/72% 1px no-repeat,linear-gradient(90deg,transparent 14%,#C98A2B 60%,#F6CB73)}
  body.ui-refonte :is(#groupe-actif,#groupe-adverses) .ga.actif::after{content:'';position:absolute;right:calc(3*var(--u));top:calc(27*var(--u));width:calc(13*var(--u));height:calc(13*var(--u));rotate:45deg;border:solid #FFF8E9;border-width:0 0 calc(3*var(--u)) calc(3*var(--u))}

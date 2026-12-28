@@ -1295,9 +1295,9 @@ try{
   dit(r.a.on&&r.a.cadre&&r.a.bouton==='Désactiver','le nouvel habillage est là par défaut',JSON.stringify(r.a));
   dit(!r.b.on&&!r.b.cadre&&r.b.bouton==='Activer'&&r.b.haut>r.a.haut,'« Désactiver » rend l’interface d’avant',JSON.stringify(r.b));
   dit(r.c.on&&r.nuit,'« Activer » le remet ; le mode nuit, réglé auparavant, ne l’enlève pas',JSON.stringify({c:r.c,nuit:r.nuit}))}
- {const r=await p.evaluate(()=>{const v=[];showPage('talents');v.push(getComputedStyle(document.querySelector('#talents-page>.panel')).borderImageSource.includes('kit-panneau'));
+ {const r=await p.evaluate(()=>{const v=[];showPage('settings');v.push(getComputedStyle(document.querySelector('#settings-page>.panel')).borderImageSource.includes('kit-panneau'));
    openItem(0);v.push(getComputedStyle(document.getElementById('item-editor')).borderImageSource.includes('kit-panneau'));document.getElementById('item-editor').close();
-   showPage('table');document.getElementById('habillage-switch').click();v.push(getComputedStyle(document.querySelector('#talents-page>.panel')).borderImageSource==='none');document.getElementById('habillage-switch').click();return v});
+   showPage('table');document.getElementById('habillage-switch').click();v.push(getComputedStyle(document.querySelector('#settings-page>.panel')).borderImageSource==='none');document.getElementById('habillage-switch').click();return v});
   dit(r.every(Boolean),'phase 2 : les pages et les fenêtres prennent le cadre commun ; le réglage l’enlève partout',JSON.stringify(r))}
  {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero);if(!h)return null;openArbres(h);const D=document.getElementById('arbres'),fond=()=>getComputedStyle(D).borderImageSource.includes('kit-panneau');
    const v={fiche:D.classList.contains('fiche-aventurier'),on:fond()};document.getElementById('habillage-switch').click();v.off=fond();document.getElementById('habillage-switch').click();D.close();return v});
@@ -1428,6 +1428,19 @@ try{
    c.value='zzzz';c.dispatchEvent(new Event('input'));v.vide=!P.querySelector('.rg-section:not([hidden])')&&!P.querySelector('.livre-corps>.rg-intro').hidden;c.value='';c.dispatchEvent(new Event('input'));v.tout=!P.querySelector('.rg-section [hidden],.rg-section[hidden]');
    showPage('heroes');[...document.querySelectorAll('#arbres .vit-onglet')].find(b=>b.textContent.includes('Statistiques')).click();const s=document.querySelector('.vie-ligne span');v.stats=s?parseFloat(getComputedStyle(s).fontSize):0;v.zoom=document.querySelector('.vie-stats').style.zoom;showPage('table');return v});
   dit(r.n>10&&r.n===r.sections&&r.lue&&r.trouve&&r.vide&&r.tout&&r.stats>=16&&!r.zoom,'Règles en livre : sommaire, recherche ; Statistiques lisibles',JSON.stringify(r))}
+
+ // v1.640 : les Talents en livre — comme l'Armurerie, et la banque des effets que la recherche filtre ; la bande d'un adversaire à la couleur de son type.
+ {const r=await p.evaluate(()=>{const v={},$=s=>document.querySelector('#talent'+s),$$=s=>[...document.querySelectorAll('#talent'+s)],ouvert=()=>[...document.querySelectorAll('dialog[open]')].pop(),cherche=x=>{const c=$('-search');c.value=x;c.dispatchEvent(new Event('input'))};
+   showPage('talents');const cartes=$$('-cols .cat-carte'),nomDe=c=>c.querySelector('.nom-carte').textContent,nom=()=>$('-fiche h2').textContent,ligne=n=>$$('-cats .livre-ligne').find(b=>b.firstChild.textContent===n);
+   v.tout=cartes.length>3&&+$('-compte').textContent===cartes.length&&+ligne('Tout afficher').lastChild.textContent===cartes.length&&nom()===nomDe(cartes[0]);
+   cartes[2].firstChild.click();v.choix=nom()===nomDe(cartes[2])&&$$('-cols .choisi').length===1&&!ouvert();
+   cartes[2].firstChild.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));const d=ouvert();v.edite=!!d;if(d)d.close();
+   ligne('Espèces').click();v.especes=$$('-cols .cat-carte').length===+ligne('Espèces').lastChild.textContent&&$$('-cols .cat-col').length>5;
+   ligne('Banque des effets').click();const vus=()=>[...document.querySelectorAll('#biblio-effets tr.effet-ligne')].filter(x=>x.offsetParent).length,n=vus();cherche('mortelle');v.banque=n>50&&vus()>0&&vus()<n&&!$('-fiche').offsetParent;
+   cherche('zzzz');ligne('Tout afficher').click();v.vide=!$$('-cols .cat-carte').length;cherche('');v.rendu=$$('-cols .cat-carte').length===cartes.length;
+   showPage('table');const a=actors.find(x=>!x.hero&&!x.pnj),avant=a.type,teinte=ty=>{a.type=ty;const l=ligneGroupe(a);l.classList.remove('actif');document.getElementById('groupe-adverses').append(l);const t=getComputedStyle(l).backgroundImage;l.remove();return t};
+   v.types=new Set(['standard','alpha','solitaire','boss'].map(teinte)).size===4;a.type=avant;render();return v});
+  dit(Object.values(r).every(Boolean),'Talents en livre : fiche au clic, éditeur au double clic, espèces, banque des effets ; adversaires à la couleur de leur type',JSON.stringify(r))}
 
  // v1.638 : Armurerie et Bestiaire en livre — la première vignette a sa fiche, un clic en change, un double clic ouvre l'éditeur ; une catégorie, la recherche, « en masse ».
  {const r=await p.evaluate(()=>{const v={},ouvert=()=>[...document.querySelectorAll('dialog[open]')].pop();for(const page of ['armory','bestiary']){showPage(page);const $=s=>document.querySelector('#'+page+s),$$=s=>[...document.querySelectorAll('#'+page+s)],o=v[page]={};

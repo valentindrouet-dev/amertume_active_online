@@ -1528,21 +1528,16 @@ settingsPage.innerHTML='<section class="cat-panel panel">'
  +'<div id="bloc-erreurs" hidden><div class="divider"></div><h3 class="reglage-titre">Erreurs récentes</h3><div id="diag-erreurs"></div>'
  +'<div class="side-actions"><button id="erreurs-copier">Copier</button><button id="erreurs-vider">Vider</button></div></div>'
  +'</section>';
-const talentsPage=document.createElement('main');talentsPage.id='talents-page';
-talentsPage.innerHTML='<section class="cat-panel panel">'
- +'<header class="cat-head"><h2>Talents</h2><div class="cat-actions">'
- +'<button id="talent-mots" title="Les mots mis en valeur dans les descriptions de talents">Mots clés</button><button id="talent-sauve" title="Enregistrer dans un fichier tous les talents, leurs arbres et leurs réglages">Sauvegarder les arbres</button><button id="talent-importe" title="Remplacer les talents et les arbres par ceux d’un fichier">Importer les arbres</button><input type="file" id="talent-fichier" accept=".json,application/json" hidden><button id="talent-pdf" title="Tous les talents et leurs arbres, à imprimer ou à enregistrer en PDF">Exporter en PDF</button><button id="talent-add" class="primary">+ Nouveau talent</button></div></header>'
- 
- +'<div class="cat-filters"><input id="talent-search" placeholder="Rechercher…" aria-label="Rechercher un talent">'
- +'<select id="talent-family" aria-label="Classe"></select>'
- +'<select id="talent-sort" aria-label="Tri" hidden><option value="niveau">Tri : niveau ↑</option>'
- +'<option value="niveau-">Tri : niveau ↓</option><option value="nom">Tri : nom</option></select></div>'
- /* La bibliothèque des effets : ce que le moteur sait faire, replié par défaut. On y lit
-    ce qu'un effet fait et les réglages qu'il demande, avant d'aller créer le talent qui
-    s'en servira. */
- +'<details class="bloc-replie biblio"><summary><span class="bloc-titre">📖 Bibliothèque des effets</span>'
- +'<span class="compte" id="biblio-compte"></span></summary><div class="biblio-barre"><input id="biblio-filtre" placeholder="Filtrer…" aria-label="Filtrer les effets"></div><div id="biblio-effets"></div></details>'
- +'<div class="cat-cols" id="talent-cols"></div></section>';
+const talentsPage=document.createElement('main');talentsPage.id='talents-page';talentsPage.className='livre';
+// v1.640 — Un livre, comme l'Armurerie : les classes, les talents, la fiche du talent choisi. La bibliothèque des effets, ce que le moteur sait faire, s'ouvre au milieu.
+talentsPage.innerHTML=pageLivre('talent','Talents','<input id="talent-search" type="search" placeholder="Chercher un talent…" aria-label="Rechercher un talent">'
+ +'<select id="talent-sort" aria-label="Tri"><option value="">Tri : nature</option><option value="nom">Tri : nom</option></select>',
+ '<button id="talent-mots" type="button" class="ao-btn" title="Les mots mis en valeur dans les descriptions de talents">Mots clés</button>'
+ +'<button id="talent-pdf" type="button" class="ao-btn" title="Tous les talents et leurs arbres, à imprimer ou à enregistrer en PDF">PDF</button>'
+ +'<button id="talent-sauve" type="button" class="ao-btn" title="Enregistrer dans un fichier tous les talents, leurs arbres et leurs réglages">Exporter</button>'
+ +'<button id="talent-importe" type="button" class="ao-btn" title="Remplacer les talents et les arbres par ceux d’un fichier">Importer</button><input type="file" id="talent-fichier" accept=".json,application/json" hidden>'
+ +'<button id="talent-metier" type="button" class="ao-btn">+ Métier</button><button id="talent-add" type="button" class="ao-btn" data-ao-ton="or">+ Talent</button>',
+ '<div id="biblio-effets" hidden></div>');
 /* Les noms sous les cartes — talents, pièces, équipement, adversaires — se montrent ou se cachent
    d'un seul bouton « Noms », le même sur l'Armurerie, les Talents, le Bestiaire et les
    Aventuriers : l'un bascule, tous suivent. Le choix vaut pour l'appareil. */
@@ -1562,11 +1557,10 @@ bestiaryPage.innerHTML=pageLivre('bestiary','Bestiaire','<input id="bestiary-sea
  +'<button id="bestiary-equilibrage" type="button" class="ao-btn" aria-pressed="false" title="Simuler les combats : dégâts, tours pour tuer, difficulté d’une rencontre">Équilibrage</button>'
  +'<button id="bestiary-pnj" type="button" class="ao-btn">+ PNJ</button><button id="bestiary-add" type="button" class="ao-btn" data-ao-ton="or">+ Monstre</button>'
  +'<button id="bestiary-analyses" type="button" class="ao-btn" title="Effacer tout ce que la troupe a appris des adversaires par l’Analyse">Réinitialiser les analyses</button>');
-// Le bouton « Noms » : en tête des actions des Talents, au bout des réglages des livres.
-talentsPage.querySelector('.cat-actions').prepend(boutonNoms());
-[armoryPage,bestiaryPage].forEach(p=>{const b=boutonNoms();b.classList.add('ao-btn');p.querySelector('.livre-outils').append(b)});
+// Le bouton « Noms », au bout des réglages des livres.
+[talentsPage,armoryPage,bestiaryPage].forEach(p=>{const b=boutonNoms();b.classList.add('ao-btn');p.querySelector('.livre-outils').append(b)});
 /* La liste d'un livre : tout, puis chaque catégorie et son compte ; « suite », des pages à part. Rend la clé choisie, « » pour tout. */
-const livreChoix={armory:'',bestiary:''},livreVu={armory:null,bestiary:null};
+const livreChoix={talent:'',armory:'',bestiary:''},livreVu={talent:null,armory:null,bestiary:null};
 function listeLivre(id,titre,cats,rendre,suite=[]){const l=$(id+'-cats'),total=cats.reduce((s,c)=>s+c[2],0);
  if(![...cats,...suite].some(([k])=>k===livreChoix[id]))livreChoix[id]='';
  l.innerHTML=titreAccueil(titre,'');$(id+'-compte').textContent=total;
@@ -4104,16 +4098,16 @@ function talentCarte(t,logo){const carte=document.createElement('div');carte.cla
  carte.append(talentRond(t,logo),n);return carte}
 /* Un talent au catalogue, comme une pièce de l'armurerie : un carré à la couleur de sa nature,
    son logo (ou le glyphe de sa nature), le nom dessous ; la nature ne s'écrit pas. Le survol ouvre la
-   bulle, le clic du MJ le formulaire ; plus de dépliant, la bulle suffit. Un logo qui suit
-   l'élément se montre au premier. */
-function talentRow(t,i,elem){const carte=document.createElement('div');carte.className='cat-carte';
+   bulle, un clic montre sa fiche à droite, un double clic du MJ ouvre son formulaire. */
+// L'élément sous lequel se montre un talent du Mystique, ou qui suit l'élément ; rien pour les autres.
+const elementMontre=t=>t.elementaire===true||classeElementaire(talentFamily(t))?ELEMENTS.find(e=>e.cle===elementApercu)||ELEMENTS[0]:null;
+function talentRow(t,i){const carte=document.createElement('div');carte.className='cat-carte';
  const nature=talentType(t)[2],mj=view==='mj';
- // Sous l'élément de la colonne, s'il y en a un ; un talent élémentaire ailleurs, sous le premier.
- const sous=elem||(t.elementaire===true?ELEMENTS[0]:null),vu=sous?talentPourElement(t,sous):t;
+ const sous=elementMontre(t),vu=sous?talentPourElement(t,sous):t;
  const p=talentRond(t,logoTalent({...vu,logo:remplaceElement(vu.logo||'',sous||ELEMENTS[0])}));p.setAttribute('role','button');p.tabIndex=0;
- p.setAttribute('aria-label',(mj?'Modifier ':'')+nomEnClair(vu.name)+', '+nature);
+ p.setAttribute('aria-label',nomEnClair(vu.name)+', '+nature);
  if(BULLES)surveille(p,()=>{const d=bulleTalent(t,{vu:x=>sous?talentPourElement(x,sous):x});ouvrirBulle(p,d,'bulle-talent'+(d.querySelector('.paliers-bulle.n2,.paliers-bulle.n3')?' large-paliers':''))});
- if(mj){p.onclick=()=>openTalent(i);p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTalent(i)}}}
+ if(mj)p.ondblclick=()=>openTalent(i);p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.click()}};
  const nom=document.createElement('span');nom.className='nom-carte';nomAccolades(nom,vu.name);
  carte.append(p,nom);if(!mj)return carte;
  const outils=document.createElement('span');outils.className='cat-tools';
@@ -4184,8 +4178,6 @@ function renderBiblioEffets(){const boite=$('biblio-effets');if(!boite)return;
   return [c,k<0?TALENT_TYPES.length:k]})
   .sort((u,v)=>u[1]-v[1]||String(u[0].nom).localeCompare(String(v[0].nom),'fr'))
   .map(([c])=>c);
- const compte=$('biblio-compte');
- if(compte)compte.textContent=codes.length;
  boite.replaceChildren();
  const classes=(catalog.classes||[]).map(k=>k&&k.name).filter(n=>n&&n!==GENERIQUES),rangs=[...classes,GENERIQUES,FAMILLE_ESPECES,ADVERSAIRES];
  const groupes=new Map();codes.forEach(c=>{const k=classeEffet(c);if(!groupes.has(k))groupes.set(k,[]);groupes.get(k).push(c)});
@@ -4357,84 +4349,47 @@ function deplaceEffet(lignes,cle,vers,avant){const tire=lignes.find(l=>l[0]===cl
  return true}
 /* Le filtre de la bibliothèque : les lignes dont le nom, la phrase ou un réglage porte le texte ; une
    classe sans ligne qui reste se cache, une classe filtrée se déplie. */
-function filtreBiblio(){const champ=$('biblio-filtre'),boite=$('biblio-effets');if(!boite)return;
- const q=(champ&&champ.value||'').trim().toLowerCase();
+function filtreBiblio(){const boite=$('biblio-effets');if(!boite)return;
+ const q=($('talent-search').value||'').trim().toLowerCase();
  boite.querySelectorAll('tbody.biblio-bloc').forEach(corps=>{let vus=0;
   corps.querySelectorAll('tr.effet-ligne').forEach(tr=>{const ok=!q||(tr.dataset.texte||tr.textContent.toLowerCase()).includes(q);tr.hidden=!ok;if(ok)vus++});
   corps.hidden=!vus;corps.classList.toggle('filtre',!!q)})}
-function renderTalents(){renderBiblioEffets();const cols=$('talent-cols');if(!cols)return;cols.replaceChildren();
- const q=($('talent-search').value||'').trim().toLowerCase();
- const familles=talentFamilies(),sel=$('talent-family'),avant=sel.value;
- sel.replaceChildren(new Option('Toutes classes',''));
- familles.forEach(f=>sel.add(new Option(nomFamille(f),f)));
- sel.value=familles.includes(avant)?avant:'';
- const tri=$('talent-sort').value;
- const visibles=sel.value?[sel.value]:familles;
- for(const famille of visibles){
-  // v1.172 : plus d'améliorations sur la page des talents — elles se lisent dans l'arbre, sous leur talent.
-  const liste=(catalog.talents||[]).map((t,i)=>[t,i]).filter(([t])=>!estBonus(t)&&!estVide(t)&&t.type!=='ame'&&(famille===FAMILLE_METIERS?talentFamily(t).startsWith(PREFIXE_METIER):talentFamily(t)===famille)
-   &&(!q||t.name.toLowerCase().includes(q)||(t.effects||'').toLowerCase().includes(q)));
-  liste.sort((a,b)=>tri==='nom'?a[0].name.localeCompare(b[0].name,'fr')
-   :tri==='niveau-'?(b[0].level||1)-(a[0].level||1)||a[0].name.localeCompare(b[0].name,'fr')
-   :(a[0].level||1)-(b[0].level||1)||a[0].name.localeCompare(b[0].name,'fr'));
-  const bloc=document.createElement('div');bloc.className='cat-col armurerie-grille'+(famille===GENERIQUES?' c-generique':'');
-  const h=document.createElement('h3');h.textContent=nomFamille(famille);
-  // Seule l'encre distingue une classe : les bandeaux restent sans fond, comme partout.
-  const encre=teinteClasse(famille);if(encre)h.style.color=encre;
-  /* Le même rouage que sur une fiche, à côté du nom de la classe : l'arbre s'ouvre là où
-     l'on range ses talents, sans passer par un aventurier. */
-  if(view==='mj'&&aUnArbre(famille)){const rouage=document.createElement('button');rouage.type='button';rouage.className='ico plus rouage';
-   rouage.textContent='⚙';rouage.title='Arbre de talents — '+famille;
-   rouage.setAttribute('aria-label','Ouvrir l’arbre de talents de '+famille);
-   rouage.onclick=e=>{e.stopPropagation();openArbresClasse(famille)};h.append(rouage);
-   // Le nom de la classe ouvre le même arbre : on clique où l'on regarde.
-   h.classList.add('cliquable');h.title='Ouvrir l’arbre de talents de '+famille;
-   h.onclick=()=>openArbresClasse(famille)}
-  // v0.898 : le nom d'une classe ouvre ses réglages ; son rouage, son arbre.
-  if(view==='mj'&&classeDe(catalog.classes,famille)){h.classList.add('cliquable');h.removeAttribute('title');h.onclick=e=>{if(e.target.closest('button,select,input,label'))return;openReglagesClasse(famille)};h.append(caseCreation('classes',famille,nomFamille(famille)))}
-  /* Une classe élémentaire (le Mystique) a Feu, Gel et Foudre dans sa barre : ses talents se
-     montrent sous l'élément choisi, noms, logos et états remplis — le même aperçu que son arbre. */
-  const elem=classeElementaire(famille)?(ELEMENTS.find(e=>e.cle===elementApercu)||ELEMENTS[0]):null;
-  if(elem){const c=choixElement(null,famille,renderTalents);c.classList.add('compact');h.append(c)}
-  const compte=document.createElement('span');compte.className='compte';compte.textContent=liste.length;
-  h.append(compte);bloc.append(h);
-  /* Une rangée par type, dans cet ordre : Maîtrise, Actions, Réactions, Passifs, Améliorations
-     — chacune revient à la ligne. Dans une rangée, l'ordre de l'arbre. */
-  const place=new Map(liste.map(([t,i])=>[t.id,i])),ordre=ordonneTalents(liste.map(([t])=>t),catalog.talents);
-  /* Les talents d'une classe dans un cadre à sa couleur, comme sur la fiche d'un aventurier ; au MJ, un clic
-     dans le cadre, hors d'un talent, ouvre l'arbre de la classe. */
-  const cadre=document.createElement('div');cadre.className='talents-cadre';if(encre)cadre.style.setProperty('--classe',encre);
-  if(view==='mj'&&aUnArbre(famille)){cadre.classList.add('cliquable');cadre.onclick=e=>{if(!e.target.closest('.cat-carte,button'))openArbresClasse(famille)}}
-  /* v0.886 : le groupe Espèces, une ligne droite par espèce — un petit séparateur et son nom, puis ses talents, par type. */
-  if(famille===FAMILLE_ESPECES){const rang=t=>ORDRE_TYPES_TALENTS.indexOf(talentType(t)[0]);cadre.classList.add('cadre-especes');
-   [...ESPECES.map(e=>[e.id,e.nom]),['','Sans espèce']].forEach(([id,nomE])=>{const lot=ordre.filter(([t])=>(especeDe(t.espece)?t.espece:'')===id).sort((x,y)=>rang(x[0])-rang(y[0]));if(!lot.length)return;
-    const r=document.createElement('div');r.className='talent-rangee espece-rangee';r.setAttribute('aria-label',nomE);
-    const sep=document.createElement('span');sep.className='espece-separateur';sep.textContent=nomE;r.append(sep);
-    if(view==='mj'&&id){sep.classList.add('cliquable');sep.onclick=e=>{if(e.target.closest('input,label'))return;openReglagesEspece(id)};sep.append(caseCreation('especes',id,nomE))}
-    lot.forEach(([t])=>r.append(talentRow(t,place.get(t.id),elem)));cadre.append(r)})}
-  /* v1.129 : le groupe Métiers, comme les Espèces — un séparateur par métier, puis ses talents, par type. Chez le MJ, le nom d'un
-     métier ouvre son arbre ; un métier sans talent garde sa ligne, pour qu'on l'ouvre. */
-  else if(famille===FAMILLE_METIERS){const rang=t=>ORDRE_TYPES_TALENTS.indexOf(talentType(t)[0]),noms=metiersJeu().map(m=>m.nom);
-   [...noms.map(n=>[familleMetier(n),n]),['','Sans métier']].forEach(([f,nomM])=>{const lot=ordre.filter(([t])=>f?talentFamily(t)===f:!noms.some(n=>talentFamily(t)===familleMetier(n))).sort((x,y)=>rang(x[0])-rang(y[0]));if(!lot.length&&(!f||view!=='mj'))return;
-    const r=document.createElement('div');r.className='talent-rangee espece-rangee';r.setAttribute('aria-label',nomM);
-    const sep=document.createElement('span');sep.className='espece-separateur';sep.textContent=nomM;r.append(sep);
-    if(view==='mj'&&f){sep.classList.add('cliquable');sep.onclick=()=>openArbresMetier(nomM)}
-    lot.forEach(([t])=>r.append(talentRow(t,place.get(t.id),elem)));cadre.append(r)})}
-  /* v1.096 : une ligne pour les grands ronds — Maîtrise, Actions, Mouvements, Réactions, Critiques —, un trait entre chaque nature ;
-     une ligne pour les petits — Actions bonus, Passifs —, comme dans l'arbre ; les Améliorations dessous, comme avant. */
-  else{const lignes={grands:['mait','act','mvt','reac','crit'],moyens:['abon','pass']};
-   Object.entries(lignes).forEach(([nomL,types])=>{const ligne=document.createElement('div');ligne.className='talent-ligne ligne-'+nomL;
-    types.forEach(k=>{const lot=ordre.filter(([t])=>talentType(t)[0]===k);if(!lot.length)return;
-     const r=document.createElement('div');r.className='talent-rangee t-'+k;r.setAttribute('aria-label',talentType({type:k})[2]);
-     lot.forEach(([t])=>r.append(talentRow(t,place.get(t.id),elem)));ligne.append(r)});
-    if(ligne.childElementCount)cadre.append(ligne)});
-   ORDRE_TYPES_TALENTS.filter(k=>![...lignes.grands,...lignes.moyens].includes(k)).forEach(k=>{const lot=ordre.filter(([t])=>talentType(t)[0]===k);if(!lot.length)return;
-    const r=document.createElement('div');r.className='talent-rangee t-'+k;r.setAttribute('aria-label',talentType({type:k})[2]);
-    lot.forEach(([t])=>r.append(talentRow(t,place.get(t.id),elem)));cadre.append(r)})}
-  if(cadre.childElementCount)bloc.append(cadre);
-  cols.append(bloc)}
-}
-$('talent-search').oninput=renderTalents;$('talent-family').onchange=renderTalents;if($('biblio-filtre'))$('biblio-filtre').oninput=filtreBiblio;
+function renderTalents(){const cols=$('talent-cols');if(!cols)return;cols.replaceChildren();
+ const q=($('talent-search').value||'').trim().toLowerCase(),parNom=$('talent-sort').value==='nom',mj=view==='mj',cartes=[],lots=new Map(talentFamilies().map(f=>[f,[]]));
+ // Les améliorations ne sont pas des vignettes : elles se lisent dans l'arbre et sur la fiche de leur talent.
+ (catalog.talents||[]).forEach((t,i)=>{if(!t||estBonus(t)||estVide(t)||t.type==='ame')return;const f=talentFamily(t),l=lots.get(estFamilleMetier(f)?FAMILLE_METIERS:f);
+  if(l&&(!q||t.name.toLowerCase().includes(q)||(t.effects||'').toLowerCase().includes(q)))l.push([t,i])});
+ const choisie=listeLivre('talent','Classes',[...lots].map(([f,l])=>[f,nomFamille(f),l.length]),renderTalents,[['effets','Banque des effets',Object.values(TALENTS_CODES).filter(c=>c.cle!=='bonus'&&!c.retire).length]]);
+ const effets=choisie==='effets';$('biblio-effets').hidden=!effets;cols.hidden=effets;if(effets)renderBiblioEffets();
+ // Par nature — Maîtrise, Actions, Réactions, Passifs… —, et dans une nature l'ordre de l'arbre ; ou par nom.
+ const rang=t=>ORDRE_TYPES_TALENTS.indexOf(talentType(t)[0]);
+ const range=lot=>{const place=new Map(lot.map(([t,i])=>[t.id,i])),l=ordonneTalents(lot.map(([t])=>t),catalog.talents).map(([t])=>[t,place.get(t.id)]);
+  return l.sort(parNom?(a,b)=>a[0].name.localeCompare(b[0].name,'fr'):(a,b)=>rang(a[0])-rang(b[0]))};
+ /* Une classe, une espèce ou un métier : au MJ, son nom ouvre ses réglages, ⚙ son arbre, la case l'ouvre à la création d'aventurier.
+    Vide, elle ne paraît qu'une fois choisie à gauche. */
+ const section=(titre,lot,{reglages,arbre,creation}={})=>{if(!lot.length&&!(mj&&choisie))return null;
+  const bloc=sectionLivre('cat-col armurerie-grille',titre,lot.length),tete=bloc.firstChild,h=tete.firstChild;
+  if(mj&&reglages){const b=document.createElement('button');b.type='button';b.className='livre-reglages';b.textContent=titre;b.title='Réglages de '+titre;b.onclick=reglages;h.replaceChildren(b)}
+  if(mj&&creation)tete.append(caseCreation(creation[0],creation[1],titre));
+  if(mj&&arbre){const b=document.createElement('button');b.type='button';b.className='livre-plus';b.textContent='⚙';b.title='Arbre de talents : '+titre;b.setAttribute('aria-label',b.title);b.onclick=arbre;tete.append(b)}
+  range(lot).forEach(([t,i])=>{const c=talentRow(t,i);cartes.push([t,c]);bloc.append(c)});return bloc};
+ for(const [f,lot] of lots){if(effets||choisie&&choisie!==f)continue;
+  // Les espèces et les métiers, chacun leur section, deux par ligne ; un talent sans espèce ou sans métier ferme la marche.
+  const groupes=f===FAMILLE_ESPECES?[...ESPECES.map(e=>[e.nom,t=>t.espece===e.id,{reglages:()=>openReglagesEspece(e.id),creation:['especes',e.id]}]),['Sans espèce',t=>!especeDe(t.espece)]]
+   :f===FAMILLE_METIERS?[...metiersJeu().map(m=>[m.nom,t=>talentFamily(t)===familleMetier(m.nom),{arbre:()=>openArbresMetier(m.nom)}]),['Sans métier',t=>!metiersJeu().some(m=>talentFamily(t)===familleMetier(m.nom))]]:null;
+  if(groupes){const g=document.createElement('div');g.className='livre-groupes';g.append(...groupes.map(([nom,est,outils])=>{const l=lot.filter(([t])=>est(t));return l.length||outils?section(nom,l,outils):null}).filter(Boolean));cols.append(g);continue}
+  const bloc=section(nomFamille(f),lot,{reglages:classeDe(catalog.classes,f)&&(()=>openReglagesClasse(f)),arbre:aUnArbre(f)&&(()=>openArbresClasse(f)),creation:classeDe(catalog.classes,f)&&['classes',f]});
+  if(bloc)cols.append(bloc)}
+ choisitLivre('talent',cartes,ficheTalent);bulleOrpheline()}
+/* La fiche d'un talent : son bouton en grand, sa classe, sa nature, ce qu'il coûte ; puis sa bulle, sans son nom, avec ses améliorations. */
+function ficheTalent(t){const f=talentFamily(t),metier=estFamilleMetier(f)?f.slice(PREFIXE_METIER.length):'',espece=especeDe(t.espece),sous=elementMontre(t),vu=x=>sous?talentPourElement(x,sous):x;
+ const d=bulleTalent(t,{vu,cout:true}),points=pointsDeCout(coutTalent(t)),marques=coutPalier(t,1),ou=metier||(espece?espece.nom:nomFamille(f)),nature=d.querySelector('.talent-sous');
+ d.querySelectorAll('.talent-tete,.talent-trait').forEach(x=>x.remove());
+ const arbre=metier?()=>openArbresMetier(metier):aUnArbre(f)?()=>openArbresClasse(f):null;
+ return ficheLivre(ou,talentRond(t,logoTalent({...vu(t),logo:remplaceElement(vu(t).logo||'',sous||ELEMENTS[0])})),nomEnClair(vu(t).name),
+  [[metier?'Métier':espece?'Espèce':'Classe',ou],['Nature',nature?nature.textContent.replace(/\.$/,''):talentType(t)[2]],points&&['Coût',points],marques&&['Prix',marques+(marques>1?' Marques':' Marque')]],[d],
+  view==='mj'?[arbre&&['Ouvrir l’arbre',arbre,'or'],['Modifier',()=>openTalent(catalog.talents.indexOf(t))]].filter(Boolean):[])}
+$('talent-search').oninput=()=>livreChoix.talent==='effets'?filtreBiblio():renderTalents();
 $('talent-sort').onchange=renderTalents;
 $('talent-add').onclick=()=>openTalent(null);
 /* ---------- Sauvegarder, importer, imprimer les arbres ----------
@@ -9896,13 +9851,8 @@ const estFamilleMetier=f=>String(f||'').startsWith(PREFIXE_METIER);
 // L'arbre d'un métier, au MJ : comme celui d'une classe, sur son seul onglet.
 function openArbresMetier(nom){if(view!=='mj'||!metiersJeu().some(m=>m.nom===nom))return;logeFiche(false);arbresActeur=null;arbresMetierMJ=nom;arbresClasse=familleMetier(nom);arbresOnglet='classe';sphereSel=null;sphereLier=false;sphereSels=new Set();
  arbresDialog.style.removeProperty('width');arbresDialog.style.removeProperty('min-height');noteArbres('');renderArbres();if(!arbresDialog.open)arbresDialog.showModal()}
-// Le bandeau de la catégorie Métiers : au MJ, un bouton pour en créer un.
-{const rt=renderTalents;renderTalents=function(...x){const r=rt.apply(this,x);if(view!=='mj')return r;
- const h=[...document.querySelectorAll('#talent-cols .cat-col>h3')].find(e=>e.firstChild&&e.firstChild.textContent===FAMILLE_METIERS);
- if(h&&!h.querySelector('.metier-plus')){const b=document.createElement('button');b.type='button';b.className='ico plus metier-plus';b.textContent='+';b.setAttribute('aria-label','Nouveau métier');
-  b.onclick=e=>{e.stopPropagation();const v=prompt('Nom du nouveau métier','');const n=String(v||'').replace(/["<>·]/g,'').trim().slice(0,40);if(!n||metiersJeu().some(m=>m.nom===n))return;
-   catalog.metiers=[...metiersJeu(),{nom:n}];catalog.nbArbres={...(catalog.nbArbres||{}),[familleMetier(n)]:1};renderTalents();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))};h.append(b)}
- return r}}
+$('talent-metier').onclick=()=>{const n=String(prompt('Nom du nouveau métier','')||'').replace(/["<>·]/g,'').trim().slice(0,40);if(!n||metiersJeu().some(m=>m.nom===n))return;
+ catalog.metiers=[...metiersJeu(),{nom:n}];catalog.nbArbres={...(catalog.nbArbres||{}),[familleMetier(n)]:1};livreChoix.talent=FAMILLE_METIERS;renderTalents();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))};
 
 // v1.130 : la teinte d'un métier — la sienne, sinon celle des six métiers du jeu, sinon l'or.
 const TEINTES_METIERS={Alchimiste:'#7a5cb8',Forgeron:'#c2692a',Tanneur:'#8a5a2b',Mineur:'#6e6a66',Herboriste:'#2f7a4b',Arcaniste:'#3a6fc2'};
