@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.629","d":"2026-12-28","t":"Le Feu perd ses charges, niveaux dans la police des dégâts"},
 {"v":"1.628","d":"2026-12-28","t":"sprites stables, morsure calée sur le coup, mort"},
 {"v":"1.627","d":"2026-12-28","t":"déplacements fiables, Rapidité, premiers sprites animés"},
 {"v":"1.626","d":"2026-12-28","t":"Chiffres de dégâts plus petits"},
