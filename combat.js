@@ -3358,7 +3358,7 @@ function bonusPV(classes,role,espece){const c=classeDe(classes,role);
  return ((c&&Number(c.pv))||0)+pvEspece(espece)}
 // Avec le catalogue, les nœuds de bonus appris comptent : Vie et Endurance majorées, PV max en plus.
 function pvMaximum(classes,a,talents,items){const b=talents||items?bonusDe(a,talents,items):null;
- const vie=Math.max(1,Math.trunc(Number(a&&a.vie))||1)+(b?b.vie:0);
+ const v=Math.trunc(Number(a&&a.vie)),vie=Math.max(1,(Number.isFinite(v)?v:1)+(b?b.vie:0));
  const endu=Math.max(1,Math.trunc(Number(a&&a.endu))||1)+(b?b.endu:0);
  // v0.900 : la Nécrose retire des PV max, la Radiance en ajoute.
  return Math.max(1,vie*endu+bonusPV(classes,a&&a.role,a&&a.race)+(b?b.pv:0)-Math.max(0,Math.trunc(Number(a&&a.necrose))||0)+Math.max(0,Math.trunc(Number(a&&a.radiance))||0))}
@@ -3475,7 +3475,7 @@ function applyDamage(a,montant){if(Math.trunc(montant)>0&&hasState(a,'Blindage')
  const perdu=Math.min(a.hp,m);
  a.hp=Math.max(0,a.hp-perdu);if(a.hp===0)setState(a,'Coma',true);return perdu}
 // Un aventurier mort ne se soigne plus, d'aucune façon : seul le MJ le ressuscite.
-function applyHeal(a,montant){if(a&&a.hero===true&&a.vie!==undefined&&a.vie!==null&&Math.trunc(Number(a.vie))<=0)return 0;const gagne=Math.min(Math.max(0,a.max-a.hp),Math.max(0,Math.trunc(montant)||0));
+function applyHeal(a,montant){if(a&&a.hero===true&&a.vie!==undefined&&a.vie!==null&&(typeof vieAffichee==='function'?vieAffichee(a):Math.trunc(Number(a.vie)))<=0)return 0;const gagne=Math.min(Math.max(0,a.max-a.hp),Math.max(0,Math.trunc(montant)||0));
  a.hp+=gagne;if(a.hp>0)setState(a,'Coma',false);return gagne}
 /* ---------- Caractéristiques corrigées à la main ---------- */
 /* Chaque caractéristique a ses bornes, les mêmes que dans le formulaire de fiche.
@@ -3484,7 +3484,8 @@ function applyHeal(a,montant){if(a&&a.hero===true&&a.vie!==undefined&&a.vie!==nu
    comme on écrit. */
 const STAT_LIMITS={hp:[0,99999],max:[1,99999],def:[0,6],dmg:[0,999],xp:[0,9999999],
  level:[1,30],endu:[1,999],pvBonus:[-9999,9999],skill:[0,30],
- vie:[0,999,true],vieMax:[1,999,true],
+ vie:[-99,999,true],   // Sous zéro : les VIE données par l'espèce, les talents et l'équipement se perdent aussi.
+ vieMax:[1,999,true],
  pv:[1,99999],damage:[0,999]};   // pv et damage : les noms du bestiaire.
 function readStat(cle,texte,avant){const bornes=STAT_LIMITS[cle];
  if(!bornes)return avant;

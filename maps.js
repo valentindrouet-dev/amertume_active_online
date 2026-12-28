@@ -3617,7 +3617,7 @@ function lancerPotion(a,o,p){if(!mapSize().width){log(o.name+' se lance sur la c
   if(!payeAction(a))return;
   const cibles=p.zone==='cible'?[vise]:autres,t=p.etat?cibles.filter(pose):[];
   finPotion(a,o,'lancé sur '+nomNum(vise)+(t.length?', '+p.etat+(crans>1?' '+crans:'')+' sur '+t.map(nomNum).join(', '):', sans effet'))},o.name+' : geste annulé.')}
-function releverAvecPotion(a,o,h){if(estMort(h)){if(h.poussiere===true)return;h.vie=1}
+function releverAvecPotion(a,o,h){if(estMort(h)){if(h.poussiere===true)return;h.vie+=1-vieAffichee(h)}
  h.comaVie=false;h.states=[];h.cumuls={};h.bleed=0;if(typeof leveNecrose==='function')leveNecrose(h);if(typeof recalculerPV==='function')recalculerPV(h);h.hp=h.max;setState(h,'Coma',false);
  if(h.horsCarte){h.horsCarte=false;moveActor(h,a.x,a.y,true)}
  finPotion(a,o,nomNum(h)+' se relève, PV au complet')}

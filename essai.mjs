@@ -587,7 +587,7 @@ try{
    dit(r.absent||(r.pret&&r.envoiGarde&&r.refusIgnore&&r.docIgnore&&r.erreurIgnoree&&r.rienDansB&&r.tableB),'Changer de table : envoi en attente gardé, réponses tardives de l’ancienne table sans effet',JSON.stringify(r))}
   // v1.551 : chez le MJ, un cœur sur la vignette d'un aventurier mort le ressuscite ; rien chez un joueur.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero);if(!h||typeof vignetteHeros!=='function')return {absent:true};const g={vie:h.vie,hp:h.hp,v:view,st:JSON.stringify(h.states||[]),hc:h.horsCarte},o={};
-    try{h.vie=0;h.hp=0;setState(h,'Coma',true);view='player';o.joueur=!vignetteHeros(h,0).querySelector('.vignette-rez');view='mj';const w=vignetteHeros(h,0),b=w.querySelector('.vignette-rez');o.mj=!!b&&!!w.querySelector('.hero-vignette.mort');
+    try{h.vie-=vieAffichee(h);h.hp=0;setState(h,'Coma',true);view='player';o.joueur=!vignetteHeros(h,0).querySelector('.vignette-rez');view='mj';const w=vignetteHeros(h,0),b=w.querySelector('.vignette-rez');o.mj=!!b&&!!w.querySelector('.hero-vignette.mort');
      if(b)b.click();o.rez=h.vie===(Number(h.vieMax)||3)&&!estMort(h)&&h.hp===h.max&&h.hp>0&&!hasState(h,'Coma')}
     finally{h.vie=g.vie;h.hp=g.hp;view=g.v;h.states=JSON.parse(g.st);h.horsCarte=g.hc;renderHeroes();render()}return o});
    dit(r.absent||(r.joueur&&r.mj&&r.rez),'Vignette d’un aventurier mort : cœur pour ressusciter (VIE au maximum, sans Coma), chez le MJ seul',JSON.stringify(r))}
@@ -782,7 +782,7 @@ try{
      h.states=['Éthéré'];o.ethere=infligeEtat(h,'Poison')==='immunise'&&encaisse(h,5,m).perdu===0&&encaisse(h,5,null).perdu===0&&h.hp===60&&repousser(h,m)===null;h.states=[];
      o.perte=encaisse(h,5,m).perdu===5&&h.hp===55;donne(m,'enracine');const x=m.x;o.enracine=repousser(m,h)===null&&m.x===x&&infligeEtat(m,'Au sol')==='immunise';
      m.talents=[];o.pousse=Array.isArray(repousser(m,h))&&m.x!==x;m.x=50;m.y=50;
-     appliqueNecrose(h,10);h.hp=0;setState(h,'Coma',true);const g0=applyHeal(h,h.max+14,true);o.soin=g0>0&&!hasState(h,'Coma')&&!necroseDe(h)&&radianceDe(h)>0&&h.hp===h.max;h.vie=0;h.hp=0;o.mort=applyHeal(h,5)===0&&h.hp===0;
+     appliqueNecrose(h,10);h.hp=0;setState(h,'Coma',true);const g0=applyHeal(h,h.max+14,true);o.soin=g0>0&&!hasState(h,'Coma')&&!necroseDe(h)&&radianceDe(h)>0&&h.hp===h.max;h.vie-=vieAffichee(h);h.hp=0;o.mort=applyHeal(h,5)===0&&h.hp===0;
      donne(h,'centyeux');setState(h,'Surpris',true);o.surpris=!hasState(h,'Surpris')&&infligeEtat(h,'Surpris')==='immunise';
      h.talents=[];h.devoreur=true;o.des=desAttaque(h,{white:1}).red===1&&desAttaque(h,null)===null;delete h.devoreur}
     finally{[...J.children].forEach(l=>{if(!lignes.has(l))l.remove()});mode=gm;catalog.talents.length=nt;actors.splice(0,actors.length,...g.map(x=>JSON.parse(x)));selected=se;render()}return o});
@@ -1542,8 +1542,11 @@ try{
    const ligne=()=>document.querySelector('.ga[data-index="'+h+'"]').click();selected=null;markOnly(-1);render();
    if(o>=0){const tok=()=>document.querySelector('#map-view .token[data-id="'+actors[o].id+'"]').click();tok();v.carte=selected===null;ligne();ligne();tok();v.cible=selected===h&&focusDe(actors[h])?.c===actors[o]}else{ligne();v.carte=v.cible=true}
    v.colonne=selected===h;const a=actors[h],x=a.x,y=a.y,m=$('map'),q=$('map-view').getBoundingClientRect(),pas=x>50?-6:6,e=n=>new PointerEvent(n,{bubbles:true,button:0,pointerId:1,clientX:q.left+(x+pas)/100*q.width,clientY:q.top+y/100*q.height}),cap=m.setPointerCapture;
-   m.setPointerCapture=()=>{};m.dispatchEvent(e('pointerdown'));m.dispatchEvent(e('pointerup'));m.setPointerCapture=cap;await new Promise(ok=>setTimeout(ok,1500));v.marche=Math.hypot(a.x-x,a.y-y)>.5&&selected===h;v.ou=[x,y,a.x,a.y];return v});
-  dit(r.absent||r.carte&&r.colonne&&r.cible,'la sélection se fait dans les colonnes ; un token de la carte devient la cible',JSON.stringify(r));dit(r.absent||r.marche,'un clic sur le sol fait marcher le combattant sélectionné',JSON.stringify(r))}
+   m.setPointerCapture=()=>{};m.dispatchEvent(e('pointerdown'));m.dispatchEvent(e('pointerup'));m.setPointerCapture=cap;v.fleche=document.querySelectorAll('.but-marche').length===1;for(let k=0;k<60&&document.querySelector('.but-marche');k++)await new Promise(ok=>setTimeout(ok,100));v.partie=!document.querySelector('.but-marche');v.marche=Math.hypot(a.x-x,a.y-y)>.5&&selected===h;v.ou=[x,y,a.x,a.y];return v});
+  dit(r.absent||r.carte&&r.colonne&&r.cible,'la sélection se fait dans les colonnes ; un token de la carte devient la cible',JSON.stringify(r));dit(r.absent||r.marche,'un clic sur le sol fait marcher le combattant sélectionné',JSON.stringify(r));dit(r.absent||r.fleche&&r.partie,'v1.622 : une flèche marque le point, et s’en va à l’arrivée',JSON.stringify(r))}
+ // v1.622 : la rosace d'un talent attend ses points ; l'onglet caché ne laisse pas le combat en pause.
+ {const r=await p.evaluate(()=>{const M=trM;try{trM={reglages:{rechargeBonus:6,rechargeReaction:6}};const l={pa:0,paProgres:.5,pm:1,pmProgres:0,bonusReste:3,reactionReste:0};return [trPret(l,{pa:1,pm:0},'action'),trPret(l,{pa:2,pm:1},'action'),trPret(l,{pa:0,pm:1},'mouvement'),trPret(l,{pa:0,pm:0},'bonus')].join()}finally{trM=M}});
+  dit(r==='0.5,0.25,1,0.5','la rosace compte les PA, les PM et la recharge',r)}
  await p.close();
 }catch(e){soucis.push(etape+' : l’essai s’est arrêté — '+String(e.message).split('\n')[0])}
 finally{await ctx.close().catch(()=>{});serveur.close();try{fs.rmSync(profil,{recursive:true,force:true})}catch(e){}}

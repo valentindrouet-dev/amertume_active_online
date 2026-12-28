@@ -936,8 +936,17 @@ body.vue-joueurs .tr-reserve{display:none}
 body.ui-refonte .ga-points .pt.vide{background:#091328}
 .tr-charge{position:absolute;left:0;right:0;top:calc(var(--token)*-.32);height:max(3px,calc(var(--token)*.1));border-radius:99px;pointer-events:none;background:linear-gradient(90deg,#F6CB73 calc(var(--p,0)*100%),#091328 0);box-shadow:0 0 0 1px #0F1A40}
 .tr-zone{position:absolute;translate:-50% -50%;border-radius:50%;pointer-events:none;background:#E0525233;border:2px solid #F08A5B}
-#attack-choices .tr-recharge::after{content:'';position:absolute;inset:0;z-index:1;border-radius:50%;pointer-events:none;background:conic-gradient(transparent calc(var(--p,0)*1turn),#091328B3 0)}
+/* La rosace : ce qui manque reste sous un voile de nuit, une aiguille d'or en marque l'avancée ; un talent reste gris jusqu'à ses points. */
+#attack-choices .tr-recharge.tr-recharge::before{content:'';display:block;position:absolute;inset:9%;z-index:1;border-radius:50%;pointer-events:none;background:conic-gradient(transparent calc(var(--p,0)*1turn),#F6CB73 0 calc(var(--p,0)*1turn + 5deg),#091328C7 0)}
+#attack-choices .tr-recharge[data-talent]::before{backdrop-filter:grayscale(1)}
 #attack-choices .tr-attend{filter:drop-shadow(0 0 2px #FFF8EA) drop-shadow(0 0 7px #F6CB73)!important}
 /* v1.620 — La flèche du token sélectionné vers sa cible (viseFleche). */
-#fleche-cible{position:absolute;z-index:4;width:0;height:0;pointer-events:none;filter:drop-shadow(0 0 1px #0F1A40) drop-shadow(0 0 1px #0F1A40)}
-#fleche-cible::before{content:'';position:absolute;left:calc(var(--token)*.55);top:0;translate:0 -50%;width:calc(var(--token)*.24);height:calc(var(--token)*.4);background:#F6CB73;clip-path:polygon(0 0,100% 50%,0 100%)}
+#fleche-cible{position:absolute;z-index:4;width:0;height:0;pointer-events:none;filter:drop-shadow(0 0 1px #3A1E08) drop-shadow(0 1px 2px #0008)}
+/* La pointe seule de la flèche d'or de la planche (kit-vise-maitrise), couchée vers la droite. */
+#fleche-cible::before{content:'';position:absolute;--l:calc(var(--token)*.46);left:calc(var(--token)*.68);top:0;width:var(--l);height:calc(var(--l)*.58);translate:-50% -50%;rotate:-90deg;background:url(img/ui/kit-vise-maitrise.webp) bottom/100% auto no-repeat}
+.en-marche{will-change:translate,transform}
+/* v1.622 — La flèche plantée au point où l'on envoie un combattant, et son onde au sol (trPoseBut). */
+.but-marche{position:absolute;z-index:4;width:0;height:0;pointer-events:none}
+.but-marche::before{content:'';position:absolute;left:0;bottom:0;width:calc(var(--token)*.5);height:calc(var(--token)*.585);background:url(img/ui/kit-vise-maitrise.webp) center/contain no-repeat;filter:drop-shadow(0 2px 2px #0006);animation:vise-fleche .7s ease-in-out infinite alternate}
+.but-marche::after{content:'';position:absolute;z-index:-1;left:calc(var(--token)*-.5);top:calc(var(--token)*-.25);width:var(--token);height:calc(var(--token)*.5);box-sizing:border-box;border:2px solid #F6CB73;border-radius:50%;box-shadow:0 0 6px #F6CB73;animation:ping-onde 1.2s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.but-marche::before,.but-marche::after{animation:none}.but-marche::before{transform:translateX(-50%)}}
