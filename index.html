@@ -372,11 +372,12 @@ ajouteEtat=function(o,etat,n){const r=ajouteEtatBrut(o,etat,etat==='Rage'&&n>0&&
  return r};
 // Ce qu'un état a fait à son porteur, en toutes lettres pour le journal.
 const ditSubi=r=>r.blinde?'Blindage consommé':r.soin?r.soin+' PV rendus':r.perdu?r.perdu+' PV perdus':'aucun dégât';
-function afterAction(a){if(!a||!alive(a))return;
- // Le Poison : un dégât par cran, sans dé.
- if(hasState(a,'Poison')){const n=compteEtat(a,'Poison');couleurFlottant=COULEURS_ETATS.Poison;let r;try{r=subitDegatsEtat(a,'Poison',n)}finally{couleurFlottant=null}
-  log(a.name+' · Poison '+n+' : '+ditSubi(r)+'.'+(a.hp===0?' 💀':''),{ton:r.soin?'soin':'degats'})}
- if(hasState(a,'Vie')&&alive(a)){const j=effectDice(a,4,1);const gagne=applyHeal(a,j.total);floatNumber(a,'+'+gagne,'gain');
+function afterAction(a){subitPoison(a);vieApresAction(a)}
+// Le Poison : un dégât par cran, sans dé, puis un cran de moins ; à chaque Attaque, chaque talent à PA ou PM, chaque autre Action.
+function subitPoison(a){if(!a||!alive(a))return;
+ if(hasState(a,'Poison')){const n=compteEtat(a,'Poison');couleurFlottant=COULEURS_ETATS.Poison;let r;try{r=subitDegatsEtat(a,'Poison',n)}finally{couleurFlottant=null}ajouteEtat(a,'Poison',-1);
+  log(a.name+' · Poison '+n+' : '+ditSubi(r)+'.'+(a.hp===0?' 💀':''),{ton:r.soin?'soin':'degats'})}}
+function vieApresAction(a){if(a&&alive(a)&&hasState(a,'Vie')){const j=effectDice(a,4,1);const gagne=applyHeal(a,j.total);floatNumber(a,'+'+gagne,'gain');
   log(a.name+' · Vie : '+gagne+' PV rendus (dé vert '+j.total+').',{dice:true,ton:'soin'})}}
 /* La Foudre : au moindre mouvement de celui qui la porte, un dé bleu de dégâts et Foudre 1 à chaque
    combattant de sa zone de contact — pas à lui. Un mur entre eux les protège. */
@@ -2956,7 +2957,7 @@ function marqueTalent(a,talent,code){if(!enCombat()||!a||!talent||!talent.id||(c
 // Payer un talent joué : ses PA, ses PM, et le marquer.
 function payeTalent(ctx){if(!ctx||!ctx.a)return;const a=ctx.a;
  if(ctx.pa>0&&pointsRestants(a,'action')>0){depensePoint(a,'action',Math.min(ctx.pa,pointsRestants(a,'action')));afterAction(a)}
- if(ctx.pm>0&&pointsRestants(a,'mouvement')>0)depensePoint(a,'mouvement',Math.min(ctx.pm,pointsRestants(a,'mouvement')));
+ if(ctx.pm>0&&pointsRestants(a,'mouvement')>0){depensePoint(a,'mouvement',Math.min(ctx.pm,pointsRestants(a,'mouvement')));if(!(ctx.pa>0))subitPoison(a)}
  marqueTalent(a,ctx.talent,ctx.code)}
 /* v1.580 — Les boutons des talents, puis ce qui les change : un déguisé reprend son apparence, un Surpris ne peut rien, une limite épuisée
    ferme le sien ; les sorts hors du Grimoire quittent la barre, comme Lame au vent, qui se joue seule. */
@@ -3738,7 +3739,7 @@ function provocation(a,p,talent){
   /* Tombé en chemin, il n'y a plus personne à frapper : l'Action du provocateur est
      dépensée quand même, la Provocation a bien eu lieu. */
   if(!alive(b)){log(nomNum(b)+' tombe en chemin : le coup ne part pas.',{ton:'degats'});
-   if(paP>0&&pointsRestants(a,'action')>0){depensePoint(a,'action',Math.min(paP,pointsRestants(a,'action')));afterAction(a)}
+   if(paP>0&&pointsRestants(a,'action')>0){depensePoint(a,'action',Math.min(paP,pointsRestants(a,'action')));afterAction(a)}else if(ctxP&&ctxP.pm>0)subitPoison(a);
    render();scheduleSave();return}
   attack({vises:[j],talentCtx:ctxP,apres:()=>setTimeout(()=>provocGarde(a,b,talent),120)});scheduleSave()},venu?220:0);
  return null}
@@ -3913,7 +3914,7 @@ function charge(a,p,talent){const refus=refusCharge(a);if(refus)return refus;con
  log(nomNum(a)+' · '+nom+' : '+phraseJournal(talent,'charge',(venu?'charge':'contact')+(elan?'elan':''),{cible:nomNum(b),metres:m,elan}),{ton:'talent'});
  // La cible chargée n'est pas désignée pour autant : l'attaque la reçoit, le ciblage reste celui d'avant.
  setTimeout(()=>{if(typeof updateRing==='function')updateRing();if(venu)degatsOpportunite(a,[...croises]);
-  if(!alive(a)||!alive(b)){render();scheduleSave();return}
+  if(!alive(a)||!alive(b)){if(pmC>0)subitPoison(a);render();scheduleSave();return}
   selected=actors.indexOf(a);const avant=a.activeAttack;a.activeAttack=attaqueContactDe(a);
   attack({vises:[j],sansAction:true,bonusEnPlus:elan,tourbillon:true,apres:({partis,tues})=>{a.activeAttack=avant;
    // Regain : la cible tuée rend 1 PM ; au palier 2, chaque Charge le rend.
@@ -5044,7 +5045,7 @@ function descriptionEtat(o,etat){
   case 'Charme':{const l=(Array.isArray(o.charmePar)?o.charmePar:[]).map(id=>actors.find(x=>x&&x.id===id)).filter(Boolean);return 'N’attaque pas '+(l.length?l.map(nomNum).join(', '):'qui l’a charmé')+'. Tombe à la fin du combat.'}
   case 'Invisible':return 'Ses adversaires ne le voient pas et ne peuvent pas le cibler.';
   case 'Onde':return 'Absorbe le prochain état qu’on lui inflige, puis disparaît.';
-  case 'Poison':return 'Après chacune de ses Actions, subit '+n+' dégât'+(n>1?'s':'')+', sans DEF.';
+  case 'Poison':return 'À chaque Attaque, talent à PA ou PM ou autre Action, subit aussitôt '+n+' dégât'+(n>1?'s':'')+', sans DEF, puis perd 1 cran.';
   case 'Saignée':return 'Chaque coup qui le touche lui inflige '+n+' dégât'+(n>1?'s':'')+' de plus.';
   case 'Vie':return 'Après chacune de ses Actions, regagne 1 dé vert de PV.';
   case 'Affaibli':return 'Ses coups ne profitent pas de son bonus de dégâts.';
@@ -6300,7 +6301,7 @@ function bondFeroce(a,p,talent){const refus=refusBond(a);if(refus)return refus;c
    const l=adversairesAuContact(a),c=l.find(([,i])=>i===a.target||(a.targets||[]).includes(i))||l.sort((u,v)=>tokenDistance(a,u[0],size)-tokenDistance(a,v[0],size))[0];
    const k=attaqueContactDe(a);if(!c||k<0){render();scheduleSave();return}
    selected=actors.indexOf(a);const av=a.activeAttack;a.activeAttack=k;
-   attack({vises:[c[1]],sansAction:true,apres:()=>{a.activeAttack=av;scheduleSave()}})},600)},nom+' annulé.',()=>ote());
+   attack({vises:[c[1]],sansAction:true,suite:true,apres:()=>{a.activeAttack=av;scheduleSave()}})},600)},nom+' annulé.',()=>ote());
   ote=pointeurVisee(a,juge)};
  let ote=()=>{};
  vise();return null}
@@ -7192,7 +7193,7 @@ function attaqueSeule(opts={}){
  if(opts.vises&&!opts.vises.some(j=>actors[j]&&alive(actors[j]))){vises=cibleAutomatique(a,portee);opts={...opts,vises:null}}
  if(opts.vises){vises=ciblesAtteignables(a,opts.vises,portee);
   if(!vises.length){const b=actors[opts.vises[0]];log((b?nomNum(b):'La cible')+' reste hors de portée de '+nomNum(a)+' : le coup ne part pas.',{local:true});
-   if(pa)depensePoint(a,'action',pa);afterAction(a);if(ctxT)marqueTalent(a,ctxT.talent,ctxT.code);render();return}}
+   if(pa){depensePoint(a,'action',pa);afterAction(a)}if(ctxT)marqueTalent(a,ctxT.talent,ctxT.code);render();return}}
  else if(!vises||!vises.length){vises=completeCibles(a,ciblesAtteignables(a,designees,portee),portee);
   if(!vises.length){vises=cibleAutomatique(a,portee);if(designees.length){poseCibles(a,[]);render()}}}
  // Tourbillon : au contact, l'attaque frappe tous les adversaires de la zone de contact.
@@ -7229,7 +7230,8 @@ function attaqueSeule(opts={}){
   porteeCoup={id:a.id,range:portee};
   try{for(const j of vises)if(frappe(a,actors[j],j,pool,bonus))partis++}
   finally{talentDuCoup=null;etatsCoup=null;porteeCoup=null;porteeForcee=lanceAuContact?porteeForcee:null;const jets=jetsEnCours;jetsEnCours=null;if(jets&&jets.length)rollOnBoard(jets,a,null)}
-  if(partis){if(!actionPriseAuDepart&&pa)depensePoint(a,'action',pa);afterAction(a);if(ctxT)marqueTalent(a,ctxT.talent,ctxT.code);opportuniteAuTir(a,contacts,'tir');if(critiqueTombe)implosion(a)
+  // « suite » : le coup d'un talent déjà payé (Bond Féroce) ne réveille pas le Poison une seconde fois.
+  if(partis){if(!actionPriseAuDepart&&pa)depensePoint(a,'action',pa);if(opts.suite)vieApresAction(a);else afterAction(a);if(ctxT)marqueTalent(a,ctxT.talent,ctxT.code);opportuniteAuTir(a,contacts,'tir');if(critiqueTombe)implosion(a)
    if(munitionTiree&&typeof retirerInventaire==='function'){const o=objetDe(munitionTiree);if(o)retirerInventaire(a,o)}
    if(lancer&&!lanceAuContact&&typeof retirerInventaire==='function'){const o=objetDe(lancer),b=actors[vises[0]];if(o){retirerInventaire(a,o);if(b)ajouterInventaire(b,o)}}}
   if(partis&&toucheTombe)apresTouche(a);

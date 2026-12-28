@@ -299,8 +299,8 @@ focusDe=a=>{const l=trM&&a&&trM.lire(a.id),c=l&&l.cible&&trActeur(l.cible),v=a&&
 {const t=triaTourne;triaTourne=()=>!(trOn&&enCombat())&&t()}
 {const an=annonceFlottante;annonceFlottante=function(...x){if(trBattement&&/^Tour \d+$/.test(x[0])){separateurTour($('journal'));return}return an(...x)}}
 {const f=refusAttaque;refusAttaque=function(a,at){if(!enTempsReel()||trQui)return f(a,at);return !a||!alive(a)?f(a,at):typeof refusTempsAttaque==='function'?refusTempsAttaque(a,at||activeAttack(a))||'':''}}
-// Poison, Vie : une fois par tour, et non à chaque coup.
-{const f=afterAction;afterAction=function(a,...x){if(trFois(a,'apresAction'))return f(a,...x)}}
+// Vie : une fois par tour, et non à chaque coup.
+{const f=vieApresAction;vieApresAction=a=>{if(hasState(a,'Vie')&&trFois(a,'vie'))f(a)}}
 {const f=enrage;enrage=a=>{if(trFois(a,'enrage'))f(a)}}
 {const f=implosion;implosion=a=>{if(porteEffet(talentsCodes(a),'implosion')&&trFois(a,'implosion'))f(a)}}
 {const f=detresse;detresse=(b,s)=>{if(trFois(b,'detresse'))f(b,s)}}

@@ -4929,7 +4929,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
  const o={id:'m',name:'Gobelin',hp:5,states:['Feu','Poison','Saignée','Furie','Foudre','Gardé','Ciblage'],cumuls:{Feu:3,Poison:1,Furie:2,Foudre:2},bleed:4};
  x.actors=[o,{id:'g',name:'Brann',hp:9,garde:'m'}];
  assert.equal(x.descriptionEtat(o,'Feu'),'À chaque nouveau tour, subit 3 dés noirs de dégâts, sans DEF, puis perd 1 cran.');
- assert.equal(x.descriptionEtat(o,'Poison'),'Après chacune de ses Actions, subit 1 dégât, sans DEF.');
+ assert.equal(x.descriptionEtat(o,'Poison'),'À chaque Attaque, talent à PA ou PM ou autre Action, subit aussitôt 1 dégât, sans DEF, puis perd 1 cran.');
  assert.equal(x.descriptionEtat(o,'Saignée'),'Chaque coup qui le touche lui inflige 4 dégâts de plus.');
  assert.equal(x.descriptionEtat(o,'Furie'),'+2 aux dégâts de ses coups.');
  assert.ok(x.descriptionEtat(o,'Foudre').endsWith('S’éteint dans 2 tours.'));

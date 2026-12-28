@@ -1544,6 +1544,12 @@ try{
    setState(o,'Feu',false);ajouteEtat(o,'Feu',2);const fin=performance.now()+5000;while(trM&&hasState(o,'Feu')&&performance.now()<fin)await new Promise(k=>setTimeout(k,50));
    subitDegatsEtat=sd;Object.assign(trPont,{attaque,joueTalent});return {crans:t.map(x=>x[1]).join(),pas:t.length===2?t[1][0]-t[0][0]:0,reste:compteEtat(o,'Feu')}});
   dit(r.crans==='2,1'&&Math.abs(r.pas-6)<.3&&!r.reste,'le Feu brûle toutes les 6 s et perd un cran à chaque fois',JSON.stringify(r))}
+ // Le Poison : n dégâts à chaque attaque continue, et un cran de moins ; un talent à PM ou à PA + PM, une seule fois ; un talent gratuit, jamais.
+ {const r=await p.evaluate(()=>{const o=actors.find(a=>a.hero&&trIds.has(a.id)&&alive(a)&&trArme(a)),b=actors.find(a=>!a.hero&&trIds.has(a.id)&&alive(a)),sd=subitDegatsEtat,t=[],etats=o.states;o.states=[];subitDegatsEtat=(x,e,n)=>{if(x===o&&e==='Poison')t.push(n);return {perdu:n,soin:0,dit:''}};
+   const joue=(crans,f)=>{setState(o,'Poison',false);ajouteEtat(o,'Poison',crans);t.length=0;f();return t.join()+'>'+compteEtat(o,'Poison')},paye=(pa,pm)=>()=>trAvec(o,()=>payeTalent({a:o,pa,pm}));
+   const coup=()=>trAvec(o,()=>{const f=frappe;frappe=()=>true;try{attack({vises:[actors.indexOf(b)],sansAction:true,libre:true})}finally{frappe=f}}),ct=ciblesAtteignables;ciblesAtteignables=(a,l)=>l;
+   const res=[joue(3,()=>{coup();coup()}),joue(3,paye(0,1)),joue(3,paye(1,1)),joue(3,paye(0,0)),joue(1,paye(1,0))].join(' ');ciblesAtteignables=ct;subitDegatsEtat=sd;setState(o,'Poison',false);o.states=etats;return res});
+  dit(r==='3,2>1 3>2 3>2 >3 1>0','le Poison joue à chaque attaque et talent payé, et perd un cran',r)}
  await p.keyboard.press('Space');await p.waitForTimeout(150);
  {const t=await p.evaluate(()=>trM.temps);await p.waitForTimeout(300);dit(await p.evaluate(t=>trM.temps===t&&!$('tr-bandeau').hidden,t),'espace met en pause : tout se fige')}
  await p.evaluate(()=>{const i=document.createElement('input');i.id='essai-champ';document.querySelector('.map-panel').append(i);i.focus()});await p.keyboard.type('a b');
