@@ -262,6 +262,7 @@ body.vue-joueur .troupe-bas{display:none}
 #heros-fiche #arbres.posee .talent-grille{align-self:flex-start;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:clamp(7px,.8vw,15px);width:auto;margin:0;padding:0;border:0;border-image:none;background:none;box-shadow:none}
 #heros-fiche #arbres.posee .talent-grille>*{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:clamp(7px,.8vw,15px);width:auto;margin:0;padding:0}
 #heros-fiche .talent-grille .cat-carte.talent-carte{width:auto}
+#heros-fiche .talent-grille .talent-case-vide{display:none}
 #heros-fiche #arbres.posee .profil .talent-grille .cat-pill.talent-carre{box-sizing:border-box;width:clamp(40px,4.2vw,72px);max-width:none;height:auto;aspect-ratio:1;border:2px solid #EED39B!important;border-radius:50%!important}
 /* Le groupe. */
 .vue-groupe{width:100%}
