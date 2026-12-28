@@ -1804,7 +1804,7 @@ function ouvrePage(p,retenir=true){if(!ongletsJoueurs().includes(p)&&view!=='mj'
  if(typeof fermerBulle==='function')fermerBulle();
  if(retenir)rememberPage(p);
  PAGES.forEach(x=>document.body.classList.toggle('page-'+x,x===p&&x!=='table'));
- tabs.querySelectorAll('button[data-page]').forEach(b=>b.classList.toggle('on',b.dataset.page===p));majEnvoiOnglet();
+ tabs.querySelectorAll('button[data-page]').forEach(b=>{b.classList.toggle('on',b.dataset.page===p);if(b.dataset.page===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});majEnvoiOnglet();
  // v1.059 : rechargée, la page rouvre la carte qu'on éditait — l'appareil s'en souvient —, sinon celle de la table.
  if(p==='maps'){if(!maps.length)newMap();if(!mapDraft){let id='';try{id=localStorage.getItem('aao-carte-editee')||''}catch(e){}mapDraft=maps.find(m=>m.id===id)||maps.find(m=>m.id===currentMapId)||maps[0]}
   // La carte du domaine, si c'est elle qu'on éditait, se rouvre à sa place.

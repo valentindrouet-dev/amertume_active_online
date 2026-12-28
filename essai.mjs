@@ -108,7 +108,7 @@ try{
  {const r=await p.evaluate(()=>{showPage('table');const G=document.getElementById('groupe-actif'),J=document.querySelector('.journal-panel'),l=actors.filter(a=>prendPartAventure(a)&&!a.horsCarte),l0=l.length,v0=view,s0=selected,m0=[...marked],o={cache:!J.offsetParent&&!document.getElementById('actors').offsetParent&&!document.getElementById('pv-panel').offsetParent&&getComputedStyle(document.getElementById('round').closest('.panel')).position==='fixed'};
    const a=l[l.length-1],xp=a.xp,b=()=>[...G.querySelectorAll('.ga')];a.xp=NIVEAUX_XP[2];render();o.n=b().length===l.length;o.niveau=b().map(x=>x.querySelector('.ga-niveau').textContent).join()===l.map(x=>niveauPaliers(x)).join()&&niveauPaliers(a)===3;
    b()[l.length-1].click();o.clic=actors[selected]===a&&b()[l.length-1].classList.contains('actif')&&G.querySelectorAll('.actif').length===1;a.xp=xp;
-   {const D=document.getElementById('groupe-adverses'),e=actors.find(x=>x.hero===false&&campDe(x)==='adverse'),g=['vu','hidden','type','pnj','hp','horsCarte'].map(k=>[k,e[k]]),gc=ciblesDe(a).slice(),de=()=>[...D.children].find(x=>x.title.startsWith(nomNum(e)+' ·')),l=t=>{e.type=t;render();return de().offsetWidth};
+   {const D=document.getElementById('groupe-adverses'),e=actors.find(x=>x.hero===false&&campDe(x)==='adverse'&&!hasState(x,'Coma')),g=['vu','hidden','type','pnj','hp','horsCarte'].map(k=>[k,e[k]]),gc=ciblesDe(a).slice(),de=()=>[...D.children].find(x=>x.title.startsWith(nomNum(e)+' ·')),l=t=>{e.type=t;render();return de().offsetWidth};
     Object.assign(e,{vu:true,hidden:false,hp:e.max,horsCarte:false,pnj:false});const H=b()[0].offsetWidth;const x=D.getBoundingClientRect();o.bords=Math.abs(x.left)<=1&&Math.abs(G.getBoundingClientRect().right-innerWidth)<=1;o.tailles=l('standard')<H&&l('solitaire')===H&&l('alpha')===H&&l('boss')>H;
     poseCibles(a,[actors.indexOf(e)]);render();const c=b()[l0-1].querySelector('.ga-cible');o.cible=!c.classList.contains('auto')&&!!c.querySelector('.ga-visage')&&b()[l0-1].title.endsWith('vise '+nomNum(e));
     const ar=a.armure;donneArmure(a,2);render();o.sansChiffre=[...G.querySelectorAll('.lifebar b')].every(x=>!x.offsetParent)&&[...G.querySelectorAll('.lifebar-text')].every(x=>!x.textContent);a.armure=ar;
@@ -1227,11 +1227,10 @@ try{
     pick(actors.indexOf(h));render();const a=document.querySelector('.map-panel>.barre-actions .pa-chiffres .t-dmg strong'),b=document.querySelector('.map-panel>.barre-actions .pa-pv .lifebar-text');
     const st=e=>{const c=getComputedStyle(e);return [c.fontFamily,c.fontWeight,c.webkitTextStrokeWidth,c.webkitTextStrokeColor,c.color].join('|')};o.pv=!a||!b||st(a)===st(b);o.trait=a?getComputedStyle(a).webkitTextStrokeWidth:null;return o});
    dit(r.cumul&&r.autre&&r.titre&&r.pv&&r.trait==='3.5px','journal : dégâts identiques cumulés, autres à part, sans titre ; barre : PV à la police et au contour (3,5 px) des Dégâts',JSON.stringify(r))}
-  // v1.469 : les fenêtres de la Table portent le cadre à fleuron (kit-fenetre) ; leur titre laisse le fleuron à gauche.
-  {const r=await p.evaluate(()=>{showPage('table');const P=[...document.querySelectorAll('main.layout>.stack:is(.left,.right)>.panel')].filter(x=>x.offsetWidth&&!document.body.classList.contains('journal-translucide'));
-    return P.map(x=>{const t=x.querySelector(':scope>:is(.turn-head,h2,.eyebrow)'),r=x.getBoundingClientRect(),ey=t&&t.querySelector('.eyebrow'),c=t&&t.offsetParent&&(ey&&ey.offsetParent?ey:t);let g=null;if(c){const rg=document.createRange();rg.selectNodeContents(c);g=Math.round(rg.getBoundingClientRect().left-r.left)}
-     return {cadre:getComputedStyle(x).borderImageSource.includes('kit-fenetre'),titre:g}})});
-   dit(r.length>=3&&r.every(x=>x.cadre&&(x.titre===null||x.titre>=40)),'Table : fenêtres au cadre à fleuron, titre à droite du fleuron',JSON.stringify(r))}
+  // v1.469 : les fenêtres de la Table portent le même cadre (kit-fenetre).
+  {const r=await p.evaluate(()=>{showPage('table');return [...document.querySelectorAll('main.layout>.stack:is(.left,.right)>.panel')].filter(x=>x.offsetWidth&&!document.body.classList.contains('journal-translucide'))
+    .map(x=>({cadre:getComputedStyle(x).borderImageSource.includes('kit-fenetre')}))});
+   dit(r.length>=3&&r.every(x=>x.cadre),'Table : fenêtres au cadre du kit',JSON.stringify(r))}
   // v1.468 : onglets de la barre d'action — Plasma à gauche, états au milieu, mouvement à droite ; un PA/PM dépensé laisse un vide noir ; vue des joueurs sans Tour de combat ni Combattants.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const og=document.querySelector('.map-panel>.barre-actions>.barre-onglets');if(!og)return {absent:true};
     const k=['ressource','etats','mvt'].map(c=>og.querySelector(':scope>.o-'+c));k.forEach(o=>o.style.display='flex');const x=k.map(o=>o.getBoundingClientRect().left);k.forEach(o=>o.style.display='');
@@ -1377,10 +1376,13 @@ try{
    for(let k=actors.length-1;k>=0;k--)if(ids.includes(actors[k].id))actors.splice(k,1);m.numero=n0;render();return v});
   dit(!!r&&r.ordre==='1,2,3'&&r.titre&&r.billes&&r.cache&&r.quatre,'combattants : quatre par ligne, une bille par PA restant, adversaires dans l’ordre, cachés grisés',JSON.stringify(r))}
  // v1.427 : une seule famille de boîtes — toute image de l'habillage vient du kit (ou est le casque), et chaque fichier cité existe.
- {const r=await p.evaluate(async()=>{const css=await (await fetch('./refonte.css')).text(),urls=[...new Set([...css.matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]))];
-   const hors=urls.filter(u=>!/img\/ui\/(kit-[a-z-]+|casque)\.webp$/.test(u)),manque=[];for(const u of urls){const q=await fetch('./'+u,{method:'HEAD'});if(!q.ok)manque.push(u)}
-   const c=document.createElement('input');c.type='checkbox';document.body.append(c);const img=getComputedStyle(c).backgroundImage.includes('kit-case');c.remove();return {n:urls.length,hors,manque,img}});
-  dit(r.n>10&&!r.hors.length&&!r.manque.length&&r.img,'kit unique : toutes les boîtes de l’habillage sortent du kit, cases comprises',JSON.stringify(r))}
+ {const r=await p.evaluate(async()=>{const lis=async f=>[...new Set([...(await (await fetch(f)).text()).matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]))],urls=await lis('./refonte.css'),ao=await lis('./habillage.css');
+   const hors=urls.filter(u=>!/img\/ui\/(kit-[a-z-]+|casque)\.webp$/.test(u)),manque=[];for(const u of [...urls,...ao]){const q=await fetch('./'+u,{method:'HEAD'});if(!q.ok)manque.push(u)}
+   const c=document.createElement('input');c.type='checkbox';document.body.append(c);const img=getComputedStyle(c).backgroundImage.includes('kit-case');c.remove();
+   // Le décor : une couche derrière la page ; l'onglet ouvert le dit aussi aux lecteurs d'écran.
+   const d=document.querySelector('.decor-ao'),decor=getComputedStyle(d).position==='fixed'&&getComputedStyle(d,'::before').backgroundImage.includes('brume'),o=document.querySelectorAll('nav.tabs [aria-current=page]'),onglet=o.length===1&&o[0].classList.contains('on');
+   return {n:urls.length,hors,manque,img,decor,onglet}});
+  dit(r.n>10&&!r.hors.length&&!r.manque.length&&r.img&&r.decor&&r.onglet,'kit unique : toutes les boîtes de l’habillage sortent du kit, cases comprises',JSON.stringify(r))}
  {const r=await p.evaluate(()=>{showPage('table');const h=actors.find(x=>x.hero),k=actors.indexOf(h),avant=h.hp;h.hp=Math.max(1,Math.round(h.max/2));pick(k);render();
    const ligne=document.querySelector('#actors .actor[data-index="'+k+'"]'),pa=document.querySelector('.map-panel>.barre-actions>.portrait-actif');
    const av=ligne&&ligne.querySelector('.avatar'),v={pv:1,attendu:1,jeton:!!av&&getComputedStyle(av).borderTopColor==='rgb(159, 200, 177)'&&[...ligne.querySelectorAll('.pastilles .pt')].every(x=>x.classList.contains('mvt')?getComputedStyle(x).display==='none':getComputedStyle(x).display!=='none')&&!ligne.querySelector('.vie-ligne:not([style])')?.offsetParent,caches:getComputedStyle(document.getElementById('piste-des')).display==='none'&&getComputedStyle(document.getElementById('sheet')).display==='none',token:!!(pa&&pa.querySelector('.pa-token')),barre:!!(pa&&pa.querySelector('.lifebar')),

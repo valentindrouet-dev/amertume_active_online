@@ -19,23 +19,23 @@ Les images ci-dessous sont des captures du site lui-même.
 
 ## 1. Couleurs de base
 
-Tout le décor passe par ces variables. L'habillage d'AAO (`refonte.css`, sous `body.ui-refonte`) est **bleu nuit, crème et or** ; sans lui, on retrouve les valeurs claires d'Amertume Online (`index.html`, `:root`). On n'écrit donc jamais la couleur elle-même.
+Tout le décor passe par ces variables. L'habillage d'AAO (`refonte.css`, sous `body.ui-refonte`) est **nuit, indigo, ivoire et or** ; sans lui, on retrouve les valeurs claires d'Amertume Online (`index.html`, `:root`). On n'écrit donc jamais la couleur elle-même.
 
 | Variable | AAO | Sans l'habillage | Rôle |
 |---|---|---|---|
-| `--bg` | `#142450` | `#e9e3d5` | fond de page, sous le ciel dégradé |
-| `--panel` | `#24397A` | `#f8f4e9` | panneaux, fenêtres, bulles simples |
-| `--panel-2` | `#1C2E66` | `#eee7d6` | fond secondaire, bandeaux |
-| `--field` | `#111D45` | `#fffdf5` | champs de saisie |
-| `--btn` | `#1A2A5A` | `#f0e9d8` | bouton ordinaire |
-| `--hover` | `#34549A` | `#dfd5bd` | survol d'un bouton |
-| `--line` | `#4B68A3` | `#cfc1a6` | bordures fines |
-| `--line-strong` | `#8FB0DD` | `#b0a084` | bordures marquées, fenêtres |
-| `--ink` | `#F6EDDC` | `#241d16` | texte |
-| `--muted` | `#A9BBDF` | `#6c6254` | texte secondaire, titres de section |
-| `--accent` | `#F0C44F` | `#9c631c` | bouton principal, onglet ouvert, focus |
-| `--on-accent` | `#3A2A10` | `#fdf7ea` | encre posée sur l'or, le vert ou le turquoise |
-| `--green` | `#3FD9A0` | `#3d7a5b` | « à moi », sélection, validé |
+| `--bg` | `#14284F` | `#e9e3d5` | fond de page, sous le ciel dégradé |
+| `--panel` | `#253768` | `#f8f4e9` | panneaux, fenêtres, bulles simples |
+| `--panel-2` | `#1A2A52` | `#eee7d6` | fond secondaire, bandeaux |
+| `--field` | `#0D193C` | `#fffdf5` | champs de saisie |
+| `--btn` | `#14203F` | `#f0e9d8` | bouton ordinaire |
+| `--hover` | `#33508A` | `#dfd5bd` | survol d'un bouton |
+| `--line` | `#4F6C9E` | `#cfc1a6` | bordures fines |
+| `--line-strong` | `#8FB3E0` | `#b0a084` | bordures marquées, fenêtres |
+| `--ink` | `#FFF8E9` | `#241d16` | texte |
+| `--muted` | `#D3DFF7` | `#6c6254` | texte secondaire, titres de section |
+| `--accent` | `#F6CB73` | `#9c631c` | bouton principal, onglet ouvert, focus |
+| `--on-accent` | `#462D15` | `#fdf7ea` | encre posée sur l'or, le vert ou le turquoise |
+| `--green` | `#00E5AC` | `#3d7a5b` | « à moi », sélection, validé |
 | `--red-mat` | `#D9462F` | `#a4442f` | danger matériel |
 
 **Pendants sombres.** Une teinte pâle ou une encre foncée écrite en dur dans `editor.css` ou `index.html` s'écrit `light-dark(claire,sombre)` : l'habillage d'AAO est en `color-scheme:dark` et prend la seconde. Une couleur de jeu posée en ligne sur un mot (`style.color`) est éclaircie par `refonte.css`.
@@ -447,7 +447,7 @@ Le nouvel habillage tient dans `refonte.css`, entièrement sous `body.ui-refonte
 - **Journal sans titre (v1.471)** — le titre « Journal de combat » n'est plus affiché ; le journal descend de 14 px sous le fleuron.
 - **Outils de la carte en vue joueur (v1.470)** — en vue des joueurs, plus de barre brune au-dessus de la carte : ses outils (portées, fouilles, distances, ⇔, zoom, Ajuster, Centrer, Zone) se posent dans la barre noire des menus, à gauche de l'indice de performance (au bout de la barre sans lui), centrés sur sa hauteur, sans cadre ni fond. Le MJ garde la barre brune.
 - **Filtres du journal (v1.470)** — le bouton des filtres est au bout de la ligne d'écriture, à droite de la flèche d'envoi ; la liste s'ouvre au-dessus. La ligne du haut ne garde que Nouvelle session et Vider (MJ), et disparaît quand elle est vide.
-- **Fenêtres de la Table (v1.469)** — les fenêtres des colonnes de la Table (Tour de combat, Combattants, Points de vie, Journal…) portent le cadre à fleuron `img/ui/kit-fenetre.webp` (planche 868), en neuf zones à 0,5 (tranches 125 50 45 100, débord 6,5 / 8 / 0,5 / 8 px) : le fleuron et les ailettes dépassent, le bord du cadre tombe sur celui de la fenêtre. Leur titre commence 22 px plus loin, à droite du fleuron. Le journal en transparence garde son fond sombre.
+- **Fenêtres de la Table** — les fenêtres des colonnes de la Table (Tour de combat, Combattants, Points de vie, Journal…) portent toutes `kit-fenetre`. Le journal en transparence garde son fond sombre.
 - **Journal en texte (v1.468)** — retour au journal d'avant les vignettes : une ligne par entrée sur toute la largeur, le ton en filet de 2 px à gauche, les noms écrits en clair dans leur couleur. Plus de vignettes `kit-j-*`, de flèches, de jetons ni de limite aux 4/5 : ces entrées (v1.434, v1.435, v1.442, v1.451, v1.458) ne valent plus. Les icônes d'états et la taille A−/A+ restent.
 - **Vue des joueurs (v1.468)** — les fenêtres Tour de combat et Combattants sont au MJ seul ; les joueurs gardent le journal.
 - **Onglets de la barre d'action (v1.468)** — de gauche à droite : ressource de classe (Plasma), états, mouvement, quel que soit ce qui est affiché.
@@ -479,15 +479,17 @@ Depuis la v1.427, **toutes les boîtes de l'habillage sortent d'un seul kit**, d
 
 | Variable | Pièce | Emploi |
 |---|---|---|
-| `--rf-cadre` | `kit-panneau` (30 → 15 px) | grands conteneurs : panneaux des pages, colonnes de la Table, blocs de l'Accueil, fenêtres, fiche Aventurier |
-| `--k-carte` | `kit-carte` (20 → 10 px) | cartes et panneaux intérieurs : cartes d'aventurier, tuiles, panneaux de la fiche |
+| `--rf-cadre` | `kit-panneau` (60 → 30 px, débord 6) | grands conteneurs : panneaux des pages, blocs de l'Accueil ; translucide, le décor s'y voit |
+| `--rf-cadre-plein` | `kit-panneau-plein` | fenêtres et fiche Aventurier : opaque |
+| — | `kit-fenetre` | panneaux posés sur la carte : presque opaque |
+| `--k-carte` | `kit-carte` (30 → 15 px, débord 2) | cartes et panneaux intérieurs : cartes d'aventurier, tuiles, panneaux de la fiche |
 | `--k-cadre` | `kit-carte-contour` | le même bord, centre vide : modules qui gardent leur propre fond (réglages, sections repliables, supports d'objets à la couleur de leur rareté) |
 | `--k-vide` | `kit-contour` | emplacements vides |
 | `--k-champ` | `kit-champ` | surfaces de lecture et cartes claires : journal, cartes de caractéristiques |
-| `--k-carre` | `kit-carre` | cases d'icônes, cellules des combattants |
+| `--k-carre` | `ao/bouton-verre.svg` | cases d'icônes, cellules des combattants |
 | `--k-pilule` | `kit-pilule` | pastilles : classe, niveau, compte, version |
-| `--k-bouton`, `--k-bouton-on` | `kit-bouton`, `kit-bouton-on` | boutons ; l'état actif |
-| `--k-bouton-or`, `-rouge`, `-vert` | teintes du bouton | bouton principal (texte `#FFF8EA`), Mort, Soin |
+| `--k-bouton`, `--k-bouton-on` | `ao/bouton-nuit.svg`, `ao/bouton-or.svg` (12 → 11 px) | boutons ; l'état actif |
+| `--k-bouton-or`, `-rouge`, `-vert`, `-inactif` | `ao/bouton-*.svg` | bouton principal, Mort, Soin, bouton désactivé |
 | — | `kit-mj-barre`, `kit-mj-rond`, `kit-mj-pilule` | barre du MJ (outils de la carte) : la barre brune en neuf zones (30 → 15 px) ; un rond de 30 px sous chaque outil et sous − / + ; une pilule de 30 px de haut (bouts gardés) sous Ajuster, Centrer, Zone. Icônes inchangées, texte parchemin. Outil actif : anneau `#E0B36A` de 2 px et halo `#E0B36Ab3`. Survol : éclaircissement. |
 | — | `kit-onglet` | onglets de la fiche ; l'onglet ouvert pose la teinte de sa section en multiplication |
 | — | `kit-case`, `kit-case-on`, `kit-radio`, `kit-radio-on`, `kit-fleche`, `kit-losange` | cases à cocher et boutons radio de tout le site, flèche des listes, losange des filets (filet `#B8935A`) |
@@ -498,18 +500,22 @@ Les variantes teintées (or `#d9a55a`, rouge `#d9705c`, vert `#8fb37a` en multip
 
 Il reprend l'ossature du § 12 bis (mêmes boîtes, mêmes découpes, mêmes mesures) ; les teintes parchemin, ivoire et bronze qui y sont décrites sont remplacées par celles du § 1.
 
-- **Kit** : toutes les images `img/ui/kit-*.webp` simples (panneaux, boutons, champs, bulles, supports de talents et d'objets) sont dessinées par `kit.mjs` : fond en dégradé, coins entaillés, liseré net et second filet. `node kit.mjs` les refait toutes, `node kit.mjs bouton panneau` quelques-unes. Les pièces ouvragées (barre d'action, grimoire, jauges, anneaux) sont celles d'avant, passées au bleu nuit et à l'or.
-- **Boutons** : ordinaire, bleu nuit à liseré crème ; principal, or à encre brune ; danger, rouge ; soin, vert.
-- **Onglets** : l'onglet ouvert est une plaque d'or à pointes (menu) ou une languette d'or (`kit-onglet-on`, fiche), encre `--on-accent`.
-- **Fenêtres** : bleu, liseré bleu clair `#9DC0EC`, titre en capitales.
-- **Bulles** : fond nuit nuancé de la teinte du genre, liseré de cette teinte.
+- **Habillage** (`habillage.css`, kit « Amertüme-Habillage » 1.0) : les classes `ao-`, les couleurs `--ao-*` et les images `--ao-img-*`, servies depuis `img/ui/ao/`. `<body>` porte `ao` avec `ui-refonte` ; `refonte.css`, chargée après, l'adapte au site. On ne modifie pas `habillage.css` : l'adaptation se fait dans `refonte.css`.
+- **Décor** : une seule couche fixe derrière les pages, `.decor-ao.ao-scene` (dégradés, brume 51 %, astrolabe 12 %, poussière 42 %). La carte garde son fond noir.
+- **Kit** : `kit.mjs` monte les images `img/ui/kit-*.webp` aux découpes du site à partir des ornements `img/ui/ao/*.svg` (cadre d'argent, anneaux, boutons). `node kit.mjs` les refait toutes, `node kit.mjs panneau bulle` quelques-unes. Les pièces ouvragées (grimoire, jauges, anneaux de cible) sont celles d'avant.
+- **Boutons** : ordinaire, nuit à liseré de bronze ; principal et choisi, or à encre `--on-accent` ; danger, rouge ; soin et réussite, vert à encre `#163D1C` ; désactivé, gris-bleu. Survol : `brightness(1.13)` et un halo léger ; appui : `brightness(.91)`. Focus au clavier : contour de 3 px `#FFF4AD`.
+- **Onglets du menu** : tous sur le rail (`rail-onglets`), l'ouvert sur sa plaque d'or (`onglet-actif`, `aria-current="page"`), un trait cyan sous ceux ouverts aux joueurs. À 900 px et moins, trois par ligne, chacun sur sa plaque (`navigation-repos`). Ceux de la fiche : languettes `kit-onglet`, `kit-onglet-on`.
+- **Titres** de page et de fenêtre : Aspre Medium, capitales, 22 à 30 px. Dans une fenêtre, le titre est au milieu, sur son filet à losange (`separateur-or`) ; la croix est posée sur le losange d'or, en haut à droite.
+- **Quêtes** (`.dom-quete`) : une ligne à cadre d'argent ; dans le Journal de quêtes, un médaillon numéroté en chiffres romains, le texte, la récompense, les boutons. L'état se lit à sa couleur : en cours `#50D9FF`, réussie `#91FA81`, échouée `#FF938E`.
+- **Talents et objets** : un creux sombre bordé de la teinte du genre ou de la rareté, qui l'éclaire par le bas.
+- **Bulles** : fond nuit nuancé de la teinte du genre, cadre d'argent passé à cette teinte.
 - **Annonces** : bandeau bleu nuit à filet d'or.
 - **Mode nuit** : l'habillage est déjà sombre ; le réglage « Mode nuit » n'apparaît que lorsqu'il est désactivé.
 
 **La manette de la Table** (écran de plus de 900 px, `.barre-actions.manette`) remplace la barre d'action dessinée ; ce que le § 12 bis dit de son cadre, de ses deux rangées, de ses boutons carrés, de sa version grise et de son déplacement en mode ⇔ ne s'applique plus. Rien n'a de fond : la carte se voit et se prend entre les ronds.
 
-- **À droite** : l'Attaque sur un disque de 128 px (`kit-manette-gros`), quatre talents autour : trois ronds de 84 px (`kit-manette`), le quatrième de 108 px à anneau d'or (`kit-manette-or`). Au-delà, trois ronds de 66 px sur un arc extérieur, puis les petits ronds du bas. Le dedans est un dégradé à la couleur du genre. Une place libre des quatre : l'anneau seul. La cible, contre l'Attaque.
-- **En bas au milieu** : Inventaire, Talents et les autres actions en ronds de 42 px, Analyser au bleu, Repos au vert ; dessous, la jauge d'XP, 540 × 24 px, d'or et à pointes.
+- **À droite** : l'Attaque sur un disque de 128 px (`kit-manette-gros`, anneau rose de l'habillage), quatre talents autour : trois ronds de 84 px (`kit-manette`, bronze), le quatrième de 108 px à anneau d'or (`kit-manette-or`). Au-delà, trois ronds de 66 px sur un arc extérieur, puis les petits ronds du bas. Le dedans est un dégradé à la couleur du genre. Une place libre des quatre : l'anneau seul. La cible, contre l'Attaque.
+- **En bas au milieu** : Inventaire, Talents et les autres actions en ronds de 42 px, Analyser au bleu, Repos au vert ; dessous, la jauge d'XP, 540 × 32 px, d'or dans le cadre à pointes `boss-cadre`.
 - **En-tête** : « Amertüme Active Online » sur une ligne, 24 à 38 px selon la largeur, « Active Online » en or ; les onglets de 13,5 à 20 px.
 - **En bas à gauche** : le médaillon du combattant, ses PA et PM, ses chiffres, ses PV ; ses états au-dessus, en pilules (liseré `#F08A5B` subis, `#79CF6D` utiles).
 - **Glisser** un bouton sur une autre place l'y pose ; lâché à plus de 140 px, hors d'une place, il quitte la manette.
@@ -523,7 +529,7 @@ Il reprend l'ossature du § 12 bis (mêmes boîtes, mêmes découpes, mêmes mes
 - **Au bas de chaque colonne** (`.ga-outils`), au MJ seul, deux ronds de 38 px qui restent à l'écran quand elle défile : « + » (ajouter un combattant) et le soin de tout le camp ; fond bleu nuit pour les aventuriers, rouge sombre pour les adversaires.
 - **PV à la main**, au MJ seul : le bout des PV se tire, sur une ligne des colonnes ou sur la grande jauge du combattant actif (curseur ↔, bout clair `.prise-pv`). La valeur paraît au-dessus du pointeur (`.pv-tenus` : « 3 / 6 (−3) ») et ne s'applique qu'au relâchement ; Échap renonce.
 
-**Combattants et Points de vie cachés** : la classe `sans-combattants` de `<body>` cache ces deux blocs ; l'ôter les ramène. Le **Tour de combat** flotte alors (200 px, entre la carte et le groupe actif) ; on le déplace, il ne se range dans aucune colonne, un double clic sur sa barrette le remet à sa place.
+**Combattants et Points de vie cachés** : la classe `sans-combattants` de `<body>` cache ces deux blocs ; l'ôter les ramène. Le **Tour de combat** flotte alors (224 px, entre la carte et le groupe actif) ; on le déplace, il ne se range dans aucune colonne, un double clic sur sa barrette le remet à sa place.
 
 **Journal caché** : la classe `sans-journal` de `<body>` cache le journal et son chat ; il continue de s'écrire, et l'ôter le ramène.
 

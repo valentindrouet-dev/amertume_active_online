@@ -7991,8 +7991,8 @@ poseRaccourcisChiffres();
 const HABILLAGE_CLE='aao-habillage';
 const habillageVoulu=()=>{try{return localStorage.getItem(HABILLAGE_CLE)!=='0'}catch(e){return true}};
 function poseHabillage(){const on=habillageVoulu(),avant=document.body.classList.contains('ui-refonte'),pris=on;
- if(on){document.body.classList.remove('sombre');const m=document.querySelector('meta[name="theme-color"]'),s=document.querySelector('meta[name="color-scheme"]');if(m)m.content='#142450';if(s)s.content='dark'}
- document.body.classList.toggle('ui-refonte',pris);{const t=$('theme-switch');if(t)t.closest('.reglage').hidden=on}if(typeof placeIndicePerf==='function')requestAnimationFrame(placeIndicePerf);const b=$('habillage-switch');if(b)b.textContent=on?'Désactiver':'Activer';
+ if(on){document.body.classList.remove('sombre');const m=document.querySelector('meta[name="theme-color"]'),s=document.querySelector('meta[name="color-scheme"]');if(m)m.content='#14284F';if(s)s.content='dark'}
+ document.body.classList.toggle('ui-refonte',pris);document.body.classList.toggle('ao',pris);{const t=$('theme-switch');if(t)t.closest('.reglage').hidden=on}if(typeof placeIndicePerf==='function')requestAnimationFrame(placeIndicePerf);const b=$('habillage-switch');if(b)b.textContent=on?'Désactiver':'Activer';
  // La hauteur de l'en-tête change : la Table se recale.
  if(pris!==avant&&typeof placeTablePleine==='function')requestAnimationFrame(()=>{placeTablePleine();if(typeof applyMapZoom==='function')applyMapZoom();if(typeof render==='function')render();placeIndicePerf();if(typeof placeMvtCle!=='undefined'){placeMvtCle='';if(typeof placeBarreMouvement==='function')placeBarreMouvement()}})}
 poseHabillage();
@@ -9626,9 +9626,9 @@ const INDICE_PERF_CLE='aao-indice-perf';
 function indicePerfVoulu(){try{return localStorage.getItem(INDICE_PERF_CLE)!=='0'}catch(e){return true}}
 /* v1.437 : avec l'habillage, l'indice se tient dans la bande sombre des onglets du menu, à droite, centré sur sa hauteur ; il la suit quand la page défile.
    Sans l'habillage, en bas à gauche comme avant. */
-function placeIndicePerf(){const e=$('indice-perf');if(!e)return;const n=document.querySelector('body.ui-refonte>header>nav.tabs'),r=n&&n.offsetParent?n.getBoundingClientRect():null;
+function placeIndicePerf(){const e=$('indice-perf');if(!e)return;const n=document.querySelector('body.ui-refonte>header>nav.tabs'),r=n&&n.offsetParent&&innerWidth>900?n.getBoundingClientRect():null;
  if(!r){['left','right','top','bottom'].forEach(k=>e.style[k]='');return}
- e.style.left='auto';e.style.bottom='auto';e.style.right=Math.max(8,Math.round(innerWidth-r.right+16))+'px';e.style.top=Math.round(r.top+(r.height-e.offsetHeight)/2)+'px'}
+ e.style.left='auto';e.style.bottom='auto';e.style.right=Math.max(8,Math.round(innerWidth-r.right+36))+'px';e.style.top=Math.round(r.top+(r.height-e.offsetHeight)/2)+'px'}
 addEventListener('resize',placeIndicePerf);addEventListener('scroll',placeIndicePerf,{passive:true});
 /* v1.470 — Vue des joueurs : plus de barre brune au-dessus de la carte ; ses outils se posent dans la barre noire des menus, à gauche de l'indice
    de performance (ou au bout de la barre sans lui). refonte.css (body.vue-joueurs) la fixe là ; ici, sa place. */

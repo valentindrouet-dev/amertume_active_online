@@ -915,7 +915,7 @@ function carteQuete(q,avecLieu){const e=etatQuete(q),c=document.createElement('a
  const bouton=(txt,fn,cls)=>{const x=document.createElement('button');x.type='button';x.textContent=txt;if(cls)x.className=cls;x.onclick=fn;actions.append(x)};
  const miens=actors.filter(a=>a&&a.hero&&agitPour(a)),tousPris=miens.length&&miens.every(a=>pris.includes(a)),unPris=miens.some(a=>pris.includes(a));
  if(!finieQuete(q)&&ouverte(q)&&miens.length){if(!tousPris)bouton('Accepter',()=>prendreQuete(q,true),'primary');if(unPris)bouton('Abandonner',()=>prendreQuete(q,false))}
- if(mjDom()){if(!finieQuete(q)){bouton('✓ Réussie',()=>issueQuete(q,'reussie'));bouton('✗ Échouée',()=>issueQuete(q,'echouee'))}bouton('✎',()=>openQuete(q.id),'dom-quete-edit')}
+ if(mjDom()){if(!finieQuete(q)){bouton('✓ Réussie',()=>issueQuete(q,'reussie'),'reussir');bouton('✗ Échouée',()=>issueQuete(q,'echouee'))}bouton('✎',()=>openQuete(q.id),'dom-quete-edit')}
  if(actions.childElementCount)c.append(actions);return c}
 // Les quêtes de tout le domaine, dans la colonne : en cours et proposées ; les terminées vont au journal.
 function renderDomQuetes(){const boite=$('dom-quetes');if(!boite)return;boite.replaceChildren();
