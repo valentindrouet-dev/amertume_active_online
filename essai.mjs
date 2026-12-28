@@ -1537,6 +1537,13 @@ try{
  dit(await p.evaluate(()=>{const i=$('essai-champ'),ok=trM.enPause&&i.value==='a b';i.remove();return ok}),'une espace dans un champ de texte ne touche pas à la pause');
  await p.evaluate(()=>{trM.reprend();$('end-combat').click()});
  dit(await p.waitForFunction(()=>!trM&&actors.every(a=>!a.pvTR&&(a.hero||a.max===a.pvAvant)),null,{timeout:4000}).then(()=>true,()=>false),'la fin du combat rend leurs PV aux adversaires');
+ // v1.621 : on sélectionne dans les colonnes ; sur la carte, un token devient la cible et le sol fait marcher, sans rien désélectionner.
+ {const r=await p.evaluate(async()=>{const h=actors.findIndex(a=>prendPartAventure(a)&&!a.horsCarte&&alive(a)),o=actors.findIndex((a,i)=>i!==h&&a.hero&&!a.horsCarte&&alive(a)&&document.querySelector('.ga[data-index="'+i+'"]')),v={};if(h<0)return {absent:true};
+   const ligne=()=>document.querySelector('.ga[data-index="'+h+'"]').click();selected=null;markOnly(-1);render();
+   if(o>=0){const tok=()=>document.querySelector('#map-view .token[data-id="'+actors[o].id+'"]').click();tok();v.carte=selected===null;ligne();ligne();tok();v.cible=selected===h&&focusDe(actors[h])?.c===actors[o]}else{ligne();v.carte=v.cible=true}
+   v.colonne=selected===h;const a=actors[h],x=a.x,y=a.y,m=$('map'),q=$('map-view').getBoundingClientRect(),pas=x>50?-6:6,e=n=>new PointerEvent(n,{bubbles:true,button:0,pointerId:1,clientX:q.left+(x+pas)/100*q.width,clientY:q.top+y/100*q.height}),cap=m.setPointerCapture;
+   m.setPointerCapture=()=>{};m.dispatchEvent(e('pointerdown'));m.dispatchEvent(e('pointerup'));m.setPointerCapture=cap;await new Promise(ok=>setTimeout(ok,1500));v.marche=Math.hypot(a.x-x,a.y-y)>.5&&selected===h;v.ou=[x,y,a.x,a.y];return v});
+  dit(r.absent||r.carte&&r.colonne&&r.cible,'la sélection se fait dans les colonnes ; un token de la carte devient la cible',JSON.stringify(r));dit(r.absent||r.marche,'un clic sur le sol fait marcher le combattant sélectionné',JSON.stringify(r))}
  await p.close();
 }catch(e){soucis.push(etape+' : l’essai s’est arrêté — '+String(e.message).split('\n')[0])}
 finally{await ctx.close().catch(()=>{});serveur.close();try{fs.rmSync(profil,{recursive:true,force:true})}catch(e){}}

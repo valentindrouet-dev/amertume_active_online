@@ -3592,7 +3592,7 @@ assert.ok(page.includes('button.ajout-camp{margin-left:auto;flex:none;box-sizing
 {const lv=fs.readFileSync('live.js','utf8'),ix=fs.readFileSync('index.html','utf8'),r=fs.readFileSync('firestore-online.rules','utf8');
  assert.ok(lv.includes("async function exclureJoueur(uid,nom){")&&lv.includes("quitteMonBan=bannisRef.doc(monUid).onSnapshot(d=>{if(d.exists)exclu()},()=>{})"));
  assert.ok(r.includes("match /bannis/{uid} {")&&(r.match(/bannis\/\$\(request\.auth\.uid\)\)/g)||[]).length>=6);
- assert.ok(ix.includes("const k=view!=='mj'&&actors[k0]&&cachePour(actors[k0],k0)?null:k0,a=k===null?undefined:actors[k];")&&ix.includes("if(!z)return;if(view!=='mj'){leverSelection();return}")&&ix.includes("||(!a.hero&&typeof enPaysage==='function'&&enPaysage())"));}
+ assert.ok(ix.includes("const k=view!=='mj'&&actors[k0]&&cachePour(actors[k0],k0)?null:k0,a=k===null?undefined:actors[k];")&&ix.includes("if(!z||view!=='mj')return;")&&ix.includes("||(!a.hero&&typeof enPaysage==='function'&&enPaysage())"));}
 /* v0.751 — Le journal ne se garde et ne se rejoue que sur l'appareil du MJ ; la vieille copie d'un joueur s'efface. */
 {const ix=fs.readFileSync('index.html','utf8');assert.ok(ix.includes("const journalGardeIci=()=>typeof mjIci!=='function'||mjIci();")&&ix.includes("function rejouerJournalGarde(){if(!journalGardeIci()){try{localStorage.removeItem(JOURNAL_CLE)}catch(e){}return}"));}
 /* v0.750 — Une partie enregistrée ne se relit que chez le MJ ; un joueur suit la carte de la table, et n'écrit le sol que pour elle. */
@@ -4168,12 +4168,11 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("const cands=vusPourMouv
  assert.ok(ed.includes("function figeEnCombat(a){return view!=='mj'&&aventurierEnCombat(a)}")&&ed.includes("if(m||figeEnCombat(a))return;"),'l’arbre figé en combat');
  assert.ok(pl.includes("function iconesClasseEnTete(select,famille){")&&pl.includes("if(tete)groupe(tete.label,[...tete.children],false);"),'la catégorie de la classe en tête');}
 /* v0.647 — Avec la Sélection, la hitbox d'un piège passe devant le départ, la matière et le halo d'une lumière ; son nom dans la
-   fiche du piège la choisit sur la carte. Choisir un token d'un clic redessine les ronds Enjamber. La planche OMBRELAME et sa
+   fiche du piège la choisit sur la carte. La planche OMBRELAME et sa
    catégorie. */
 {const carto=fs.readFileSync('maps.js','utf8'),idx=fs.readFileSync('index.html','utf8'),pl=fs.readFileSync('planches.js','utf8');
  assert.ok(carto.includes("function hitboxSous(p){")&&carto.includes("if(hb&&(!dessous||dessous.kind==='start'||dessous.kind==='matiere'||(dessous.kind==='lumiere'&&!surCoeur)))dessous=hb}")
   &&carto.includes("mapTool='select';mapSel={kind:'declencheur',i,k};")&&fs.readFileSync('editor.css','utf8').includes('.hitbox.selected{z-index:3}'),'la hitbox se reprend');
- assert.ok(/function pickNow\(i\)\{[\s\S]*?renderEnjamber\(\);\n return true\}/.test(idx),'les ronds Enjamber suivent le token choisi');
  assert.ok(pl.includes("['ombrelame','Ombrelame'],['actions','Actions'],['gardien','Gardien'],['artisanat','Artisanat'],['mecaniste','Mécaniste'],['especes','Espèces'],['etats','États'],['herboristerie','Herboristerie'],['destructeur','Destructeur'],['arcaniste','Arcaniste']]")&&pl.includes("{nom:'',cat:catNom}")&&fs.existsSync('img/planches/OMBRELAME.webp'),'la planche OMBRELAME');}
 /* v0.646 — Sorti du fond d'un piège par un test réussi, l'aventurier regagne la place d'où le piège l'avait happé, ou à défaut le
    premier point libre hors du piège. */
@@ -4242,7 +4241,7 @@ assert.ok(page.includes("const a=actors[selected]||null;barreMouvement(a,a?reste
  assert.ok(page.includes("function gelDebut(a){if(!enCombat()||!a)return false;")&&page.includes("&&!gelDebut(actors[i])}")&&page.includes("ferme=debut&&!debutOuvert(talent,a),gele=!debut&&gelDebut(a);")
   &&page.includes("debout().forEach(o=>{o.debutTour=round});")&&vif.includes("'alignementJeu','debutTour','enAventure'];"),'le début de tour des Orbes statiques gèle les autres');
  assert.ok(page.includes("const mx=100*tk/sz.width,my=100*tk/sz.height,dirs={ArrowLeft:[-mx,0],ArrowRight:[mx,0],ArrowUp:[0,-my],ArrowDown:[0,my]};")
-  &&page.includes(" t.onkeydown=e=>pasClavier(i,e)")&&page.includes("const a=actors[selected];if(!a||!document.querySelector('#map-view .token[data-id=\"'+CSS.escape(a.id)+'\"]'))return;pasClavier(selected,e)});"),'les flèches : un mètre par appui, même sans focus');
+  &&page.includes(" t.onkeydown=e=>pasClavier(selected===null?i:selected,e);")&&page.includes("const a=actors[selected];if(!a||!document.querySelector('#map-view .token[data-id=\"'+CSS.escape(a.id)+'\"]'))return;pasClavier(selected,e)});"),'les flèches : un mètre par appui, même sans focus');
  assert.ok(page.includes('id="echanger" hidden>')&&page.includes('id="changer-armes" hidden>')&&page.includes("function cibleEchange(a){")&&src.includes("['echanger','Échanger un objet'],['armes','Changer d’armes'],['porte','Ouvrir une porte'],['indice','Indice'],['ouvrircoffre','Ouvrir un coffre'],['inspecter','Inspecter un objet']];")
   &&src.includes("function verrouEquip(a,o){")&&src.includes("&&tout&&peutEquiper&&!verrouEquip(a,o);"),'Échanger un objet, Changer d’armes, et le verrou des armes en combat');
  assert.ok(src.includes("objetGlisse={de:a.id,id:o.id}")&&src.includes("retirerInventaire(de,o);if(!ajouterInventaire(a,o)){ajouterInventaire(de,o);return}"),'un objet glissé d’une fiche à l’autre');
@@ -6332,7 +6331,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
  const c=m.coffres[0];assert.deepEqual([c.nom,c.cache,c.perception,c.verrou,c.piege,c.degats,c.etats.join(),c.items.join(),JSON.stringify(c.richesses)],
   ['Malle',true,2,2,2,3,'Feu','epee','{"or":12,"eclat-citrine":2}'],'le coffre voyage avec la carte (v1.561 : ses Brisures en Éclats)');
  assert.ok(!('ouvert' in c)&&!('revele' in c),'ce qui lui est arrivé en partie, non');
- assert.ok(carto.includes("if(f.cache)a.hidden=true;")&&carto.includes("  actors.push(a)});")&&page.includes("menuCarte(a.name,[['Révéler à la troupe',()=>{a.hidden=false;render();scheduleSave()}]]")
+ assert.ok(carto.includes("if(f.cache)a.hidden=true;")&&carto.includes("  actors.push(a)});")&&page.includes("menuCarte(a.name,[...menu,['Révéler à la troupe',()=>{a.hidden=false;render();scheduleSave()}]]")
   &&!carto.includes("'Découvert !'")&&carto.includes("d.decouvert=true;floatNumber(centreForme(d),'Révélé !','nul')")&&carto.includes("c.revele=true;floatNumber(centreForme(c),'Révélé !','nul')")
   &&carto.includes("if(objetVu(o))floatNumber({x:o.x,y:o.y,socle:o.taille},'Révélé !','nul');"),'les révélations');
  assert.ok(vivant.includes("...(m.coffres||[]).map(c=>(c.revele?1:0)|(c.deverrouille?2:0)|(c.desamorce?4:0)|(c.ouvert?8:0)|(c.tente?16:0))")&&vivant.includes("else if(v===2||v===3){p.open=v===3;p.decouvert=true;delete p.crochetee}"),'la table partage portes découvertes et coffres');
