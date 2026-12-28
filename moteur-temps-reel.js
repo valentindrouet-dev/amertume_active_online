@@ -29,7 +29,6 @@ const REGLAGES = {
   variabilite: .15,                         // chaque coup vient jusqu'à 15 % plus tôt ou plus tard
   facteurCadence: 1,                        // étire ou resserre toutes les cadences
   bonusSurAttaqueContinue: false,           // transmis à pont.attaque : l'appli décide quoi en faire
-  multiplicateurPV: 3,                      // à appliquer par l'appli aux adversaires, à leur entrée en combat
   chargement: { zone: 1, deuxPA: 2, parCombat: 3 },
   diviseurMouvement: 3,                     // vitesse en m/s = Mouvement / 3
   contactEntree: .4, contactSortie: .7,     // écart bord à bord : 1,4 m et 1,7 m de centre à centre pour deux socles moyens

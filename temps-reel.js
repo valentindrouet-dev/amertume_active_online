@@ -3,9 +3,9 @@
    ses dés, sa DEF, ses états, ses talents et son journal. Le moteur compte en mètres et en secondes : la conversion est ici, et ici
    seulement. Réglage « Temps réel » (Paramètres du MJ) : éteint, le tour par tour revient tel qu'avant. */
 'use strict';
-const TR_CLES={on:'aao-temps-reel',bonus:'aao-temps-reel-bonus',pv:'aao-temps-reel-pv'};
+const TR_CLES={on:'aao-temps-reel',bonus:'aao-temps-reel-bonus'};
 const trLu=(k,d)=>{try{return localStorage.getItem(TR_CLES[k])??d}catch(e){return d}},trEcrit=(k,v)=>{try{localStorage.setItem(TR_CLES[k],v)}catch(e){}};
-let trOn=trLu('on','1')==='1',trBonus=trLu('bonus','1')==='1',trPvX=trLu('pv','3')==='4'?4:3;
+let trOn=trLu('on','1')==='1',trBonus=trLu('bonus','1')==='1';
 /* « trM » : le moteur du combat en cours. « trQui » : le combattant pour qui la table joue un geste, déjà payé. « trDedans » : le moteur
    ou un de ses gestes tourne, l'affichage attend. « trAttend » : un talent payé qui attend un choix sur la carte. */
 let trM=null,trDim=null,trCarteId=null,trMurs=null,trCarteCle='',trQui=null,trDedans=false,trSale=false,trAttend=null,trPaye=false,trPlein=false,trCoupe=null,trBattement=false,trBas=false,trQuitte=null;
@@ -126,17 +126,16 @@ const trApte=a=>!!a&&!!a.id&&!a.horsCarte&&!a.orbeStatique&&(campDe(a)==='troupe
 // « trElanVu » : le dernier pas de 1/60 s de chacun, pour le montrer entre deux pas.
 const trBouge=new Set(),trFiges=new Set(),trElanVu=new Map(),trEnMain=a=>!!window.socleEnMain&&(a.id===window.socleEnMain||marked.size>1&&isMarked(a));
 function trEntre(a){trFiches.delete(a.id);trPos.set(a.id,{x:a.x,y:a.y});const p=trM.entre(a.id,trX(a.x),trY(a.y));trIds.add(a.id);trPont.position(a.id,p.x,p.y);trPas.set(a.id,{x:a.x,y:a.y});
- // Le bestiaire ne change pas : seul le token gagne des PV, rendus à leur échelle à la fin du combat.
- if(campDe(a)==='adverse'&&!a.pvTR&&!estMannequin(a)){a.pvTR=trPvX;a.max*=trPvX;a.hp*=trPvX}
  if(!duCoteTroupe(a)&&trModes.get(a.id)===undefined)trModes.set(a.id,'auto');trSuitEtats(a)}
 function trSort(id){trM.sort(id);trIds.delete(id);[trPos,trPas,trEtats,trFiches].forEach(m=>m.delete(id));[...trContacts].forEach(k=>{if(k.split('|').includes(id))trContacts.delete(k)});trOteBalise(id)}
 function trOteBalise(id){const b=trBalises.get(id);if(b){trM.sort(b);trBalises.delete(id)}}
+// Avant la v1.635, le combat multipliait les PV des adversaires (« pvTR ») : une partie gardée de ce temps retrouve les siens.
 function trRendPV(){let n=0;actors.forEach(a=>{if(a&&a.pvTR){a.max=Math.max(1,Math.round(a.max/a.pvTR));a.hp=Math.min(a.max,Math.ceil(a.hp/a.pvTR));delete a.pvTR;n++}});if(n){render();scheduleSave()}}
 function trArrete(){trM=null;trQui=trAttend=null;trDedans=false;[trIds,trPlus,trPos,trPas,trEtats,trOrdres,trChoix,trElan,trFiches,trVues,trInfos,trVises,trBalises,trContacts,trBouge,trElanVu,trFiges].forEach(m=>m.clear());
  document.querySelectorAll('.tr-charge,.tr-zone').forEach(e=>e.remove());trMontre()}
 function trMesure(){const size=mapSize(),u=tokenPx();trDim={l:size.width/u,h:size.height/u};trCarteId=currentMapId;trMurs=walls();trCarteCle=trCleCarte()}
 function trDemarre(){trExplo=null;trParcouru.clear();trMesure();
- trM=MoteurTR.creer(trPont,{jeu:.28,contactEntree:.62,contactSortie:.92,bonusSurAttaqueContinue:trBonus,multiplicateurPV:trPvX,talentAdversaire:{standard:1e9}});
+ trM=MoteurTR.creer(trPont,{jeu:.28,contactEntree:.62,contactSortie:.92,bonusSurAttaqueContinue:trBonus,talentAdversaire:{standard:1e9}});
  const m=trM;m.sur('contact',({a,b})=>{trContacts.add(a+'|'+b);trContact(a,b)});m.sur('finContact',({a,b})=>trContacts.delete(a+'|'+b));m.sur('mort',({id})=>[...trContacts].forEach(k=>{if(k.split('|').includes(id))trContacts.delete(k)}));
  m.sur('pause',trMontre);m.sur('reprise',trMontre);
  actors.filter(a=>trApte(a)&&alive(a)).forEach(trEntre);m.demarre();
@@ -145,7 +144,8 @@ function trDemarre(){trExplo=null;trParcouru.clear();trMesure();
 // Toutes les 300 ms : le moteur suit le combat, la carte et les combattants de la table.
 function trVeille(){const page=!loading&&mapSize().width>0;
  if(trM&&(!trOn||!enCombat()||!trM.actif||page&&trCarteId!==currentMapId))trArrete();
- if(!enCombat()||!trOn){if(!trM){trModes.clear();if(!loading)trRendPV()}document.body.classList.remove('temps-reel');if(!$('tr-bandeau').hidden)trMontre();return}
+ if(!trM&&!loading)trRendPV();
+ if(!enCombat()||!trOn){if(!trM)trModes.clear();document.body.classList.remove('temps-reel');if(!$('tr-bandeau').hidden)trMontre();return}
  document.body.classList.add('temps-reel');if(!page)return;
  if(!trM){const l=actors.filter(a=>trApte(a)&&alive(a));if(!gelCombatActif()&&!tokensLocked&&l.some(duCoteTroupe)&&l.some(a=>!duCoteTroupe(a)))trDemarre();else trMontre();return}
  const cle=trCleCarte();if(walls()!==trMurs||cle!==trCarteCle){trMurs=walls();trCarteCle=cle;trVues.clear();trM.rafraichirCarte()}
@@ -334,8 +334,8 @@ boutonsTalents=function(a){if(!enTempsReel()||trPlein||trQui||!a||!trIds.has(a.i
    if(trChoix.has(a.id))return;if(trM.courroux<2){floatNumber(a,'Courroux','nul',true);return}if(trM.declenche(a.id)){trM.depenseCourroux(2);trChoix.set(a.id,k);trHabille()}};return b})};
 
 /* ---------- Les réglages du MJ ---------- */
-{const cv=$('bloc-combat-v2')||$('bloc-perf');if(cv){const l=[['on','Temps réel',()=>trOn,v=>{trOn=v},'Désactiver','Activer'],['bonus','Bonus de Dégâts sur l’attaque continue',()=>trBonus,v=>{trBonus=v;if(trM)trM.reglages.bonusSurAttaqueContinue=v},'Désactiver','Activer'],['pv','PV des adversaires en temps réel',()=>trPvX===4,v=>{trPvX=v?4:3},'× 4','× 3']];
+{const cv=$('bloc-combat-v2')||$('bloc-perf');if(cv){const l=[['on','Temps réel',()=>trOn,v=>{trOn=v},'Désactiver','Activer'],['bonus','Bonus de Dégâts sur l’attaque continue',()=>trBonus,v=>{trBonus=v;if(trM)trM.reglages.bonusSurAttaqueContinue=v},'Désactiver','Activer']];
  const rs=[...l].reverse().map(([k,nom,lit,pose,oui,non])=>{const r=document.createElement('div');r.className='reglage';r.id='bloc-tr-'+k;r.innerHTML='<div><strong>'+nom+'</strong></div><button></button>';cv.after(r);const b=r.querySelector('button');
-  b.onclick=()=>{if(view!=='mj')return;pose(!lit());trEcrit(k,k==='pv'?String(trPvX):lit()?'1':'0');renderSettings();if(k==='on'){trVeille();render()}};return ()=>{r.hidden=view!=='mj';b.textContent=lit()?oui:non;b.classList.toggle('primary',lit())}});
+  b.onclick=()=>{if(view!=='mj')return;pose(!lit());trEcrit(k,lit()?'1':'0');renderSettings();if(k==='on'){trVeille();render()}};return ()=>{r.hidden=view!=='mj';b.textContent=lit()?oui:non;b.classList.toggle('primary',lit())}});
  const s=renderSettings;renderSettings=function(...x){const r=s.apply(this,x);rs.forEach(f=>f());return r}}}
 trMontre();requestAnimationFrame(trImage);

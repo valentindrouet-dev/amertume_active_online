@@ -1523,14 +1523,14 @@ try{
  /* v1.618 — Le combat en temps réel, horloge accélérée quatre fois. */
  etape='Temps réel';console.log(etape);
  await p.evaluate(()=>{trOn=true;showPage('table');if(enCombat())basculerMode('exploration',false);
-  actors.forEach(a=>{if(a.hero){a.endu=60;a.states=[]}else{a.vu=true;a.hidden=false;a.pvAvant=a.max}});render();actors.forEach(a=>{a.hp=a.max});
+  actors.forEach(a=>{if(a.hero){a.endu=60;a.states=[]}else{a.vu=true;a.hidden=false;a.pvFiche=a.max;a.pvAvant=a.max*=20;a.max*=3;a.pvTR=3}});render();actors.forEach(a=>{a.hp=a.max});
   const cr=MoteurTR.creer;MoteurTR.creer=(q,r)=>{const m=cr(q,{...r,vitesse:4});window.__coups=[];m.sur('attaque',e=>__coups.push([m.temps,e.id,e.genre,m.lire(e.id).pa]));return m};
   window.__chev=0;setInterval(()=>{if(!trM)return;const l=actors.filter(a=>trIds.has(a.id)&&alive(a)),z=mapSize();l.forEach((a,i)=>l.slice(i+1).forEach(b=>{if(tokenDistance(a,b,z)<(tokenOf(a)+tokenOf(b))/2-1)__chev++}))},50);
   basculerMode('combat',true)});
  await p.waitForFunction(()=>!!trM&&__coups.length>12,null,{timeout:15000});
  {const r=await p.evaluate(()=>{const par={};__coups.filter(c=>c[2]==='continue').forEach(([t,id])=>(par[id]??=[]).push(t));
-   const ecart=Object.entries(par).flatMap(([id,l])=>l.slice(1).map((t,i)=>(t-l[i])/trCadence(actors.find(a=>a.id===id))));return {ecart:Math.min(...ecart),pv:actors.filter(a=>a.pvTR).every(a=>a.max===a.pvAvant*a.pvTR),chev:__chev}});
-  dit(r.ecart>.84,'l’attaque continue suit la vitesse de l’arme, à 15 % près',r.ecart.toFixed(3));dit(r.pv,'les adversaires entrent avec leurs PV multipliés');dit(!r.chev,'aucun socle ne chevauche un autre',r.chev+'')}
+   const ecart=Object.entries(par).flatMap(([id,l])=>l.slice(1).map((t,i)=>(t-l[i])/trCadence(actors.find(a=>a.id===id))));return {ecart:Math.min(...ecart),pv:actors.every(a=>a.hero||!a.pvTR&&a.max===a.pvAvant),chev:__chev}});
+  dit(r.ecart>.84,'l’attaque continue suit la vitesse de l’arme, à 15 % près',r.ecart.toFixed(3));dit(r.pv,'les adversaires se battent avec les PV de leur fiche, même ceux d’une ancienne partie');dit(!r.chev,'aucun socle ne chevauche un autre',r.chev+'')}
  // v1.620 : ni la sélection ni la vue ne bougent la carte ; la flèche pointe vers la cible ; sans bonus, 1 PA et 1 PM.
  {const r=await p.evaluate(async()=>{const sel=selected,vus=new Set(),note=async()=>{await new Promise(o=>setTimeout(o,120));const q=$('map-view').getBoundingClientRect();vus.add([q.left,q.top,q.width].map(Math.round).join())};
    for(const i of [null,actors.findIndex(a=>a.hero&&alive(a)),actors.findIndex(a=>!a.hero&&trIds.has(a.id))]){selected=i;render();await note()}
@@ -1560,7 +1560,8 @@ try{
   const part=await p.waitForFunction(()=>!!trM&&trM.actif,null,{timeout:6000}).then(()=>true,()=>false);
   dit(vu&&part&&Object.values(r).every(Boolean),'troupe à terre : « ⚔ Relancer » relève tout le monde et repart au tour 1',JSON.stringify({vu,part,...r}))}
  await p.evaluate(()=>$('end-combat').click());
- dit(await p.waitForFunction(()=>!trM&&actors.every(a=>!a.pvTR&&(a.hero||a.max===a.pvAvant)),null,{timeout:4000}).then(()=>true,()=>false),'la fin du combat rend leurs PV aux adversaires');
+ dit(await p.waitForFunction(()=>!trM&&actors.every(a=>a.hero||a.max===a.pvAvant),null,{timeout:4000}).then(()=>true,()=>false),'la fin du combat laisse leurs PV aux adversaires');
+ await p.evaluate(()=>actors.forEach(a=>{if(a.pvFiche){a.max=a.hp=a.pvFiche;delete a.pvFiche}}));   // Vingt fois leurs PV, le temps de l'essai, pour que le combat dure.
  // v1.621 : on sélectionne dans les colonnes ; sur la carte, un token devient la cible et le sol fait marcher, sans rien désélectionner.
  {const r=await p.evaluate(async()=>{const h=actors.findIndex(a=>prendPartAventure(a)&&!a.horsCarte&&alive(a)),o=actors.findIndex((a,i)=>i!==h&&a.hero&&!a.horsCarte&&alive(a)&&document.querySelector('.ga[data-index="'+i+'"]')),v={};if(h<0)return {absent:true};
    const ligne=()=>document.querySelector('.ga[data-index="'+h+'"]').click();selected=null;markOnly(-1);render();
