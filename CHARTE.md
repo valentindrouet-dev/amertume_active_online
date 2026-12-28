@@ -19,23 +19,26 @@ Les images ci-dessous sont des captures du site lui-même.
 
 ## 1. Couleurs de base
 
-Tout le décor passe par ces variables (`index.html`, `:root`). Le thème sombre a les mêmes noms avec d'autres valeurs : on n'écrit donc jamais la couleur elle-même.
+Tout le décor passe par ces variables. L'habillage d'AAO (`refonte.css`, sous `body.ui-refonte`) est **bleu nuit, crème et or** ; sans lui, on retrouve les valeurs claires d'Amertume Online (`index.html`, `:root`). On n'écrit donc jamais la couleur elle-même.
 
-| Variable | Clair | Rôle |
-|---|---|---|
-| `--bg` | `#e9e3d5` | fond de page |
-| `--panel` | `#f8f4e9` | panneaux, fenêtres, bulles simples |
-| `--panel-2` | `#eee7d6` | fond secondaire, bandeaux |
-| `--field` | `#fffdf5` | champs de saisie |
-| `--btn` | `#f0e9d8` | bouton ordinaire |
-| `--hover` | `#dfd5bd` | survol d'un bouton |
-| `--line` | `#cfc1a6` | bordures fines |
-| `--line-strong` | `#b0a084` | bordures marquées, fenêtres |
-| `--ink` | `#241d16` | texte |
-| `--muted` | `#6c6254` | texte secondaire, titres de section |
-| `--accent` | `#9c631c` | bouton principal, focus, mot clé du MJ sans couleur |
-| `--green` | `#3d7a5b` | « à moi », sélection, validé |
-| `--red-mat` | `#a4442f` | danger matériel |
+| Variable | AAO | Sans l'habillage | Rôle |
+|---|---|---|---|
+| `--bg` | `#142450` | `#e9e3d5` | fond de page, sous le ciel dégradé |
+| `--panel` | `#24397A` | `#f8f4e9` | panneaux, fenêtres, bulles simples |
+| `--panel-2` | `#1C2E66` | `#eee7d6` | fond secondaire, bandeaux |
+| `--field` | `#111D45` | `#fffdf5` | champs de saisie |
+| `--btn` | `#1A2A5A` | `#f0e9d8` | bouton ordinaire |
+| `--hover` | `#34549A` | `#dfd5bd` | survol d'un bouton |
+| `--line` | `#4B68A3` | `#cfc1a6` | bordures fines |
+| `--line-strong` | `#8FB0DD` | `#b0a084` | bordures marquées, fenêtres |
+| `--ink` | `#F6EDDC` | `#241d16` | texte |
+| `--muted` | `#A9BBDF` | `#6c6254` | texte secondaire, titres de section |
+| `--accent` | `#F0C44F` | `#9c631c` | bouton principal, onglet ouvert, focus |
+| `--on-accent` | `#3A2A10` | `#fdf7ea` | encre posée sur l'or, le vert ou le turquoise |
+| `--green` | `#3FD9A0` | `#3d7a5b` | « à moi », sélection, validé |
+| `--red-mat` | `#D9462F` | `#a4442f` | danger matériel |
+
+**Pendants sombres.** Une teinte pâle ou une encre foncée écrite en dur dans `editor.css` ou `index.html` s'écrit `light-dark(claire,sombre)` : l'habillage d'AAO est en `color-scheme:dark` et prend la seconde. Une couleur de jeu posée en ligne sur un mot (`style.color`) est éclaircie par `refonte.css`.
 
 Pour éclaircir ou foncer une teinte, on la mélange avec `color-mix(in srgb, teinte x %, #fff)` ou `#000` : ce sont les deux seules couleurs neutres permises en dur.
 
@@ -45,10 +48,10 @@ Pour éclaircir ou foncer une teinte, on la mélange avec `color-mix(in srgb, te
 
 | Usage | Police | Exemple |
 |---|---|---|
-| Texte courant, boutons, champs | `system-ui`, 16 px | les phrases des bulles |
-| Titres de bulle, noms d'aventurier, chiffres des caracs, titres de fenêtre | **Killam** gras (`'Killam',Georgia,serif`) | « Gardien », « Éla », « 3 » |
-| Titres de section et de colonne | `system-ui` 600, 12 px, MAJUSCULES, espacement 2,5 px, encre `--muted` | « ESPÈCES », « COMPÉTENCES » |
-| Cartouche de classe | `system-ui` 700, 11 px, MAJUSCULES, espacement 2 px | « GARDIENNE niv. 3 » |
+| Texte courant, boutons, champs | **Proza Libre** (`AaoTexte,system-ui`), 16 px | les phrases des bulles |
+| Titres de bulle, noms d'aventurier, chiffres des caracs, titres de fenêtre | **Philosopher** gras, déclarée sous le nom `'Killam'` (`'Killam',Georgia,serif`) | « Gardien », « Éla », « 3 » |
+| Titres de section et de colonne | Proza Libre 600, 12 px, MAJUSCULES, espacement 2,5 px, encre `--muted` | « ESPÈCES », « COMPÉTENCES » |
+| Cartouche de classe | Proza Libre 700, 11 px, MAJUSCULES, espacement 2 px | « GARDIENNE niv. 3 » |
 
 Les chiffres, `xdy` et `%` d'un texte de jeu sont en **gras** (section 4).
 
@@ -372,7 +375,7 @@ Une information qui se voit déjà (une recharge animée, un état affiché) **n
 
 ## 12 bis. Habillage (v1.420 la Table, v1.421 tout le site, v1.422 la fiche Aventurier)
 
-Le nouvel habillage tient dans `refonte.css`, entièrement sous `body.ui-refonte`. Il est allumé par défaut ; Paramètres › Apparence › « Nouvel habillage » (Activer / Désactiver, réglage de l'appareil) rend l'interface d'avant, partout. En mode nuit, l'interface reste celle du mode nuit. Il ne touche qu'aux supports : illustrations, icônes, jetons, portraits, dés, carte et logo restent tels quels.
+Le nouvel habillage tient dans `refonte.css`, entièrement sous `body.ui-refonte`. Il est allumé par défaut ; Paramètres › Apparence › « Nouvel habillage » (Activer / Désactiver, réglage de l'appareil) rend l'interface d'avant, partout. Déjà sombre, il passe avant le mode nuit (§ 12 ter). Il ne touche qu'aux supports : illustrations, icônes, jetons, portraits, dés, carte et logo restent tels quels.
 
 - **Palette** : parchemin `#EDE5D2`, ivoire `#F7F2E7`, charbon `#191917`, brun sombre `#302820`, bronze `#AA8146`, encre `#29251F`, encre secondaire `#82796B`, rouge `#A24032`, vert `#608354`, bleu acier `#466B8C`. Filet : bronze à 35 % (`#AA814659`). Rayon : 3 px (4 px pour les modules).
 - **Variables du site (v1.421)** : sur tout le site, elles prennent la palette — fond `#E6DCC6`, panneau `#F7F2E7`, panneau 2 `#EDE5D2`, champ `#FBF8F1` (plus de blanc), bouton `#EFE7D5`, survol `#E5D8BC`, piste `#D9CCB1`, sélection `#E9DFC7`, puce `#3028200f`, filet `#CDB993`, filet fort `#AA8146`, encre secondaire `#6F675A` (un peu plus foncée, pour se lire), accent `#8E6A36` (bronze foncé, lisible en texte), sur accent `#F7F2E7`, désactivé `#D6CDBB` / `#8B8371`, fond choisi `#EFE6CF`, gris des ronds inertes `#CFC5B2`.
@@ -490,6 +493,20 @@ Depuis la v1.427, **toutes les boîtes de l'habillage sortent d'un seul kit**, d
 | — | `kit-case`, `kit-case-on`, `kit-radio`, `kit-radio-on`, `kit-fleche`, `kit-losange` | cases à cocher et boutons radio de tout le site, flèche des listes, losange des filets (filet `#B8935A`) |
 
 Les variantes teintées (or `#d9a55a`, rouge `#d9705c`, vert `#8fb37a` en multiplication) sont générées depuis les pièces du kit, jamais dessinées à part. Les champs de saisie et les boutons sans classe reprennent en CSS les couleurs du kit : fond `#F9F0E3` / `#F1DDBE`, bord `#B8935A`, rayon 8 px. Palette du site alignée sur le kit : fond `#EADFC8`, panneau `#F6E7D4`, panneau 2 `#F0DFC4`, survol `#EBD3AD`, piste `#DCC9A6`, sélection `#EBD9B8`, ligne `#D9BF96`. L'essai vérifie que `refonte.css` ne cite que le kit (et le casque du titre Aventuriers).
+
+## 12 ter. L'habillage d'AAO
+
+Il reprend l'ossature du § 12 bis (mêmes boîtes, mêmes découpes, mêmes mesures) ; les teintes parchemin, ivoire et bronze qui y sont décrites sont remplacées par celles du § 1.
+
+- **Kit** : toutes les images `img/ui/kit-*.webp` simples (panneaux, boutons, champs, bulles, supports de talents et d'objets) sont dessinées par `kit.mjs` : fond en dégradé, coins entaillés, liseré net et second filet. `node kit.mjs` les refait toutes, `node kit.mjs bouton panneau` quelques-unes. Les pièces ouvragées (barre d'action, grimoire, jauges, anneaux) sont celles d'avant, passées au bleu nuit et à l'or.
+- **Boutons** : ordinaire, bleu nuit à liseré crème ; principal, or à encre brune ; danger, rouge ; soin, vert.
+- **Onglets** : l'onglet ouvert est une plaque d'or à pointes (menu) ou une languette d'or (`kit-onglet-on`, fiche), encre `--on-accent`.
+- **Fenêtres** : bleu, liseré bleu clair `#9DC0EC`, titre en capitales.
+- **Bulles** : fond nuit nuancé de la teinte du genre, liseré de cette teinte.
+- **Annonces** : bandeau bleu nuit à filet d'or.
+- **Mode nuit** : l'habillage est déjà sombre ; le réglage « Mode nuit » n'apparaît que lorsqu'il est désactivé.
+
+**Pendants sombres en usage** (claire → sombre) : `#000` → `#f4ecdc`, `#000` → `#fff`, `#521820` → `#f1a7ab`, `#6b4320` → `#e3b38d`, `#7a5a1a` → `#dcb879`, `#8fd3f7` → `#00384f`, `#9d7b1e` → `#ddb961`, `#F3E7D3` → `#202f54`, `#a0761a` → `#e3b661`, `#b03a48` → `#fe9fa3`, `#b8352f` → `#ffa195`, `#cdeae6` → `#15413d`, `#cfdcea` → `#26394c`, `#d3e5cd` → `#293f22`, `#d6e8f7` → `#243c50`, `#d9efd5` → `#284223`, `#dcd8cf` → `#1c2b50`, `#ddd3ea` → `#3d304c`, `#dff0da` → `#2c4126`, `#eccfd0` → `#4d2b2e`, `#ecebe6` → `#213055`, `#eee2d4` → `#4a3527`, `#f0e0bd` → `#483601`, `#f3d9b8` → `#4e3100`, `#f6cfcf` → `#53282a`, `#f6e8cf` → `#202f55`, `#f6ebc8` → `#473a07`, `#f6edc2` → `#463b00`, `#f8d9d4` → `#512d28`, `#f8dcc0` → `#503109`, `#fbf0d4` → `#223156`, `#fbf3e2` → `#233257`, `#fff` → `#25355a`.
 
 ## 13. Contrôles automatiques
 

@@ -4489,7 +4489,7 @@ async function exportePdfTalents(){const e=s=>esc(String(s??''));const T=(catalo
   +'body{font:12px/1.45 Georgia,serif;color:#2a2118;margin:18mm}h1{font-size:22px;margin:0 0 6px;letter-spacing:1px;text-transform:uppercase}'
   +'h2{font-size:14px;margin:14px 0 6px;padding-bottom:3px;border-bottom:1px solid #d8c9a8;color:#7a5a1a}section{page-break-after:always}section:last-child{page-break-after:auto}'
   +'.t{display:flex;gap:9px;align-items:flex-start;margin:0 0 8px;break-inside:avoid}.t.petit{margin-left:34px}.t img,.t .vide{width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:contain;background:#f3ead6}.t img.de{width:1.1em;height:1.1em;flex:none;border-radius:0;background:none;vertical-align:-.2em}'
-  +'.t.petit img,.t.petit .vide{width:24px;height:24px;flex-basis:24px}.nom{font-weight:700;font-size:13px}.nat{text-transform:uppercase;font:700 10px system-ui;letter-spacing:1px;color:#7a6a4a}'
+  +'.t.petit img,.t.petit .vide{width:24px;height:24px;flex-basis:24px}.nom{font-weight:700;font-size:13px}.nat{text-transform:uppercase;font:700 10px AaoTexte,system-ui;letter-spacing:1px;color:#7a6a4a}'
   +'.op{font-size:10.5px;color:#7a6a4a}.pied{margin-top:8px;font-size:10px;color:#9a8a6a}</style></head><body>'
   +'<p class="pied">Amertume Online · '+e(new Date().toLocaleString('fr-FR'))+' · '+T.length+' talents</p>'+corps+'</body></html>';
  const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.append(f);
@@ -6036,7 +6036,7 @@ const peutEtrePetit=t=>!!t&&(estBonus(t)||t.type==='ame');
 /* Le logo d'un bonus de caractéristique, dans son petit rond : un cœur pour les PV, un éclair pour
    l'Endurance, une étoile pour la Vie, l'éclat des dégâts, l'orbe, l'icône d'une compétence — à
    défaut ses deux lettres. Son chiffre en pastille. */
-const SVG_BONUS={pa:'<circle cx="12" cy="12" r="8.5" fill="#3f8fe0" stroke="#fff" stroke-width="2"/>',pm:'<circle cx="12" cy="12" r="8.5" fill="#cf9152" stroke="#fff" stroke-width="2"/>',xp:'<circle cx="12" cy="12" r="10" fill="#d9b45a" stroke="#7a5a12" stroke-width="1.2"/><text x="12" y="15.6" text-anchor="middle" font-size="9.5" font-weight="800" font-family="system-ui,sans-serif" fill="#4a3508">XP</text>',pv:'<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="#c0392b" stroke="#6e1a12" stroke-width="1.2"/>',
+const SVG_BONUS={pa:'<circle cx="12" cy="12" r="8.5" fill="#3f8fe0" stroke="#fff" stroke-width="2"/>',pm:'<circle cx="12" cy="12" r="8.5" fill="#cf9152" stroke="#fff" stroke-width="2"/>',xp:'<circle cx="12" cy="12" r="10" fill="#d9b45a" stroke="#7a5a12" stroke-width="1.2"/><text x="12" y="15.6" text-anchor="middle" font-size="9.5" font-weight="800" font-family="AaoTexte,system-ui,sans-serif" fill="#4a3508">XP</text>',pv:'<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="#c0392b" stroke="#6e1a12" stroke-width="1.2"/>',
  endu:'<path d="M13.5 2 5 13.2h5.6L9.4 22 19 10.4h-5.8z" fill="#2c8c85" stroke="#12423f" stroke-width="1.2" stroke-linejoin="round"/>',
  vie:'<path d="M12 2.5l2.6 6.3 6.8.5-5.2 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.2-4.4 6.8-.5z" fill="#7a5cb8" stroke="#3b2966" stroke-width="1.2" stroke-linejoin="round"/>',
  // v1.137 : les mètres de mouvement, deux empreintes de pas.
@@ -7987,16 +7987,17 @@ const raccourcisChiffres=()=>{try{return localStorage.getItem(RACCOURCIS_CHIFFRE
 function poseRaccourcisChiffres(){const on=raccourcisChiffres();document.body.classList.toggle('raccourcis-visibles',on);const b=$('raccourcis-chiffres-switch');if(b)b.textContent=on?'Désactiver':'Activer'}
 poseRaccourcisChiffres();
 /* v1.420 — Le nouvel habillage de la Table (refonte.css) : allumé par défaut ; « Désactiver » rend l'interface d'avant. Réglage de
-   l'appareil. Le mode nuit garde son interface : l'habillage ne vaut qu'en mode clair. */
+   l'appareil. Il est déjà sombre : le mode nuit ne vaut que sans lui (son bouton se cache). */
 const HABILLAGE_CLE='aao-habillage';
 const habillageVoulu=()=>{try{return localStorage.getItem(HABILLAGE_CLE)!=='0'}catch(e){return true}};
-function poseHabillage(){const on=habillageVoulu(),avant=document.body.classList.contains('ui-refonte'),pris=on&&!document.body.classList.contains('sombre');
- document.body.classList.toggle('ui-refonte',pris);if(typeof placeIndicePerf==='function')requestAnimationFrame(placeIndicePerf);const b=$('habillage-switch');if(b)b.textContent=on?'Désactiver':'Activer';
+function poseHabillage(){const on=habillageVoulu(),avant=document.body.classList.contains('ui-refonte'),pris=on;
+ if(on){document.body.classList.remove('sombre');const m=document.querySelector('meta[name="theme-color"]'),s=document.querySelector('meta[name="color-scheme"]');if(m)m.content='#142450';if(s)s.content='dark'}
+ document.body.classList.toggle('ui-refonte',pris);{const t=$('theme-switch');if(t)t.closest('.reglage').hidden=on}if(typeof placeIndicePerf==='function')requestAnimationFrame(placeIndicePerf);const b=$('habillage-switch');if(b)b.textContent=on?'Désactiver':'Activer';
  // La hauteur de l'en-tête change : la Table se recale.
  if(pris!==avant&&typeof placeTablePleine==='function')requestAnimationFrame(()=>{placeTablePleine();if(typeof applyMapZoom==='function')applyMapZoom();if(typeof render==='function')render();placeIndicePerf();if(typeof placeMvtCle!=='undefined'){placeMvtCle='';if(typeof placeBarreMouvement==='function')placeBarreMouvement()}})}
 poseHabillage();
 {const t=applyTheme;applyTheme=function(...x){const o=t.apply(this,x);poseHabillage();return o}}
-$('habillage-switch').onclick=()=>{try{localStorage.setItem(HABILLAGE_CLE,habillageVoulu()?'0':'1')}catch(e){}poseHabillage()};
+$('habillage-switch').onclick=()=>{try{localStorage.setItem(HABILLAGE_CLE,habillageVoulu()?'0':'1')}catch(e){}applyTheme();if(typeof renderSettings==='function')renderSettings()};
 $('raccourcis-chiffres-switch').onclick=()=>{try{localStorage.setItem(RACCOURCIS_CHIFFRES_CLE,raccourcisChiffres()?'0':'1')}catch(e){}poseRaccourcisChiffres()};
 $('journal-translucide-switch').onclick=()=>{try{localStorage.setItem(JOURNAL_TRANSLUCIDE_CLE,journalTranslucide()?'0':'1')}catch(e){}poseJournalTranslucide()};
 const poseDesRelief=()=>{$('des-relief-switch').textContent=desRelief()?'Désactiver':'Activer'};poseDesRelief();

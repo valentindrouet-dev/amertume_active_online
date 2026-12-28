@@ -1196,7 +1196,7 @@ assert.ok(page.includes('function volFleche(')&&vivant.includes("rec.effet==='fl
 assert.ok(page.includes("if(duree>0)setTimeout(()=>{poser();render();")&&page.includes("setTimeout(()=>{tirEnVol=false;frapper();scheduleSave()},duree)"),'les dégâts attendent le vol');
 assert.ok(cartes.includes("icone('troupe-eye'")&&cartes.includes('function oeilJoueur')&&cartes.includes("inconnu=oeilJoueur()?255:110"),'l’œil de la troupe');
 assert.ok(!page.includes('Bienvenue dans Amertume')&&!cartes.includes("(d.secret?'Passage secret ':'Porte ')")&&page.includes(" garde '+nomNum(o)+'.'")&&page.includes("' 🔍 '+nomNum(o)+' · '+skillNames[k]+' : '"),'le journal s’épure');
-assert.ok(!src.includes("loin.textContent=' ⤳'")&&page.includes('.actor.enemy.k-alpha:not(.selected){background:#efdcc2}')&&page.includes("total+' Dégâts'+(posesDits.length?' + '+posesDits.join(' + '):'')+'.'"),'boutons et vignettes');
+assert.ok(!src.includes("loin.textContent=' ⤳'")&&page.includes('.actor.enemy.k-alpha:not(.selected){background:light-dark(#efdcc2,#1e2d52)}')&&page.includes("total+' Dégâts'+(posesDits.length?' + '+posesDits.join(' + '):'')+'.'"),'boutons et vignettes');
 /* Le tour 1 à l'ouverture d'une carte, les numéros à la révélation, les adversaires cachés repliés, l'Onde et les talents en colonnes. */
 assert.ok(page.includes('function remiseAuTourUn')&&cartes.includes("if(typeof remiseAuTourUn==='function')remiseAuTourUn();"),'ouvrir une carte revient au tour 1');
 assert.ok(page.includes('function prochainNumero')&&page.includes("a.vu=true;if(!a.numero)a.numero=prochainNumero(a)")&&JSON.parse(vivant.match(/const CHAMPS_VIVANTS=(\[[\s\S]*?\]);/)[1].replace(/'/g,'"')).includes('numero'),'les numéros se donnent à la révélation');
@@ -1272,7 +1272,7 @@ assert.ok(src.includes("const porteurs=(catalog.talents||[]).map((t,i)=>[t,i]).f
 /* Un test de compétence tient sur une ligne au journal : la compétence, les réussites, les dés — 4+ en vert, en
    dessous en rouge —, sans « Test de », ni nombre de dés, ni six explosifs. La classe dit aussi ses compétences. */
 assert.ok(page.includes(" log(nomNum(a)+' : ⟬'+i+'|'+jet.reussites+'|'+jet.des.slice(0,40).join(',')+'⟭',{ton:'competence'});")
- &&!page.includes("six explosi")&&page.includes("const faces=/^⦃([0-9,]+)⦄$/.exec(m[0]);")&&feuille.includes('.j-test .j-face.ok{color:#2e8b3e}')
+ &&!page.includes("six explosi")&&page.includes("const faces=/^⦃([0-9,]+)⦄$/.exec(m[0]);")&&feuille.includes('.j-test .j-face.ok{color:light-dark(#2e8b3e,#89d38f)}')
  &&src.includes("competencesDeClasse(nomCl).forEach((n,i)=>{if(!n)return;")&&src.includes("classe.style.background='color-mix(in srgb,'+teinte+' 16%,transparent)';"),'test de compétence sur une ligne, classe et ses compétences');
 /* Les petites améliorations de l'onglet Talents et de la fiche d'aventurier gardent leur taille, comme le sphérier
    et le reste de la feuille de style : la bibliothèque ne touche qu'à ses propres règles. */
@@ -1496,19 +1496,19 @@ assert.ok(src.includes("a.inventaire=Array.isArray(a.inventaire)?a.inventaire.fi
  &&JSON.parse(vivant.match(/const CHAMPS_VIVANTS=(\[[\s\S]*?\]);/)[1].replace(/'/g,'"')).includes('inventaire')
  &&fs.readFileSync('shared.js','utf8').includes("'pool','weapons','armures','shieldId','munitionId','auraPv',")&&page.includes("const nbGear=typeof objetDeCombat==='function'?(a.inventaire||[]).filter(id=>objetDeCombat((catalog.items||[]).find(x=>x.id===id))).length")
  &&feuille.includes('.cat-pill.gear-carre .pips{gap:2px;justify-content:center;flex-wrap:nowrap}')&&feuille.includes('.cat-pill.gear-carre.dispo{opacity:.55}')&&feuille.includes('.gear-rangee-titre{flex-basis:100%;')
- &&feuille.includes('.best-attaque{background:#cfdcea;border:1px solid #00000026;border-left:4px solid #4f7fb5;border-radius:9px;'),'inventaire, équipement et attaques spéciales');
+ &&feuille.includes('.best-attaque{background:light-dark(#cfdcea,#26394c);border:1px solid #00000026;border-left:4px solid #4f7fb5;border-radius:9px;'),'inventaire, équipement et attaques spéciales');
 /* Fiche d'un modèle : plus de cartouche « Adversaire », le type porte sa couleur comme tout le bloc,
    pas de rubrique Équipement quand il n'y a rien, ni Notes, ni pose depuis la fiche. */
 assert.ok(src.includes("d.className='cat-detail bulle-modele-corps k-'+(m.type||'standard');")&&!src.includes("ligne([TYPE_NOMS[m.type]||'Standard',m.family&&m.family!=='Adversaire'?m.family:'',")
  &&!src.includes('function monsterSheet(')&&!src.includes('best-notes')&&!src.includes("pose-nombre")&&!src.includes('Ajouter à la carte')
- &&feuille.includes('.cat-detail.k-solitaire,.chip.chip-type.k-solitaire{background:#e8d3cb}')&&feuille.includes('.chip.chip-type{color:var(--ink);border-color:#00000026}'),'la bulle d’un modèle est sobre et teintée');
+ &&feuille.includes('.cat-detail.k-solitaire,.chip.chip-type.k-solitaire{background:light-dark(#e8d3cb,#4a2f25)}')&&feuille.includes('.chip.chip-type{color:var(--ink);border-color:#00000026}'),'la bulle d’un modèle est sobre et teintée');
 /* En jeu, la fiche ne montre que le porté et les objets ; la coche est un rond à cheval sur l'angle ;
    plus de chevron ni de titre « Équipement » en double ; un objet se lit et s'utilise ; le MJ équipe
    aussi un modèle du bestiaire, et un refus dit combien de mains manquent. */
 assert.ok(src.includes('function gearPills(a,tout=true,combat=false)')&&page.includes('gearPills(a,false,true)')&&src.includes("const armurerie=tous.filter(([o])=>o.category==='weapon'||o.category==='armor');")&&src.includes("const equipement=combat?armurerie.filter(([o])=>pieceActivePortee(a,o)):armurerie.filter(([o])=>tout||portes(o));")
  &&src.includes("rangees(equipement,'');")&&src.includes("rangees(objets,combat?'':'Objets');")&&!src.includes("chev.title='Détail'")&&!src.includes("p.querySelector('.chev').onclick=deplie;")
  &&src.includes('function utiliserObjet(a,o)')&&!src.includes("'Clique l’objet pour l’utiliser.'")&&src.includes("const i=actors.indexOf(a),peutEquiper=view==='mj'||(i>=0&&tientAventurier(a));")
- &&feuille.includes('.cat-pill.gear-carre .marque-porte{display:none;position:absolute;top:-6px;left:-6px;')&&feuille.includes('.gear-detail.k-object.consommable{background:#d9e7cd;')
+ &&feuille.includes('.cat-pill.gear-carre .marque-porte{display:none;position:absolute;top:-6px;left:-6px;')&&feuille.includes('.gear-detail.k-object.consommable{background:light-dark(#d9e7cd,#2f3f1e);')
  &&page.includes("const nbGear=typeof objetDeCombat==='function'?(a.inventaire||[]).filter(id=>objetDeCombat((catalog.items||[]).find(x=>x.id===id))).length")
  &&!src.includes('inventairesOuverts')&&!src.includes('gear-sac')&&!feuille.includes('gear-sac'),'fiche en jeu : porté et objets, coche ronde, objet utilisable');
 /* Les mains se remplacent au lieu de refuser ; en jeu, pas de sac à déplier, le clic ouvre la
@@ -1719,7 +1719,7 @@ assert.ok(src.includes("const cleGear=(a,o)=>(a&&a.id||'?')+'|'+(o&&o.id||'?');"
 assert.ok(src.includes("const sansEffet=t=>typeof manqueTalent==='function'?manqueTalent(a.talents||[],t,catalog.talents):'';")
  &&src.includes("if(manque){pill.classList.add('sans-effet');")&&src.includes("m.className='t-sans-effet';m.textContent='⚠';")
  &&src.includes("dit.textContent='⚠ Sans effet : requiert « '+manque+' », que '+a.name+' n’a pas appris.';detail.firstChild.after(dit)}")
- &&feuille.includes('.cat-pill.sans-effet{filter:saturate(.4)}')&&feuille.includes('.talent-detail .sans-effet-dit{font-weight:700;color:#b03828}'),'un talent sans effet le dit');
+ &&feuille.includes('.cat-pill.sans-effet{filter:saturate(.4)}')&&feuille.includes('.talent-detail .sans-effet-dit{font-weight:700;color:light-dark(#b03828,#fea191)}'),'un talent sans effet le dit');
 /* Le joueur ouvre les arbres de son aventurier, sans les outils du MJ ; les « + » du MJ ne
    paraissent plus chez lui, et son choix de talents part à la table avec sa fiche. */
 /* Les fiches se remplacent en bloc quand la scène publiée ou la table arrive : le rouage
@@ -1745,7 +1745,7 @@ assert.ok(src.includes('function suitLeModele(a,m)')&&src.includes('function syn
 assert.ok(!page.includes('Personne à portée de contact.')&&!page.includes("'Hors de combat.'")&&page.includes(' if(!rangs.length)return;')
  &&!page.includes('Prototype · partie locale')&&!page.includes('class="badge"')
  &&page.includes('<span class="brand-nom">Amertüme</span>')&&page.includes('<span class="brand-online">ACTIVE ONLINE</span>')
- &&page.includes('.brand-online{font:600 13px system-ui;letter-spacing:7px;color:var(--accent)}'),'en-tête sur deux lignes, sans cartouche');
+ &&page.includes('.brand-online{font:600 13px AaoTexte,system-ui;letter-spacing:7px;color:var(--accent)}'),'en-tête sur deux lignes, sans cartouche');
 /* Les socles occupent la place : on ne finit jamais à cheval sur un vivant, le camp d'en face
    barre le passage, les alliés se laissent traverser, et un corps à terre ne tient plus rien. */
 {const cercle=(x,y,r)=>({x,y,r});
@@ -2234,7 +2234,7 @@ assert.ok(page.includes(" b.dataset.index=i;")&&page.includes("b.onclick=e=>{if(
   &&src.includes("p.className='cat-pill gear-carre k-'+col+' r-'+rareteDe(o)+")&&src.includes("p.className='cat-pill k-'+col+' r-'+rareteDe(o)+")
   &&!src.includes("ligne(NOM_RARETE(rareteDe(o)),'gear-rarete r-'+rareteDe(o));")&&src.includes("normaliseBonusEquip(o.bonus).forEach(b=>{const p=document.createElement('p');p.className='gear-bonus';p.append(libelleBonusEl(b));d.append(p)});")
   &&page.includes("function bonusFiche(a){return bonusDe(a,typeof catalog!=='undefined'?catalog.talents:[],items())}")
-  &&feuille.includes('.cat-pill.r-rare{background:#cfe0f5;')&&feuille.includes('.cat-pill.gear-carre .logo-equip{width:38px;height:38px;margin:0}')&&feuille.includes('.cat-pill.gear-carre .die-sq,.cat-pill.gear-carre .pips .etat-inflige{flex-basis:19px;width:19px;height:19px}'),'rareté et bonus : formulaire, carrés, bulle, moteur');}
+  &&feuille.includes('.cat-pill.r-rare{background:light-dark(#cfe0f5,#243953);')&&feuille.includes('.cat-pill.gear-carre .logo-equip{width:38px;height:38px;margin:0}')&&feuille.includes('.cat-pill.gear-carre .die-sq,.cat-pill.gear-carre .pips .etat-inflige{flex-basis:19px;width:19px;height:19px}'),'rareté et bonus : formulaire, carrés, bulle, moteur');}
 /* Le corps de l'aventurier sur sa page : les emplacements et ce qu'ils portent, le sac
    dessous ; on glisse une pièce du sac sur le corps pour l'équiper, du corps sur le sac
    pour la reposer. Équiper de plus, reposer : les deux moitiés du basculement. */
@@ -2335,7 +2335,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  &&page.includes("const police=document.fonts&&document.fonts.load?document.fonts.load('700 100px Killam'):Promise.resolve();")
  &&page.includes("Promise.all([police,image]).then(([,im])=>{if(!im)return;ecuVide=im;ecuPret=true;ecusDessines.clear();")
  &&page.includes("const im=document.createElement('img');im.src=ecuDef(valeur);")&&!page.includes("const b=document.createElement('b');b.textContent=valeur;w.append(b)")&&src.includes(" const b=ecu.querySelector('b');if(b)b.remove()}")
- &&!src.includes("imgUrl('DEF '+(peint?n:'VIDE')+'.png')")&&page.includes("@font-face{font-family:'Killam';src:url('./fonts/killam-bold.woff2"),'l’écu de DEF se dessine en Killam, pour toute valeur');
+ &&!src.includes("imgUrl('DEF '+(peint?n:'VIDE')+'.png')")&&page.includes("@font-face{font-family:'Killam';src:url('./fonts/philosopher-700.woff2"),'l’écu de DEF se dessine dans la police des titres, pour toute valeur');
 /* v0.255, puis v0.359 — La DEF écarte les dés égaux ou inférieurs à sa valeur, plafonnée à 6.
    Lourd et Mortel passent toujours ; Solidité y soumet le Lourd. */
 {const r=C.resolveAttack,j=()=>2;
@@ -2739,7 +2739,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
   &&fief.includes("habitants:accorde(compte('habitant'),'habitant'),visiteurs:accorde(compte('visiteur'),'visiteur')};")&&feuille.includes("#dom-plan,#dom-canvas{container-type:inline-size}")
   &&feuille.includes(".dom-cartouche.c-nom{font:700 3.1cqw/1.05 'Killam',Georgia,serif;"),'les inscriptions de la carte, en Killam, glissées dans l’éditeur');
  assert.ok(!src.includes("'Passif : agit tant que la pièce est portée'")&&!src.includes("ligne('DEF '+(o.def||0)")
-  &&feuille.includes('.cat-carte .nom-carte{font:600 11px/1.2 system-ui;text-align:center;color:var(--ink);max-width:84px;overflow-wrap:anywhere;min-height:2.4em;display:flex;align-items:center;justify-content:center}'),'l’infobulle des bijoux allégée, les noms centrés');
+  &&feuille.includes('.cat-carte .nom-carte{font:600 11px/1.2 AaoTexte,system-ui;text-align:center;color:var(--ink);max-width:84px;overflow-wrap:anywhere;min-height:2.4em;display:flex;align-items:center;justify-content:center}'),'l’infobulle des bijoux allégée, les noms centrés');
  assert.ok(src.includes("function carteAjout(a,o,clic){")&&src.includes("liste.forEach(o=>grille.append(pickerMode==='gear'?carteAjout(a,o,clic):pastille(o)));")&&!src.includes('Clique un objet pour l’ajouter')
   &&src.includes("$('picker-note').hidden=mode==='gear';"),'l’inventaire se remplit d’icônes, sans mode d’emploi');}
 /* v0.279 — Les inscriptions se décorrèlent : nom, qualité, habitants, visiteurs — quatre textes,
@@ -3231,7 +3231,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  /* v0.475 — Un bonus de l'arbre : l'icône et la valeur seules ; la valeur plus petite, dans le coin bas droit. */
  assert.ok(feuille.includes('.arbre-plan>.arbre-noeud.petit.bonus .arbre-rond,.arbre-plan>.arbre-noeud.petit.bonus:is(.acquis,.dispo,.verrou,.modele) .arbre-rond{border-color:transparent;background:transparent;box-shadow:none}')
   &&feuille.includes('.arbre-plan>.arbre-noeud.petit.bonus .arbre-rond b.bonus-valeur{left:71%;top:71%;font-size:15px;-webkit-text-stroke-width:3px}')
-  &&feuille.includes('.arbre-rond .bonus-valeur,.arbre-noeud.petit.bonus .arbre-rond b.bonus-valeur{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font:900 18px/1 system-ui;'),'bonus de l’arbre sans rond, valeur dans le coin');
+  &&feuille.includes('.arbre-rond .bonus-valeur,.arbre-noeud.petit.bonus .arbre-rond b.bonus-valeur{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font:900 18px/1 AaoTexte,system-ui;'),'bonus de l’arbre sans rond, valeur dans le coin');
  /* v0.474 — Chez un aventurier, un talent inaccessible ou trop cher est plus transparent qu'un talent à prendre. */
  assert.ok(feuille.includes('.arbre-plan>.arbre-noeud.verrou .arbre-rond,.arbre-plan>.arbre-noeud.petit.bonus.verrou .arbre-rond{filter:grayscale(1);opacity:.3}')
   &&feuille.includes('.arbre-plan>.arbre-noeud:is(.dispo,.verrou) .arbre-rond,.arbre-plan>.arbre-noeud.petit.bonus:is(.dispo,.verrou) .arbre-rond{border-style:dashed;opacity:.55;filter:none}'),'inaccessible : plus transparent');
@@ -3250,7 +3250,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
   L.splice(L.length-4,4)}
  assert.ok(!src.includes("ligne('↳ Requiert : '+socle)")&&src.includes("function arbreChange(){tarifeBonus();accordeArbres();")
   &&!src.includes("niv.textContent=t.name&&t.name!==libelleBonus(p,true)"),'plus de Requiert, plus de doublon sous un bonus');
- assert.ok(css.includes('.arbre-noeud.t-act:not(.bonus) .arbre-rond{background:#cfdcea}')&&css.includes('.arbre-noeud.t-ame:not(.bonus) .arbre-rond{background:#d3e5cd}'),'le rond a le fond de sa nature');}
+ assert.ok(css.includes('.arbre-noeud.t-act:not(.bonus) .arbre-rond{background:light-dark(#cfdcea,#26394c)}')&&css.includes('.arbre-noeud.t-ame:not(.bonus) .arbre-rond{background:light-dark(#d3e5cd,#293f22)}'),'le rond a le fond de sa nature');}
 /* v0.330 — Le guide des prix, le prix suggéré ; les ressources sans effet ni rareté choisie ; le
    magasin d'un clic ; les grandes images publiées à part. */
 {const src=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8'),fief=fs.readFileSync('domaine.js','utf8'),part=fs.readFileSync('shared.js','utf8'),C=require('./combat.js');
@@ -3273,7 +3273,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  // Les ressources : leur rareté à elles, ni effet, ni usage, ni bonus.
  assert.equal(C.rareteDe({category:'ressource',rarete:'epique'}),'ressource');assert.equal(C.rareteDe({category:'object',rarete:'ressource'}),'commun');assert.equal(C.NOM_RARETE('ressource'),'Ressource');
  assert.ok(src.includes("if(o.category==='ressource'||o.category==='restes'||o.category==='cle'||o.category==='herbe'){o.effet='';o.params={};o.bonus=[];o.usage='libre';delete o.mode}")&&src.includes("  +(a.category==='ressource'||a.category==='restes'||a.category==='cle'?'':''\n  +'<h2 class=\"sous-titre\">Effet appliqué par le moteur</h2>'")
-  &&src.includes("{cle:'rarete',nom:'Rareté',type:'choix',opts:RARETES,pour:faite,")&&css.includes('.cat-pill.r-ressource{background:#efe2cc;'),'une ressource : ni effet, ni usage, ni bonus ; sa rareté brun clair');
+  &&src.includes("{cle:'rarete',nom:'Rareté',type:'choix',opts:RARETES,pour:faite,")&&css.includes('.cat-pill.r-ressource{background:light-dark(#efe2cc,#1f2e53);'),'une ressource : ni effet, ni usage, ni bonus ; sa rareté brun clair');
  // Le magasin : l'objet se clique, plus de bouton.
  assert.ok(fief.includes("const agit=e=>{e.preventDefault();if(actif)faire()};p.onclick=agit;")&&fief.includes(" carte.append(p,nom);if(sous)carte.append(sous);return carte}")&&!fief.includes("btn.className='dom-achat'"),'acheter ou vendre d’un clic sur l’objet');
  // Les grandes images : envoyées à part, relues et vérifiées.
@@ -3336,7 +3336,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.ok(page.includes("function retirerVaincus(camp){if(view!=='mj')return;")&&page.includes("function reposCourtTous(){if(view!=='mj')return;")&&page.includes("#pv-layer .pv.dead{opacity:.45;filter:grayscale(1)}")
   &&page.includes("function mouvementEpuise(a){return enCombat()&&!!a&&pointsRestants(a,'mouvement')<=0}"),'boutons de camp, cinq cibles, jauges pâles, Analyser au Mouvement');
  assert.ok(carto.includes("if(deux||mapTool==='objet'){mapSel=dessous;renderCanvas();openObjet(dessous.i);e.preventDefault();return}}")&&!carto.includes("det.textContent=matiereDe(m).length")
-  &&feuille.includes('.map-row.live{background:#dcebd9;'),'un objet posé se rouvre ; la liste des cartes au nom seul');}
+  &&feuille.includes('.map-row.live{background:light-dark(#dcebd9,#2c4029);'),'un objet posé se rouvre ; la liste des cartes au nom seul');}
 /* v0.336 — Les planches Restes 1 et Restes 2 ; pour l'icône d'un reste, elles passent en tête du
    menu et de la grille, chacune sous son nom. */
 {const src=fs.readFileSync('editor.js','utf8');
@@ -3929,7 +3929,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes("#heroes-page .cat-actio
 /* v0.689 — La ligne d'un affixe de classe : losange, talent à sa couleur, classe en gras, « Vos Orbes infligent Poison 1. » */
 {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');
  assert.ok(ed.includes("c.append(b(nom,teinte),' (',b(x.classe),') : Vos ',b(nom,teinte),' infligent ',b(x.etat+' '+x.valeur,TEINTE_ETAT_MOT[x.etat]),'.');p.append(los,c);return p}")
-  &&css.includes('.gear-detail .gear-losange{display:inline-block;width:12px;height:12px;')&&css.includes('.gear-detail .gear-affixe.de-classe{color:#2b2620;font-weight:400}'),'ligne d’affixe de classe');}
+  &&css.includes('.gear-detail .gear-losange{display:inline-block;width:12px;height:12px;')&&css.includes('.gear-detail .gear-affixe.de-classe{color:light-dark(#2b2620,#f4ecdc);font-weight:400}'),'ligne d’affixe de classe');}
 /* v0.688 — Les affixes de classe, réservés au quatrième affixe des Légendaires ; l'état conféré d'un clic ; le premier affixe
    de classe : les orbes du Mystique infligent aussi Poison x. */
 {const C17=require('./combat.js'),ed=fs.readFileSync('editor.js','utf8'),page=fs.readFileSync('index.html','utf8');
@@ -4368,7 +4368,7 @@ assert.ok(page.includes("const elem=(activeAttack(a).etats||[]).find(e=>['Feu','
  const p=K.cleanPiege({id:'f',x:1,y:1,w:4,h:4,actif:true});assert.equal(p.actif,true);assert.deepEqual(p.enjambement,{comp:0,reussites:1},'toujours actif, il s’enjambe');
  assert.equal(K.cleanPiege({id:'f',x:1,y:1,w:4,h:4}).actif,undefined);
  assert.equal(K.RARETES.map(([k])=>k).join(),'commun,inhabituel,rare,mystique,epique');assert.equal(K.rareteDe({rarete:'inhabituel'}),'inhabituel');assert.equal(K.NOM_RARETE('inhabituel'),'Inhabituel');
- assert.ok(css.includes('.cat-pill.r-inhabituel{background:#d9e7cd;')&&css.includes('.gear-detail.r-inhabituel{background:#d9e7cd;border-left-color:#4f8a52}')&&src.includes("rarete:{commun:100,inhabituel:125,"),'Inhabituel, au vert des potions');
+ assert.ok(css.includes('.cat-pill.r-inhabituel{background:light-dark(#d9e7cd,#2f3f1e);')&&css.includes('.gear-detail.r-inhabituel{background:light-dark(#d9e7cd,#2f3f1e);border-left-color:#4f8a52}')&&src.includes("rarete:{commun:100,inhabituel:125,"),'Inhabituel, au vert des potions');
  // Les nombres du journal.
  const ctx={};vm.createContext(ctx);vm.runInContext(page.match(/function genreNombre\(t,i,j\)\{[\s\S]*?\n return ''\}/)[0]+';this.g=(t,n)=>{const i=t.indexOf(n);return genreNombre(t,i,i+n.length)}',ctx);
  assert.equal(ctx.g('Le groupe gagne 9 XP (3 Kobolds).','9'),' j-tresor');assert.equal(ctx.g('Le groupe gagne 9 XP (3 Kobolds).','3'),'');
@@ -4376,8 +4376,8 @@ assert.ok(page.includes("const elem=(activeAttack(a).etats||[]).find(e=>['Feu','
  assert.equal(ctx.g('Kobold : 5/7 PV.','5'),' j-pv');assert.equal(ctx.g('Kobold : 5/7 PV.','7'),' j-pv');
  assert.equal(ctx.g('Éla · Ruse : 0 réussite','0'),' j-ko');assert.equal(ctx.g('Éla · Ruse : 2 réussites','2'),' j-ok');
  assert.equal(ctx.g('Piège — 3 dégâts','3'),' j-perte');assert.equal(ctx.g('−1 Agilité','1'),' j-perte');assert.equal(ctx.g('à 10 m','10'),'');
- assert.ok(page.includes(".j-num{font-weight:800;color:var(--ink)}.j-num.j-perte{color:#b4553a}.j-num.j-tresor{color:#9d7b1e}")&&page.includes("f.className='j-face '+(Number(v)>=6?'six':Number(v)>=4?'ok':'ko');")
-  &&css.includes('.j-test .j-face.six{color:#3577b8}'),'les couleurs du journal');
+ assert.ok(page.includes(".j-num{font-weight:800;color:var(--ink)}.j-num.j-perte{color:light-dark(#b4553a,#fda389)}.j-num.j-tresor{color:light-dark(#9d7b1e,#ddb961)}")&&page.includes("f.className='j-face '+(Number(v)>=6?'six':Number(v)>=4?'ok':'ko');")
+  &&css.includes('.j-test .j-face.six{color:light-dark(#3577b8,#8bc3fe)}'),'les couleurs du journal');
  assert.ok(src.includes(" log('Le groupe gagne '+xp+' XP ('+listeNombree(vaincus.map(f=>f.name))+').');")&&!src.includes(' se défait de ')&&!src.includes(" reçoit et équipe "),'le journal sans l’inventaire');
  assert.ok(page.includes("  b.onclick=()=>{if(sansPA)return;testSkill(i);if(apres)apres()};")&&page.includes("const sansPA=enCombat()&&(actionPrise(a)||gelDebut(a));")&&css.includes('#skills .fouillee,#skills .sans-pa{'),'le rond de compétence, en combat aussi, grisé sans Action');
  assert.ok(page.includes("alive(o)&&!memeCamp(o,a)),size,token);return {ok:!blocked.length,ranged:true,"),'la ligne de vue passe entre ceux de son camp');
@@ -4903,7 +4903,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
 /* v0.587 — Le bouton du Mouvement prend un brun plus vif, qu'on ne confond plus avec un bouton grisé ; les pastilles de PM et
    les points de coût suivent. */
 {const feuille=fs.readFileSync('editor.css','utf8'),page=fs.readFileSync('index.html','utf8');
- assert.ok(feuille.includes("button.btn-analyse,button.btn-analyse.on,button.btn-mvt{--fond:#cf9152;")&&feuille.includes("button.btn-talent.t-mvt{--fond:#cf9152}")
+ assert.ok(feuille.includes("button.btn-analyse,button.btn-analyse.on,button.btn-mvt{--fond:#cf9152;")&&feuille.includes("button.btn-talent.t-mvt{--fond:light-dark(#cf9152,#4a3527)}")
   &&page.includes(".pastilles .mvt{background:#cf9152}")&&!/#b98b61/.test(feuille+page),'le Mouvement en brun vif');}
 /* v0.586 — Les jetons des cibles ne poussent plus le texte de la bulle : ils montent au-dessus d'elle, ne mordant sur son bord
    que de 8 pixels, et la bulle garde sa marge d'avant. */
@@ -4955,7 +4955,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
 /* v0.580 — Le Mouvement prend les teintes brunes et beiges du bouton de PM, comme l'Action le bleu de son bouton : bouton
    à l'ocre d'Analyser, bulles, cartes, arbre et noms en brun sur beige. */
 {const src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8');
- assert.ok(feuille.includes(".talent-detail.t-mvt{--teinte:#8a6440;background:#eee2d4;")&&feuille.includes(".bulle:has(.t-mvt){--bulle-bord:#eee2d4}")
+ assert.ok(feuille.includes(".talent-detail.t-mvt{--teinte:#8a6440;background:light-dark(#eee2d4,#4a3527);")&&feuille.includes(".bulle:has(.t-mvt){--bulle-bord:#eee2d4}")
   &&!feuille.includes('#2e9a8f')&&src.includes("const TEINTES_TALENTS={abon:'#2a9d8f',act:'#4f7fb5',mvt:'#8a6440',"),'le Mouvement en brun et beige');}
 /* v0.579 — À la table aussi, la bulle d'un talent dit son coût en points, après ses dés s'il en a : celui que la table fait
    payer ; la bulle d'une attaque, son point d'Action. */
@@ -4986,7 +4986,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
  assert.ok(src.includes("const TALENT_TYPES=[['act','ACT','Action'],['abon','BONUS','Action bonus'],['mvt','MVT','Mouvement'],")&&src.includes("const ORDRE_TYPES_TALENTS=['mait','act','abon','mvt','reac','crit','pass','ame'];")
   &&src.includes("const GLYPHES_TALENT={abon:'✚',act:'⚔',mvt:'➜',")&&src.includes("['coutPA','coutPM'].forEach(k=>{if(!(Number.isInteger(t[k])&&t[k]>=0&&t[k]<=9))delete t[k]});")
   &&src.includes('<label id="cout-action-champ" hidden><span id="cout-action-nom">Coût (PA)</span>')&&src.includes("nom.textContent=ty==='mvt'?'Coût (PM)':'Coût (PA)';")
-  &&feuille.includes("button.btn-talent.t-mvt{--fond:#cf9152}")&&feuille.includes(".arbre-noeud.t-mvt{--teinte:#8a6440}"),'le type Mouvement et le coût à l’éditeur');
+  &&feuille.includes("button.btn-talent.t-mvt{--fond:light-dark(#cf9152,#4a3527)}")&&feuille.includes(".arbre-noeud.t-mvt{--teinte:#8a6440}"),'le type Mouvement et le coût à l’éditeur');
  assert.ok(page.includes("const TALENT_TYPES_CLES=['act','mvt','reac','pass','crit','mait','ame','abon'];")&&page.includes("function dejaJoue(a,talent,code){if(!enCombat()||!a||!talent||(code&&code.cle==='orbes'))return false;")
   &&page.includes("const bloque=deja||manquePA||manquePM;")&&page.includes("if(dit===null){if(!ctx.pris&&!placementEnCours&&!fermeFormesMur)marqueTalent(a,talent,code);return}")
   &&page.includes("const pa=opts.sansAction?0:ctxT?ctxT.pa:1;")&&page.includes("if(ctx)payeTalent(ctx);else if(rangeeTalent(talent)==='attaques'")
@@ -5307,7 +5307,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
   &&page.includes("'Furie':'#e2463c','Rage':'#d4552a','Corruption':'#8a4fb0'}"),'dans les dégâts, au menu, son glyphe, sa couleur');
  assert.ok(src.includes("selGrille(selGroupes('Furie','etat-furie',(catalog.logosEtats||{})['Furie']||'',groupes))")&&src.includes("const etat=nom==='etat-garde'?'Gardé':nom==='etat-rage'?'Rage':'Furie'"),'son icône se choisit');}
 /* v0.942 — Le type Action bonus, les caractéristiques à leurs couleurs d'arbre, les chiffres en noir. */
-assert.ok(fs.readFileSync('editor.css','utf8').includes('.talent-detail.t-abon{--teinte:#2a9d8f;')&&fs.readFileSync('editor.css','utf8').includes('.talent-detail b{color:#000}')&&fs.readFileSync('combat.js','utf8').includes("if(type==='abon')return {pa:0,pm:0};")&&fs.readFileSync('CHARTE.md','utf8').includes('| Action bonus | `t-abon` | `#2a9d8f` | `#cdeae6` |'),'v0.942');
+assert.ok(fs.readFileSync('editor.css','utf8').includes('.talent-detail.t-abon{--teinte:#2a9d8f;')&&fs.readFileSync('editor.css','utf8').includes('.talent-detail b{color:light-dark(#000,#f4ecdc)}')&&fs.readFileSync('combat.js','utf8').includes("if(type==='abon')return {pa:0,pm:0};")&&fs.readFileSync('CHARTE.md','utf8').includes('| Action bonus | `t-abon` | `#2a9d8f` | `#cdeae6` |'),'v0.942');
 /* v0.941 — Les planches ESPECES 2 et ETATS 2. */
 assert.ok(fs.existsSync('img/planches/ESPECES 2.webp')&&fs.existsSync('img/planches/ETATS 2.webp')&&fs.readFileSync('editor.js','utf8').includes("c.semisForge.push('planches-especes2-etats2')"),'v0.941');
 /* v0.940 — Les icônes gardées se refont (d4), la planche se relit au serveur. */
@@ -5395,7 +5395,7 @@ assert.ok(fs.existsSync('img/points/pa.webp')&&fs.existsSync('img/points/pm.webp
 {const pl=fs.readFileSync('planches.js','utf8');assert.ok(pl.includes('function verifieGrilles()')&&pl.includes("if(r<.6||r>1.6)decouper(p.fichier,0,0,true)")&&pl.includes('async function decouper(f,lignes,colonnes,silence){'),'v0.909');}
 /* v0.907 — Fond des bulles (charte § 3 et § 13) : jamais de talent-detail nu. */
 {for(const f of ['editor.js','index.html','maps.js','live.js','planches.js']){const src=fs.readFileSync(f,'utf8');assert.ok(!/className\s*=\s*'talent-detail large'/.test(src),'charte § 13 : bulle sans fond dans '+f)}
- assert.ok(fs.readFileSync('editor.css','utf8').includes('.talent-detail.bulle-teintee{background:color-mix(in srgb,var(--teinte) 14%,#fbf3e2)')&&fs.readFileSync('CHARTE.md','utf8').includes('**Fond des bulles**'),'v0.907');}
+ assert.ok(fs.readFileSync('editor.css','utf8').includes('.talent-detail.bulle-teintee{background:color-mix(in srgb,var(--teinte) 14%,light-dark(#fbf3e2,#233257))')&&fs.readFileSync('CHARTE.md','utf8').includes('**Fond des bulles**'),'v0.907');}
 /* v0.906 — Gages et rancunes sous le bloc du talent, en ronds de bonus, le nom au survol. */
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("d.className='detail-bonus-grille detail-gages'")&&ed.includes("n.textContent=String(g&&g.nom||'?');p.append(n);b.append(p);ouvrirBulle(c,b,'bulle-talent')"),'v0.906');}
 /* v0.905 — Gageur prélève aussi l'apparence ; Mimétisme retiré du catalogue et des aventuriers. */
@@ -5636,7 +5636,7 @@ assert.ok(fs.readFileSync('gemmes.js','utf8').includes("sel='#actors .actor[data
 // v1.444 : plus d'éclats qui jaillissent sur le terrain — la gemme seule, sur le token de la liste.
 assert.ok(!fs.readFileSync('gemmes.js','utf8').includes("d.className='eclat-sphere';"),'v1.166, v1.444');
 /* v1.165 — La case du seuil teintée selon sa valeur. */
-assert.ok(fs.readFileSync('gemmes.js','utf8').includes("ss.classList.add('seuil-'+r.seuil);")&&fs.readFileSync('editor.css','utf8').includes(".gemmes-seuil.seuil-6{background:#f6cfcf}"),'v1.165');
+assert.ok(fs.readFileSync('gemmes.js','utf8').includes("ss.classList.add('seuil-'+r.seuil);")&&fs.readFileSync('editor.css','utf8').includes(".gemmes-seuil.seuil-6{background:light-dark(#f6cfcf,#53282a)}"),'v1.165');
 /* v1.164 — Le plan du sphérier colle aux bonus : décalé de OX, OY, ses bords à une case des ronds extrêmes. */
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes(" const OX=l.length?Math.min(...xs)-MARGE_S:0,OY=l.length?Math.min(...ys)-MARGE_S:0;")&&ed.includes("svg.setAttribute('viewBox',OX+' '+OY+' '+W+' '+H);")
  &&ed.includes("el.style.left=(t.sphere.x-OX)+'px';el.style.top=(t.sphere.y-OY)")&&ed.includes("surGrille(parseFloat(n.style.left)+OX)"),'v1.164');}
@@ -5767,7 +5767,7 @@ assert.ok(fs.readFileSync('maps.js','utf8').includes("m.textContent='Appuyez sur
  const lc=charte.toLowerCase();(css.slice(i).match(/#[0-9a-fA-F]{3,8}\b/g)||[]).forEach(c=>assert.ok(lc.includes(c.toLowerCase()),'charte § 1 : couleur hors charte '+c));
  assert.ok(css.includes('button.danger:not(.ico){background:var(--red-mat);')&&css.includes('.choix-intervention-boutons button.btn-action:not(.primaire){--fond:#8d8676}'),'v0.888 : boutons');}
 /* v0.887 — La bulle d'Extension prend le style des bulles de talent. */
-assert.ok(fs.readFileSync('editor.css','utf8').includes('.talent-detail.bulle-extension{background:color-mix(in srgb,var(--teinte) 14%,#fbf3e2);border-left:4px solid var(--teinte)}'),'v0.887');
+assert.ok(fs.readFileSync('editor.css','utf8').includes('.talent-detail.bulle-extension{background:color-mix(in srgb,var(--teinte) 14%,light-dark(#fbf3e2,#233257));border-left:4px solid var(--teinte)}'),'v0.887');
 /* v0.886 — Espèces en lignes, Homme par défaut, bulle et teinte des Extensions, cartouches de la fiche. */
 {const ed=fs.readFileSync('editor.js','utf8');
  assert.ok(ed.includes("r.className='talent-rangee espece-rangee';")&&ed.includes("creation={etape:0,name:'',sexe:'Homme',")&&ed.includes("d.className='talent-detail large bulle-extension';")
@@ -5959,7 +5959,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("if(p.y===r.y)return [p.y
 /* v0.824 — Le talent du haut du premier arbre est tenu d'office quelle que soit sa nature ; l'arbre le rend avant de se dessiner. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("if(a&&typeof accordeFlottants==='function'&&accordeFlottants())scheduleSave();"),'talent initial tenu d’office');
 /* v0.823 — Les cartes prises du panneau ont les couleurs des bulles de talent. */
-assert.ok(fs.readFileSync('editor.css','utf8').includes(".arbres-v2 .arbres-detail .detail-tete.t-mvt{--fond:#eee2d4}")&&fs.readFileSync('editor.js','utf8').includes("tete.classList.add('t-'+talentType(t)[0]);"),'couleurs des bulles');
+assert.ok(fs.readFileSync('editor.css','utf8').includes(".arbres-v2 .arbres-detail .detail-tete.t-mvt{--fond:light-dark(#eee2d4,#4a3527)}")&&fs.readFileSync('editor.js','utf8').includes("tete.classList.add('t-'+talentType(t)[0]);"),'couleurs des bulles');
 /* v0.822 — Un talent d'une autre classe se copie dans l'arbre, avec ses améliorations et ses bonus, sans quitter le sien. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("function copieTalentPourArbre(t,famille){")&&!fs.readFileSync('editor.js','utf8').includes("il le quitte pour celui de"),'copier, pas déplacer');
 /* v0.821 — Arbre v2 : les bonus et améliorations, sans petits ronds, ne bloquent plus ni les places d'à côté ni les lignes en diagonale. */
@@ -6466,7 +6466,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
 {const src=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');
  assert.ok(src.includes("r.onclick=()=>change(1);r.oncontextmenu=e=>{e.preventDefault();change(-1)};")&&src.includes("a.skills[k]=readStat('skill',avant+pas,avant);")
   &&src.includes("v.className='comp-val'+(valeurCompetence(a,k)>1?' haute':'');")&&src.includes("val.textContent='Valeur : '+valeurCompetence(a,k);")
-  &&css.includes('.comp-val.haute{color:#2f7d45;'),'régler les compétences au clic, chiffre vert, bulle au survol');}
+  &&css.includes('.comp-val.haute{color:light-dark(#2f7d45,#84d395);'),'régler les compétences au clic, chiffre vert, bulle au survol');}
 /* v0.355 — La fiche de la table ne montre plus l'équipement porté, seulement les objets de combat ;
    dans la barre d'action, attaques et talents ont le bouton d'une ligne des réactions, dés dessous. */
 {const src=fs.readFileSync('editor.js','utf8'),C=require('./combat.js');
@@ -6481,7 +6481,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
 /* v0.356 — La bulle de valeur plus bas, verte au-dessus de 1 ; les talents sous les compétences ;
    plus de double trait au-dessus des fiches ; deux arbres par classe au lieu de trois. */
 {const src=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');
- assert.ok(src.includes('const VOIES_MAX=2;')&&css.includes('#heroes-page .cat-head{border-bottom:0;padding-bottom:6px}')&&css.includes('.comp-val.haute{color:#2f7d45;'),'deux arbres, un seul trait, le vert');}
+ assert.ok(src.includes('const VOIES_MAX=2;')&&css.includes('#heroes-page .cat-head{border-bottom:0;padding-bottom:6px}')&&css.includes('.comp-val.haute{color:light-dark(#2f7d45,#84d395);'),'deux arbres, un seul trait, le vert');}
 /* v0.357, puis v0.361 — Les bonus de caractéristique se posent au milieu des lignes de l'arbre :
    optionnels, à leur prix, activables dès que le talent d'où part la ligne est pris ; ils tombent
    avec lui, et quittent l'arbre avec leur ligne. */
@@ -6548,7 +6548,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
    une attaque, et un talent qui frappe, y montrent leurs dés et leur bonus. Plus de titre « Actions ». */
 {const src=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8'),page=fs.readFileSync('index.html','utf8');
  assert.ok(src.includes("const fond=getComputedStyle(b).getPropertyValue('--fond').trim();if(fond)d.style.setProperty('--teinte',fond);")&&!page.includes("'cat-detail bulle-attaque-corps'")
-  &&css.includes('.talent-detail.bulle-action{background:color-mix(in srgb,var(--teinte,#3f7bc0) 24%,#fff);border-left:4px solid var(--teinte,#3f7bc0)}')
+  &&css.includes('.talent-detail.bulle-action{background:color-mix(in srgb,var(--teinte,#3f7bc0) 24%,light-dark(#fff,#25355a));border-left:4px solid var(--teinte,#3f7bc0)}')
   &&css.includes('.talent-detail .bulle-des{display:flex;align-items:center;gap:7px;margin:0 0 6px}'),'la bulle d’action, celle d’un talent, avec les dés');
  assert.ok(!page.includes('titre-actions')&&!page.includes('actions-head')&&!page.includes('body.sombre .attack-row')&&page.includes('.choix-attaques[hidden]{display:none}.attack-row{display:flex;'),'plus de titre « Actions »');}
 /* v0.362 — Quatre effets de plus pour le Mystique : Déluge (une action, tous les orbes restants sur
@@ -6765,7 +6765,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
    réseau de la table au survol de l'indice de performance. */
 {const ed=fs.readFileSync('editor.js','utf8'),lv=fs.readFileSync('live.js','utf8');assert.ok(ed.includes("const JETON_LEGER_MAX=16000;")&&ed.includes("{const ip=imagePourTable;imagePourTable=async function(url){const l=await jetonLeger(url);return l||ip(url)}}")
  &&lv.includes("}).catch(()=>brouillardsPousses.delete(m.id))},8000)}")&&lv.includes("b.title=enLigne?'Table en ligne, dernière minute : '"),'v1.390');}
-/* v1.391 */ {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("arm.after(sep,b);b.hidden=sep.hidden=!ok;")&&css.includes("#inventaire-table{--fond:#f6e8cf;color:#6b4320}"),'v1.391');}
+/* v1.391 */ {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("arm.after(sep,b);b.hidden=sep.hidden=!ok;")&&css.includes("#inventaire-table{--fond:light-dark(#f6e8cf,#202f55);color:light-dark(#6b4320,#e3b38d)}"),'v1.391');}
 /* v1.392 */ {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8'),pg=fs.readFileSync('index.html','utf8');assert.ok(ed.includes("getPropertyValue('--teinte-bulle')")&&css.includes("#inventaire-table{--teinte-bulle:#8a6440}")&&pg.includes("let rang=0;while(rang<8&&poses.some(x=>touche(x,n)))"),'v1.392');}
 /* v1.393 */ {const mp=fs.readFileSync('maps.js','utf8');assert.ok(mp.includes("const combatEntame=()=>round>1||actors.some(a=>!a.horsCarte&&pointsUses(a,'action')>0);")&&mp.includes("tokensLocked&&(verrouDebutCombat||!combatEntame())"),'v1.393');}
 /* v1.394 */ {const lv=fs.readFileSync('live.js','utf8'),gm=fs.readFileSync('gemmes.js','utf8'),pg=fs.readFileSync('index.html','utf8');assert.ok(lv.includes("if(typeof d.locked==='boolean'&&(!estMJ()||!verrouConnu))tokensLocked=d.locked;verrouConnu=true;")&&gm.includes("cote=Math.round(Math.max(16,q.width*.62))")&&pg.includes("Math.round(Math.min(2.4,tok*.1)*e)"),'v1.394');}
