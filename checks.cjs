@@ -4335,7 +4335,7 @@ assert.ok(page.includes("const elem=(activeAttack(a).etats||[]).find(e=>['Feu','
  assert.ok(carto.includes("function tenuParPiege(o){if(!o||!o.tenuPar)return null;")&&carto.includes("o.x=c.x;o.y=c.y;if(p.actif||p.enjambement)o.tenuPar=p.id}")
   &&carto.includes("p.id])].slice(-60);delete a.tenuPar}")&&vif.includes("'etatsPieges','tenuPar','entendu','discret','crie','ecoutes','connu','analysesFaites','debutTour','avantPiege','muraille','murailleImmo','carapaceRecue','inspiration','metier','gemmesSuivi'];"),'tenu par le piège, libéré par l’enjambement');
  assert.ok(page.includes(" return controlled(i)&&(view===\"mj\"&&tenu||!hasState(actors[i],'Au sol'))&&(view===\"mj\"||(!tenu&&!tokensLocked&&!gelImmobile(actors[i])))&&!gelDebut(actors[i])}")
-  &&page.includes("const libere=view==='mj'&&typeof tenuParPiege==='function'&&!!tenuParPiege(a);")&&page.includes("   else if(!libere)lot.forEach(k=>{const o=actors[k];if(o&&!revenu(k))depensePoint(o,'mouvement')});")
+  &&page.includes("const libere=view==='mj'&&(tempsReel()||typeof tenuParPiege==='function'&&!!tenuParPiege(a));")&&page.includes("   else if(!libere)lot.forEach(k=>{const o=actors[k];if(o&&!revenu(k))depensePoint(o,'mouvement')});")
   &&page.includes("   if(libere&&typeof tenuParPiege==='function')tenuParPiege(a);"),'le MJ l’en sort toujours');}
 /* v0.620 — Un clic sur un piège lui parvient enfin : la carte ne capture plus le geste. Un joueur au contact d'un piège qu'il
    n'a qu'à enjamber lance le test d'un clic ; manqué, le piège part sur lui. La table mesure sa carte une fois par rendu, par
@@ -6773,3 +6773,11 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 {const C=require('./combat.js');const r1=C.resolveAttack({dice:[[5,0],[4,3]],def:2,dmg:3,roll:()=>1,bleed:2,ethere:true}),r2=C.resolveAttack({dice:[[5,0],[4,7]],def:2,dmg:3,roll:()=>1,bleed:2,ethere:true}),r3=C.resolveAttack({dice:[[5,0],[4,3]],def:2,dmg:3,roll:()=>1,bleed:2});
  assert.ok(r1.damage===7&&r1.hit&&r2.damage===0&&r2.hit&&r2.poison===0&&r3.damage===14,'Éthéré : dés non physiques seuls, bonus avec eux, ni saignée ni Poison');
  const mp=fs.readFileSync('maps.js','utf8'),rg=fs.readFileSync('regles.js','utf8');assert.ok(mp.includes("STATES.push('Éthéré')")&&mp.includes("const ETATS_PHYSIQUES=['Au sol','Saignée','Poison','Entravé','Immobilisé'];")&&rg.includes("'Éthéré':"),'Éthéré : l’état, ses états physiques, la page Règles');}
+
+// v1.618 — Le combat en temps réel : une arme à une main frappe toutes les 2 s sans dépenser de PA ; la pause fige l'horloge ; les réglages du pont.
+{const M=require('./moteur-temps-reel.js'),coups=[],m=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:9,rayon:.39,arme:id==='h'?{mains:1}:null}),carte:()=>({largeur:10,hauteur:10,mur:()=>false}),
+  attaque:(id,c,o)=>coups.push([m.temps,o.genre]),talent:()=>({}),joueTalent(){}},{jeu:.28,contactEntree:.62,contactSortie:.92});
+ m.entre('h',4,5);m.entre('a',5.2,5);m.demarre();const pa0=m.lire('h').pa;for(let i=0;i<300;i++)m.avance(1/60);
+ assert.ok(coups.length>=2&&coups.every(c=>c[1]==='continue')&&Math.abs(coups[1][0]-coups[0][0]-2)<.03&&m.lire('h').pa===pa0,'temps réel : un coup toutes les 2 s, sans PA');
+ m.pause();const t=m.temps;m.avance(1);assert.equal(m.temps,t,'temps réel : la pause fige l’horloge');
+ const tr=fs.readFileSync('temps-reel.js','utf8');assert.ok([...tr.matchAll(/:'(aao[a-z-]*)'/g)].length===3&&!/localStorage\.\w+\('(?!aao)/.test(tr),'temps réel : ses clés commencent par « aao »')}

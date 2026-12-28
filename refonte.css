@@ -860,6 +860,11 @@ body.sans-journal main.layout .journal-panel{display:none!important}
  body.ui-refonte #groupe-adverses .ga.actif::after{right:auto;left:calc(3*var(--u));rotate:225deg}
  body.ui-refonte #groupe-adverses .ga-cible{left:auto;right:calc(23*var(--u))}
  body.ui-refonte #groupe-adverses .ga-points{left:auto;right:calc(63*var(--u))}
+ /* En temps réel, la réserve entière : les PA d'un côté, les PM de l'autre. */
+ body.temps-reel :is(#groupe-actif,#groupe-adverses) .ga-points.ga-points{display:grid;grid-auto-flow:dense;align-content:center;gap:calc(2*var(--u)) calc(1*var(--u));left:calc(61*var(--u))}
+ body.temps-reel #groupe-adverses .ga-points.ga-points{left:auto;right:calc(61*var(--u))}
+ body.temps-reel :is(#groupe-actif,#groupe-adverses) .ga-points .pt.pt{width:calc(12*var(--u));height:calc(12*var(--u))}
+ body.temps-reel .ga-points .pt.action{grid-column:1}body.temps-reel .ga-points .pt.mvt{grid-column:2}
  body.ui-refonte #groupe-adverses .ga-portrait{left:calc(29*var(--u))}
  body.ui-refonte #groupe-adverses .ga-niveau{left:calc(69*var(--u))}
  body.ui-refonte #groupe-adverses .ga-num{left:calc(26*var(--u))}
@@ -916,3 +921,21 @@ body.ui-refonte #dom-journal-quetes-corps .dom-quete-recompense>b{flex:0 0 100%;
 body.ui-refonte #dom-journal-quetes-corps .dom-quete-actions{grid-area:1/4/span 9;justify-content:flex-end;width:max-content;max-width:300px;margin:0}
 body.ui-refonte #dom-journal-quetes-corps .dom-quete-actions button{min-height:40px;font-size:15px}
 body.ui-refonte #gemmes-page>.panel{overflow-x:auto}
+/* v1.618 — Le combat en temps réel (temps-reel.js) : le bloc du tour change ses boutons, les points se remplissent au fil du tour. */
+body.temps-reel :is(#next,#reset-round,#tour-ennemi,#debuter-combat,#ia-adversaires,#ia-aventuriers){display:none!important}
+body:not(.temps-reel) #tr-commandes{display:none}
+#tr-commandes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+#tr-commandes button{padding-inline:4px}
+.tr-reserve{grid-column:1/-1;display:flex;justify-content:space-between;font:700 14px/1.4 AaoTexte,system-ui;color:var(--muted)}
+.tr-reserve strong{color:var(--ink)}
+body.vue-joueurs .tr-reserve{display:none}
+#tr-bandeau{position:absolute;z-index:8;top:64px;left:50%;translate:-50% 0;padding:9px 34px;pointer-events:none;white-space:nowrap;font:700 24px/1.1 'Killam',AaoTexte,system-ui;letter-spacing:.08em;color:#FFF8E9;background:linear-gradient(90deg,#0F1A40F2,#24489CF2 50%,#0F1A40F2);border:1px solid #F6CB73;border-radius:4px;box-shadow:0 0 0 3px #0F1A40CC,0 0 22px #F6CB7366}
+#tr-bandeau[hidden]{display:none}
+.pt.charge{background:conic-gradient(var(--tr-pt) calc(var(--p,0)*1turn),#091328 0)!important}
+.pt.action.charge{--tr-pt:#3f8fe0}.pt.mvt.charge{--tr-pt:#cf9152}
+body.ui-refonte .ga-points .pt.vide{background:#091328}
+.tr-cadence{position:absolute;inset:calc(var(--token)*-.036);border-radius:50%;pointer-events:none;background:conic-gradient(#F6CB73 calc(var(--p,0)*1turn),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent 89%,#000 90%);mask:radial-gradient(closest-side,transparent 89%,#000 90%)}
+.tr-charge{position:absolute;left:0;right:0;top:calc(var(--token)*-.32);height:max(3px,calc(var(--token)*.1));border-radius:99px;pointer-events:none;background:linear-gradient(90deg,#F6CB73 calc(var(--p,0)*100%),#091328 0);box-shadow:0 0 0 1px #0F1A40}
+.tr-zone{position:absolute;translate:-50% -50%;border-radius:50%;pointer-events:none;background:#E0525233;border:2px solid #F08A5B}
+#attack-choices .tr-recharge::after{content:'';position:absolute;inset:0;z-index:1;border-radius:50%;pointer-events:none;background:conic-gradient(transparent calc(var(--p,0)*1turn),#091328B3 0)}
+#attack-choices .tr-attend{filter:drop-shadow(0 0 2px #FFF8EA) drop-shadow(0 0 7px #F6CB73)!important}

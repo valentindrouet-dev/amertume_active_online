@@ -39,7 +39,7 @@ const ecris=(p,f)=>p.evaluate(f);
 try{
  /* ---------- 1. Une page neuve, appareil du MJ ---------- */
  etape='Chargement';console.log(etape);
- let p=await ouvre();await p.evaluate(()=>localStorage.setItem('aao-mj-appareil','1'));await p.close();p=await ouvre();
+ let p=await ouvre();await p.evaluate(()=>{localStorage.setItem('aao-mj-appareil','1');localStorage.setItem('aao-temps-reel','0')});await p.close();p=await ouvre();
  dit(await p.evaluate(()=>typeof render==='function'&&typeof snapshot==='function'&&actors.length>0),'la page se charge et la scène par défaut est là');
 
  /* ---------- 2. Une scène : une carte à image, quatre aventuriers, trois adversaires ---------- */
@@ -1513,6 +1513,23 @@ try{
   dit(await p.evaluate(()=>maps.every(m=>!m.image||m.image.startsWith('data:image/'))),'les images de la partie sont intactes')}
  await p.evaluate(()=>{ongletPerime=true});await p.close();p=await ouvre();
  dit(await p.evaluate(()=>maps.length>0&&maps.every(m=>!m.image||m.image.startsWith('data:image/'))&&erreursVues.some(e=>e.m==='Erreur d’essai')),'après réouverture : images et journal des erreurs sont là');
+ /* v1.618 — Le combat en temps réel, horloge accélérée quatre fois. */
+ etape='Temps réel';console.log(etape);
+ await p.evaluate(()=>{trOn=true;showPage('table');if(enCombat())basculerMode('exploration',false);
+  actors.forEach(a=>{if(a.hero){a.endu=60;a.states=[]}else{a.vu=true;a.hidden=false;a.pvAvant=a.max}});render();actors.forEach(a=>{a.hp=a.max});
+  const cr=MoteurTR.creer;MoteurTR.creer=(q,r)=>{const m=cr(q,{...r,vitesse:4});window.__coups=[];m.sur('attaque',e=>__coups.push([m.temps,e.id,e.genre,m.lire(e.id).pa]));return m};
+  window.__chev=0;setInterval(()=>{if(!trM)return;const l=actors.filter(a=>trIds.has(a.id)&&alive(a)),z=mapSize();l.forEach((a,i)=>l.slice(i+1).forEach(b=>{if(tokenDistance(a,b,z)<(tokenOf(a)+tokenOf(b))/2-1)__chev++}))},50);
+  basculerMode('combat',true)});
+ await p.waitForFunction(()=>!!trM&&__coups.length>12,null,{timeout:15000});
+ {const r=await p.evaluate(()=>{const par={};__coups.filter(c=>c[2]==='continue').forEach(([t,id])=>(par[id]??=[]).push(t));
+   const ecart=Object.entries(par).flatMap(([id,l])=>l.slice(1).map((t,i)=>(t-l[i])/trM.lire(id).cadence));return {ecart:Math.min(...ecart),pv:actors.filter(a=>a.pvTR).every(a=>a.max===a.pvAvant*a.pvTR),chev:__chev}});
+  dit(r.ecart>.99,'l’attaque continue suit la cadence de l’arme',r.ecart.toFixed(3));dit(r.pv,'les adversaires entrent avec leurs PV multipliés');dit(!r.chev,'aucun socle ne chevauche un autre',r.chev+'')}
+ await p.keyboard.press('Space');await p.waitForTimeout(150);
+ {const t=await p.evaluate(()=>trM.temps);await p.waitForTimeout(300);dit(await p.evaluate(t=>trM.temps===t&&!$('tr-bandeau').hidden,t),'espace met en pause : tout se fige')}
+ await p.evaluate(()=>{const i=document.createElement('input');i.id='essai-champ';document.querySelector('.map-panel').append(i);i.focus()});await p.keyboard.type('a b');
+ dit(await p.evaluate(()=>{const i=$('essai-champ'),ok=trM.enPause&&i.value==='a b';i.remove();return ok}),'une espace dans un champ de texte ne touche pas à la pause');
+ await p.evaluate(()=>{trM.reprend();$('end-combat').click()});
+ dit(await p.waitForFunction(()=>!trM&&actors.every(a=>!a.pvTR&&(a.hero||a.max===a.pvAvant)),null,{timeout:4000}).then(()=>true,()=>false),'la fin du combat rend leurs PV aux adversaires');
  await p.close();
 }catch(e){soucis.push(etape+' : l’essai s’est arrêté — '+String(e.message).split('\n')[0])}
 finally{await ctx.close().catch(()=>{});serveur.close();try{fs.rmSync(profil,{recursive:true,force:true})}catch(e){}}

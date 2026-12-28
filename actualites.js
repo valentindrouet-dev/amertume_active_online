@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.618","d":"2026-12-28","t":"Le combat en temps réel"},
 {"v":"1.617","d":"2026-12-28","t":"L'Accueil remonte"},
 {"v":"1.616","d":"2026-12-28","t":"Le cadrage du token, partout"},
 {"v":"1.615","d":"2026-12-28","t":"Le cadrage du token sur l'Accueil"},

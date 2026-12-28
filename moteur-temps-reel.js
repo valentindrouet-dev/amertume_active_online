@@ -1,0 +1,363 @@
+/* =====================================================================
+   MOTEUR TEMPS RÉEL pour Amertüme Online, v1.0 (28/12/2026)
+   ---------------------------------------------------------------------
+   Il gère UNIQUEMENT : l'horloge, PA et PM, l'attaque continue, les
+   chargements, les recharges, les déplacements, les collisions, le contact,
+   l'opportunité, les états qui bloquent, l'IA de base et la pause.
+
+   Il ne contient NI dés, NI dégâts, NI talents, NI fiches, NI affichage :
+   tout cela reste dans l'appli, appelé par le « pont » (voir pont-exemple.js).
+
+   Aucune dépendance, aucun accès au DOM. Unités : mètres et secondes.
+   Navigateur : window.MoteurTR ; Node : require("./moteur-temps-reel.js").
+   ===================================================================== */
+(function (racine, fabrique) {
+  if (typeof module === "object" && module.exports) module.exports = fabrique(); else racine.MoteurTR = fabrique();
+})(typeof self !== "undefined" ? self : this, function () {
+"use strict";
+
+/* ---------- Tous les réglages, au même endroit ---------- */
+const REGLAGES = {
+  tour: 6,                                  // durée d'un tour, horloge commune
+  vitesse: 1,                               // vitesse générale du jeu
+  pa: { recharge: 6, max: 3, depart: 1 },   // +1 PA toutes les 6 s
+  pm: { recharge: 6, max: 2, depart: 1 },
+  entreTalents: 1,                          // délai minimum entre deux talents
+  apresInterruption: 2,                     // un chargement coupé bloque les talents
+  rechargeBonus: 6, rechargeReaction: 6,
+  cadence: { main1: 2, main1Double: 3, main2: 3, main2Lourde: 3.5, distanceLegere: 2.5, distance: 3.5, distanceLourde: 4, adversairePetit: 3, adversaire: 4 },
+  facteurCadence: 1,                        // étire ou resserre toutes les cadences
+  bonusSurAttaqueContinue: false,           // transmis à pont.attaque : l'appli décide quoi en faire
+  multiplicateurPV: 3,                      // à appliquer par l'appli aux adversaires, à leur entrée en combat
+  chargement: { zone: 1, deuxPA: 2, parCombat: 3 },
+  diviseurMouvement: 3,                     // vitesse en m/s = Mouvement / 3
+  contactEntree: .4, contactSortie: .7,     // écart bord à bord : 1,4 m et 1,7 m de centre à centre pour deux socles moyens
+  jeu: .06,                                 // espace minimum entre deux tokens
+  ruee: { distance: 4.5, duree: .3, pm: 1 },
+  vitesseFonce: 13,                         // m/s pendant une Charge
+  revueCible: 4,                            // un adversaire réévalue sa cible toutes les 4 s
+  delaiAdversaire: 2,                       // les adversaires non rapides attendent 2 s
+  talentAdversaire: { "élite": 12, solitaire: 12, boss: 8 },   // un talent toutes les x secondes
+  porteeTalentAdversaire: 7,
+  courroux: { depart: 2, max: 10 },         // réserve du MJ, +1 par tour
+  // états gérés par le moteur ; duree en secondes, immunite = temps de protection ensuite
+  etats: {
+    etourdi:   { duree: 2, bloque: true, coupe: true, immunite: 6 },
+    auSol:     { duree: 3, bloque: true, coupe: true, immunite: 6 },
+    endormi:   { duree: 12, bloque: true, coupe: true },
+    immobilise:{ duree: 4, fige: true },
+    invisible: { duree: 3 },
+    provoque:  { duree: 6 }
+  },
+  dureesReduites: ["élite", "solitaire", "boss"]   // ces types subissent les états deux fois moins longtemps
+};
+const copie = o => JSON.parse(JSON.stringify(o));
+function fusion(a, b) { for (const k in b || {}) a[k] = b[k] && typeof b[k] === "object" && !Array.isArray(b[k]) ? fusion(a[k] && typeof a[k] === "object" ? a[k] : {}, b[k]) : b[k]; return a; }
+
+/* ---------- Moteur ---------- */
+function creer(pont, reglages) {
+  const R = fusion(copie(REGLAGES), reglages), role = R.role || "mj";   // "mj" décide ; "joueur" ne fait qu'animer (voir photo)
+  for (const f of ["fiche", "carte", "attaque", "talent", "joueTalent"]) if (typeof pont[f] !== "function") throw new Error("Pont incomplet : il manque " + f + "()");
+  let U = [], t = 0, tourVu = 1, actif = false, pauseDe = null, contacts = new Set(), courroux = R.courroux.depart, F = new Map();
+  const oreilles = {};
+  const emet = (e, d) => { for (const f of oreilles[e] || []) f(d || {}); for (const f of oreilles["*"] || []) f({ evenement: e, ...d }); };
+  const par = id => U.find(u => u.id === id) || null;
+  // la fiche vient toujours de l'appli ; elle est relue une fois par image
+  const fiche = u => { let f = F.get(u.id); if (!f) { f = pont.fiche(u.id) || { pv: 0 }; F.set(u.id, f); u.r = f.rayon || .5; u.camp = f.camp; } return f; };
+  const vivant = u => !!u && fiche(u).pv > 0;
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), ecart = (a, b) => dist(a, b) - a.r - b.r;
+  const adverses = u => U.filter(o => o.camp !== u.camp && vivant(o));
+
+  /* ----- Carte : grille de 0,25 m, distance au mur le plus proche ----- */
+  const CS = .25; let NX = 0, NY = 0, CLEAR, OCC, G, P, V, carte;
+  function rafraichirCarte() {
+    carte = pont.carte(); NX = Math.ceil(carte.largeur / CS); NY = Math.ceil(carte.hauteur / CS); const N = NX * NY;
+    CLEAR = new Float32Array(N); OCC = new Float32Array(N); G = new Float32Array(N); P = new Int32Array(N); V = new Uint8Array(N);
+    const INF = 1e12, f = new Float64Array(N);
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) f[j * NX + i] = i === 0 || j === 0 || i === NX - 1 || j === NY - 1 || carte.mur((i + .5) * CS, (j + .5) * CS) ? 0 : INF;
+    const M = Math.max(NX, NY), v = new Int32Array(M), z = new Float64Array(M + 1), l = new Float64Array(M);
+    const passe1 = (n, o, s) => { for (let q = 0; q < n; q++) l[q] = f[o + q * s]; let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF; for (let q = 1; q < n; q++) { let x; do { const p = v[k]; x = (l[q] + q * q - l[p] - p * p) / (2 * q - 2 * p); } while (x <= z[k] && --k >= 0); k++; v[k] = q; z[k] = x; z[k + 1] = INF; } k = 0; for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; const p = v[k]; f[o + q * s] = (q - p) * (q - p) + l[p]; } };
+    for (let i = 0; i < NX; i++) passe1(NY, i, NX); for (let j = 0; j < NY; j++) passe1(NX, j * NX, 1);
+    for (let k = 0; k < N; k++) CLEAR[k] = Math.max(0, Math.sqrt(f[k]) * CS - CS / 2);
+  }
+  const caseDe = (x, y) => Math.min(NY - 1, Math.max(0, Math.floor(y / CS))) * NX + Math.min(NX - 1, Math.max(0, Math.floor(x / CS)));
+  const degage = (x, y) => x < 0 || y < 0 || x >= NX * CS || y >= NY * CS ? 0 : CLEAR[caseDe(x, y)];
+  const vue = (a, b) => { if (pont.vue) return pont.vue(a, b); const n = Math.ceil(dist(a, b) / .15); for (let k = 1; k < n; k++) if (carte.mur(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n)) return false; return true; };
+
+  /* ----- Tokens solides : ni superposition, ni traversée ----- */
+  const mini = (a, b) => a.r + b.r + R.jeu;
+  const gene = (e, x, y) => U.find(u => { if (u === e || !vivant(u)) return false; const d = Math.hypot(u.x - x, u.y - y); return d < mini(e, u) && d < dist(e, u) - 1e-9; }) || null;
+  const murOK = (e, x, y) => { const c = degage(x, y); return c >= e.r - .05 || c > degage(e.x, e.y); };
+  const passe = (e, x, y) => murOK(e, x, y) && !gene(e, x, y);
+  const libre = (e, x, y, sauf) => degage(x, y) >= e.r - .05 && !U.some(u => u !== e && u !== sauf && vivant(u) && Math.hypot(u.x - x, u.y - y) < mini(e, u));
+  function place(e, c, garde) {              // une place libre au contact de c, la plus proche de e
+    const ok = (x, y) => libre(e, x, y, c) && !U.some(u => u !== e && u.camp === e.camp && u.but && u.but.type === "attaque" && u.siege && u.siege.id === c.id && Math.hypot(c.x + u.siege.dx - x, c.y + u.siege.dy - y) < mini(e, u) && Math.hypot(c.x + u.siege.dx - u.x, c.y + u.siege.dy - u.y) < Math.hypot(x - e.x, y - e.y));
+    const S = e.siege; if (S && S.id === c.id) { const x = c.x + S.dx, y = c.y + S.dy; if (ok(x, y) && Math.hypot(x - e.x, y - e.y) < 3) return { x, y }; }
+    const a0 = Math.atan2(e.y - c.y, e.x - c.x);
+    for (let k = 0; k <= 10; k++) for (const s of k ? [1, -1] : [1]) for (const g of [.1, .32]) { const a = a0 + s * k * Math.PI / 10, L = e.r + c.r + g, x = c.x + Math.cos(a) * L, y = c.y + Math.sin(a) * L; if (ok(x, y)) { if (garde) e.siege = { id: c.id, dx: x - c.x, dy: y - c.y }; return { x, y }; } }
+    return null;
+  }
+  const libreAutour = (e, x, y) => { for (let L = 0; L < 8; L += .3) for (let k = 0; k < 12; k++) { const X = x + Math.cos(k * .5236) * L, Y = y + Math.sin(k * .5236) * L; if (libre(e, X, Y)) return { x: X, y: Y }; } return { x, y }; };
+
+  /* ----- Chemins ----- */
+  function chemin(e, but) { e.attend = false; let c = trace(e, but, e.r - .02, true); if (c.length) return c; e.attend = true; for (const m of [.95, .7, .5]) { c = trace(e, but, e.r * m, false); if (c.length) return c; } return []; }
+  function trace(e, but, marge, dur) {
+    const OB = []; OCC.fill(0);
+    for (const u of U) if (u !== e && vivant(u)) {
+      const ferme = dur && (!u.bouge || e.coince > .25), L = mini(e, u); if (ferme) OB.push([u, L - .03]);
+      for (let j = Math.max(0, Math.floor((u.y - L) / CS)); j <= Math.min(NY - 1, Math.floor((u.y + L) / CS)); j++) for (let i = Math.max(0, Math.floor((u.x - L) / CS)); i <= Math.min(NX - 1, Math.floor((u.x + L) / CS)); i++) if (Math.hypot((i + .5) * CS - u.x, (j + .5) * CS - u.y) < L - .08) OCC[j * NX + i] = ferme ? 99 : Math.max(OCC[j * NX + i], 4);
+    }
+    const ok = c => CLEAR[c] >= marge && OCC[c] < 99;
+    const proche = c => { if (ok(c)) return c; const ci = c % NX, cj = (c / NX) | 0; for (let L = 1; L < 24; L++) { let b = -1, bd = 1e9; for (let j = -L; j <= L; j++) for (let i = -L; i <= L; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== L) continue; const x = ci + i, y = cj + j; if (x < 0 || y < 0 || x >= NX || y >= NY) continue; const k = y * NX + x, d = i * i + j * j; if (d < bd && ok(k)) { bd = d; b = k; } } if (b >= 0) return b; } return c; };
+    const S = proche(caseDe(e.x, e.y)), B = proche(caseDe(but.x, but.y)), bx = B % NX, by = (B / NX) | 0;
+    V.fill(0); G.fill(1e9); G[S] = 0; P[S] = -1; const tas = [[0, S]];
+    const met = n => { tas.push(n); let i = tas.length - 1; while (i) { const p = (i - 1) >> 1; if (tas[p][0] <= tas[i][0]) break; const w = tas[p]; tas[p] = tas[i]; tas[i] = w; i = p; } };
+    const sors = () => { const r = tas[0], d = tas.pop(); if (tas.length) { tas[0] = d; let i = 0; for (;;) { const l = 2 * i + 1; let m = i; if (l < tas.length && tas[l][0] < tas[m][0]) m = l; if (l + 1 < tas.length && tas[l + 1][0] < tas[m][0]) m = l + 1; if (m === i) break; const w = tas[m]; tas[m] = tas[i]; tas[i] = w; i = m; } } return r; };
+    let trouve = false;
+    while (tas.length) {
+      const c = sors()[1]; if (c === B) { trouve = true; break; } if (V[c]) continue; V[c] = 1; const ci = c % NX, cj = (c / NX) | 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const x = ci + di, y = cj + dj; if (x < 0 || y < 0 || x >= NX || y >= NY) continue; const k = y * NX + x; if (V[k] || !ok(k)) continue; const g = G[c] + (di && dj ? 1.414 : 1) * (1 + OCC[k]); if (g < G[k]) { G[k] = g; P[k] = c; met([g + Math.hypot(x - bx, y - by), k]); } }
+    }
+    if (!trouve) return [];
+    const pts = []; for (let c = B; c !== -1; c = P[c]) pts.push({ x: (c % NX + .5) * CS, y: (((c / NX) | 0) + .5) * CS }); pts.reverse();
+    if (ok(caseDe(but.x, but.y))) pts[pts.length - 1] = { x: but.x, y: but.y };
+    const seg = (a, b, u) => { const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy, k = L ? Math.max(0, Math.min(1, ((u.x - a.x) * dx + (u.y - a.y) * dy) / L)) : 0; return Math.hypot(a.x + dx * k - u.x, a.y + dy * k - u.y); };
+    const droit = (a, b) => { for (const [u, L] of OB) { const s = seg(a, b, u); if (s < L && s < Math.hypot(a.x - u.x, a.y - u.y) - .01) return false; } const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / .12); for (let k = 1; k <= n; k++) if (CLEAR[caseDe(a.x + (b.x - a.x) * k / n, a.y + (b.y - a.y) * k / n)] < marge) return false; return true; };
+    const out = []; let a = { x: e.x, y: e.y }, i = pts.length > 1 ? 1 : 0;
+    while (i < pts.length) { let j = pts.length - 1; while (j > i && !droit(a, pts[j])) j--; out.push(pts[j]); a = pts[j]; i = j + 1; }
+    return out;
+  }
+
+  /* ----- Combattants ----- */
+  function entre(id, x, y) {
+    if (par(id)) sort(id);
+    const u = { id, x, y, r: .5, camp: "", atk: 0, cible: null, ordre: null, but: null, path: [], pathT: 0, glisse: null, fonce: null, charge: null, attente: null, siege: null, etats: {}, immunites: {}, opp: {}, fois: {}, pa: R.pa.depart, paT: 0, pm: R.pm.depart, pmT: 0, bonus: 0, reaction: 0, entre: 0, bloqueT: 0, revue: 0, plein: 0, coince: 0, tenir: 0, delai: 0, mode: "poursuite", bouge: false, vx: 0, vy: 0, cote: 1, coteT: 0, attend: false, talT: 1e9 };
+    F.delete(id); const f = fiche(u); U.push(u);
+    u.mode = f.mode || (f.camp === "heros" && f.arme && f.arme.distance ? "auto" : "poursuite");
+    if (f.camp !== "heros") { u.delai = f.rapide ? 0 : R.delaiAdversaire; const c = R.talentAdversaire[f.type]; if (c) u.talT = c * (.4 + Math.random() * .3); }
+    const p = libreAutour(u, x, y); u.x = p.x; u.y = p.y; u.atk = cadence(u) * .5; emet("entre", { id, x: u.x, y: u.y }); return { x: u.x, y: u.y };
+  }
+  function sort(id) { U = U.filter(u => u.id !== id); F.delete(id); for (const k of [...contacts]) if (k.split("|").includes(String(id))) contacts.delete(k); }
+  // cadence d'une arme, d'après sa catégorie ; arme.cadence (en secondes) l'emporte si elle existe
+  function cadence(u) {
+    const f = fiche(u), a = f.arme || {}, C = R.cadence;
+    const s = a.cadence || (f.camp !== "heros" ? (f.type === "petit" || a.petit ? C.adversairePetit : C.adversaire) : a.distance ? (a.lourde ? C.distanceLourde : a.legere ? C.distanceLegere : C.distance) : a.mains === 2 ? (a.lourde ? C.main2Lourde : C.main2) : a.desDouble ? C.main1Double : C.main1);
+    return s * R.facteurCadence;
+  }
+
+  /* ----- Contact et opportunité ----- */
+  const cle = (a, b) => a.camp === "heros" ? a.id + "|" + b.id : b.id + "|" + a.id;
+  const auContact = (a, b) => contacts.has(cle(a, b));
+  const autour = u => adverses(u).filter(o => auContact(u, o));
+  const bloque = u => Object.keys(u.etats).some(k => R.etats[k] && R.etats[k].bloque);
+  function opportunite(a, v) {
+    if (bloque(a) || a.charge || a.delai > 0 || !vivant(a) || !vivant(v) || v.etats.invisible || (a.opp[v.id] || -9) > t) return;
+    if (pont.peutOpportunite && !pont.peutOpportunite(a.id, v.id)) return;      // Gel, Insaisissable, etc.
+    a.opp[v.id] = t + R.tour; emet("opportunite", { id: a.id, cible: v.id }); frappe(a, v, "opportunite");
+  }
+  function frappe(a, c, genre) { emet("attaque", { id: a.id, cible: c.id, genre }); pont.attaque(a.id, c.id, { genre, bonus: genre !== "continue" && genre !== "opportunite" ? true : R.bonusSurAttaqueContinue }); F.delete(a.id); F.delete(c.id); if (!vivant(c)) tombe(c); if (!vivant(a)) tombe(a); }
+  function tombe(u) { if (u.mort) return; u.mort = true; Object.assign(u, { charge: null, but: null, path: [], glisse: null, fonce: null, cible: null, attente: null, etats: {} }); for (const k of [...contacts]) if (k.split("|").includes(String(u.id))) contacts.delete(k); emet("mort", { id: u.id }); }
+
+  /* ----- États ----- */
+  function etat(id, nom, secondes, details) {
+    const u = par(id), d = R.etats[nom]; if (!u || !d || !vivant(u) || (u.immunites[nom] || 0) > t) return false;
+    let s = secondes || d.duree; if (R.dureesReduites.includes(fiche(u).type)) s /= 2;
+    u.etats[nom] = { reste: Math.max(s, u.etats[nom] ? u.etats[nom].reste : 0), ...details }; if (d.immunite) u.immunites[nom] = t + s + d.immunite;
+    if (d.coupe) interrompt(id); if (nom === "invisible") for (const o of adverses(u)) if (o.cible === id) { o.cible = null; o.revue = 0; o.but = null; o.path = []; }
+    emet("etat", { id, nom, secondes: s }); return true;
+  }
+  function leveEtat(id, nom) { const u = par(id); if (u && u.etats[nom]) { delete u.etats[nom]; emet("finEtat", { id, nom }); } }
+  function interrompt(id) {
+    const u = par(id); if (!u || !u.charge) return false; const c = u.charge; u.charge = null; u.bloqueT = R.apresInterruption;
+    if (u.camp !== "heros") u.talT = R.talentAdversaire[fiche(u).type] || 1e9;
+    emet("interrompu", { id, talent: c.talent }); return true;
+  }
+
+  /* ----- Talents : coût, chargement, recharge. L'effet reste dans l'appli ----- */
+  const infos = (u, k) => { const a = pont.talent(u.id, k) || {}; const pa = a.pa || 0, pm = a.pm || 0; return { type: a.type || "action", pa, pm, portee: a.portee || "contact", vise: a.vise || "adversaire", rayon: a.rayon || 0, distance: a.distance || 0, fonce: !!a.fonce, bond: !!a.bond, chargement: a.chargement ?? (a.type === "action" || !a.type ? (a.parCombat ? R.chargement.parCombat : pa >= 2 ? R.chargement.deuxPA : a.portee === "zone" ? R.chargement.zone : 0) : 0) }; };
+  function manque(u, a) { return u.pa < a.pa ? "PA" : u.pm < a.pm ? "PM" : a.type === "bonus" && u.bonus > 0 ? "recharge" : a.type === "reaction" && u.reaction > 0 ? "recharge" : null; }
+  function paye(u, a) { u.pa -= a.pa; u.pm -= a.pm; if (a.type === "bonus") u.bonus = R.rechargeBonus; if (a.type === "reaction") u.reaction = R.rechargeReaction; u.entre = R.entreTalents; }
+  const vise = (u, id) => { u.but = { type: "attaque", id }; u.pathT = 0; };
+  function tente(u) {                          // renvoie vrai quand le talent en attente est parti (ou n'a plus de sens)
+    const o = u.attente; if (o.ruee) { if (u.charge || u.glisse || u.fonce || u.entre > 0 || bloque(u) || u.etats.immobilise || u.pm < R.ruee.pm) return false; u.pm -= R.ruee.pm; u.entre = R.entreTalents; if (u.but && u.but.type === "marche") u.but = null; glisse(u, o.x - u.x, o.y - u.y, Math.min(R.ruee.distance, Math.hypot(o.x - u.x, o.y - u.y)), R.ruee.duree, false); u.tenir = 1; emet("ruee", { id: u.id }); return true; }
+    const a = infos(u, o.talent); if (u.charge || u.glisse || u.fonce || u.entre > 0 || u.bloqueT > 0 || bloque(u) || manque(u, a)) return false;
+    let c = null;
+    if (a.vise === "allie") c = par(o.cible);                    // sans cible précise, l'appli choisit l'allié
+    else if (a.portee === "contact" || a.portee === "distance") {
+      c = par(o.cible) || par(u.cible); if (!vivant(c)) c = adverses(u).filter(x => vue(u, x)).sort((p, q) => dist(u, p) - dist(u, q))[0]; if (!c) return true;
+      if (c.camp !== u.camp) u.cible = c.id;
+      if ((a.fonce || a.bond) && !auContact(u, c)) { if ((a.distance && dist(u, c) > a.distance + c.r) || !vue(u, c)) { vise(u, c.id); return false; } const p = place(u, c); if (!p) return false; if (a.fonce) { const q = chemin(u, p); if (!q.length || u.attend) return false; } }
+      else if (a.portee === "contact" && !a.fonce && !a.bond && c.camp !== u.camp && !auContact(u, c)) { if (!u.but || u.but.type !== "attaque" || u.but.id !== c.id) vise(u, c.id); return false; }
+      else if (a.portee === "distance" && (!vue(u, c) || (a.distance && dist(u, c) > a.distance + c.r))) { vise(u, c.id); return false; }
+    }
+    if (a.portee === "zone" && o.x !== undefined && !vue(u, o)) { u.but = { type: "marche", x: o.x, y: o.y, blo: 0, jusquAVue: true }; u.pathT = 0; return false; }
+    const but = { cible: c ? c.id : o.cible ?? null, x: o.x, y: o.y };
+    if (a.chargement > 0) { u.charge = { talent: o.talent, t: 0, duree: a.chargement, rayon: a.rayon, ...but }; if (u.but && u.but.type === "marche") u.but = null; u.path = []; emet("chargement", { id: u.id, talent: o.talent, duree: a.chargement, rayon: a.rayon, ...but }); }
+    else resout(u, o.talent, a, but);
+    return true;
+  }
+  function resout(u, talent, a, but) {
+    paye(u, a); const c = par(but.cible);
+    if (a.portee === "distance" && c && c.camp !== u.camp && !a.bond) for (const o of autour(u)) opportunite(o, u); if (!vivant(u)) return;
+    if (a.bond && c) teleporte(u.id, c.id);
+    if (a.fonce && c && !auContact(u, c)) { vise(u, c.id); u.path = []; u.fonce = { t: 0, talent, but }; return; }   // l'effet part à l'arrivée
+    lanceEffet(u, talent, but);
+  }
+  function lanceEffet(u, talent, but) { emet("talent", { id: u.id, talent, ...but }); pont.joueTalent(u.id, talent, { cible: but.cible, x: but.x, y: but.y, contacts: autour(u).map(o => o.id) }); F.clear(); for (const o of U) if (!vivant(o)) tombe(o); }
+
+  /* ----- Mouvements forcés, à la disposition des talents ----- */
+  function glisse(e, dx, dy, d, s, sansOpp) { const L = Math.hypot(dx, dy); if (!L || !d) return; e.glisse = { ux: dx / L, uy: dy / L, reste: d, v: d / s, sansOpp }; e.path = []; e.fonce = null; }
+  function pousse(id, depuis, metres) { const e = par(id), o = typeof depuis === "object" ? depuis : par(depuis); if (!e || !o) return; interrompt(id); glisse(e, e.x - o.x, e.y - o.y, metres, .2, true); }
+  function teleporte(id, cible) { const e = par(id), c = par(cible); if (!e || !c) return false; const p = place(e, c); if (!p) return false; emet("teleporte", { id, de: { x: e.x, y: e.y }, vers: p }); e.x = p.x; e.y = p.y; e.path = []; e.glisse = null; vise(e, cible); if (pont.position) pont.position(id, e.x, e.y); return true; }
+  // saut ou vol : passe par-dessus tout et se pose à la place libre la plus proche du point
+  function saute(id, x, y) { const e = par(id); if (!e) return null; const p = libreAutour(e, x, y); emet("teleporte", { id, de: { x: e.x, y: e.y }, vers: p }); e.x = p.x; e.y = p.y; e.path = []; e.glisse = null; if (e.but && e.but.type === "marche") e.but = null; if (pont.position) pont.position(id, e.x, e.y); return p; }
+  function provoque(id, rayon, secondes) { const g = par(id); if (!g) return []; const L = adverses(g).filter(e => dist(e, g) <= rayon && vue(g, e)); for (const e of L) { etat(e.id, "provoque", secondes, { par: id }); e.cible = id; e.revue = R.revueCible; vise(e, id); } return L.map(e => e.id); }
+
+  /* ----- Ordres (sérialisables : un joueur en ligne les envoie au MJ) ----- */
+  function ordre(o) {
+    const u = par(o.id); if (!u || !vivant(u)) return false;
+    if (o.type === "marche") { if (u.charge) interrompt(u.id); u.attente = null; u.but = { type: "marche", x: o.x, y: o.y, blo: 0 }; u.pathT = 0; }
+    else if (o.type === "attaque") { u.ordre = u.cible = o.cible; vise(u, o.cible); }
+    else if (o.type === "talent") u.attente = { talent: o.talent, cible: o.cible ?? null, x: o.x, y: o.y };
+    else if (o.type === "ruee") u.attente = { ruee: true, x: o.x, y: o.y };
+    else if (o.type === "annule") u.attente = null;
+    else if (o.type === "stop") { u.but = null; u.path = []; u.attente = null; u.tenir = 1.5; }
+    else if (o.type === "mode") { u.mode = o.mode; if (o.mode === "manuel") u.but = null; }
+    else return false;
+    return true;
+  }
+
+  /* ----- Choix de cible ----- */
+  function cibleHeros(u) {
+    const loin = (fiche(u).arme || {}).distance; let c = par(u.cible); if (!vivant(c) || c.etats.invisible) { u.cible = c = null; if (u.but && u.but.type === "attaque") { u.but = null; u.path = []; } }
+    if (!c && u.mode !== "manuel") {
+      const L = adverses(u).filter(o => !o.etats.invisible), a = L.filter(o => loin ? vue(u, o) : auContact(u, o)), l = (a.length ? a : u.mode === "poursuite" ? L : []).sort((p, q) => dist(u, p) - dist(u, q)); c = (loin ? null : l.find(o => auContact(u, o) || place(u, o))) || l[0]; if (c) u.cible = c.id;
+    }
+    if (u.plein > 1 && u.ordre !== u.cible) { u.cible = null; u.but = null; u.plein = 0; }
+    if (u.mode === "poursuite" && u.cible && !u.but && !(u.tenir > 0)) u.but = { type: "attaque", id: u.cible };
+  }
+  function iaAdversaire(u, dt) {
+    const f = fiche(u), loin = (f.arme || {}).distance; u.revue -= dt; let c = par(u.cible); const force = u.etats.provoque && vivant(par(u.etats.provoque.par)) ? par(u.etats.provoque.par) : null;
+    if (force && !force.etats.invisible) { c = force; u.cible = c.id; }
+    else if (!vivant(c) || c.etats.invisible || u.revue <= 0 || u.plein > 1) {
+      u.revue = R.revueCible; const L = adverses(u).filter(h => !h.etats.invisible); if (!L.length) { u.cible = null; u.but = null; return; }
+      const d = h => dist(u, h) - (h.id === u.cible ? 1 : 0), n = { "PV bas": h => fiche(h).pv, "PV haut": h => -fiche(h).pv, "DEF basse": h => fiche(h).def || 0 }[f.menace] || d;
+      const choix = pont.choisitCible ? par(pont.choisitCible(u.id, L.map(h => h.id))) : null;
+      L.sort((a, b) => n(a) - n(b) || d(a) - d(b)); c = choix || (loin ? null : L.find(h => auContact(u, h) || place(u, h))) || L[0]; u.cible = c.id; u.plein = 0;
+    }
+    if (!u.but || u.but.id !== u.cible) vise(u, u.cible);
+    const rec = R.talentAdversaire[f.type]; if (!rec || !pont.choisitTalent) return;
+    u.talT -= dt; if (u.talT > 0 || u.charge || u.glisse || u.bloqueT > 0 || dist(u, c) > R.porteeTalentAdversaire || !vue(u, c)) return;
+    const k = pont.choisitTalent(u.id, c.id); if (k == null) { u.talT = 2; return; }
+    const a = infos(u, k); a.pa = a.pm = 0; const d = Math.max(a.chargement, R.chargement.deuxPA);        // toujours visible, donc toujours interruptible
+    u.charge = { talent: k, t: 0, duree: d, rayon: a.rayon, cible: c.id, x: c.x, y: c.y, adverse: true }; u.path = []; emet("chargement", { id: u.id, talent: k, duree: d, rayon: a.rayon, cible: c.id, x: c.x, y: c.y });
+  }
+
+  /* ----- Déplacement ----- */
+  function pasVers(e, dx, dy, longe) {
+    if (passe(e, e.x + dx, e.y + dy)) { e.x += dx; e.y += dy; return 2; }
+    if (longe) {
+      if (!(e.coteT > t)) { const u = gene(e, e.x + dx, e.y + dy); if (u) e.cote = dx * (u.y - e.y) - dy * (u.x - e.x) > 0 ? -1 : 1; }
+      for (const a of [.35, .7, 1.05, 1.35]) { const c = Math.cos(a * e.cote), n = Math.sin(a * e.cote), x = dx * c - dy * n, y = dx * n + dy * c; if (passe(e, e.x + x, e.y + y)) { e.x += x; e.y += y; e.coteT = t + .5; return 1; } }
+      if (!(e.coteT > t)) e.cote = -e.cote;
+    }
+    return 0;
+  }
+  function suit(e, v, dt) {
+    let n = 0; while (v > 1e-6 && e.path.length && n++ < 60) { const p = e.path[0], d = Math.hypot(p.x - e.x, p.y - e.y); if (d < .02) { e.path.shift(); continue; } const m = Math.min(.05, v, d), k = pasVers(e, (p.x - e.x) / d * m, (p.y - e.y) / d * m, !e.attend); if (k === 2) { v -= m; if (d - m < .02) e.path.shift(); } else if (k === 1) { v -= m; e.coince += dt / 3; if (d < .35 && e.path.length > 1) e.path.shift(); } else { e.coince += dt; break; } }
+  }
+  function deplace(e, dt) {
+    const x0 = e.x, y0 = e.y, f = fiche(e), loin = (f.arme || {}).distance; e.bouge = false; e.vx = e.vy = 0; const fin = () => { e.vx = e.x - x0; e.vy = e.y - y0; if ((e.vx || e.vy) && pont.position) pont.position(e.id, e.x, e.y); };
+    if (e.glisse) { const d = e.glisse; let m = Math.min(d.reste, d.v * dt); d.reste -= m; while (m > 1e-6) { const p = Math.min(.05, m); if (!pasVers(e, d.ux * p, d.uy * p, false)) { d.reste = 0; break; } m -= p; } fin(); if (d.reste <= 1e-6) e.glisse = null; return; }
+    if (bloque(e) || e.etats.immobilise || e.charge || !e.but || e.delai > 0) { e.fonce = null; return; }
+    const B = e.but; let dest = null, c = null;
+    if (B.type === "marche") { const q = B.fin || B; if (Math.hypot(q.x - e.x, q.y - e.y) < .1 || (B.jusquAVue && vue(e, B))) { e.but = null; e.path = []; return; } dest = B; }
+    else {
+      c = par(B.id); if (!vivant(c)) { e.but = null; e.path = []; e.fonce = null; return; }
+      let pres = !loin || !!e.fonce; if (!pres && e.attente && !e.attente.ruee) { const a = infos(e, e.attente.talent); pres = a.portee === "contact"; }
+      if (pres ? ecart(e, c) <= R.contactEntree - .04 : vue(e, c)) { e.path = []; e.coince = e.plein = 0; if (e.fonce) { const k = e.fonce; e.fonce = null; contacts.add(cle(e, c)); lanceEffet(e, k.talent, k.but); } return; }
+      if (e.fonce && (e.fonce.t += dt) > 1.5) { const k = e.fonce; e.fonce = null; const r = infos(e, k.talent); e.pa += r.pa; e.pm += r.pm; emet("fonceRate", { id: e.id, talent: k.talent }); }
+      e.pathT -= dt; if (e.pathT <= 0) { const p = pres ? place(e, c, true) : null; if (pres && !p) e.plein += .3; else e.plein = 0; dest = p || { x: c.x, y: c.y }; e.path = chemin(e, dest); e.pathT = (e.fonce ? .1 : .3) + Math.random() * .12; if (e.attend && pres && ecart(e, c) < 1.6) e.path = []; }
+    }
+    if (B.type === "marche") { e.pathT -= dt; if (e.pathT <= 0) { e.path = chemin(e, dest); e.pathT = .3 + Math.random() * .12; B.fin = e.path[e.path.length - 1] || { x: e.x, y: e.y }; } }
+    suit(e, (e.fonce ? R.vitesseFonce : Math.max(0, f.mouvement ?? 9) / R.diviseurMouvement) * dt, dt); fin(); e.bouge = Math.hypot(e.vx, e.vy) > 1e-4;
+    if (e.bouge && e.coince > 0) e.coince = Math.max(0, e.coince - dt * .5); if (e.coince > .3 && e.pathT > .06) e.pathT = .06; if (e.coince > 1) e.coince = .3;
+    if (B.type === "marche" && !e.bouge && (B.blo += dt) > 1) { e.but = null; e.path = []; }
+  }
+  const quitte = (a, b) => (a.glisse ? !a.glisse.sansOpp : a.bouge) && a.vx * (a.x - b.x) + a.vy * (a.y - b.y) > 0;
+
+  /* ----- Une image ----- */
+  function avance(dtReel) {
+    if (!actif || pauseDe !== null || !(dtReel > 0)) return; let reste = Math.min(dtReel, .25) * R.vitesse;
+    while (reste > 1e-9 && actif && pauseDe === null) { const dt = Math.min(1 / 60, reste); reste -= dt; pas(dt); }
+  }
+  function pas(dt) {
+    t += dt; F.clear(); const n = Math.floor(t / R.tour) + 1;
+    if (n !== tourVu) { tourVu = n; courroux = Math.min(R.courroux.max, courroux + 1); if (role === "mj" && pont.battement) { pont.battement(n); F.clear(); } emet("tour", { tour: n }); }
+    for (const u of U) if (!vivant(u)) tombe(u); else if (u.mort) u.mort = false;       // réanimé par l'appli
+    for (const u of U) {
+      if (u.mort) continue;
+      for (const k of ["bonus", "reaction", "entre", "bloqueT", "tenir", "delai"]) if (u[k] > 0) u[k] = Math.max(0, u[k] - dt);
+      for (const k in u.etats) if ((u.etats[k].reste -= dt) <= 0) { delete u.etats[k]; if (pont.finEtat) pont.finEtat(u.id, k); emet("finEtat", { id: u.id, nom: k }); }
+      const f = fiche(u), mxA = f.paMax || R.pa.max, mxM = f.pmMax || R.pm.max;       // paParTour : 2 = un PA toutes les 3 s
+      if (u.pa < mxA) { if ((u.paT += dt) >= R.pa.recharge / (f.paParTour || 1)) { u.pa++; u.paT = 0; } } else u.paT = 0;
+      if (u.pm < mxM) { if ((u.pmT += dt) >= R.pm.recharge / (f.pmParTour || 1)) { u.pm++; u.pmT = 0; } } else u.pmT = 0;
+      if (u.charge) u.charge.t = Math.min(u.charge.duree, u.charge.t + dt);
+      if (role === "joueur") { if (u.path.length && !u.charge && !bloque(u)) { u.bouge = true; suit(u, (f.mouvement ?? 9) / R.diviseurMouvement * dt, dt); if (pont.position) pont.position(u.id, u.x, u.y); } u.atk = Math.min(cadence(u), u.atk + dt); continue; }
+      if (u.camp === "heros") { cibleHeros(u); if (u.attente && tente(u)) u.attente = null; } else if (!(u.delai > 0) && !bloque(u)) iaAdversaire(u, dt);
+      if (u.charge && u.charge.t >= u.charge.duree) {
+        const c = u.charge, a = infos(u, c.talent), k = par(c.cible); u.charge = null; if (c.adverse) { a.pa = a.pm = 0; u.talT = R.talentAdversaire[f.type] || 1e9; }
+        if (a.portee === "contact" && k && k.camp !== u.camp && !c.adverse && (!vivant(k) || !auContact(u, k))) emet("manque", { id: u.id, talent: c.talent }); else resout(u, c.talent, a, c);
+      }
+      if (!u.mort) deplace(u, dt);
+    }
+    if (role === "joueur") return;
+    const H = U.filter(u => u.camp === "heros" && !u.mort), A = U.filter(u => u.camp !== "heros" && !u.mort);
+    for (const h of H) for (const a of A) { const k = cle(h, a), g = ecart(h, a), y = contacts.has(k); if (!y && g <= R.contactEntree) { contacts.add(k); emet("contact", { a: h.id, b: a.id }); } else if (y && g > R.contactSortie) { contacts.delete(k); emet("finContact", { a: h.id, b: a.id }); if (quitte(h, a)) opportunite(a, h); else if (quitte(a, h)) opportunite(h, a); } }
+    for (const u of U) {
+      if (u.mort || u.delai > 0 || bloque(u) || u.charge || u.fonce) continue; const f = fiche(u), W = f.arme; if (!W) continue; const c = cadence(u);
+      if (W.distance && (u.bouge || u.glisse)) continue; u.atk = Math.min(c, u.atk + dt); if (u.atk < c) continue;
+      let k = par(u.cible); if (vivant(k) && !W.distance && !auContact(u, k) && u.mode !== "manuel" && !u.etats.provoque) k = autour(u).find(o => !o.etats.invisible) || k;
+      if (!vivant(k) || k.etats.invisible || !(W.distance ? vue(u, k) : auContact(u, k))) continue;
+      u.atk = 0; if (W.distance) for (const o of autour(u)) opportunite(o, u); if (u.mort) continue; frappe(u, k, "continue");
+    }
+    const h = U.some(u => u.camp === "heros" && !u.mort), a = U.some(u => u.camp !== "heros" && !u.mort);
+    if (!h || !a) { actif = false; emet("fin", { victoire: h, duree: t }); }
+  }
+
+  /* ----- Pour l'affichage et le réseau ----- */
+  function lire(id) {
+    const u = par(id); if (!u) return null; const f = fiche(u);
+    return { id, x: u.x, y: u.y, pa: u.pa, paMax: f.paMax || R.pa.max, paProgres: u.paT * (f.paParTour || 1) / R.pa.recharge, pm: u.pm, pmMax: f.pmMax || R.pm.max, pmProgres: u.pmT * (f.pmParTour || 1) / R.pm.recharge, cadence: cadence(u), cadenceProgres: u.atk / cadence(u), bonusReste: u.bonus, reactionReste: u.reaction, bloqueReste: u.bloqueT, chargement: u.charge && { talent: u.charge.talent, progres: u.charge.t / u.charge.duree, x: u.charge.x, y: u.charge.y, rayon: u.charge.rayon }, enAttente: u.attente && (u.attente.ruee ? "ruee" : u.attente.talent), mode: u.mode, cible: u.cible, enMouvement: u.bouge, chemin: u.path.map(p => ({ ...p })), etats: Object.fromEntries(Object.entries(u.etats).map(([k, v]) => [k, v.reste])) };
+  }
+  const a2 = n => Math.round(n * 100) / 100;
+  // une photo légère, à envoyer par le MJ ; les écrans des joueurs animent entre deux photos
+  const photo = () => ({ t: a2(t), pause: pauseDe, actif, courroux, u: U.map(u => ({ id: u.id, x: a2(u.x), y: a2(u.y), k: a2(u.atk), a: [u.pa, a2(u.paT), u.pm, a2(u.pmT)], r: [a2(u.bonus), a2(u.reaction), a2(u.bloqueT)], c: u.cible, m: u.mode, p: u.path.slice(0, 6).map(p => [a2(p.x), a2(p.y)]), g: u.charge ? { ...u.charge, t: a2(u.charge.t) } : null, w: u.attente, e: Object.fromEntries(Object.entries(u.etats).map(([k, v]) => [k, a2(v.reste)])) })) });
+  function restaure(p) {
+    t = p.t; tourVu = Math.floor(t / R.tour) + 1; pauseDe = p.pause; actif = p.actif; courroux = p.courroux; for (const u of [...U]) if (!p.u.some(q => q.id === u.id)) sort(u.id);
+    for (const q of p.u) { let u = par(q.id); if (!u) { entre(q.id, q.x, q.y); u = par(q.id); u.x = q.x; u.y = q.y; } const d = Math.hypot(u.x - q.x, u.y - q.y), k = role === "mj" || d > 1.5 ? 1 : .35; u.x += (q.x - u.x) * k; u.y += (q.y - u.y) * k; u.atk = q.k; [u.pa, u.paT, u.pm, u.pmT] = q.a; [u.bonus, u.reaction, u.bloqueT] = q.r; u.cible = q.c; u.mode = q.m; u.path = q.p.map(([x, y]) => ({ x, y })); u.charge = q.g ? { ...q.g } : null; u.attente = q.w; u.delai = 0; u.etats = Object.fromEntries(Object.entries(q.e).map(([n, s]) => [n, { reste: s }])); }
+  }
+
+  rafraichirCarte();
+  return {
+    reglages: R, entre, sort, ordre, avance, lire, photo, restaure, rafraichirCarte,
+    demarre() { t = 0; tourVu = 1; courroux = R.courroux.depart; pauseDe = null; actif = true; emet("debut"); }, arrete() { actif = false; },
+    pause(qui) { if (pauseDe === null && actif) { pauseDe = qui ?? ""; emet("pause", { qui: pauseDe }); } }, reprend() { if (pauseDe !== null) { pauseDe = null; emet("reprise"); } },
+    etat, leveEtat, interrompt, pousse, teleporte, saute, provoque,
+    // « une fois par tour » pour les passifs : vrai si l'effet peut partir, et le verrouille pour 6 s
+    uneFoisParTour(id, nom) { const u = par(id); if (!u || (u.fois[nom] || -9) > t) return false; u.fois[nom] = t + R.tour; return true; },
+    reactionPrete: id => { const u = par(id); return !!u && u.reaction <= 0 && !bloque(u); }, utiliseReaction: id => { const u = par(id); if (u) u.reaction = R.rechargeReaction; },
+    gagne(id, quoi, n = 1) { const u = par(id); if (!u) return; const f = fiche(u); if (quoi === "pa") u.pa = Math.max(0, Math.min(f.paMax || R.pa.max, u.pa + n)); if (quoi === "pm") u.pm = Math.max(0, Math.min(f.pmMax || R.pm.max, u.pm + n)); },
+    declenche(id) { const u = par(id); if (!u || !R.talentAdversaire[fiche(u).type] || u.charge) return false; u.talT = 0; return true; },
+    depenseCourroux(n) { if (courroux < n) return false; courroux -= n; return true; },
+    auContact: (a, b) => { a = par(a); b = par(b); return !!a && !!b && auContact(a, b); }, contacts: id => { const u = par(id); return u ? autour(u).map(o => o.id) : []; }, distance: (a, b) => dist(par(a), par(b)), dansRayon: (x, y, r, camp) => U.filter(u => !u.mort && (!camp || u.camp === camp) && Math.hypot(u.x - x, u.y - y) <= r + u.r * .5).map(u => u.id), vue: (a, b) => vue(par(a), par(b)),
+    sur(e, f) { (oreilles[e] ||= []).push(f); return () => { oreilles[e] = oreilles[e].filter(g => g !== f); }; },
+    get temps() { return t; }, get tour() { return Math.floor(t / R.tour) + 1; }, get multiplicateurPhase() { return Math.min(3, Math.floor(t / R.tour) + 1); }, get courroux() { return courroux; }, get enPause() { return pauseDe !== null; }, get pauseDe() { return pauseDe; }, get actif() { return actif; }
+  };
+}
+
+// transforme une liste de murs [{x1,y1,x2,y2}] (mètres) en fonction mur(x, y) utilisable par pont.carte()
+function mursDepuisSegments(S, epaisseur = .3) { const e = Math.max(epaisseur, .3) / 2; return (x, y) => S.some(s => { const dx = s.x2 - s.x1, dy = s.y2 - s.y1, L = dx * dx + dy * dy, k = L ? Math.max(0, Math.min(1, ((x - s.x1) * dx + (y - s.y1) * dy) / L)) : 0; return Math.hypot(s.x1 + dx * k - x, s.y1 + dy * k - y) <= e; }); }
+
+return { creer, REGLAGES, mursDepuisSegments, version: "1.0" };
+});

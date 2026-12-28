@@ -256,3 +256,16 @@ REGLES_SECTIONS.push(()=>{if(typeof v2Detail==='undefined')return null;
    '<b>DEF blanche</b> : elle réduit les dés Simples, Légers, Mystiques, de Phase et de Poison, et le bonus de Dégâts ; jamais les dés Lourds (rouges) ni Mortels (noirs). <b>DEF rouge</b> : elle réduit aussi les dés Lourds. <b>DEF noire</b> : elle réduit aussi les Lourds et les Mortels. La Saignée ne se réduit pas.',
    '<b>Blocage</b> : un nombre fixe qui s’ajoute à la somme des dés de DEF. « DEF 1 +2 » : un dé de DEF, plus 2.',
    '<b>Ce qu’on porte</b> : les dés de DEF des pièces s’additionnent, la couleur la plus forte l’emporte (noire, puis rouge, puis blanche), les Blocages s’additionnent. Un adversaire sans armure garde ceux de sa fiche. Sur l’écu, le chiffre est rouge pour une DEF rouge, noir pour une DEF noire, le Blocage en petit dessous.']))});
+// v1.618 — Le combat en temps réel (temps-reel.js, moteur-temps-reel.js).
+REGLES_SECTIONS.push(()=>{if(typeof trOn==='undefined')return null;
+ return rgSection('temps-reel','Combat en temps réel',RG.rouge,'⏱','Tout le monde agit en même temps. Un tour dure 6 secondes. Le MJ peut revenir au tour par tour dans les Paramètres.'+(trOn?'':' (éteint : rien de ceci ne joue)'),
+  rgListe(['<b>PA et PM</b> : 1 point de chaque au début du combat, puis les points du tour se rechargent en continu, sur 6 secondes. Réserve : 3 PA et 2 PM, davantage si la fiche en donne plus.',
+   '<b>Attaque continue</b> : gratuite, elle frappe seule à la cadence de l’arme. Une main : 2 s, 3 s à plusieurs dés. Deux mains : 3 s, 3,5 s à dé Lourd. À distance : 2,5 s à une main, 3,5 s à deux mains, 4 s à dé Lourd. Adversaire : 4 s ; petit standard : 3 s. Elle '+(trBonus?'ajoute':'n’ajoute pas')+' le bonus de Dégâts.',
+   '<b>Talents</b> : ils coûtent leurs PA et leurs PM et partent dès que les points, la recharge et la portée le permettent. Une zone se charge 1 s, un talent à 2 PA 2 s, un talent une fois par combat 3 s ; bouger ou être étourdi interrompt le chargement. L’Action bonus et la Réaction se rechargent en 6 s.',
+   '<b>Déplacement</b> : libre et continu, à la vitesse du Mouvement ÷ 3, en mètres par seconde. Un combattant ne traverse ni un mur ni un autre combattant. Quitter un contact, ou tirer au contact, déclenche une attaque d’opportunité.',
+   '<b>« Une fois par tour », « jusqu’à la fin du tour »</b> : toutes les 6 s. Les effets de début et de fin de tour (Poison, Feu, Orbes…) tombent au même rythme. Rage, Enragement, Détresse, Implosion, Souffle Mortel et Éclaboussure jouent une fois par tour.',
+   '<b>Réactions</b> : Intervention, Pas de Côté et Bouclier de Feu partent seuls quand la Réaction est rechargée, sauf en Manuel.',
+   '<b>Modes</b> : en Manuel, le combattant ne fait que ce qu’on lui ordonne ; en Auto, il attaque qui est à portée ; en Poursuite, il va chercher l’adversaire.',
+   '<b>États</b> : Au sol se relève en 3 s, Immobilisé tient 4 s ; deux fois moins pour une élite, un solitaire ou un boss, puis 6 s d’immunité.',
+   '<b>Adversaires</b> : ils agissent seuls, selon leur Menace. Leurs PV sont multipliés par '+trPvX+' pendant le combat. Solitaires et élites jouent un talent toutes les 12 s, un boss toutes les 8 s. Le Courroux du MJ gagne 1 point par tour (10 au plus) ; un talent forcé en coûte 2.',
+   '<b>Pause</b> : tout se fige ; les ordres donnés partent à la reprise.']))});
