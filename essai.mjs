@@ -1400,12 +1400,12 @@ try{
   dit(r.jeton&&r.caches&&r.token&&r.barre,'Table : combattants en simples jetons de la carte, piste de dés et fiche cachées, le sélectionné dans la barre d’action',JSON.stringify(r))}
  {const r=await p.evaluate(()=>{showPage('accueil');const B=document.getElementById('accueil-actifs'),n=()=>B.querySelectorAll('.accueil-carte').length,v={tous:n()},t=document.getElementById('accueil-tri'),c=document.getElementById('accueil-cherche'),cherche=x=>{c.value=x;c.dispatchEvent(new Event('input'));return n()};
    t.value='nom';t.dispatchEvent(new Event('change'));const noms=[...B.querySelectorAll('strong')].map(x=>x.textContent);v.nom=noms.join()===[...noms].sort((a,b)=>a.localeCompare(b,'fr')).join();t.value='groupe';t.dispatchEvent(new Event('change'));
-   v.cherche=cherche(actors.find(x=>x.hero).name.slice(0,3));v.aucun=cherche('zzzz');cherche('');v.tuiles=document.querySelectorAll('.accueil-tuile').length;v.version=document.querySelector('.brand .ver').offsetWidth>0;
-   B.querySelector('.accueil-carte').click();v.fiche=arbresDialog.open;arbresDialog.close();document.querySelectorAll('.accueil-tuile')[2].click();v.page=document.body.classList.contains('page-maps');
+   v.cherche=cherche(actors.find(x=>x.hero).name.slice(0,3));v.aucun=cherche('zzzz');cherche('');v.tuiles=document.querySelectorAll('.accueil-tuile').length;v.ordre=[...document.querySelectorAll('.accueil-tuile')].map(x=>x.textContent).join()===[...document.querySelectorAll('header>nav.tabs>button[data-page]')].map(x=>x.textContent).slice(1).join();v.sansMJ=![...B.querySelectorAll('small')].some(x=>x.textContent==='MJ');v.version=document.querySelector('.brand .ver').offsetWidth>0;
+   B.querySelector('.accueil-carte').click();v.fiche=arbresDialog.open;arbresDialog.close();document.querySelectorAll('.accueil-tuile')[1].click();v.page=document.body.classList.contains('page-maps');
    // Les rubriques derrière « ••• » : le panneau s'ouvre, un choix y mène et le referme.
    const P=document.getElementById('autres-rubriques');document.getElementById('plus').click();v.ouvert=P.matches(':popover-open');P.querySelector('[data-page=domaine]').click();v.domaine=document.body.classList.contains('page-domaine')&&!P.matches(':popover-open');
    v.outils=['conversion-ouvre','open-share','open-live'].every(id=>P.contains(document.getElementById(id)));showPage('table');return v});
-  dit(r.tous>0&&r.nom&&r.cherche>=1&&r.cherche<=r.tous&&r.aucun===0&&r.tuiles===6&&r.version&&r.fiche&&r.page&&r.ouvert&&r.domaine&&r.outils,'Accueil à la maquette : tri, recherche, fiche au clic, accès rapides ; les autres rubriques derrière « ••• »',JSON.stringify(r))}
+  dit(r.tous>0&&r.nom&&r.cherche>=1&&r.cherche<=r.tous&&r.aucun===0&&r.tuiles===6&&r.ordre&&r.sansMJ&&r.version&&r.fiche&&r.page&&r.ouvert&&r.domaine&&r.outils,'Accueil à la maquette : tri, recherche, fiche au clic, accès rapides ; les autres rubriques derrière « ••• »',JSON.stringify(r))}
 
  /* ---------- 4. Chaque onglet s'ouvre ---------- */
  etape='Onglets';console.log(etape);

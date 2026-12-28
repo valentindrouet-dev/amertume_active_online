@@ -69,7 +69,9 @@ body.ui-refonte>header>.brand .brand-online{display:block;margin-top:4px;font:40
 body.ui-refonte>header>.brand .ver{position:absolute;left:100%;bottom:0;margin-left:10px;font-size:13px;line-height:1;letter-spacing:.03em;text-transform:none}
 body.ui-refonte>header>nav.tabs{position:static;flex-wrap:nowrap;align-items:center;gap:1px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 body.ui-refonte>header>nav.tabs>button[data-page]{min-height:50px;padding:12px clamp(11px,1.34vw,27px);border:0;border-radius:0;background:center/100% 100% no-repeat;box-shadow:none;color:var(--ink);font-size:var(--ac-corps);font-weight:500;letter-spacing:0;white-space:nowrap;text-shadow:inherit}
-body.ui-refonte>header>nav.tabs button[data-page]:hover{filter:brightness(1.13);color:#FFE8B5}
+/* Le survol : la plaque de l'onglet ouvert, en transparence. */
+body.ui-refonte>header>nav.tabs>button[data-page]:not(.on):hover{position:relative;isolation:isolate;background:none;box-shadow:none;color:#FFE8B5}
+body.ui-refonte>header>nav.tabs>button[data-page]:not(.on):hover::before{content:'';position:absolute;z-index:-1;inset:0;background:var(--ao-img-onglet-actif) center/100% 100% no-repeat;filter:hue-rotate(-14deg) saturate(1.7);opacity:.48}
 body.ui-refonte>header>nav.tabs>button.on[data-page]{background-image:var(--ao-img-onglet-actif);color:var(--on-accent);text-shadow:none}
 body.ui-refonte>header>.view-controls{position:relative;flex-wrap:nowrap;gap:7px}
 body.ui-refonte>header>.view-controls>label{position:absolute;clip-path:inset(50%)}
@@ -115,16 +117,19 @@ body:not(.ui-refonte) #accueil-page .ao-btn{color:#462D15}
 #accueil-page .accueil-filtres input{width:13vw;min-width:170px}
 #accueil-page #accueil-actifs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(10px,1vw,22px)}
 #accueil-page #accueil-actifs>.muted{grid-column:1/-1}
-#accueil-page .accueil-carte{--teinte:#8FC4FF;--vif:oklch(from var(--teinte) .81 .12 h);display:block;min-width:0;margin:0;padding:6px 6px 11px;border:1px solid #9BCEF448;border-image:none;border-radius:7px;background:linear-gradient(180deg,#0D234447,#0D1B3D96);box-shadow:0 6px 14px #03102236;color:#C2D6F2;font:400 var(--ac-corps)/1.24 var(--ac-police);text-align:center;text-shadow:inherit;transition:.15s}
+#accueil-page .accueil-carte{--teinte:#8FC4FF;--vif:oklch(from var(--teinte) .81 .12 h);display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-width:0;margin:0;padding:6px 6px 12px;border:1px solid #9BCEF448;border-image:none;border-radius:7px;background:linear-gradient(180deg,#0D234447,#0D1B3D96);box-shadow:0 6px 14px #03102236;color:#C2D6F2;font:400 var(--ac-corps)/1.24 var(--ac-police);text-align:center;text-shadow:inherit;transition:.15s}
 #accueil-page .accueil-carte:hover{background:#2A4472;filter:brightness(1.13)}
 #accueil-page .accueil-portrait{position:relative;display:grid;place-items:center;aspect-ratio:1;border:2px solid var(--vif);border-radius:5px;background:#112242;box-shadow:0 3px 9px #0E173382;font-size:3em;font-weight:500;color:var(--vif)}
 #accueil-page .accueil-portrait::after{content:'';position:absolute;inset:0;border-radius:4px;box-shadow:inset 0 -12px 15px #050B21A8}
 #accueil-page .accueil-portrait img{position:absolute;inset:0;width:100%;height:100%;border-radius:3px;object-fit:cover;object-position:50% 0}
-#accueil-page .accueil-portrait b{position:absolute;z-index:1;right:-4px;bottom:-4px;display:grid;place-items:center;box-sizing:border-box;min-width:24px;height:23px;padding:1px 5px;border:1px solid #E6C27A;border-radius:5px;background:#0C1A32;color:#FFF4D6;font:500 14px/1 var(--ac-police)}
+#accueil-page .accueil-portrait b{position:absolute;z-index:1;right:5px;bottom:2px;color:#FFF4D6;font:700 clamp(26px,2.1vw,36px)/1 var(--ac-police);-webkit-text-stroke:5px #0B1428;paint-order:stroke fill;text-shadow:0 2px 5px #000A}
 #accueil-page .accueil-carte :is(strong,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #accueil-page .accueil-carte strong{padding-top:7px;font-size:1.02em;font-weight:500;color:var(--vif)}
 #accueil-page .accueil-carte small{font-size:.77em}
-#accueil-page .accueil-carte small:last-child{margin-top:4px;color:#DFE9FF}
+/* La classe : la forme de l'onglet ouvert (onglet-actif), à la couleur de la classe. */
+#accueil-page .accueil-carte .accueil-classe{--b:12px;--h:13%;margin-top:7px;padding:7px 5px 6px;background:linear-gradient(135deg,oklch(from var(--teinte) .92 .07 h),var(--vif) 55%,oklch(from var(--teinte) .7 .13 h));color:#101B33;font-size:min(.84em,1.02vw);font-weight:500;line-height:1.2;text-shadow:none;
+ clip-path:polygon(0 50%,var(--b) var(--h),calc(50% - 6px) var(--h),50% 0,calc(50% + 6px) var(--h),calc(100% - var(--b)) var(--h),100% 50%,calc(100% - var(--b)) calc(100% - var(--h)),calc(50% + 6px) calc(100% - var(--h)),50% 100%,calc(50% - 6px) calc(100% - var(--h)),var(--b) calc(100% - var(--h)))}
+#accueil-page .accueil-joueur{margin-top:5px;color:#DFE9FF}
 #accueil-page .accueil-bas{display:grid;grid-template-columns:1.55fr 1fr;gap:26px;margin-top:32px}
 #accueil-page .ao-panneau{padding:clamp(14px,1.5vw,25px)}
 #accueil-page .accueil-version{min-height:0;padding:0;border:0;border-image:none;background:none;box-shadow:none;color:#C2D6F2;font:400 var(--ac-note)/1.2 var(--ac-police);text-shadow:inherit}
