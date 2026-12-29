@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.661","d":"2026-12-29","t":"Viser d'un clic, le groupe suit, XP du sélectionné"},
 {"v":"1.660","d":"2026-12-29","t":"Personne ne sort des murs ; carcasses immobiles ; nouvelles images des dés, un seul par couleur avec son nombre"},
 {"v":"1.659","d":"2026-12-29","t":"Dégâts affichés, talent visé, fiche à jour depuis la Table, carcasses, Bestiaire, infobulles"},
 {"v":"1.658","d":"2026-12-29","t":"Auto : la troupe suit et se bat ; améliorations cumulables, touches B et T, tas d’or"},

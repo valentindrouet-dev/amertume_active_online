@@ -1425,11 +1425,10 @@ body.vue-joueurs .tr-reserve{display:none}
 /* La pointe seule de la flèche d'or de la planche (kit-vise-maitrise), couchée vers la droite. */
 #fleche-cible::before{content:'';position:absolute;--l:calc(var(--token)*.46);left:calc(var(--token)*.68);top:0;width:var(--l);height:calc(var(--l)*.58);translate:-50% -50%;rotate:-90deg;background:url(img/ui/kit-vise-maitrise.webp) bottom/100% auto no-repeat}
 .en-marche{will-change:translate,transform}
-/* v1.622 — La flèche plantée au point où l'on envoie un combattant, et son onde au sol (trPoseBut). */
+/* v1.622, v1.661 — L'onde au sol, au point où l'on envoie un combattant (trPoseBut) ; plus de flèche. */
 .but-marche{position:absolute;z-index:4;width:0;height:0;pointer-events:none}
-.but-marche::before{content:'';position:absolute;left:0;bottom:0;width:calc(var(--token)*.5);height:calc(var(--token)*.585);background:url(img/ui/kit-vise-maitrise.webp) center/contain no-repeat;filter:drop-shadow(0 2px 2px #0006);animation:vise-fleche .7s ease-in-out infinite alternate}
 .but-marche::after{content:'';position:absolute;z-index:-1;left:calc(var(--token)*-.5);top:calc(var(--token)*-.25);width:var(--token);height:calc(var(--token)*.5);box-sizing:border-box;border:2px solid #F6CB73;border-radius:50%;box-shadow:0 0 6px #F6CB73;animation:ping-onde 1.2s ease-out infinite}
-@media (prefers-reduced-motion:reduce){.but-marche::before,.but-marche::after{animation:none}.but-marche::before{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.but-marche::after{animation:none}}
 
 /* ---------- v1.627 — Un adversaire en sprites (sprites.js) : plus de disque, l'animal debout sur l'ellipse de son socle, à la couleur de son camp. ---------- */
 .sprite{position:absolute;left:50%;translate:-50% 0;pointer-events:none;background-repeat:no-repeat}

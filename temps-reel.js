@@ -149,7 +149,7 @@ const trPont={fiche:trFiche,carte:trCarte,vue:trVue,talent:trTalent,meneur:trMen
   trPaye=false;viseAuto=auto?trPoints(a,actors[j],b.code.cle):null;if(!auto&&j>=0&&TALENTS_ALLIE.includes(b.code.cle))allieVise=cible;
   try{trAvec(a,()=>{b.agir();if(auto&&b.code.cle==='bouffeevapeur')[...document.querySelectorAll('.choix-intervention')].pop()?.querySelector('button').click();trRepond()})}
   finally{viseAuto=allieVise=null;if(auto&&j>=0&&!hostiles(actors[j],a))[a.target,a.targets]=vus}
-  if(!auto&&(placementEnCours||fermeFormesMur||choixCourse)){selected=actors.indexOf(a);markOnly(selected);trAttend={id,rend,paye:trPaye}}
+  if(!auto&&(gesteAttend()||fermeFormesMur||choixCourse)){selected=actors.indexOf(a);markOnly(selected);trAttend={id,rend,paye:trPaye}}
   else if(!trPaye)rend();
   trChoix.delete(id);
   // Muraille tient Immobilisé jusqu'à la fin du tour : ici, 6 s.
@@ -196,7 +196,7 @@ function trSort(id){trM.sort(id);trIds.delete(id);[trPos,trPas,trEtats,trFiches]
 function trOteBalise(id){const b=trBalises.get(id);if(b){trM.sort(b);trBalises.delete(id)}}
 // Avant la v1.635, le combat multipliait les PV des adversaires (« pvTR ») : une partie gardée de ce temps retrouve les siens.
 function trRendPV(){let n=0;actors.forEach(a=>{if(a&&a.pvTR){a.max=Math.max(1,Math.round(a.max/a.pvTR));a.hp=Math.min(a.max,Math.ceil(a.hp/a.pvTR));delete a.pvTR;n++}});if(n){render();scheduleSave()}}
-function trArrete(){trM=null;trQui=trAttend=null;trDedans=false;[trIds,trPayes,trPos,trPas,trEtats,trOrdres,trChoix,trElan,trFiches,trVues,trInfos,trVises,trBalises,trContacts,trBouge,trElanVu].forEach(m=>m.clear());
+function trArrete(){trM=null;trQui=trAttend=null;if(placementEnCours&&!gesteAttend())renonceGeste();trDedans=false;[trIds,trPayes,trPos,trPas,trEtats,trOrdres,trChoix,trElan,trFiches,trVues,trInfos,trVises,trBalises,trContacts,trBouge,trElanVu].forEach(m=>m.clear());
  document.querySelectorAll('.tr-charge,.tr-zone').forEach(e=>e.remove());trMontre()}
 function trMesure(){const size=mapSize(),u=tokenPx();trDim={l:size.width/u,h:size.height/u};trCarteId=currentMapId;trMurs=walls();trCarteCle=trCleCarte()}
 function trDemarre(){trExplo=null;trParcouru.clear();trMesure();
@@ -232,14 +232,14 @@ function trContact(h,b){[[h,b],[b,h]].forEach(([i,j])=>{const a=trActeur(i),o=tr
 function trRecale(){trIds.forEach(id=>{const a=trActeur(id),p=trPos.get(id);if(!a||!p||trEnMain(a)||Math.abs(a.x-p.x)+Math.abs(a.y-p.y)<1e-6)return;trM.interrompt(id);trM.saute(id,trX(a.x),trY(a.y));trPas.set(id,{x:a.x,y:a.y})})}
 
 /* ---------- La boucle ---------- */
-const trRetenu=()=>loading||!triaSurTable()||triaFenetre()||!!placementEnCours||!!fermeFormesMur||!!choixCourse;
+const trRetenu=()=>loading||!triaSurTable()||triaFenetre()||gesteAttend()||!!fermeFormesMur||!!choixCourse;
 let trAvant=0,trReste=0,trT300=0,trT100=0,trRendu=0,trGeste=0;
 // Des pas entiers de 1/60 s : sur un reste infime, le moteur croirait à l'arrêt celui qui marche.
 function trPasEntiers(dt){trReste=Math.min(.25,trReste+dt);const n=Math.round(trReste*60);trReste-=n/60;return n}
 function trImage(ts){requestAnimationFrame(trImage);const dt=(ts-trAvant)/1000;trAvant=ts;if(trExplo)tente(()=>trExploPas(dt),'marche');
  trTemps(ts,dt);
  // Même sans moteur, sinon le coup qui met la troupe à terre l'éteint avant d'être dessiné.
- if(trSale&&!trBas&&!champsOuverts&&ts-trRendu>250){trSale=false;render();trRendu=performance.now();trHabille();if(trBouge.size)figeCadre(()=>trPose(trM||trExplo))}
+ if(trSale&&!trBas&&!champsOuverts&&ts-trRendu>250){trSale=false;render();trRendu=performance.now();trHabille();if(trBouge.size&&(trM||trExplo))figeCadre(()=>trPose(trM||trExplo))}
  if(trButs.size)trSuitButs(trM||trExplo)}
 let trCombatVu=null;
 function trTemps(ts,dt){
@@ -248,7 +248,7 @@ function trTemps(ts,dt){
  // Un combat neuf part sans attendre la veille suivante.
  if(!trM&&enCombat()&&trCombatVu!==numeroCombat){trCombatVu=numeroCombat;trT300=-1e9}
  if(ts-trT300>300){trT300=ts;tente(trVeille,'temps réel, veille');tente(ramasseButins,'ramasseButins')}if(!trM)return;
- if(trAttend&&!placementEnCours&&!fermeFormesMur&&!choixCourse){const x=trAttend;trAttend=null;if(!x.paye)x.rend()}
+ if(trAttend&&!gesteAttend()&&!fermeFormesMur&&!choixCourse){const x=trAttend;trAttend=null;if(!x.paye)x.rend()}
  if(!trRetenu()&&trM.actif)tente(()=>trDans(()=>{
   trIds.forEach(id=>{const l=trM.lire(id);if(l&&l.enAttente&&trTalent(id,l.enAttente).fonce){const a=trActeur(id);trElan.set(id,{x:a.x,y:a.y})}});
   const n=trPasEntiers(dt);if(n)trM.avance(n/60);if(interventionAttente)trRepond();
@@ -285,7 +285,7 @@ function trChoisit(i){const a=actors[i];return !!a&&controlled(i)&&!(enLigne&&a.
 {const ta=document.querySelector('.turn-actions'),d=document.createElement('div');d.id='tr-commandes';d.innerHTML='<button type="button" class="full" id="tr-pause">Pause</button><button type="button" class="full" id="tr-mode" disabled>Auto</button><div class="tr-reserve"><span>Courroux</span> <strong id="tr-courroux"></strong></div>';ta.after(d);
  const b=document.createElement('div');b.id='tr-bandeau';b.hidden=true;b.setAttribute('role','status');b.textContent='COMBAT EN PAUSE';document.querySelector('.map-panel').append(b);
  $('tr-pause').onclick=()=>trBasculePause();$('tr-mode').onclick=()=>trChangeMode()}
-/* v1.622 — La flèche plantée où l'on a cliqué : elle s'en va quand le dernier de ceux qu'elle appelle y est, renonce ou reçoit un autre ordre. */
+/* v1.622 — Le rond posé au sol où l'on a cliqué : il s'en va quand le dernier de ceux qu'il appelle y est, renonce ou reçoit un autre ordre. */
 const trButs=new Map();
 function trPoseBut(l,q){if(!l.length)return;const e=document.createElement('div');e.className='but-marche';e.setAttribute('aria-hidden','true');e.style.left=q.x+'%';e.style.top=q.y+'%';e.style.setProperty('--token',tokenPx()+'px');$('map-view').append(e);
  l.forEach(a=>{trOteBut(a.id);trButs.set(a.id,{e,vu:performance.now()})})}
@@ -330,7 +330,8 @@ function clicSol(q){if(trRetenu())return;if(enTempsReel()){trMarche(q);return}
  trMesure();if(trExplo)trExplo.rafraichirCarte();else{trExplo=MoteurTR.creer(trPontExplo);trExplo.entre('tr-balise|',0,0);trExplo.etat('tr-balise|','invisible',1e9);trExplo.demarre()}
  const entre=a=>{trFiches.delete(a.id);trExplo.sort(a.id);trExplo.entre(a.id,trX(a.x),trY(a.y));trPas.set(a.id,{x:a.x,y:a.y});trParcouru.set(a.id,0)},chef=l.find(a=>a.hero&&a.manuel);
  trPoseBut(l,q);l.forEach((a,k)=>{trSuite.delete(a.id);entre(a);trExplo.ordre({type:'marche',id:a.id,...trEcarte(q,k)})});
- if(chef){trChef=chef.id;actors.forEach((a,i)=>{if(a&&a.hero&&!a.manuel&&!a.horsCarte&&alive(a)&&!l.includes(a)&&!trButs.has(a.id)&&canMove(i)&&!trEnMain(a)&&!trSuite.has(a.id)){trSuite.set(a.id,performance.now());entre(a)}})}}
+ // v1.661 : suit qui est en Auto, et non qui l'on tient : un joueur ne tient que le sien, et le reste de la troupe s'arrêtait à la fin du combat.
+ if(chef){trChef=chef.id;actors.forEach(a=>{if(a&&a.hero&&!a.manuel&&!a.horsCarte&&alive(a)&&memeCamp(a,chef)&&!hasState(a,'Au sol')&&!l.includes(a)&&!trButs.has(a.id)&&!trEnMain(a)&&!trSuite.has(a.id)){trSuite.set(a.id,performance.now());entre(a)}})}}
 function trExploFin(id){const a=trActeur(id);trExplo.sort(id);trParcouru.delete(id);trSuite.delete(id);if(a&&!trEnMain(a)){settleActor(a);trSale=true;scheduleSave()}}
 function trExploPas(dt){if(loading||enCombat()||trCarteId!==currentMapId){trExplo=null;trBouge.clear();trPas.clear();trParcouru.clear();trSuite.clear();return}
  if(trRetenu())return;if(walls()!==trMurs){trMesure();trExplo.rafraichirCarte()}

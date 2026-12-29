@@ -4847,7 +4847,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
    3 et un trait coudé, 4 et un carré fermé —, plus de menu. Un clic ailleurs, Échap ou un autre geste les referme. */
 {const page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8');
  assert.ok(!page.includes("menuCarte(nom,choix.map(")
-  &&page.includes("function renonceGeste(){if(fermeFormesMur)fermeFormesMur();")&&page.includes("b.className='btn-action rond forme-mur';")
+  &&page.includes("function renonceGeste(neuf){if(fermeFormesMur)fermeFormesMur();")&&page.includes("b.className='btn-action rond forme-mur';")
   &&page.includes("if(fond)b.style.setProperty('--fond',fond);")&&page.includes("const FORMES_MUR={2:'<path d=\"M5 17L19 7\"/>")
   &&src.includes("b.dataset.talent=t.talent&&t.talent.id||'';")&&feuille.includes("button.btn-action.rond.forme-mur{width:40px;height:40px;"),'les formes en bulles au-dessus du bouton');}
 /* v0.574 — Recommencer le combat (↺) efface aussi les murs d'éléments ; un nouveau combat efface ce qui restait sur le terrain :
@@ -4859,7 +4859,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
    niveau de l'aventurier qui le dresse, en mètres, sans limite pour un adversaire ; dès le premier point, un trait suit la souris
    avec sa distance, rouge au-delà, et un clic trop loin ne pose rien. */
 {const page=fs.readFileSync('index.html','utf8');
- assert.ok(/function viserCible\(annonce,fn,refus,annule\)\{if\(viseAuto\)\{.*\n renonceGeste\(\);/.test(page)&&page.includes("placementEnCours={poser,echap,annule};"),'un autre geste fait renoncer à la pose');
+ assert.ok(/function viserCible\(annonce,fn,refus,annule\)\{if\(viseAuto\)\{.*\n renonceGeste\(true\);/.test(page)&&page.includes("placementEnCours={poser,echap,annule};"),'un autre geste fait renoncer à la pose');
  assert.ok(page.includes("max=a.hero?Math.max(1,valeurCompetence(a,skillNames.indexOf('Mysticisme'))):Infinity;")&&page.includes("if(pts.length&&segmentsGuide(murEnCours,p).some(([u,w])=>distanceM(u,w)>max)){suivant();return}")
   &&page.includes("if(m.zone&&m.pts.length===m.total-1)l.push([q,m.pts[0]]);")&&page.includes("const d=distanceM(u,w),trop=d>m.max,")
   &&page.includes("#aim .mur-guide.trop-long{stroke:#e0483c;")&&page.includes("carte.removeEventListener('pointermove',suit)"),'la longueur au Mysticisme, le trait qui suit la souris');}

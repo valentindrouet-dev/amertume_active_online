@@ -1290,7 +1290,7 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
   /* Un talent qui frappe montre aussi ses dés au-dessus de la piste, au survol. Les Orbes, eux,
      y sont déjà, à côté de l'arme, qui reste. */
   if(t.code.cle!=='orbes')survol(b,t.des,t.bonus||0,false,t.logo?[t.logo]:null,orbeux(t)?etatOrbes:'');
-  b.onclick=()=>{if(estInerte(b))return;if(TALENTS_ALLIE.includes(t.code.cle)&&duCoteTroupe(a))viseAllie(a,t);else t.agir()};b.reinit=t.reinit;if(t.code.cle==='orbes')boite.prepend(b);else boite.append(b)});
+  b.onclick=()=>{if(estInerte(b))return;if(viseQui(a,t))viseCible(a,t);else t.agir()};b.reinit=t.reinit;if(t.code.cle==='orbes')boite.prepend(b);else boite.append(b)});
  /* v1.527 — Ce qui n'a pas de bouton de lui-même : un passif d'un aventurier, ou un objet à consommer, qu'il a glissé dans sa barre
     (sa place dans « barre ») ; chez un adversaire, tous ses talents, passifs compris. */
  if(a){const P=a.barre&&typeof a.barre==='object'?a.barre:{},deja=new Set(gros.map(x=>x.talent&&x.talent.id));
@@ -2405,7 +2405,7 @@ function retireComparaison(){if(comparaisonEl){comparaisonEl.remove();comparaiso
 function montreComparaison(){retireComparaison();if(!majTenue||!bulleEl||!comparerAvec||comparerAvec.ancre!==bulleAncre)return;
  const l=comparerAvec.liste();if(!l.length)return;
  const c=document.createElement('div');c.className='bulles-comparaison';
- l.forEach(o=>{const b=document.createElement('div');b.className='bulle bulle-gear bulle-compare sans-entree';const d=comparerAvec.detail(o);d.hidden=false;d.classList.add('large');b.append(d);c.append(b)});
+ l.forEach(o=>{const b=document.createElement('div');b.className='bulle bulle-gear bulle-compare sans-entree';b.dataset.genre=rareteDe(o);const d=comparerAvec.detail(o);d.hidden=false;d.classList.add('large');b.append(d);c.append(b)});
  bulleEl.after(c);comparaisonEl=c;placeComparaison()}
 // À gauche de la bulle, son haut au même niveau ; sans place à gauche, à droite.
 function placeComparaison(){if(!comparaisonEl||!bulleEl)return;const e=agranditBulle(comparaisonEl),b=bulleEl.getBoundingClientRect(),c=comparaisonEl.getBoundingClientRect(),marge=8;
@@ -2808,7 +2808,7 @@ function bulleSac(b,liste,choisit,portes){const d=document.createElement('div'),
 let detailSacEl=null;
 function retireDetailSac(){if(detailSacEl){detailSacEl.remove();detailSacEl=null}}
 function montreDetailSac(carre,o){retireDetailSac();if(!bulleEl||!o||!carre.isConnected)return;
- const c=document.createElement('div');c.className='bulles-comparaison bulle-sac-detail';const b=document.createElement('div');b.className='bulle bulle-gear sans-entree';
+ const c=document.createElement('div');c.className='bulles-comparaison bulle-sac-detail';const b=document.createElement('div');b.className='bulle bulle-gear sans-entree';b.dataset.genre=rareteDe(o);
  const d=gearDetail(o,actors[selected]||null,false);d.hidden=false;d.classList.add('large');b.append(d);c.append(b);bulleEl.after(c);detailSacEl=c;const e=agranditBulle(c);
  const r=bulleEl.getBoundingClientRect(),q=carre.getBoundingClientRect(),t=c.getBoundingClientRect(),marge=8;
  let gauche=Math.max(marge,Math.min(innerWidth-t.width-marge,q.left+q.width/2-t.width/2)),haut=r.top-t.height-10;
@@ -8248,7 +8248,7 @@ function listeNombree(noms){const n=new Map();noms.forEach(x=>n.set(x,(n.get(x)|
 function recompenseVaincus(){if(typeof enLigne!=='undefined'&&enLigne&&!estMJ())return;
  const l=actors.filter(a=>a&&!a.hero&&!a.depouille&&a.hp<=0&&(a.vu||a.revealed)&&!duCoteTroupe(a)&&!a.orbeStatique);if(l.length){recompense(l);scheduleSave()}}
 function recompense(partants){const l=partants.filter(f=>f&&!f.depouille);l.forEach(f=>{f.depouille=true});xpDesRetires(l);butinDesRetires(l)}
-// v1.657 : tout gain d'XP se lit au-dessus de qui le reçoit, en orange.
+// v1.657 : un gain d'XP se lit au-dessus de qui le reçoit, en orange ; v1.661 : s'il est sélectionné (floatNumber).
 function gagneXp(h,n){if(!(n>0))return;writeStat(h,'xp',(Math.trunc(Number(h.xp))||0)+n);if(typeof floatNumber==='function')floatNumber(h,'+'+n+' XP','xp')}
 /* Un adversaire retiré de la scène laisse son XP : elle va à chaque aventurier présent
    sur la carte, en entier. Une seule ligne au journal, partagée à la table. */
