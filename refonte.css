@@ -265,7 +265,9 @@ body.vue-joueur .troupe-bas{display:none}
 #heros-fiche #arbres.posee .talent-grille>*{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:clamp(7px,.8vw,15px);width:auto;margin:0;padding:0}
 #heros-fiche .talent-grille .cat-carte.talent-carte{width:auto}
 #heros-fiche .talent-grille .talent-case-vide{display:none}
-#heros-fiche #arbres.posee .profil .talent-grille .cat-pill.talent-carre{box-sizing:border-box;width:clamp(40px,4.2vw,72px);max-width:none;height:auto;aspect-ratio:1;border:2px solid #EED39B!important;border-radius:50%!important}
+#heros-fiche #arbres.posee .profil .talent-grille>*{display:contents}
+#heros-fiche #arbres.posee .profil .talent-grille .cat-pill.talent-carre{box-sizing:border-box;width:clamp(46px,4.6vw,80px);max-width:none;height:auto;aspect-ratio:1;border:0!important;border-radius:50%!important;background:url(img/ui/kit-manette.webp) center/100% 100% no-repeat,radial-gradient(circle closest-side at 50% 50%,var(--g1),var(--g2) 84%,transparent 86%)!important;box-shadow:none!important}
+#heros-fiche #arbres.posee .profil .talent-grille .cat-pill.talent-carre>*{width:54%!important;height:54%!important}
 /* Statistiques : la taille du texte de la page, la valeur en or au bout de la ligne ; trop long, l'onglet défile. */
 #heros-fiche #arbres.posee .arbres-statistiques{overflow:auto}
 #heros-fiche .vie-stats.vie-colonnes{gap:0 3.6%;padding:0}
@@ -297,8 +299,11 @@ body.vue-joueur .troupe-bas{display:none}
 /* --r : la rareté en clair, pour un texte ou un filet ; --r-fond : la même, pleine, pour le fond et le bandeau d'une carte. */
 [data-rarete=normal]{--r:#E3E8F2;--r-fond:#6E7789}[data-rarete=peu]{--r:#7BE07F;--r-fond:#2C8F3C}[data-rarete=rare]{--r:#6DB3FF;--r-fond:#1E6FE0}[data-rarete=epique]{--r:#CE8DFF;--r-fond:#8B35DC}
 .tal-rond{--g1:#6f83b8;--g2:#1d2b5e;--t:44px;position:relative;display:grid;place-items:center;box-sizing:border-box;flex:none;width:var(--t);height:var(--t);border-radius:50%;background:url(img/ui/kit-manette.webp) center/100% 100% no-repeat,radial-gradient(circle closest-side at 50% 50%,var(--g1),var(--g2) 84%,transparent 86%);color:#FFF8E9;font-size:calc(var(--t)*.4);line-height:1}
+/* La bille de Marque d'une amélioration, à la couleur de sa rareté. */
+[data-rarete]>.am-marque{color:var(--r);filter:hue-rotate(var(--bille,0deg)) saturate(1.15)}
+[data-rarete=normal]>.am-marque{filter:grayscale(1) brightness(1.7)}[data-rarete=peu]{--bille:85deg}[data-rarete=rare]{--bille:175deg}[data-rarete=epique]{--bille:245deg}
 .tal-rond>*{width:54%!important;height:54%!important;object-fit:contain;filter:drop-shadow(0 2px 2px #06102899)}
-.tal-rond.t-act{--g1:#5fb2ff;--g2:#123c86}.tal-rond.t-abon{--g1:#46dcc0;--g2:#0b564e}.tal-rond.t-mait{--g1:#ffd65e;--g2:#8a5408}.tal-rond.t-mvt{--g1:#e39a5f;--g2:#5c2f14}.tal-rond.t-reac{--g1:#bd8ff5;--g2:#452080}.tal-rond.t-pass{--g1:#a9b4cc;--g2:#3a435c}
+:is(.tal-rond,.profil .talent-carre).t-act{--g1:#5fb2ff;--g2:#123c86}:is(.tal-rond,.profil .talent-carre).t-abon{--g1:#46dcc0;--g2:#0b564e}:is(.tal-rond,.profil .talent-carre).t-mait{--g1:#ffd65e;--g2:#8a5408}:is(.tal-rond,.profil .talent-carre).t-mvt{--g1:#e39a5f;--g2:#5c2f14}:is(.tal-rond,.profil .talent-carre).t-reac{--g1:#bd8ff5;--g2:#452080}:is(.tal-rond,.profil .talent-carre).t-pass{--g1:#a9b4cc;--g2:#3a435c}
 :is(.tal-nom small,.tal-fiche-tete small,.tirage-quoi){color:#BEDAFD}:is(.tal-nom small,.tal-fiche-tete small,.tirage-quoi).t-act{color:#8EC3F9}:is(.tal-nom small,.tal-fiche-tete small,.tirage-quoi).t-abon{color:#7DE8D2}:is(.tal-nom small,.tal-fiche-tete small,.tirage-quoi).t-mait{color:#F6CB73}:is(.tal-nom small,.tal-fiche-tete small,.tirage-quoi).t-mvt{color:#EBB48B}:is(.tal-nom small,.tal-fiche-tete small,.tirage-quoi).t-reac{color:#CDB0F8}
 .tal-heros{display:inline-flex;align-items:center;gap:.55em;font:400 var(--ac-corps)/1.2 var(--ac-police);color:#E3EFFF}
 .tal-heros b{font-weight:500;color:#FFF8E9}
@@ -389,13 +394,12 @@ body.vue-joueur .troupe-bas{display:none}
 .tal-fiche-tete .tal-rond{--t:clamp(56px,4.6vw,84px)}
 .tal-fiche-tete>div{flex:1;min-width:0}
 .tal-fiche-tete small{display:flex;align-items:center;gap:.5em;font-size:.88em}
-.tal-texte{margin:0;font-size:.94em;line-height:1.35;color:#E3EFFF}
-.tal-fiche .accueil-titre{display:flex;align-items:center;gap:12px;margin:.5em 0 0}
-.tal-amelioration{padding:.5em .8em;border-left:3px solid var(--r);background:#0D1B3B70}
-.tal-amelioration>p:first-child{display:flex;align-items:baseline;gap:.5em;margin:0 0 .15em}
-.tal-amelioration i{font-style:normal;color:#7DE8D2}
-.tal-amelioration b{flex:1;font-weight:500}
-.tal-amelioration small{font-size:.82em;color:var(--r)}
+.tal-texte{white-space:pre-line;margin:0;font-size:.94em;line-height:1.35;color:#E3EFFF}
+:is(#arbres,#heroes-page) .tal-fiche>.accueil-titre{display:flex;align-items:center;gap:12px;margin:.2em 0 0}
+.tal-fiche .accueil-titre>h3{margin:0}
+.tal-texte.tal-amelioration{position:relative;padding-left:1.6em}
+.tal-amelioration+.tal-amelioration{margin-top:-.35em}
+.tal-amelioration>.am-marque{position:absolute;left:0;top:.15em;width:1.1em;height:1.1em}
 /* La rosace de la fiche : la même figure qu'à la Table, à l'échelle de son cadre. */
 .tal-rosace{position:relative;flex:1;min-height:0;container-type:size}
 .tal-rosace>.tal-rond{--u:min(100cqw/390,100cqh/305);--x:0;--y:0;--t:calc(84*var(--u));position:absolute;left:calc(50% + (90 + var(--x))*var(--u) - var(--t)/2);top:calc(50% + (38 + var(--y))*var(--u) - var(--t)/2);cursor:pointer}
@@ -462,10 +466,11 @@ body.vue-joueur .troupe-bas{display:none}
 .livre-cols>.banque{grid-column:2;grid-row:2;min-width:0;padding:12px 12px 14px 4px;border-top:1px solid #B1D5FF47}
 .banque[hidden]{display:none}
 .banque .accueil-titre{display:flex;align-items:center;gap:12px;margin:0 0 .6em}
+.banque .accueil-titre>:is(h3,.tal-aide){white-space:nowrap}.banque .accueil-titre>.tal-aide{margin:0;font-size:.84em}
 .banque-raretes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,.9vw,16px)}
-.banque section{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;max-height:17vh;overflow:auto;padding:8px 10px;border-top:2px solid var(--r);background:#0D1B3B70}
+.banque section{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;max-height:22vh;overflow:auto;padding:8px 10px;border-top:2px solid var(--r);background:#0D1B3B70}
 .banque section>p{display:flex;align-items:center;justify-content:space-between;flex:1 0 100%;margin:0;font-size:.84em;letter-spacing:.08em;text-transform:uppercase;color:var(--r)}
-.banque section>button{width:auto;min-height:0;margin:0;padding:.35em .8em;border:1px solid var(--r);border-image:none;border-radius:4px;background:#0A1633;box-shadow:none;color:#FFF8E9;font:400 .84em/1.2 var(--ac-police);letter-spacing:0;text-transform:none;text-shadow:none;cursor:grab}
+.banque section>button{width:auto;min-height:0;margin:0;padding:.3em .6em;white-space:nowrap;border:1px solid var(--r);border-image:none;border-radius:4px;background:#0A1633;box-shadow:none;color:#FFF8E9;font:400 .84em/1.2 var(--ac-police);letter-spacing:0;text-transform:none;text-shadow:none;cursor:grab}
 .livre .banque section>p>.livre-plus{margin:0}
 .banque-tenue .cat-carte.hors-banque{opacity:.35}
 .livre .cat-carte.cible-place>.cat-pill{outline:3px solid #F6CB73;outline-offset:2px}

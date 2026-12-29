@@ -43,7 +43,8 @@ const REGLAGES = {
     endormi:   { duree: 12, bloque: true, coupe: true },
     immobilise:{ duree: 4, fige: true },
     invisible: { duree: 3 },
-    provoque:  { duree: 6 }
+    provoque:  { duree: 6 },
+    garde:     { duree: 5 }                 // AAO v1.648
   },
   dureesReduites: ["élite", "solitaire", "boss"]   // ces types subissent les états deux fois moins longtemps
 };

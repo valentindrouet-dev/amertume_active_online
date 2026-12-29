@@ -452,7 +452,7 @@ try{
     if(!q('.tirage-page')&&q('.tal-page')){const t=qq('.tal-page button').find(x=>/tirage/i.test(x.textContent));if(t)t.click();await att()}
     const cartes=qq('.tirage-carte');o.quatre=cartes.length===4&&a.tirages.cours.length===4;o.bonus=cartes.every(c=>!!c.querySelector('.tirage-bonus>span').style.getPropertyValue('--tint'));
     // v1.644 : le bandeau dit la sorte ; une amélioration montre d'abord son talent de base, un nouveau talent sa nature.
-    o.cartes=cartes.every((c,k)=>{const t=talent(a.tirages.cours[k].id),ame=estAmelioration(t),[b,n,s]=['.tirage-rarete','strong','.tirage-quoi'].map(x=>c.querySelector(x).textContent);return ame?b.startsWith('Amélioration ')&&n===parentDe(t).name&&s===t.name:b==='Nouveau talent'&&n===t.name&&s===talentType(t)[2]+(talentSeJoue(t)?' · Recharge 2 s':'')});o.tard=!a.tirages.cours.some(c=>c.id==='et-n10');
+    o.cartes=cartes.every((c,k)=>{const t=talent(a.tirages.cours[k].id),ame=estAmelioration(t),[b,n,s]=['.tirage-rarete','strong','.tirage-quoi'].map(x=>c.querySelector(x).textContent);return ame?b.startsWith('Amélioration ')&&n===parentDe(t).name&&s===t.name:b==='Nouveau talent'&&n===t.name&&s.replace(/\u00a0/g,' ')===talentType(t)[2]+(talentSeJoue(t)?' · Recharge 2 s':'')});o.tard=!a.tirages.cours.some(c=>c.id==='et-n10');
     o.attend=bt('Valider mes choix').disabled;o.mj=!!bt('Relancer Tirage')&&!!bt('Choisir Tirage');const c0=JSON.stringify(a.tirages.cours);renderArbres();o.garde=JSON.stringify(a.tirages.cours)===c0;
     qq('.tirage-carte')[0].click();await att();qq('.tirage-carte')[1].click();await att();qq('.tirage-carte')[2].click();await att();o.deux=qq('.tirage-carte.choisie').length===2;const pris=[1,2].map(i=>a.tirages.cours[i].id);bt('Valider mes choix').click();await att();
     o.pris=pris.every(id=>a.talents.includes(id))&&faitsTirages(a).length===1&&tiragesDus(a)===1;arbresDialog.close();
@@ -1044,6 +1044,28 @@ try{
      const q=g.getBoundingClientRect(),z=g.parentElement;o.push([g.className,g.querySelectorAll('.tal-amelioration').length,g.style.transform,Math.round(q.width-z.clientWidth),Math.round(q.height-z.clientHeight)].join(' '))}
     arbresDialog.close();catalog.talents.length=n;Object.assign(a,av);talentVu='';tirageVu=null;tirageRemis='';render();return o});
    dit(r[0]==='tal-page 8  0 0'&&r[1]==='tirage-page 0  0 0','pages des talents et des tirages : pleine taille, jamais réduites',JSON.stringify(r))}
+  // v1.648 : Garde et les améliorations génériques, au combat ; leur création ; la fiche d'un talent, le « + » d'une classe, la bulle sous le bandeau.
+  {const r=await p.evaluate(async()=>{const o={},attend=n=>new Promise(f=>setTimeout(f,n)),l=actors.filter(x=>x.hero&&!x.horsCarte&&alive(x)),a=l[0],b=l[1],e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x)),n=catalog.talents.length,av=[a,b,e].map(x=>structuredClone(x)),mode=enCombat(),fam=catalog.classes[0].name;
+    const garnie=catalog.talents.filter(t=>t.banque===true&&/^ame-generique-/.test(t.id));o.banque=garnie.length===20&&garnie.every(t=>texteDuTalent(t))&&['normal','peu','rare','epique'].map(k=>garnie.filter(t=>rareteTalent(t)===k).length).join()==='1,8,8,3';
+    showPage('table');basculerMode('combat',true);const T=(id,type,effet,plus)=>({id,name:id,type,effet,famille:fam,params:{},effects:'',couts:[0,0,0],paliers:{},...plus});
+    catalog.talents.push(T('g-g','mait','gardien'),T('g-a','act','frappefurieuse'),T('g-1','ame','ajuste',{rarete:'peu',params:{degats:5,pourcent:50},chemin:{de:'g-a',dir:'so',rang:1}}),T('g-2','ame','ajuste',{rarete:'epique',params:{de:'black',etat:'Feu'},chemin:{de:'g-a',dir:'so',rang:2}}));
+    a.talents=['g-g','g-a'];a.rosace=['g-g','g-a',null,null,null,null,null];b.states=[];delete b.armure;e.vu=true;e.hp=e.max=999;e.states=[];
+    const pose=(x,y)=>{for(let d=1;d<12&&!allieAuContact(y,x);d+=.5){x.x=y.x+d;x.y=y.y}};pose(b,a);selected=actors.indexOf(a);
+    const bt=id=>boutonsTalents(a).find(x=>x.talent.id===id),sans=bt('g-a');a.talents.push('g-1','g-2');const avec=bt('g-a'),g=bt('g-g');
+    o.ajuste=[avec.recharge/sans.recharge,avec.bonus-sans.bonus,(avec.des.black||0)-(sans.des.black||0)].join()==='0.5,5,1';o.garde=!!g&&g.peut&&g.recharge===15;
+    g.agir();o.pose=hasState(b,'Gardé')&&a.garde===b.id;b.hp=b.max;o.moitie=b.max>=5&&encaisse(b,5,null).perdu===3;setState(b,'Gardé',false);b.hp=b.max;o.leve=a.garde===null&&encaisse(b,5,null).perdu===5;
+    a.x>50?e.x=a.x-2:e.x=a.x+2;e.y=a.y;a.targets=[actors.indexOf(e)];a.target=actors.indexOf(e);selected=actors.indexOf(a);
+    for(let i=0;i<3&&!hasState(e,'Feu');i++){const c={a,talent:talent('g-a'),code:TALENTS_CODES.frappefurieuse,pris:false};attaqueSeule({vises:[actors.indexOf(e)],talentCtx:c});await attend(900)}o.feu=hasState(e,'Feu');
+    basculerMode(mode?'combat':'exploration',true);
+    // La fiche : les lignes du texte, puis les améliorations sans nom ni rareté, leur bille devant.
+    talent('g-a').effects='Ligne un.\nLigne deux.';a.tirages={faits:[]};a.xp=0;a.tirages.depart='g-a';talentVu='g-a';arbresOnglet='classe';tirageRemis=a.id;openArbres(a);await attend(250);const f=arbresDialog.querySelector('.tal-fiche'),am=f?[...f.querySelectorAll('.tal-amelioration')]:[];
+    o.fiche=!!f&&f.querySelector('.tal-texte').innerText.trim()==='Ligne un.\nLigne deux.'&&am.length===2&&am.every(x=>x.firstChild.classList.contains('am-marque')&&!/g-1|g-2|Peu commune|Épique/i.test(x.textContent))&&am[0].dataset.rarete==='peu';arbresDialog.close();
+    showPage('talents');livreChoix.talent=fam;renderTalents();await attend(150);const plus=document.querySelector('#talent-cols .livre-plus[title^="Ajouter un talent"]');plus.click();o.plus=talentDialog.open&&$('talent-form').elements.famille.value===fam;talentDialog.close();
+    const c0=document.querySelector('#talent-cols .cat-pill');c0.dispatchEvent(new PointerEvent('pointerenter'));await attend(200);const bu=document.querySelector('.bulle');o.bulle=!!bu&&bu.getBoundingClientRect().top>=document.querySelector('body>header').getBoundingClientRect().bottom;fermerBulle();
+    [...document.querySelectorAll('.banque .ao-btn')].pop().click();const F=$('talent-form').elements;F.rarete.value='rare';F.p_degats.value='3';F.p_de.value='blue';$('talent-form').requestSubmit();await attend(150);const neuf=catalog.talents.at(-1);
+    o.cree=neuf.banque===true&&neuf.rarete==='rare'&&neuf.name==='+3 Dégâts. +Bleu Dégâts'&&!!document.querySelector('.banque [data-rarete=rare]').textContent.includes(neuf.name);
+    catalog.talents.length=n;[a,b,e].forEach((x,i)=>{Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,av[i])});livreChoix.talent='';talentVu='';tirageRemis='';showPage('table');render();return o});
+   dit(Object.values(r).every(Boolean),'v1.648 : Garde, améliorations génériques, fiche d’un talent, « + » d’une classe, bulle sous le bandeau',JSON.stringify(r))}
   // v1.480 : le cercle de l'adversaire ciblé, dans la barre d'action, à la couleur de son type.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x));if(!h||!e)return {absent:true};const t0=e.type,v0=e.vu,c0=h.cibles,o={};showPage('table');e.vu=true;
     ['solitaire','boss','alpha','standard'].forEach(t=>{e.type=t;h.cibles=[e.id];pick(actors.indexOf(h));render();const f=document.querySelector('.map-panel>.barre-actions .pa-focus');o[t]=f?getComputedStyle(f).backgroundImage.replace(/.*kit-focus-?/,'').replace(/\.webp.*/,''):'absent'});

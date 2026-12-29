@@ -128,7 +128,7 @@ function trRepond(){const iv=interventionAttente;if(!iv||typeof iv.fini!=='funct
  iv.fini(!!l&&l.mode!=='manuel'&&(!t||trM.reactionPrete(iv.g,t.id)))}
 
 /* ---------- Les états qui bloquent, confiés au moteur ---------- */
-const TR_ETATS=[['Au sol','auSol'],['Sommeil','endormi'],['Surpris','etourdi',6],['Immobilisé','immobilise'],['Entravé','immobilise',1e6],['Invisible','invisible']];
+const TR_ETATS=[['Au sol','auSol'],['Sommeil','endormi'],['Surpris','etourdi',6],['Immobilisé','immobilise'],['Entravé','immobilise',1e6],['Invisible','invisible'],['Gardé','garde']];
 function trSuitEtats(a){let s=trEtats.get(a.id);if(!s)trEtats.set(a.id,s=new Set());if(!alive(a)){s.clear();return}
  TR_ETATS.forEach(([e,n,duree])=>{const a1=hasState(a,e);
   if(a1&&!s.has(e)){if(trM.etat(a.id,n,(a.etatsPassifs||[]).includes?.(e)||(n==='immobilise'&&enracinePassif(a))?1e6:duree))s.add(e);else{setState(a,e,false);floatNumber(a,'Résiste','nul')}}

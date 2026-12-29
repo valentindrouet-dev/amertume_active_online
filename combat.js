@@ -1415,6 +1415,8 @@ const ETATS_JEU=['Au sol','Aveugle','Blindage','Ciblage','Faille','Feu','Foudre'
 // v1.018 : Esquive x+ — sur un d6 de x ou plus, le combattant ignore tout d'une attaque ; 0, il n'esquive pas. L'ancienne case cochée vaut 6+.
 function esquiveDe(o){const v=o&&o.esquive;if(v===true)return 6;const n=Math.trunc(Number(v));return n>=2&&n<=6?n:0}
 const CHOIX_ETAT=[['','— aucun —'],...ETATS_JEU.map(e=>[e,e])];
+// Les dés qu'une amélioration « Ajustement » peut ajouter, sous le nom que les accolades d'un texte lisent ({blanc}).
+const DES_AJUSTE=[['white','blanc'],['bone','beige'],['red','rouge'],['blue','bleu'],['black','noir'],['yellow','jaune'],['purple','violet']];
 // Les réglages de Dominateur, bornés : l'état visé, x, et les dés de xdx.
 function dominateurDe(p){const n=(v,a,b,d)=>Math.max(a,Math.min(b,Math.trunc(Number(v))||d));
  return {mode:(p&&p.mode)||'sansechec',etat:(p&&p.etat)||'Au sol',x:n(p&&p.x,1,20,1),nb:n(p&&p.nb,1,9,1),faces:[4,6,8,10,12,20].includes(Math.trunc(Number(p&&p.faces)))?Math.trunc(Number(p.faces)):6}}
@@ -1881,22 +1883,21 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   aide:'Passif : avant qu’un aventurier au contact ne subisse des dégâts, le porteur en subit la moitié à sa place.',
   params:[],
   phrase(){return 'Avant qu’un aventurier au contact ne subisse des dégâts, le porteur subit <b>la moitié</b> des dégâts à sa place ; l’aventurier visé subit le reliquat.'}},
- /* Gardien : une maîtrise. Au début du combat, un aventurier allié au contact reçoit
-    l'état Gardé — l'allié ciblé, sinon le plus proche. Une fois par combat. */
- gardien:{cle:'gardien',nom:'Gardien',type:'mait',bouton:'🛡 Gardien',
-  aide:'Maîtrise : au début du premier tour de combat, un allié visible reçoit l’état Gardé — l’allié ciblé, sinon le plus proche. Le porteur subit à sa place la moitié des dégâts qu’il reçoit, s’il est à son contact.',
+ // v1.648 — Garde : une maîtrise. Un allié au contact ne subit que la moitié de tous ses dégâts, 5 secondes. L'état Gardé porte la règle (degatsSubisModifies).
+ gardien:{cle:'gardien',nom:'Garde',anciens:['Gardien'],type:'mait',bouton:'🛡 Garde',
+  aide:'Maîtrise : un allié au contact — l’allié ciblé, sinon le plus proche — reçoit l’état Gardé pendant 5 secondes : il ne subit que la moitié de tous les dégâts reçus.',
   params:[],
-  phrase(){return 'Au début du premier tour de combat, un <b>allié visible</b> reçoit l’état <b>Gardé</b> : l’allié ciblé, sinon le plus proche. Vous subissez <b>la moitié</b> des dégâts reçus par cet allié à sa place, si vous êtes à son contact.'}},
+  phrase(){return 'Un <b>allié au contact</b> reçoit <b>Gardé</b>. Il subit <b>la moitié</b> de tous les dégâts reçus pour les prochaines <b>5 secondes</b>.'}},
  /* v0.838 — Intervention : une Réaction ; avant qu'un allié à portée de mouvement ne subisse des dégâts, le porteur vient à son contact. */
  intervention:{cle:'intervention',nom:'Intervention',type:'reac',
   aide:'Réaction : avant que son allié Gardé, à portée de mouvement, ne subisse les dégâts d’une Attaque, le porteur se déplace à son contact.',
   params:[],phrase(){return 'Avant qu’un <b>allié Gardé</b> à portée de mouvement ne subisse les dégâts d’une Attaque, vous vous déplacez <b>à son contact</b>.'}},
- /* v0.838 — Améliorations de Gardien : la totalité des dégâts du Gardé, au contact ; deux alliés Gardés. */
- gardientotal:{cle:'gardientotal',nom:'Gardien — Totalité',court:'Totalité',type:'ame',
-  aide:'Amélioration de Gardien : le porteur subit la totalité des dégâts reçus par son allié Gardé à sa place, s’il est à son contact.',
+ /* v0.838 — Améliorations de Garde : au contact, ce que le Gardé subirait va au porteur ; deux alliés Gardés. */
+ gardientotal:{cle:'gardientotal',nom:'Garde — Totalité',court:'Totalité',type:'ame',
+  aide:'Amélioration de Garde : au contact, les coups portés à l’allié Gardé vont au porteur, toujours réduits de moitié ; l’allié n’en subit rien.',
   params:[],phrase(){return 'Vous subissez <b>la totalité</b> des dégâts reçus par votre allié <b>Gardé</b> à sa place, si vous êtes à son contact.'}},
- gardiendeux:{cle:'gardiendeux',nom:'Gardien — Deux alliés',court:'Deux alliés',type:'ame',
-  aide:'Amélioration de Gardien : le porteur désigne deux alliés Gardés.',
+ gardiendeux:{cle:'gardiendeux',nom:'Garde — Deux alliés',court:'Deux alliés',type:'ame',
+  aide:'Amélioration de Garde : deux alliés au contact reçoivent Gardé.',
   params:[],phrase(){return 'Vous désignez <b>deux alliés</b> <b>Gardés</b>.'}},
  /* Destructeur : une maîtrise. Avec une arme au contact, tous les doubles sont des
     critiques, pas seulement les 6 ; le triple 1 reste ce qu'il est, un échec. Ni les
@@ -1906,9 +1907,10 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  /* v0.831 — Améliorations du Destructeur : Tourbillon, pour Double attaque, frappe tous les adversaires au contact ; Mortelle,
     pour Frappe Furieuse, ajoute un dé Mortel aux dégâts. */
  // v1.643 — L'amélioration mineure qui va à tout talent : des dégâts en plus, une recharge plus courte.
- ajuste:{cle:'ajuste',nom:'Ajustement',type:'ame',aide:'Amélioration d’un talent, quel qu’il soit : les dégâts de son attaque, son temps de recharge.',
-  params:[{cle:'degats',nom:'Dégâts en plus',type:'nombre',defaut:0,min:0,max:20},{cle:'recharge',nom:'Secondes de recharge en moins',type:'nombre',defaut:0,min:0,max:60}],
-  phrase(p){return [p.degats&&'<b>+'+p.degats+' Dégâts</b>',p.recharge&&'Recharge <b>−'+p.recharge+' s</b>'].filter(Boolean).join('. ')+(p.degats||p.recharge?'.':'')}},
+ ajuste:{cle:'ajuste',nom:'Ajustement',type:'ame',aide:'Amélioration d’un talent, quel qu’il soit : son temps de recharge et, s’il frappe, ses dégâts, un dé en plus, un état infligé à chaque cible blessée.',
+  params:[{cle:'degats',nom:'Dégâts en plus',type:'nombre',defaut:0,min:0,max:20},{cle:'de',nom:'Dé en plus',type:'choix',defaut:'',options:[['','— aucun —'],...DES_AJUSTE.map(([k,n])=>[k,n[0].toUpperCase()+n.slice(1)])]},
+   {cle:'etat',nom:'État infligé',type:'choix',defaut:'',options:CHOIX_ETAT},{cle:'pourcent',nom:'Recharge en moins (%)',type:'nombre',defaut:0,min:0,max:90},{cle:'recharge',nom:'Recharge en moins (secondes)',type:'nombre',defaut:0,min:0,max:60}],
+  phrase(p){const de=(DES_AJUSTE.find(([k])=>k===p.de)||[])[1];return [p.degats&&'<b>+'+p.degats+' Dégâts</b>',de&&'<b>+{'+de+'} Dégâts</b>',p.etat&&'Inflige <b>'+p.etat+'</b>',p.pourcent&&'Temps de Recharge <b>−'+p.pourcent+' %</b>',p.recharge&&'Temps de Recharge <b>−'+p.recharge+' s</b>'].filter(Boolean).join('. ')}},
  doubleattaquetourbillon:{cle:'doubleattaquetourbillon',nom:'Double attaque — Tourbillon',court:'Tourbillon',type:'ame',
   aide:'Amélioration de Double attaque : l’Attaque au contact du porteur inflige ses dégâts à tous les adversaires de sa zone de contact.',
   params:[],phrase(){return 'Vous infligez les dégâts de votre <b>Attaque</b> à <b>tous les adversaires au contact</b>.'}},
@@ -2811,11 +2813,11 @@ Object.assign(TALENTS_CODES,{
  interventionsol:{cle:'interventionsol',nom:'Intervention — Au sol',court:'Au sol',type:'ame',
   aide:'Amélioration d’Intervention : une fois son attaque faite, l’adversaire subit Au sol.',
   params:[],phrase(){return 'Après que l’adversaire a effectué son attaque, vous lui infligez <b>Au sol</b>.'}},
- gardienonde:{cle:'gardienonde',nom:'Gardien — Onde',court:'Onde',type:'ame',
-  aide:'Amélioration de Gardien : l’allié qui reçoit Gardé reçoit aussi Onde.',
+ gardienonde:{cle:'gardienonde',nom:'Garde — Onde',court:'Onde',type:'ame',
+  aide:'Amélioration de Garde : l’allié qui reçoit Gardé reçoit aussi Onde.',
   params:[],phrase(){return 'Quand il reçoit <b>Gardé</b>, votre allié reçoit aussi <b>Onde</b>.'}},
- gardienrelance:{cle:'gardienrelance',nom:'Gardien — Chaque tour',court:'Chaque tour',type:'ame',
-  aide:'Amélioration de Gardien : Gardé se relance à chaque tour, et peut passer à un autre allié.',
+ gardienrelance:{cle:'gardienrelance',nom:'Garde — Chaque tour',court:'Chaque tour (ancienne)',type:'ame',retire:true,
+  aide:'Sans effet depuis la v1.648 : Garde se relance d’elle-même, toutes les 15 secondes.',
   params:[],phrase(){return 'Vous pouvez relancer <b>Gardé</b> à chaque tour : il peut passer à un autre allié.'}}});
 /* Chaque amélioration dit le talent qu'elle améliore : la bibliothèque la range dessous, et son nom
    s'écrit « Talent — court », d'un seul modèle pour toutes ; l'ancien nom reste connu, pour retrouver
@@ -3089,7 +3091,7 @@ function briseLaGarde(portes,cible){return briseContre(portes,cible).ignore}
    v1.646 : plus de points d'Action ni de Mouvement. Chaque talent a son temps de recharge, en secondes : joué, il attend que son
    compteur retombe. Celui que le MJ règle (« recharge »), sinon celui de sa nature. */
 const RECHARGES={act:2,mvt:5,abon:6,reac:6},RECHARGE_MAX=600;
-const rechargeParDefaut=t=>t&&t.effet==='charge'?5:RECHARGES[t&&t.type]||RECHARGES.act;
+const rechargeParDefaut=t=>({charge:5,gardien:15})[t&&t.effet]||RECHARGES[t&&t.type]||RECHARGES.act;
 const rechargeTalent=t=>t&&Number.isFinite(t.recharge)?t.recharge:rechargeParDefaut(t);
 const texteSecondes=s=>String(Math.round(s*10)/10).replace('.',',')+' s';
 // Un talent se joue-t-il à la main ? Sa nature le dit, ou son bouton (les Orbes, une maîtrise). Les autres n'ont pas de recharge.
@@ -3330,9 +3332,15 @@ const talentsDeDepart=(a,talents)=>talentsTirables(a,1,talents).classe;
 function prendDepart(a,t){if(!a.tirages||!t)return;a.tirages.depart=t.id;delete a.tirages.departDu;a.talents=[...new Set([...(a.talents||[]),t.id])];equipeRosace(a,t)}
 function poseRosace(a,talents){a.rosace=Array(ROSACE_PLACES).fill(null);const l=talentsTenus(a.talents,talents);
  TYPES_ROSACE.forEach(k=>l.filter(t=>t.type===k&&vaEnRosace(t,l)).forEach(t=>equipeRosace(a,t)))}
-// Ce que les améliorations « Ajustement » d'un talent lui ajoutent ou lui retirent, additionnées.
-function ajustements(portes,talent){const r={degats:0,recharge:0};
- if(talent)(portes||[]).forEach(x=>{if(x&&x.code&&x.code.cle==='ajuste'&&x.talent&&x.talent.chemin&&x.talent.chemin.de===talent.id)Object.keys(r).forEach(k=>r[k]+=Number(x.params[k])||0)});return r}
+// Ce que les améliorations « Ajustement » d'un talent lui ajoutent ou lui retirent, additionnées ; les recharges en % se multiplient (« part »).
+function ajustements(portes,talent){const r={degats:0,recharge:0,part:1,des:{},etats:[]};
+ if(talent)(portes||[]).forEach(x=>{if(!(x&&x.code&&x.code.cle==='ajuste'&&x.talent&&x.talent.chemin&&x.talent.chemin.de===talent.id))return;const p=x.params;
+  r.degats+=Number(p.degats)||0;r.recharge+=Number(p.recharge)||0;r.part*=1-(Number(p.pourcent)||0)/100;if(p.de)r.des[p.de]=(r.des[p.de]||0)+1;if(p.etat&&!r.etats.includes(p.etat))r.etats.push(p.etat)});return r}
+/* Les améliorations génériques de départ, dans la banque de l'onglet Talents : [rareté, réglages]. Le MJ les change, en ajoute, en supprime. */
+const AMELIORATIONS_GENERIQUES=[['normal',{degats:1}],['peu',{degats:2}],['peu',{pourcent:10}],['peu',{de:'white'}],...['Feu','Gel','Foudre','Poison','Saignée'].map(etat=>['peu',{etat}]),
+ ['rare',{degats:5}],['rare',{pourcent:25}],['rare',{de:'red'}],['rare',{de:'blue'}],...['Aveugle','Au sol','Nécrose','Corruption'].map(etat=>['rare',{etat}]),['epique',{degats:10}],['epique',{pourcent:50}],['epique',{de:'black'}]];
+// Le nom qu'une amélioration tire de ses réglages : sa phrase, sans balise et en plus court ; un dé s'y écrit par sa couleur.
+const nomAjuste=params=>texteBrut(phraseTalent('ajuste',params)).replace(/Temps de Recharge/g,'Recharge').replace(/\{(.)(.*?)\}/g,(m,a,b)=>a.toUpperCase()+b)||'Amélioration';
 // Ce qu'a coûté l'arbre d'un aventurier : chaque palier acquis, au prix que le talent en demande.
 // Le talent du gros rond flottant se tient d'office : il ne coûte rien.
 function ptDepenses(a,talents){return talentsTenus(a&&a.talents,talents).filter(t=>t.flottant!==true).reduce((s,t)=>{let n=0;for(let i=1;i<=palierDe(a,t);i++)n+=coutPalier(t,i);return s+n},0)}
@@ -4376,6 +4384,6 @@ const api={dixiemesNiveau,poseNiveauAdv,cadenceDefaut,cadenceArme,poseCadence,de
  etatAdvBonus,segmentsMur,distSegments,dansPolygone,toucheMur,franchitMur,RECHARGES,RECHARGE_MAX,rechargeParDefaut,rechargeTalent,texteSecondes,talentSeJoue,sansPoints,reglagesSansPoints,rechargeAncienne,RECHARGE_MOITIE,XP_PAR_MARQUE,marquesGagnees,marquesDisponibles,NIVEAUX_XP,niveauDeXp,xpDuNiveau,niveauxXpValides,seuilsXp,XP_PALIER_MAX,COMPETENCES,NOM_CARAC,libelleBonus,rapiditePropre,spriteDe,CARACS_AFFIXE,bonusTalents,bonusDebutCombat,metresBonus,bonusDe,vieDe,enduDe,elusMeneur,bonusDuMeneur,RARETES,rareteDe,NOM_RARETE,CARACS_EQUIP,ETATS_POSITIFS,FORGE_TYPE_ADV,FORGE_MAX_TYPE_ADV,plafondForgeAdv,forgeAdvEffectif,clesAffixes,repetable,ECHELLE_DEFAUT,RANG_RARETE,valeurTexte,valeurTiree,USAGES_AFFIXE,TYPES_ARME,typeArmeDe,ACCORDS,accordDe,formeAffixe,valeurAffixe,normaliseBonusEquip,bonusEquipement,bonusVide,rempliAnneaux,calculeZones,zoneAu,
  ETAPES_DOMAINE,NOM_ETAPE,BATIMENTS_DEFAUT,STATUTS_PNJ,STATUTS_QUETE,normaliseQuete,FAMILLES_AFFIXE,CASCADE_AFFIXE,MODES_ANTI,familleAffixe,EFFETS_AFFIXE,NOMS_DES,rareteForge,normaliseAffixe,normaliseAffixes,normaliseReglageForge,normaliseForgeAdv,normaliseForges,phraseAffixe,groupeAffixe,affixeVaSur,tireAffixes,tireNombreAffixes,nomForge,objetForge,affixesDe,idDomaine,zoneValide,nouveauBatiment,normaliseDomaine,coutEtape,prochaineEtape,peutConstruire,mouvementFinance,construire,reculerEtape,avancerEtape,ligneDesJoueurs,CARTOUCHES_DOMAINE,cartouchesValides,FONCTIONS_BATIMENT,NOM_FONCTION,SENSIBLES_DANGER,cleanDanger,dangersDe,ajouteDanger,retireDanger,cleFormeDanger,formesActives,RANGS_HERBORISTE,SOUS_TYPES_POTION,normaliseIngredients,normaliseHerbo,fonctionActive,fonctionParNom,TAUX_VENTE,prixAchat,prixVente,orDe,ajouteOr,peutAcheter,MATERIAUX,cleRessource,CLES_RICHESSES,lisCompte,normaliseCompte,calqueDisponible,centroide,batimentSous,pnjDuBatiment,deplaceZone,
  talentDeClasse,estAmelioration,premierActeDeClasse,estTalentDepart,NIVEAU_MAX,
- talentTire,DICE_KEYS,COFFRE_ONGLETS_MAX,COFFRE_ONGLETS_BASE,COFFRE_PLACES,PRIX_ONGLETS,normaliseCoffreGroupe,normaliseOpsCoffre,placesOnglet,appliqueOpCoffre,jugeOpCoffre,doorBlocksVue,RARETES_TALENT,CARTES_TIRAGE,CHOIX_TIRAGE,rareteTalent,niveauTirage,familleTalent,talentsTirables,BONUS_TIRAGE,bonusTirage,tireCartes,faitsTirages,cartesPrises,tiragesDus,normaliseTirages,poseTirage,ROSACE_PLACES,TYPES_ROSACE,vaEnRosace,horsRosace,normaliseRosace,equipeRosace,poseRosace,passeAuxTirages,talentsDeDepart,prendDepart,ajustements,LIMITES_TALENT,limiteTalent,texteLimite,TYPES_LIMITES,modeObjet,phraseDeObjet,passifsPortes,EQUIPEMENTS,equippedPool,equippedRanged,equippedDef,MAINS_MAX,EMPLACEMENTS,NOM_EMPLACEMENT,placesEmplacement,emplacementDe,armuresDe,portesA,placesLibres,defenseOf,doorHiddenFrom,doorLockedFor,doorPierces,doorBlocks,rectsOverlap,fillPolygonGridSi,noirDeLaPierre,attaqueMainsNues,objetsQuiComptent,DISTANCE_MOUVEMENT,bonusMouvementDe,mouvementPropre,distanceMouvement,cleanLumiere,lumiereDe,lumierePortee,objetsLumineux,obscuriteDe,ajouteObscurite,retireObscurite,dansObscurite,impraticableDe,ajouteImpraticable,retireImpraticable,difficileDe,ajouteDifficile,retireDifficile,remplitObscurite,predateurDe,phrasePredateur,CARACS_PREDATEUR,weaponHands,gearAttacks,attackChoices,chosenAttack,closestOnSegment,pointInPolygon,slideOutOfWalls,ecarteDesSocles,dansUnSocle,segmentCoupeSocles,poserHorsDesSocles,placeLibreDeCeCote,skillRoll,statesOf,hasState,setState,ONDE_EXCLUS,frozenSolid,blinded,bleedOf,addBleed,RANG_TYPE,rangType,ordreCibles,cleTalent,effetParNom,cleClasse,OBJETS_CODES,USAGES_OBJET,usageConsomme,usageHorsCombat,USAGES_LIMITES,usageLimite,NOM_USAGE,objetCode,paramsObjet,phraseObjet,usageObjet,immunites,immuniseEtat,immuniseDe,poseImmunite,classeDe,bonusPV,pvMaximum,pvEspece,ESPECES_PV,talentCode,voletsDe,reglageCommun,reglageTalent,paramsTalent,phraseTalent,libelleTalent,nomEffet,ciblesPermises,orbesPermis,desOrbe,poolOrbe,texteDesOrbe,DES_ORBE,etatDesOrbes,partDuRempart,porteEffet,mauvaisSort,regenerationDe,montantRegeneration,etatRefuse,desRefuses,briseLaGarde,briseContre,etatOrbeAuPalier,ditEtatOrbe,talentDuCatalogue,manqueTalent,nomPrerequis,talentsDependants,talentsSans,talentsTenus,PALIERS_MAX,PALIERS,paliersDe,coutPalier,talentAuPalier,ELEMENTS,CLASSES_ELEMENTAIRES,classeElementaire,elementDe,remplaceElement,aDesAccolades,ACCOLADES,sorteAccolade,estElementaire,talentPourElement,palierDe,talentsAuPalier,sansAmeliorationsRemplacees,COMPETENCES_CLASSE,competencesDeClasse,ESPECES,especeDe,bonusEspece,bonusCreation,ptDepenses,xpDisponible,normalisePaliersActeur,ordonneTalents,esquiveDe,ETATS_JEU,CHOIX_ETAT,TALENTS_CODES,ETATS_CUMULES,cumulable,compteEtat,ajouteEtat,infligeEtat,ondeCures,etatsDArmes,applyDamage,applyHeal,STAT_LIMITS,readStat,writeStat};
+ talentTire,DICE_KEYS,COFFRE_ONGLETS_MAX,COFFRE_ONGLETS_BASE,COFFRE_PLACES,PRIX_ONGLETS,normaliseCoffreGroupe,normaliseOpsCoffre,placesOnglet,appliqueOpCoffre,jugeOpCoffre,doorBlocksVue,RARETES_TALENT,AMELIORATIONS_GENERIQUES,nomAjuste,CARTES_TIRAGE,CHOIX_TIRAGE,rareteTalent,niveauTirage,familleTalent,talentsTirables,BONUS_TIRAGE,bonusTirage,tireCartes,faitsTirages,cartesPrises,tiragesDus,normaliseTirages,poseTirage,ROSACE_PLACES,TYPES_ROSACE,vaEnRosace,horsRosace,normaliseRosace,equipeRosace,poseRosace,passeAuxTirages,talentsDeDepart,prendDepart,ajustements,LIMITES_TALENT,limiteTalent,texteLimite,TYPES_LIMITES,modeObjet,phraseDeObjet,passifsPortes,EQUIPEMENTS,equippedPool,equippedRanged,equippedDef,MAINS_MAX,EMPLACEMENTS,NOM_EMPLACEMENT,placesEmplacement,emplacementDe,armuresDe,portesA,placesLibres,defenseOf,doorHiddenFrom,doorLockedFor,doorPierces,doorBlocks,rectsOverlap,fillPolygonGridSi,noirDeLaPierre,attaqueMainsNues,objetsQuiComptent,DISTANCE_MOUVEMENT,bonusMouvementDe,mouvementPropre,distanceMouvement,cleanLumiere,lumiereDe,lumierePortee,objetsLumineux,obscuriteDe,ajouteObscurite,retireObscurite,dansObscurite,impraticableDe,ajouteImpraticable,retireImpraticable,difficileDe,ajouteDifficile,retireDifficile,remplitObscurite,predateurDe,phrasePredateur,CARACS_PREDATEUR,weaponHands,gearAttacks,attackChoices,chosenAttack,closestOnSegment,pointInPolygon,slideOutOfWalls,ecarteDesSocles,dansUnSocle,segmentCoupeSocles,poserHorsDesSocles,placeLibreDeCeCote,skillRoll,statesOf,hasState,setState,ONDE_EXCLUS,frozenSolid,blinded,bleedOf,addBleed,RANG_TYPE,rangType,ordreCibles,cleTalent,effetParNom,cleClasse,OBJETS_CODES,USAGES_OBJET,usageConsomme,usageHorsCombat,USAGES_LIMITES,usageLimite,NOM_USAGE,objetCode,paramsObjet,phraseObjet,usageObjet,immunites,immuniseEtat,immuniseDe,poseImmunite,classeDe,bonusPV,pvMaximum,pvEspece,ESPECES_PV,talentCode,voletsDe,reglageCommun,reglageTalent,paramsTalent,phraseTalent,libelleTalent,nomEffet,ciblesPermises,orbesPermis,desOrbe,poolOrbe,texteDesOrbe,DES_ORBE,etatDesOrbes,partDuRempart,porteEffet,mauvaisSort,regenerationDe,montantRegeneration,etatRefuse,desRefuses,briseLaGarde,briseContre,etatOrbeAuPalier,ditEtatOrbe,talentDuCatalogue,manqueTalent,nomPrerequis,talentsDependants,talentsSans,talentsTenus,PALIERS_MAX,PALIERS,paliersDe,coutPalier,talentAuPalier,ELEMENTS,CLASSES_ELEMENTAIRES,classeElementaire,elementDe,remplaceElement,aDesAccolades,ACCOLADES,sorteAccolade,estElementaire,talentPourElement,palierDe,talentsAuPalier,sansAmeliorationsRemplacees,COMPETENCES_CLASSE,competencesDeClasse,ESPECES,especeDe,bonusEspece,bonusCreation,ptDepenses,xpDisponible,normalisePaliersActeur,ordonneTalents,esquiveDe,ETATS_JEU,CHOIX_ETAT,TALENTS_CODES,ETATS_CUMULES,cumulable,compteEtat,ajouteEtat,infligeEtat,ondeCures,etatsDArmes,applyDamage,applyHeal,STAT_LIMITS,readStat,writeStat};
 if(typeof module!=='undefined')module.exports=api;else Object.assign(root,api);
 })(globalThis);

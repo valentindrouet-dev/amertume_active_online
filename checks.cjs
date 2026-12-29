@@ -251,7 +251,7 @@ assert.equal(gearApi.defenseOf({hero:false,def:4},ARSENAL),4);
 {const {TALENTS_CODES,paramsTalent,phraseTalent,partDuRempart,porteEffet,ONDE_EXCLUS}=require('./combat.js');
  assert.equal(TALENTS_CODES.debordement.type,'pass');assert.match(phraseTalent('debordement'),/<b>reliquat de dégâts<\/b>/);
  assert.equal(TALENTS_CODES.rempart.type,'pass');assert.match(phraseTalent('rempart'),/<b>la moitié<\/b>/);
- assert.equal(TALENTS_CODES.gardien.type,'mait');assert.match(phraseTalent('gardien'),/<b>allié visible<\/b> reçoit l’état <b>Gardé<\/b>.*<b>la moitié<\/b>/);
+ assert.equal(TALENTS_CODES.gardien.type,'mait');assert.match(phraseTalent('gardien'),/<b>allié au contact<\/b> reçoit <b>Gardé<\/b>.*<b>la moitié<\/b>.*<b>5 secondes<\/b>/);
  assert.ok(!TALENTS_CODES.gardienblindage);   // L'amélioration a disparu avec l'état Gardé.
  // La part du rempart : la moitié arrondie au-dessus, rien sur rien.
  assert.equal(partDuRempart(5),3);assert.equal(partDuRempart(4),2);assert.equal(partDuRempart(1),1);assert.equal(partDuRempart(0),0);
@@ -1070,7 +1070,11 @@ assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),25
   // La rosace : un actif n'agit que posé ; poser sur une place prise échange.
   assert.equal(C.equipeRosace(a,de('gen')),false,'un passif n’y va pas');C.equipeRosace(a,de('a1'),0);assert.deepEqual(a.rosace.slice(0,3),['a1','a0','ini']);
   assert.ok(C.horsRosace({...a,rosace:Array(7).fill(null)},de('a1'))&&!C.horsRosace(a,de('a1'))&&!C.horsRosace({hero:false},de('a1')));
-  assert.deepEqual(C.ajustements([{talent:de('am'),code:{cle:'ajuste'},params:de('am').params}],de('a1')),{degats:2,recharge:-1});}
+  assert.deepEqual(C.ajustements([{talent:de('am'),code:{cle:'ajuste'},params:de('am').params}],de('a1')),{degats:2,recharge:-1,part:1,des:{},etats:[]});
+  // v1.648 : recharges en % multipliées, dés et états ajoutés ; la banque de départ et ses noms.
+  const aj=params=>({talent:{chemin:{de:'x'}},code:{cle:'ajuste'},params});
+  assert.deepEqual(C.ajustements([aj({degats:5,de:'red'}),aj({pourcent:50,de:'red'}),aj({pourcent:10,etat:'Feu'}),aj({etat:'Feu'})],{id:'x'}),{degats:5,recharge:0,part:.45,des:{red:2},etats:['Feu']});
+  assert.deepEqual(C.AMELIORATIONS_GENERIQUES.map(([r,p])=>r[0]+' '+C.nomAjuste(p)).filter(n=>!/Inflige/.test(n)),['n +1 Dégâts','p +2 Dégâts','p Recharge −10 %','p +Blanc Dégâts','r +5 Dégâts','r Recharge −25 %','r +Rouge Dégâts','r +Bleu Dégâts','e +10 Dégâts','e Recharge −50 %','e +Noir Dégâts']);}
  finally{delete global.catalog}}
 /* Un aventurier dont le centre mord sur la matière ne voit pas à travers elle : un donjon d'un seul
    tenant, ses salles en creux, ne s'ouvre pas d'un coup. Il regarde depuis le point libre le plus proche. */
@@ -1820,7 +1824,7 @@ assert.ok(!page.includes('<details class="bloc-replie" id="bloc-gear">')&&page.i
  &&feuille.includes('.bloc-replie,.bloc-fixe{margin:6px 0}')&&feuille.includes(".bloc-replie .bloc-titre,.bloc-fixe .bloc-titre{font:700 15px 'Killam'")
  &&(page.match(/class="divider"/g)||[]).length===1,'fiche en jeu : équipement ouvert, pas de barre sous les PV');
 assert.ok(src.includes("const libelle=at.gear&&a.hero?'Attaque':(at.name||'Attaque');")
- &&page.includes('des:eff.des?eff.des(a,params):code.attaque?desAttaque(a,activeAttack(a).dice):null,')
+ &&page.includes('des:desAjustes(eff.des?eff.des(a,params):code.attaque?desAttaque(a,activeAttack(a).dice):null,')
  &&C.TALENTS_CODES.attaqueetat.attaque===true&&C.TALENTS_CODES.provocation.attaque===true
  &&!C.TALENTS_CODES.orbes.attaque,'le bouton d’attaque dit « Attaque », le talent qui frappe montre ses dés');
 /* L'Onde d'un camp lève les états avec les blessures, et prend aussi celui qui n'a rien perdu
@@ -1899,7 +1903,7 @@ assert.ok(src.includes('const BULLES=true;')&&src.includes('function ouvrirBulle
  &&!src.includes("chev.textContent='⌄'")&&src.includes('surveille(pill,montre);(deux?(estGrand(t)?grands:moyens):MOYENS.includes(talentType(t)[0])?moyens:grands).append(carte)});')
  &&src.includes('function fermerBulle()')&&src.includes("document.addEventListener('pointerdown',bulleDehors,true);")
  &&src.includes("document.addEventListener('keydown',bulleEchap,true);")&&src.includes(" e.preventDefault();e.stopPropagation();fermerBulle()}")&&src.includes("window.addEventListener('scroll',fermerBulle,true);window.addEventListener('resize',fermerBulle)")
- &&src.includes("if(!bulleAncre.isConnected||(!r.width&&!r.height)){fermerBulle();return}")&&src.includes("function ancreVisible(el){return !!el&&el.isConnected&&(!!el.offsetParent||(el instanceof SVGElement&&el.getClientRects().length>0))}")&&src.includes('const dessous=r.top-b.height-12<marge;')
+ &&src.includes("if(!bulleAncre.isConnected||(!r.width&&!r.height)){fermerBulle();return}")&&src.includes("function ancreVisible(el){return !!el&&el.isConnected&&(!!el.offsetParent||(el instanceof SVGElement&&el.getClientRects().length>0))}")&&src.includes('const dessous=r.top-b.height-12<sommet;')
  &&src.includes("bulleEl.style.setProperty('--fleche',")
  // Les deux chemins cohabitent : la bulle, et le dépliant d'avant si l'on repasse BULLES à faux.
  &&src.includes("if(BULLES&&ouvert)requestAnimationFrame(()=>{if(bulleEl&&gearOuvert===cle&&ancreVisible(p))reposeBulle(montre)});")
@@ -3830,7 +3834,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(ty
  assert.deepEqual(C17.ETATS_POSITIFS,['Blindage','Furie','Invisible','Onde','Vie','Rage']);
  assert.ok(ed.includes("if(!c.semisForge.includes('orbes-poison')){if(!c.affixes.some(x=>x.id==='affixe-orbes-poison'))c.affixes.push(normaliseAffixe({id:'affixe-orbes-poison',nom:'de la Vipère',place:'suffixe',effet:'orbesEtat',etat:'Poison',valeur:1,classe:'Mystique',")
   &&ed.includes("||!tout&&EQUIPEMENTS.includes(o.category)&&!!objetCode(o)&&modeObjet(o)==='actif'&&!!portes(o))&&peutEquiper&&actors.includes(a);")
-  &&page.includes("if(b.hp>0)etatsOrbesPortes(a).forEach(([e,n])=>{const issue=infligeEtat(b,e);")&&page.includes("function etatsOrbesPortes(a){"),'affixes de classe câblés');}
+  &&page.includes("if(b.hp>0)portes.forEach(([e,n])=>{const issue=infligeEtat(b,e);")&&page.includes("function etatsOrbesPortes(a){"),'affixes de classe câblés');}
 /* v0.687 — Les bonus d'objet se lisent sans pastille, et en minuscules : « + 1 Robustesse ». */
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(fs.readFileSync('editor.css','utf8').includes('.gear-detail .gear-bonus::before{display:none}'),'bonus d’objet en minuscules, sans pastille');}
 /* v0.687 — Un affixe peut se placer avant la base : « Grosse Épée lourde », « Vieil arc ». */
@@ -4793,7 +4797,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
  assert.equal(x.descriptionEtat(o,'Saignée'),'Chaque coup qui le touche lui inflige 4 dégâts de plus.');
  assert.equal(x.descriptionEtat(o,'Furie'),'+2 aux dégâts de ses coups.');
  assert.ok(x.descriptionEtat(o,'Foudre').endsWith('S’éteint dans 2 tours.'));
- assert.equal(x.descriptionEtat(o,'Gardé'),'Sous la garde de Brann.');
+ assert.equal(x.descriptionEtat(o,'Gardé'),'Moitié des dégâts reçus, sous la garde de Brann.');
  assert.equal(x.descriptionEtat(o,'Ciblage'),'','sans effet en jeu, rien à dire');
  assert.ok(src.includes("function bulleEtat(ancre,o,etat){")&&src.includes("function jetonsCibles(a,liste){")
   &&page.includes("cibles:()=>ciblesDuGeste(a,code.cle,params,talent),")
@@ -4816,7 +4820,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
 {const src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8');
  assert.ok(src.includes("const VARIABLES_TALENT={")&&src.includes(" orbes:{teinte:'#3f7bc0',val:a=>orbesDuTour(a)},")&&src.includes(" endu:{stat:'endu',val:a=>enduAffichee(a)},")
   &&src.includes(" degats:{stat:'dmg',val:a=>degatsDe(a)},")&&src.includes("function texteEnrichi(el,texte,noms,a=null){")
-  &&src.includes("el.append(c>=0?deDansTexte(c):et?etatDansTexte(et):pl?plasmaDansTexte():motVariable(k,v,a));")&&src.includes("texteEnrichi(e,tp.effects,noms,a);")&&src.includes("texteEnrichi(e,tx,noms,a);if(cls)marqueAmelioration(e);g.append(e)};")
+  &&src.includes("el.append(c>=0?deDansTexte(c):et?etatDansTexte(et):pl?plasmaDansTexte():motVariable(k,v,a));")&&src.includes("if(dit)texteEnrichi(e,dit,noms,a);")&&src.includes("texteEnrichi(e,tx,noms,a);if(cls)marqueAmelioration(e);g.append(e)};")
   &&feuille.includes(".mot-variable.sans-valeur{text-decoration:underline dotted;"),'les variables des descriptions');}
 /* v0.576 — Un nouveau type de talent : Mouvement. */
 {const page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8'),vivant=fs.readFileSync('live.js','utf8'),partage=fs.readFileSync('shared.js','utf8');
@@ -5633,10 +5637,13 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("rose:'#b04a8a',plasma:'#
  assert.ok(page.includes("return attackSansIntervention(opts)}")&&page.includes("const iv=interventionPossible(a,vises);if(iv){demandeIntervention(iv,a,opts);return}")
   &&page.includes("const minuterie=setTimeout(()=>fini(false),10000);")&&page.includes("if(bouge){croises=avant;ramasseContacts(g,croises,depart,mapSize(),walls());")&&page.includes("degatsOpportunite(g,[...croises]);render();scheduleSave()}"),'v0.839 : la pause, le choix, le déplacement');
  assert.ok(page.includes("(typeof interventionMarque!=='undefined'&&interventionMarque===a.id))marque=")&&lv.includes("rec.effet==='intervention'&&typeof interventionRecue==='function'"),'v0.839 : le « ! » et la réponse du joueur par la table');}
-/* v0.838 — Gardien : allié visible, la moitié de ses dégâts au contact, Totalité et Deux alliés ; Gardé en vert. */
+/* v1.648 — Garde : un allié au contact, la moitié de tous ses dégâts 5 s, toutes les 15 s ; Totalité et Deux alliés ; Gardé en vert. */
 {const page=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8'),cb=fs.readFileSync('combat.js','utf8');
- assert.ok(page.includes("function passeParLeGardien(b,degats){")&&page.includes("{const x=passeParLeGardien(b,reste);if(x){reste=x.reste;gardien.push(...x.dits)}}")&&page.includes("porteEffet(talentsCodes(g),'gardientotal')?degats:Math.min(partDuRempart(degats),degats)"),'v0.838 : le Gardien prend la moitié, la totalité amélioré');
- assert.ok(page.includes("function protegeDuGardien(a,sauf){return cibleAlliee(a,o=>(!sauf||o.id!==sauf)&&allieVisible(a,o))}")&&page.includes("porteEffet(talentsCodes(a),'gardiendeux')"),'v0.838 : un allié visible, deux améliorés');
+ const m=vm.runInNewContext(page.match(/function moitieGarde[^\n]*/)[0]+'\n'+page.match(/function degatsSubisModifies[^\n]*/)[0]+';degatsSubisModifies',{hasState:(b,e)=>b.states.includes(e),porteTalent:(b,t)=>t==='inflammable'&&!!b.feu});
+ assert.deepEqual([m({states:[]},7),m({states:['Gardé']},7),m({states:['Gardé','Feu'],feu:1},7)],[7,4,7],'Gardé : la moitié, arrondie au-dessus');
+ assert.ok(page.includes("{const x=passeParLeGardien(b,reste);if(x){reste=x.reste;gardien.push(...x.dits)}}")&&page.includes("o=>(!sauf||o.id!==sauf)&&allieAuContact(a,o))}")&&page.includes("porteEffet(talentsCodes(a),'gardiendeux')"),'un allié au contact, deux améliorés');
+ assert.equal(require('./combat.js').rechargeTalent({type:'mait',effet:'gardien'}),15);
+ assert.ok(fs.readFileSync('temps-reel.js','utf8').includes("['Gardé','garde']")&&/garde: +\{ duree: 5 \}/.test(fs.readFileSync('moteur-temps-reel.js','utf8')),'Gardé tient 5 s');
  assert.ok(cb.includes("gardientotal:'gardien',gardiendeux:'gardien',")&&ed.includes("ajoute(['Gardé','GARDÉ'],TEINTE_ETAT_MOT['Gardé']);")&&page.includes("'Gardé':'#6fcf5a'"),'v0.838 : améliorations rattachées, Gardé en vert');}
 /* v0.837 — Journal : icône des dégâts, états et poussée sur la ligne du coup, opportunité à l'icône des dégâts et ⚠ sur la carte ; survol fin et rougeoyant. */
 {const page=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('editor.css','utf8');
@@ -6061,7 +6068,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
  const ctxO={round:1,enCombat:()=>true};vm.createContext(ctxO);
  vm.runInContext(page.match(/function ouvertureCombat\(\)[^\n]*/)[0]+'\n'+page.match(/const talentDebut=[^\n]*/)[0]+';this.t=talentDebut;',ctxO);
  assert.equal(ctxO.ouvertureCombat(),true,'le premier tour');ctxO.round=2;assert.equal(ctxO.ouvertureCombat(),false,'passé le premier tour, plus du combat');ctxO.round=1;
- assert.deepEqual([{effet:'gardien'},{effet:'gardien',debutCombat:false},{debutCombat:true},{}].map(ctxO.t),[true,false,true,false]);
+ assert.deepEqual([{effet:'gardien'},{effet:'gardien',debutCombat:false},{debutCombat:true},{}].map(ctxO.t),[false,false,true,false]);
  assert.ok(page.includes("peut:libre,rayonne:(debut||(talent.type==='reac'&&!!eff.peut))&&libre,")&&page.includes("if(b&&t.rayonne)b.classList.add('debut-combat')")
   &&page.includes("else if(debutEnAttente(a))marque=boutonsDebut(a,i);")&&src.includes("if(t.rayonne)b.classList.add('debut-combat');")&&src.includes('name="debutCombat"'),'les talents de début de combat');
  assert.ok(page.includes("function estMort(){return false}")

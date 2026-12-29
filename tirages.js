@@ -29,7 +29,7 @@ const enteteHeros=a=>talEl('span','tal-heros',talEl('b','',a.name),talEl('i'),cl
 /* ---------- La page de tirage ---------- */
 // Le bonus de stats d'une carte, dans un cartouche à la couleur de sa caractéristique.
 function bonusCarte(p){const e=talEl('span','',logoBonus(p),libelleBonusEl(p)),pose=t=>e.style.setProperty('--tint',t);if(p.carac==='comp')teinteCompetence(p.comp|0,pose);else pose(STAT_TINTS[p.carac]);return e}
-const natureTirage=(t,a)=>talentType(t)[2]+(talentSeJoue(t)?' · Recharge '+texteSecondes(rechargeDe(a,t)):'');
+const natureTirage=(t,a)=>talentType(t)[2]+(talentSeJoue(t)?' · '+('Recharge '+texteSecondes(rechargeDe(a,t))).replace(/ /g,'\u00a0'):'');
 function carteTirage(c,k,niveau,a,choix,choisit){const t=talent(c.id);if(!t)return null;
  const ame=estAmelioration(t),r=rareteTalent(t),p=ame&&parentDe(t),nom=nomEnClair(talVu(t,a).name),[cls]=talentType(t),on=choix.has(k),b=talEl('button','tirage-carte'+(on?' choisie':''));
  b.type='button';b.dataset.rarete=r;b.setAttribute('role','checkbox');b.setAttribute('aria-checked',String(on));
@@ -106,7 +106,7 @@ function ficheTalentAcquis(a,t,bouton){const s=talEl('section','ao-panneau tal-f
  if(bouton){b=talBouton(bouton.on?'Déséquiper':'Équiper',bouton.fait);b.disabled=!bouton.on&&bouton.plein}
  s.append(talEl('div','tal-fiche-tete',talRond(t,a),talEl('div','',talEl('h4','',nomEnClair(talVu(t,a).name)),talEl('small','t-'+talentType(t)[0],'● '+natureTirage(t,a))),b),talTexte(t,a));
  if(ams.length){s.append(titreFilet('Améliorations acquises',talEl('b','',ams.length)));
-  ams.forEach(x=>{const c=talEl('div','tal-amelioration',talEl('p','',talEl('i','','✓'),talEl('b','',nomEnClair(talVu(x,a).name)),talEl('small','',infoRarete(rareteTalent(x))[1])),talTexte(x,a));c.dataset.rarete=rareteTalent(x);s.append(c)})}
+  ams.forEach(x=>{const c=marqueAmelioration(talTexte(x,a,'tal-texte tal-amelioration'));c.dataset.rarete=rareteTalent(x);s.append(c)})}
  return s}
 /* La rosace : les sept places à la disposition de la Table (refonte.css, data-rang), l'Attaque au milieu, fixe. */
 function rosaceEl(a,{libre,choisi,equipe,choisit,tirable}){const R=Array.isArray(a.rosace)?a.rosace:Array(ROSACE_PLACES).fill(null),z=talEl('div','tal-rosace');
@@ -136,11 +136,16 @@ let amsRetour='';
 function poseTirageEditeur(t,existe){amsRetour='';const f=$('talent-form').elements,maj=()=>{const ame=f.type.value==='ame',tire=ame||familleTiree(f.famille.value);
   $('talent-tirage').hidden=!tire;$('champ-rarete').hidden=!ame;$('champ-maitrise').hidden=f.type.value!=='mait'||f.famille.value===GENERIQUES;const d=$('talent-depart');if(d)d.hidden=ame||t.flottant===true||!aUnArbre(f.famille.value)};
  f.type.addEventListener('change',maj);f.famille.addEventListener('change',maj);maj();
+ talentDialog.querySelector('h2').textContent=t.type==='ame'?'Amélioration':'Talent';
+ // Une générique : ses réglages juste sous sa rareté.
+ if(t.banque===true){$('talent-tirage').after(talentDialog.querySelector('.b-paliers'));if(f.effects)f.effects.placeholder='Vide, il s’écrit d’après les réglages ci-dessous.'}
  // Une amélioration suit la classe de son talent.
  if(t.type==='ame')f.famille.closest('label').hidden=true;
  talentDialog.querySelectorAll('.onglets-talent').forEach(x=>x.remove());
  if(existe&&prendAmeliorations(t))$('talent-fields').before(ongletsTalent(t,'talent'))}
-function litTirage(t,f){if(t.effet==='bonus'||!f.tirable)return;const ame=t.type==='ame';
+function litTirage(t,f){if(t.effet==='bonus'||!f.tirable)return;const ame=t.type==='ame',av=talentIndex===null?null:catalog.talents[talentIndex];
+ // Le nom d'un ajustement suit ses réglages, tant que le MJ ne l'a pas écrit.
+ if(ame&&t.effet==='ajuste'&&(t.name==='Amélioration'||av&&av.effet==='ajuste'&&t.name===nomAjuste(av.params)))t.name=nomAjuste(t.params);
  delete t.majeure;if(ame&&RARETES_TALENT.some(([k])=>k===f.rarete.value))t.rarete=f.rarete.value;else delete t.rarete;
  if(!ame){delete t.banque;if(!familleTiree(t.famille))return}
  const n=Math.trunc(Number(f.niveauTirage.value))||0;if(n>=1)t.niveauTirage=Math.min(NIVEAU_MAX,n);else delete t.niveauTirage;
@@ -177,8 +182,9 @@ let banqueTenue=null;
 function ajouteDeLaBanque(t,m){const k=structuredClone(m);k.id=crypto.randomUUID();delete k.banque;k.famille=talentFamily(t);k.voie=t.voie||'';k.chemin=prochainChemin(t);catalog.talents.push(k);return k}
 function poseBanque(cartes,cachee){let b=talentsPage.querySelector('.banque');if(!b){b=talEl('div','banque');talentsPage.querySelector('.livre-corps').after(b)}
  b.hidden=cachee||view!=='mj';if(b.hidden)return;
- b.replaceChildren(titreFilet('Améliorations génériques'),talEl('div','banque-raretes',...RARETES_TALENT.map(([k,nom])=>{const plus=talEl('button','livre-plus','+');plus.type='button';plus.title='Ajouter : '+nom;plus.setAttribute('aria-label',plus.title);
-  plus.onclick=()=>openTalent(null,null,{name:'Amélioration',type:'ame',rarete:k,famille:GENERIQUES,banque:true});
+ const neuve=rarete=>openTalent(null,null,{name:'Amélioration',type:'ame',rarete,famille:GENERIQUES,banque:true,effet:'ajuste'});
+ b.replaceChildren(titreFilet('Améliorations génériques',talEl('span','tal-aide','Glissez-en une sur un talent pour la lui ajouter.'),talBouton('+ Amélioration',()=>neuve('normal'),true)),talEl('div','banque-raretes',...RARETES_TALENT.map(([k,nom])=>{const plus=talEl('button','livre-plus','+');plus.type='button';plus.title='Ajouter : '+nom;plus.setAttribute('aria-label',plus.title);
+  plus.onclick=()=>neuve(k);
   const c=talEl('section','',talEl('p','',nom,plus),...catalog.talents.filter(x=>x&&x.banque===true&&rareteTalent(x)===k).map(x=>{const e=talEl('button','',nomEnClair(x.name));e.type='button';e.draggable=true;
    surveille(e,()=>bulleTalentSur(e,x,{}));e.onclick=()=>openTalent(catalog.talents.indexOf(x));
    e.addEventListener('dragstart',ev=>{banqueTenue=x;fermerBulle();talentsPage.classList.add('banque-tenue');try{ev.dataTransfer.setData('text/plain',x.id);ev.dataTransfer.effectAllowed='copy'}catch(_){}});e.addEventListener('dragend',()=>{banqueTenue=null;talentsPage.classList.remove('banque-tenue')});return e}));

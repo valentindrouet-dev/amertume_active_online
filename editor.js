@@ -956,6 +956,12 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
  // v1.633 — L'échec est un triple 1 : les textes déjà rangés des talents qui en parlent, une fois.
  if(!c.semisForge.includes('echec-triple')){c.talents.forEach(t=>{if(t&&['destructeur','orbesinratables','chanceux','debrouillard'].includes(t.effet))[t,...Object.values(t.paliers||{})].forEach(p=>{
    if(p&&/double 1/.test(p.effects))p.effects=p.effects.replace(/double 1/g,'triple 1').replace('un des deux dés','un des trois dés')})});c.semisForge.push('echec-triple')}
+ // v1.648 — Gardien devient Garde : jouable en tout moment du combat, 15 s de recharge (celle de sa mécanique) ; « Chaque tour » n'a plus d'objet, il quitte les tirages.
+ if(!c.semisForge.includes('garde-1')){c.talents.forEach(t=>{if(t&&t.effet==='gardienrelance')t.horsArbre=true;if(!t||t.effet!=='gardien')return;
+   if(String(t.name).trim()==='Gardien')t.name='Garde';t.effects=texteBrut(phraseTalent('gardien'));['debutCombat','debutTour','recharge','limite'].forEach(k=>delete t[k])});c.semisForge.push('garde-1')}
+ // v1.648 — La banque des améliorations génériques, garnie une fois.
+ if(!c.semisForge.includes('ameliorations-generiques')){AMELIORATIONS_GENERIQUES.forEach(([rarete,p],i)=>{const id='ame-generique-'+(i+1),params=paramsTalent({effet:'ajuste',params:p});
+   if(!c.talents.some(t=>t&&t.id===id))c.talents.push({id,name:nomAjuste(params),famille:'Génériques',type:'ame',level:1,rarete,banque:true,effet:'ajuste',params,effects:'',logo:'',voie:'',couts:[0,0,0],paliers:{}})});c.semisForge.push('ameliorations-generiques')}
  c.talents.forEach(t=>{if(!t)return;
   // Sa case dans la grille de son arbre, et les deux lignes au plus qui en partent, vers des talents qui existent.
   const p=t.pos;if(p&&typeof p==='object'&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&Math.abs(p.x)<=60&&Math.abs(p.y)<=120)t.pos={x:p.x,y:p.y};else delete t.pos;
@@ -2368,10 +2374,12 @@ function bulleEchap(e){if(e.key!=='Escape'||!bulleEl)return;
    sans jamais déborder de la fenêtre. La flèche vise le centre de la vignette. */
 function placerBulle(){if(!bulleEl||!bulleAncre)return;
  const r=bulleAncre.getBoundingClientRect(),b=bulleEl.getBoundingClientRect(),marge=8;
+ // Le bandeau du site couvre le haut de la page : la bulle s'arrête dessous, sauf dans une fenêtre, qui passe devant lui.
+ const entete=document.querySelector('body>header'),sommet=entete&&!bulleEl.closest(':modal')?Math.max(marge,entete.getBoundingClientRect().bottom+4):marge;
  /* Une vignette sans place à l'écran — la fiche d'un onglet caché, la même qu'ailleurs —
     n'ancre rien : la bulle s'en irait se coller dans le coin. */
  if(!bulleAncre.isConnected||(!r.width&&!r.height)){fermerBulle();return}
- const dessous=r.top-b.height-12<marge;
+ const dessous=r.top-b.height-12<sommet;
  const haut=dessous?r.bottom+10:r.top-b.height-10;
  let gauche=r.left+r.width/2-b.width/2;
  // Les deux bulles d'un palier restent dans l'arbre : elles n'en débordent pas.
@@ -2380,7 +2388,7 @@ function placerBulle(){if(!bulleEl||!bulleAncre)return;
  // Les jetons des cibles flottent à droite de la bulle : la place qu'ils prennent se garde aussi au bord de la fenêtre.
  {const j=bulleEl.querySelector('.bulle-cibles'),deborde=j?j.getBoundingClientRect().width+10:0;
   gauche=Math.max(marge,Math.min(innerWidth-b.width-marge-deborde,gauche))}
- bulleEl.style.top=Math.max(marge,haut)+'px';bulleEl.style.left=gauche+'px';
+ bulleEl.style.top=Math.max(sommet,haut)+'px';bulleEl.style.left=gauche+'px';
  bulleEl.classList.toggle('dessous',dessous);
  bulleEl.style.setProperty('--fleche',Math.max(14,Math.min(b.width-14,r.left+r.width/2-gauche))+'px');placeComparaison()}
 /* MAJ tenue au survol d'une pièce d'équipement de l'inventaire : ce que l'aventurier porte au même endroit paraît à gauche
@@ -4189,18 +4197,19 @@ function renderTalents(){const cols=$('talent-cols');if(!cols)return;cols.replac
   return l.sort(parNom?(a,b)=>a[0].name.localeCompare(b[0].name,'fr'):(a,b)=>rang(a[0])-rang(b[0]))};
  /* Une classe, une espèce ou un métier : au MJ, son nom ouvre ses réglages, ⚙ son arbre, la case l'ouvre à la création d'aventurier.
     Vide, elle ne paraît qu'une fois choisie à gauche. */
- const section=(titre,lot,{reglages,arbre,creation}={})=>{if(!lot.length&&!(mj&&choisie))return null;
+ const section=(titre,lot,{reglages,arbre,creation,neuf}={})=>{if(!lot.length&&!(mj&&choisie))return null;
   const bloc=sectionLivre('cat-col armurerie-grille',titre,lot.length),tete=bloc.firstChild,h=tete.firstChild;
   if(mj&&reglages){const b=document.createElement('button');b.type='button';b.className='livre-reglages';b.textContent=titre;b.title='Réglages de '+titre;b.onclick=reglages;h.replaceChildren(b)}
   if(mj&&creation)tete.append(caseCreation(creation[0],creation[1],titre));
   if(mj&&arbre){const b=document.createElement('button');b.type='button';b.className='livre-plus';b.textContent='⚙';b.title='Arbre de talents : '+titre;b.setAttribute('aria-label',b.title);b.onclick=arbre;tete.append(b)}
+  if(mj&&neuf){const b=document.createElement('button');b.type='button';b.className='livre-plus';b.textContent='+';b.title='Ajouter un talent : '+titre;b.setAttribute('aria-label',b.title);b.onclick=()=>openTalent(null,null,neuf);tete.append(b)}
   range(lot).forEach(([t,i])=>{const c=talentRow(t,i);cartes.push([t,c]);bloc.append(c)});return bloc};
  for(const [f,lot] of lots){if(effets||choisie&&choisie!==f)continue;
   // Les espèces et les métiers, chacun leur section, deux par ligne ; un talent sans espèce ou sans métier ferme la marche.
-  const groupes=f===FAMILLE_ESPECES?[...ESPECES.map(e=>[e.nom,t=>t.espece===e.id,{reglages:()=>openReglagesEspece(e.id),creation:['especes',e.id]}]),['Sans espèce',t=>!especeDe(t.espece)]]
-   :f===FAMILLE_METIERS?[...metiersJeu().map(m=>[m.nom,t=>talentFamily(t)===familleMetier(m.nom),{arbre:()=>openArbresMetier(m.nom)}]),['Sans métier',t=>!metiersJeu().some(m=>talentFamily(t)===familleMetier(m.nom))]]:null;
+  const groupes=f===FAMILLE_ESPECES?[...ESPECES.map(e=>[e.nom,t=>t.espece===e.id,{reglages:()=>openReglagesEspece(e.id),creation:['especes',e.id],neuf:{famille:f,espece:e.id}}]),['Sans espèce',t=>!especeDe(t.espece)]]
+   :f===FAMILLE_METIERS?[...metiersJeu().map(m=>[m.nom,t=>talentFamily(t)===familleMetier(m.nom),{arbre:()=>openArbresMetier(m.nom),neuf:{famille:familleMetier(m.nom)}}]),['Sans métier',t=>!metiersJeu().some(m=>talentFamily(t)===familleMetier(m.nom))]]:null;
   if(groupes){const g=document.createElement('div');g.className='livre-groupes';g.append(...groupes.map(([nom,est,outils])=>{const l=lot.filter(([t])=>est(t));return l.length||outils?section(nom,l,outils):null}).filter(Boolean));cols.append(g);continue}
-  const bloc=section(f,lot,{reglages:classeDe(catalog.classes,f)&&(()=>openReglagesClasse(f)),creation:classeDe(catalog.classes,f)&&['classes',f]});
+  const bloc=section(f,lot,{reglages:classeDe(catalog.classes,f)&&(()=>openReglagesClasse(f)),creation:classeDe(catalog.classes,f)&&['classes',f],neuf:{famille:f}});
   if(bloc)cols.append(bloc)}
  poseBanque(cartes,effets);choisitLivre('talent',cartes,ficheTalent);bulleOrpheline()}
 /* La fiche d'un talent : son bouton en grand, sa classe, sa nature, ce qu'il coûte ; puis sa bulle, sans son nom, avec ses améliorations. */
@@ -6525,7 +6534,7 @@ function bulleTalent(t,{a=null,vu:vu0=x=>x,verrou='',note='',des=null,cout=false
   const g=document.createElement('div');g.className='paliers-bulle liste';
   montres.forEach(n=>{
    const tp=talentAuPalier(vu(t),n),c=coutPalier(t,n),numero=montres.length>1;
-   const e=document.createElement('p');e.className='palier-effet';e.textContent=tp.effects||'Effet à préciser.';if(tp.effects)texteEnrichi(e,tp.effects,noms,a);
+   const e=document.createElement('p');e.className='palier-effet';const dit=texteDuTalent(tp);e.textContent=dit||'Effet à préciser.';if(dit)texteEnrichi(e,dit,noms,a);
    // Seul le texte du MJ : la phrase du moteur se lit dans l'éditeur, pas dans la bulle.
    const tete=[];
    if(numero){const r=document.createElement('span');r.className='palier-num';r.textContent=CHIFFRES_PALIER[n]||String(n);tete.push(r)}
@@ -6536,7 +6545,7 @@ function bulleTalent(t,{a=null,vu:vu0=x=>x,verrou='',note='',des=null,cout=false
   // Dans l'arbre, chaque rond dit son propre texte : les améliorations ne jouent qu'au dehors.
   // Une amélioration de l'Attaque se lit dans la bulle de l'Attaque, pas dans celle du talent qui la porte.
   if(a&&!cout&&!lisChemin(t)){const {ams,remplace}=ameliorationsTenues(a,t);
-   const ligneAm=(x,cls)=>{const tx=talentAuPalier(vu(x),palierDe(a,x)).effects||'';if(!tx)return;const e=document.createElement('p');e.className='palier-effet'+(cls?' '+cls:'');texteEnrichi(e,tx,noms,a);if(cls)marqueAmelioration(e);g.append(e)};
+   const ligneAm=(x,cls)=>{const tx=texteDuTalent(talentAuPalier(vu(x),palierDe(a,x)));if(!tx)return;const e=document.createElement('p');e.className='palier-effet'+(cls?' '+cls:'');e.dataset.rarete=rareteTalent(x);texteEnrichi(e,tx,noms,a);if(cls)marqueAmelioration(e);g.append(e)};
    /* « Remplace le texte du talent » : le texte de base cède la place à celui du chemin qui le
       dit — un seul chemin par talent. Sur ce chemin, la dernière amélioration tenue fait le texte. */
    if(remplace){g.replaceChildren();ligneAm(remplace,'')}
@@ -6544,8 +6553,8 @@ function bulleTalent(t,{a=null,vu:vu0=x=>x,verrou='',note='',des=null,cout=false
   /* v1.492 : dans l'arbre, la bulle d'un talent dit aussi toutes ses améliorations, dans l'ordre du panneau ; grisées, celles que l'aventurier n'a pas. */
   if(cout&&ams&&!lisChemin(t)){const ordre=['so','s','se','o','e','no','n','ne'],rangA=x=>{const c=lisChemin(x);return [Number(c.rang)||0,ordre.indexOf(c.dir)]};
    Object.keys(DIRS).flatMap(dir=>petitsDe(t,dir)).filter(x=>x&&!estVide(x)&&!estBonus(x)).sort((x,y)=>rangA(x)[0]-rangA(y)[0]||rangA(x)[1]-rangA(y)[1]).forEach(x=>{
-    const tenu=!!a&&(a.talents||[]).includes(x.id),tx=talentAuPalier(vu(x),tenu?Math.max(1,palierDe(a,x)):1).effects||'';if(!tx)return;
-    const e=document.createElement('p');e.className='palier-effet amelioration'+(a&&!tenu?' non-acquise':'');texteEnrichi(e,tx,noms,a);g.append(marqueAmelioration(e))})}
+    const tenu=!!a&&(a.talents||[]).includes(x.id),tx=texteDuTalent(talentAuPalier(vu(x),tenu?Math.max(1,palierDe(a,x)):1));if(!tx)return;
+    const e=document.createElement('p');e.dataset.rarete=rareteTalent(x);e.className='palier-effet amelioration'+(a&&!tenu?' non-acquise':'');texteEnrichi(e,tx,noms,a);g.append(marqueAmelioration(e))})}
   }
  // v0.858 : l'Incident du talent, à la ligne : « Incident : … », le mot en bordeaux et en italique.
  if(!bonus&&typeof t.incident==='string'&&t.incident.trim()&&!(a&&typeof sansIncident==='function'&&sansIncident(a,talentCode(t)))){const e=document.createElement('p');e.className='palier-effet talent-incident';
