@@ -75,7 +75,7 @@ function choisitTirage(a,k,cartes,pose){const niveau=k+2,L=catalog.talents,T=tal
  choixTirageDlg.showModal()}
 
 /* ---------- La page des talents acquis ---------- */
-function pageTalents(a){const libre=peutTirer(a)&&Array.isArray(a.rosace),tenus=talentsTenus(a.talents,catalog.talents).filter(t=>!estBonus(t)&&!estVide(t)&&!estAmelioration(t)&&t.spherier!==true&&!estFamilleMetier(talentFamily(t)));
+function pageTalents(a){const libre=peutTirer(a)&&Array.isArray(a.rosace),tenus=talentsTenus(a.talents,catalog.talents).filter(t=>!estBonus(t)&&!estVide(t)&&!estAmelioration(t)&&!estFamilleMetier(talentFamily(t)));
  const place=t=>vaEnRosace(t,tenus),pose=t=>!Array.isArray(a.rosace)||a.rosace.includes(t.id),rang=t=>ORDRE_TYPES_TALENTS.indexOf(talentType(t)[0]),nom=t=>nomEnClair(talVu(t,a).name);
  const tri=(x,y)=>(talentTri==='nom'?0:rang(x)-rang(y))||nom(x).localeCompare(nom(y),'fr'),actifs=tenus.filter(t=>TYPES_ROSACE.includes(t.type)).sort(tri),passifs=tenus.filter(t=>!TYPES_ROSACE.includes(t.type)).sort(tri);
  const choisi=tenus.find(t=>t.id===talentVu)||actifs[0]||passifs[0]||null,choisit=t=>{talentVu=t.id;renderArbres()};

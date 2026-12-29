@@ -521,7 +521,7 @@ button.btn-analyse[hidden]{display:none}
 .die-sq.de-texte{display:inline-block;flex:none;width:1.15em;height:1.15em;vertical-align:-.2em;margin:0 .1em;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
 .die-sq.die-munition{background:none;border:1.5px dashed var(--line-strong);border-radius:5px;box-sizing:border-box;opacity:.85}
 /* Sous la main droite, les munitions ; les anneaux serrés à droite, sur les deux autres colonnes. */
-.corps .anneaux-groupe{grid-column:2 / 4;display:flex;justify-content:flex-end;gap:4px;box-sizing:border-box;padding-right:max(0px,calc((100% - 6px) / 4 - 34.5px))}.corps .anneaux-groupe .place{flex:0 0 auto;min-width:69px}
+
 /* Le dernier anneau se centre sous la main gauche : la marge droite du groupe vaut une demi-colonne moins un demi-carré. */
 .corps-sac.glisse-munitions .place.p-munitions .vide,.corps-sac.glisse-munitions .place.p-munitions .gear-carre{outline:2px solid var(--green);outline-offset:2px}.calcul-ligne{display:flex;justify-content:space-between;gap:14px}
 .calcul-ligne.tete{font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px;margin-bottom:2px}.calcul-ligne.total{border-top:1px solid var(--line);padding-top:3px;margin-top:2px;font-weight:700}
@@ -1158,8 +1158,7 @@ button.choix-attaque .logo-equip{width:30px;height:30px;margin:0;filter:drop-sha
 .map-lieu-tete .map-lieu-nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.map-lieu-tete small{font-weight:600}
 .map-lieu-tete .ico{padding:0 4px;opacity:.6}.map-lieu-tete .ico:hover{opacity:1}.map-lieu>.map-row{margin-left:12px;width:calc(100% - 12px)}
 /* L'or de l'aventurier, en bas à gauche de son schéma d'inventaire. */
-.corps .or-corps{position:absolute;left:6px;bottom:6px;display:flex;align-items:center;gap:5px;z-index:1}.corps .or-corps b{font:700 16px/1 'Killam',Georgia,serif;color:light-dark(#a0761a,#e3b661)}
-.corps .or-corps.zero b{opacity:.55}.corps .or-corps.cliquable{cursor:pointer}
+
 /* Les cartes de combat d'un bâtiment, au MJ, sur sa fiche du domaine. */
 .dom-cartes-bat{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 /* La Forge : ses blocs, la table des affixes, l'aperçu du générateur ; le loot forgé d'un adversaire. */
@@ -1479,30 +1478,15 @@ button.dom-construire:hover:not(:disabled){background:light-dark(#fff,#25355a)}b
 /* Un pâle bonhomme derrière la grille des emplacements : le dos, la tête et l'amulette en
    haut ; les mains de part et d'autre du torse ; les trois anneaux ; les bottes. */
 .corps-sac{display:flex;flex-direction:column;gap:8px;margin:2px 0 4px}
-.corps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 6px;padding:8px 4px 6px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,transparent);border:1px solid var(--line)}
-/* La silhouette se voit toujours en entier, centrée, quelle que soit la largeur de la page : jamais recadrée. */.corps .silhouette{position:absolute;inset:6px 0 4px;width:100%;height:calc(100% - 10px);object-fit:contain;object-position:center;opacity:.75;pointer-events:none;user-select:none}body.sombre .corps .silhouette{opacity:.3}
-.corps .place{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:86px;border-radius:9px}
-.corps .place.bottes{grid-column:2}
 /* La distance de mouvement, juste à droite du carré des bottes, centrée sur lui, jusqu'au bord du corps. */
-.corps .mouvement-corps{position:absolute;top:15px;height:69px;left:calc(50% + 42px);right:calc(-100% - 4px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;pointer-events:none}
-.corps .mouvement-corps .etiquette{font:600 9px AaoTexte,system-ui;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-.corps .mouvement-corps .valeur{font:700 14px/1 AaoTexte,system-ui;color:var(--ink);white-space:nowrap}
-.corps-sac>.corps .mouvement-corps{top:12px;height:50px;left:calc(50% + 31px)}
-.corps-sac>.corps .mouvement-corps .etiquette{letter-spacing:.2px;font-size:8px}
-.corps .nom-place{font:600 9px AaoTexte,system-ui;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-.corps .vide{width:69px;height:69px;box-sizing:border-box;border:2px dashed var(--line-strong);border-radius:9px;display:grid;place-items:center;color:var(--muted);opacity:.55;font-size:18px}
 /* Un emplacement vide qu'on peut remplir : un « + », qui s'allume au survol. */
-.corps .vide.equipable{cursor:pointer;font:600 22px/1 AaoTexte,system-ui;transition:opacity .12s,border-color .12s,color .12s}
-.corps .vide.equipable:hover,.corps .vide.equipable:focus-visible{opacity:1;border-color:var(--accent);color:var(--accent);outline:none}
 #place-equiper{width:min(620px,94vw)}#place-corps{max-height:min(60vh,520px);overflow:auto;margin-top:8px}
-.corps .gear-carre.deux-mains{opacity:.45;pointer-events:none}
-.corps .gear-carre.tire,.sac .gear-carre.tire{opacity:.35}
+.sac .gear-carre.tire{opacity:.35}
 /* Pendant le glisser, la place qui attend la pièce s'allume ; sur le corps ou sur le sac, le dépôt se voit. */
 .corps-sac.glisse-main .place.p-main .vide,.corps-sac.glisse-main .place.p-main .gear-carre,.corps-sac.glisse-torse .place.p-torse .vide,.corps-sac.glisse-torse .place.p-torse .gear-carre,
 .corps-sac.glisse-dos .place.p-dos .vide,.corps-sac.glisse-dos .place.p-dos .gear-carre,.corps-sac.glisse-tete .place.p-tete .vide,.corps-sac.glisse-tete .place.p-tete .gear-carre,
 .corps-sac.glisse-anneau .place.p-anneau .vide,.corps-sac.glisse-anneau .place.p-anneau .gear-carre,.corps-sac.glisse-amulette .place.p-amulette .vide,.corps-sac.glisse-amulette .place.p-amulette .gear-carre,
 .corps-sac.glisse-bottes .place.p-bottes .vide,.corps-sac.glisse-bottes .place.p-bottes .gear-carre{outline:2px solid var(--green);outline-offset:2px;opacity:1}
-.corps.survol{background:color-mix(in srgb,var(--green) 12%,transparent);border-color:var(--green)}
 .sac.survol{outline:2px dashed var(--green);outline-offset:4px;border-radius:8px}
 .sac{min-height:24px}
 
@@ -1656,35 +1640,18 @@ body.sans-noms :is(#armory-page,#talents-page,#bestiary-page) .nom-carte{display
 /* Dans l'éditeur aussi, sur le même réglage ; le bâtiment choisi garde son contour : on le retouche. */
 #dom-canvas.sans-contours .dom-zone:not(.sel){stroke:transparent;fill:transparent}
 
-/* Les richesses et les ressources : l'or d'une pièce ; les gemmes en grille — une ligne par taille, une colonne par variété, les éteintes en petit dessous ; les matériaux en pastilles. */
+/* Les richesses et les ressources : l'or d'une pièce ; les matériaux en pastilles. */
 .richesse-or{display:flex;align-items:baseline;gap:6px;margin:2px 0 8px;font-size:13px;color:var(--muted)}
 .richesse-or .piece,.piece-or{flex:none;align-self:center;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffeaa8,#d6a936 58%,#99700f);box-shadow:0 0 0 1px #8a6512 inset,0 1px 2px #0003}
 .richesse-or b{font:700 21px/1 'Killam',Georgia,serif;color:light-dark(#a0761a,#e3b661)}.richesse-or.zero b{opacity:.55}
-table.gemmes{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;margin:0 -3px}
-table.gemmes th{font:600 10px AaoTexte,system-ui;letter-spacing:.6px;color:var(--muted);text-align:center;padding:1px 0;text-transform:uppercase}
-table.gemmes thead th{text-transform:none;letter-spacing:0;font-size:9.5px;font-weight:500}
-table.gemmes thead th span{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-table.gemmes tbody th{text-align:left;text-transform:none;letter-spacing:0;font-size:10.5px;white-space:nowrap}
-table.gemmes tbody th .gemme{margin:0 7px 0 2px;vertical-align:1px}
-table.gemmes caption{caption-side:bottom;text-align:right;font-size:11.5px;color:var(--muted);padding:3px 3px 0}
-table.gemmes td{background:var(--panel-2);border:1px solid var(--line);border-top:2px solid var(--g);border-radius:7px;text-align:center;padding:3px 2px 2px;line-height:1.1}
-table.gemmes thead td{background:none;border:0;width:5.3em}/* En disposition fixe, la première ligne donne les largeurs : la colonne des noms se règle ici. */
-table.gemmes .gem-vive{display:flex;align-items:center;justify-content:center;gap:4px;font:700 15px/1.1 'Killam',Georgia,serif;color:var(--ink)}
-/* Les icônes des gemmes : pleine taille pour les allumées, petites et grises pour les éteintes. */
-table.gemmes .gem-ico{flex:none;width:19px;height:19px;object-fit:contain;filter:drop-shadow(0 1px 1px #0005)}
-table.gemmes .gem-eteinte .gem-ico{width:11px;height:11px;filter:grayscale(1) brightness(.8);opacity:.85}
-table.gemmes tbody th .gem-ico{width:17px;height:17px;margin:0 6px 0 0;vertical-align:-4px}
-table.gemmes .gem-eteinte{display:flex;align-items:center;justify-content:center;gap:3px;font-size:10.5px;color:var(--muted)}
-table.gemmes .zero{opacity:.38}table.gemmes .modifiable{cursor:pointer}
-table.gemmes .champ-vif{width:100%;box-sizing:border-box;padding:1px 2px;font-size:12px;text-align:center;margin:0}
-i.gemme{display:inline-block;width:9px;height:9px;transform:rotate(45deg);border-radius:2px;background:var(--g);box-shadow:0 0 0 1px #0000002e inset,0 0 5px var(--g)}
-i.gemme.eteinte{width:6px;height:6px;background:#9a948c;box-shadow:0 0 0 1px #0000002e inset}
+/* En disposition fixe, la première ligne donne les largeurs : la colonne des noms se règle ici. */
+
 .g-citrine{--g:#e2b12a}.g-rubis{--g:#c8283c}.g-diamant{--g:#a9cfe4}.g-emeraude{--g:#2f9e5a}.g-saphir{--g:#2d5fc4}
 .richesses{margin-bottom:6px}
 .materiaux{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px}
 .materiau{display:flex;justify-content:space-between;align-items:baseline;gap:4px;padding:3px 7px;border:1px solid var(--line);border-radius:7px;background:var(--panel-2);font-size:12.5px;min-width:0}
 .materiau span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.materiau b{font:700 14px 'Killam',Georgia,serif}.materiau.zero{opacity:.55}
-.materiau .materiau-logo{width:20px;height:20px;object-fit:contain;flex:none;align-self:center}.materiau .materiau-logo+span{flex:1}
+
 .materiau .champ-vif{width:3.5em;padding:0 3px;font-size:12px;margin:0}
 
 /* Les boutons « S'y déplacer » : un par aventurier, son jeton, son nom ; celui qui est déjà là se lit « Ici ». */
@@ -1747,7 +1714,6 @@ i.gemme.eteinte{width:6px;height:6px;background:#9a948c;box-shadow:0 0 0 1px #00
 .paliers-table tbody th{font-size:13px;font-weight:500;color:var(--muted);text-align:left;vertical-align:top;padding-top:7px}
 .paliers-table input,.paliers-table select,.paliers-table textarea{width:100%;box-sizing:border-box;margin:0}
 .paliers-table textarea{resize:vertical;min-height:5.5em}
-/* Sur la carte d'un aventurier, les gemmes sans cases : seulement ce qu'il possède. */
 /* L'élément du Mystique, au-dessus de son arbre : trois boutons, celui de l'aventurier allumé. */
 .elements-bloc{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 2px}
 .elements-choix{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -1808,13 +1774,6 @@ body.sombre .paliers-table thead th.p2,body.sombre .paliers-table thead th.p3{co
 .palier-romain{margin-left:.3em;font:inherit;letter-spacing:.03em}
 /* Les trois logos d'un talent élémentaire, un par élément, chacun avec son aperçu. */
 .logos-elements{margin-top:8px}.logos-elements label{position:relative}
-/* Les gemmes d'un aventurier, en ligne : une icône et son nombre, à la Killam. */
-.gemmes-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:4px}
-.gemmes-ligne .gem-vive{display:inline-flex;align-items:center;gap:3px}
-.gemmes-ligne b{font:700 15px/1.1 'Killam',Georgia,serif;color:var(--ink)}
-.gemmes-ligne .gem-eteinte{opacity:.6}
-.gemmes-ligne .gem-ico{flex:none;width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 1px #0005)}
-.gemmes-ligne .gem-eteinte .gem-ico{filter:grayscale(1) brightness(.8)}
 /* Le logo automatique d'un talent Invulnérable : la pastille barrée, à la taille du logo qu'il
    remplace — dans le rond de l'arbre, sur un carré du catalogue, dans une vignette. */
 .effet-pastille.logo-auto{width:22px;height:22px}
@@ -2234,29 +2193,13 @@ button.btn-action.rond:disabled img,button.btn-action.rond.inerte img{filter:gra
 .talent-ameliorations .cat-pill.bonus-rond .bonus-valeur::before{content:'+';position:absolute;right:100%;top:50%;transform:translateY(-52%);margin-right:-1px;font-size:7px;-webkit-text-stroke-width:1.4px;letter-spacing:0}
 /* La fiche d'aventurier : l'inventaire dans son cadre, comme l'équipement ; ce qui s'y range n'est pas grisé. */
 .sac .cat-pill.gear-carre.dispo,.sac .cat-pill.gear-carre.dispo:hover{opacity:1}
-.corps-sac>.sac-titre{display:flex;align-items:center;gap:8px;margin:6px 0 -2px;font:600 10px AaoTexte,system-ui;letter-spacing:2px}
-.sac-titre .ico.plus{font:700 14px AaoTexte,system-ui;letter-spacing:0;padding:0 7px 2px}
 .corps-sac>.sac{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,#8a6a44 11%,transparent);border:1px solid color-mix(in srgb,#8a6a44 38%,transparent)}
 /* Sur la fiche : l'équipement aux deux tiers, l'inventaire au tiers de droite. Les pièces portées un peu
    plus petites ; anneaux, munitions et amulette plus petits encore. L'inventaire garde sa taille. */
 .corps-sac{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
-.corps-sac>.corps{grid-column:1;grid-row:1;margin:0;padding:6px 2px 4px}
 .corps-sac>.sac{grid-column:2;grid-row:1;align-self:stretch;margin:0;padding:6px 6px}
-.corps-sac>.corps .place{min-height:0}
-.corps-sac>.corps .vide{width:50px;height:50px}
-.corps-sac>.corps .cat-pill.gear-carre,.corps-sac>.corps .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){min-width:50px;width:50px;height:50px;min-height:50px;padding:3px;gap:0}
-.corps-sac>.corps .cat-pill.gear-carre .logo-equip{width:34px;height:34px}
-.corps-sac>.corps :is(.p-anneau,.p-munitions,.p-amulette) .vide{width:34px;height:34px;font-size:15px}
-.corps-sac>.corps :is(.p-anneau,.p-munitions,.p-amulette) .cat-pill.gear-carre,.corps-sac>.corps :is(.p-anneau,.p-munitions,.p-amulette) .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){min-width:34px;width:34px;height:34px;min-height:34px;padding:2px}
-.corps-sac>.corps :is(.p-anneau,.p-munitions,.p-amulette) .cat-pill.gear-carre .logo-equip{width:22px;height:22px}
-.corps-sac>.corps .anneaux-groupe{padding-right:4px}
-.corps-sac>.corps .anneaux-groupe .place{min-width:34px}
-.corps-sac>.corps .p-anneau .nom-place{letter-spacing:.2px;font-size:8px}
-.corps-sac>.corps .anneaux-groupe{gap:6px}
-.corps-sac>.corps .nom-place{letter-spacing:.2px;font-size:8px}
 /* Une pièce portée : son icône un peu plus bas, ses dés ou sa DEF légèrement devant elle. Un anneau ou
    une amulette ne montre que son icône. */
-.corps-sac>.corps .cat-pill.gear-carre>:is(.marque-porte,.gear-bas,.pips){display:none}
 /* v2.007 : une armure, un bouclier — portés ou dans le sac — montrent leur écu de DEF, comme partout ailleurs. */
 .corps-sac .cat-pill.gear-carre.k-armor>.gear-bas{display:contents}
 /* L'inventaire : six icônes par ligne, toujours ; elles gardent leurs 36 pixels tant que la place le permet. */
@@ -2306,7 +2249,6 @@ button.btn-action.rond:disabled img,button.btn-action.rond.inerte img{filter:gra
 /* Dans une bulle d'objet : l'écu de DEF à la taille des dés ; la quantité d'une munition à côté de son dé. */
 .gear-detail .gear-def .ecu{width:auto;height:22px;display:inline-block}.gear-detail .gear-def .ecu img{width:auto;height:100%;display:block;object-fit:contain}
 .gear-detail .gear-des .bonus{font:800 13px AaoTexte,system-ui;color:var(--red-mat,light-dark(#b8352f,#ffa195));white-space:nowrap}
-.corps-sac>.corps .cat-pill.gear-carre .exemplaires{position:absolute;top:auto;right:-6px;bottom:-6px;left:auto;padding:0 3px;font:700 9px/13px AaoTexte,system-ui;color:var(--ink);border-radius:6px;background:var(--panel);border:1px solid var(--line)}
 .gear-detail .gear-des{display:flex;align-items:center;gap:6px}.gear-detail .gear-quantite{font:700 13px AaoTexte,system-ui;color:var(--ink)}
 /* Fiche d'aventurier : les chiffres et les compétences dans leur cadre, comme les autres sections. */
 .arbres-chiffres{width:min(440px,100%);box-sizing:border-box;margin:0}
@@ -2338,7 +2280,6 @@ button.btn-action.rond:disabled img,button.btn-action.rond.inerte img{filter:gra
    Une ligne par effet, les classes en bandeaux à leur encre, repliables ; sous chaque talent, ses
    améliorations en retrait, teintées d'or orangé et marquées ⇧ ; les parties réglables de la phrase
    soulignées, et chaque réglage en puce : son nom, sa valeur de départ. */
-
 
 .biblio-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;line-height:1.45;table-layout:fixed}
 .biblio-table thead th{padding:4px 8px 6px;text-align:left;font:600 10px AaoTexte,system-ui;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line-strong)}
@@ -2501,11 +2442,6 @@ button.btn-action.debut-combat{animation:debut-rayonne 1.1s ease-in-out infinite
 #coffre-editor .coffre-etats .etat-crans,#piege-editor .coffre-etats .etat-crans{width:56px;margin:0 0 0 6px;padding:2px 6px;text-align:center}
 #coffre-editor .coffre-tresor{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 14px;margin-bottom:8px}
 #coffre-editor .coffre-tresor>label{width:110px}
-.coffre-gemmes{display:flex;flex-wrap:wrap;gap:3px}
-.coffre-gemme{position:relative;width:30px;height:30px;padding:2px;margin:0;border:1px solid var(--line);border-radius:5px;background:var(--panel-2);opacity:.45}
-.coffre-gemme.pris{opacity:1;border-color:var(--accent)}
-.coffre-gemme img,.coffre-gemme svg{width:100%;height:100%;object-fit:contain;pointer-events:none}
-.coffre-gemme b{position:absolute;right:-3px;bottom:-5px;font:700 10px AaoTexte,system-ui;color:var(--text)}
 .coffre-contenu-bulle{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:6px 0 2px}
 /* La barre de PV de la fiche, à la table : elle montre la valeur du moment, sans se remplir à nouveau d'un combattant à l'autre. */
 #sheet #hpfill{transition:none}
@@ -2517,13 +2453,7 @@ button.btn-action.debut-combat{animation:debut-rayonne 1.1s ease-in-out infinite
 .bourse{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:2px 0 12px}
 .bourse-ligne{display:inline-flex;align-items:center;gap:3px;padding:2px 4px 2px 6px;border:1px solid var(--line);border-radius:7px;background:var(--panel-2);font:600 11px AaoTexte,system-ui;color:var(--muted)}
 .bourse .bourse-ligne input{width:52px;min-width:0;height:auto;padding:1px 3px;margin:0;font-size:11px;text-align:right}
-.bourse-ligne .gem-ico,.bourse-lu .gem-ico{flex:none;width:16px;height:16px;object-fit:contain;filter:drop-shadow(0 1px 1px #0005)}
 .bourse-ligne .piece-or{margin-right:1px}
-.bourse-retirer{min-height:0;height:18px;padding:0 3px;margin:0;border:0;background:none;color:var(--muted);font-size:11px;line-height:1}
-.bourse-plus{min-height:0;padding:3px 8px;margin:0;font:600 11px AaoTexte,system-ui}
-.bourse-gemmes{flex-basis:100%;display:flex;flex-wrap:wrap;gap:3px}
-.bourse-gemme{width:26px;height:26px;min-height:0;padding:2px;margin:0;border:1px solid var(--line);border-radius:5px;background:var(--panel-2)}
-.bourse-gemme .gem-ico{width:100%;height:100%;object-fit:contain}
 .bourse-lue{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:600 12px AaoTexte,system-ui}
 .bourse-lu{display:inline-flex;align-items:center;gap:4px}
 /* Sur l'éditeur de cartes, un PNJ posé prend la couleur de son alignement, comme en jeu. */
@@ -2539,10 +2469,10 @@ button.btn-action.debut-combat{animation:debut-rayonne 1.1s ease-in-out infinite
 .stats-score.adverse{border-color:#b8352f66;background:linear-gradient(180deg,#b8352f26,transparent 85%)}.stats-score.adverse b{color:light-dark(#b8352f,#ffa195)}
 .stats-score.tours{min-width:100px}.stats-score.tours b{color:var(--accent)}
 .stats-distinctions{display:flex;flex-direction:column;gap:10px;margin-bottom:8px}
-.stats-rang{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
-.stats-rang:not(.dorees) .stats-prix{flex-direction:column;justify-content:flex-start;gap:7px;padding:10px 6px;text-align:center}
-.stats-rang:not(.dorees) .stats-prix-texte{align-items:center;overflow-wrap:anywhere}
-.stats-rang:not(.dorees) .stats-portrait.stats-jeton{width:42px;height:42px}
+.stats-rang{display:grid;gap:10px}
+.stats-rang .stats-prix{flex-direction:column;justify-content:flex-start;gap:7px;padding:10px 6px;text-align:center}
+.stats-rang .stats-prix-texte{align-items:center;overflow-wrap:anywhere}
+.stats-rang .stats-portrait.stats-jeton{width:42px;height:42px}
 @media (max-width:900px){.stats-rang{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
 .stats-prix{display:flex;gap:11px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel-2);box-shadow:0 1px 3px #0000001a}
 .stats-portrait.stats-jeton{width:48px;height:48px;border-width:3px;font-size:20px;box-shadow:0 0 0 2px var(--panel),0 2px 6px #00000040}
@@ -3410,8 +3340,6 @@ h3.cg-qui{display:flex;align-items:center;gap:8px;flex:0 1 auto;cursor:default}h
 #dangers-carte .danger-carte{fill:currentColor;fill-opacity:.28;fill-rule:evenodd;stroke:currentColor;stroke-width:1.5px;vector-effect:non-scaling-stroke}
 #danger-editor .coffre-cases{display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0}#danger-editor .coffre-etats{display:flex;flex-wrap:wrap;gap:2px 14px;margin:6px 0}
 /* v1.015 — L'emplacement des mains, à gauche des bottes ; l'or du schéma passe dessous, toujours en bas à gauche. */
-.corps .place.p-mains{grid-column:1}
-.corps:has(.or-corps),.corps-sac>.corps:has(.or-corps){padding-bottom:30px}
 .corps-sac.glisse-mains .place.p-mains .vide,.corps-sac.glisse-mains .place.p-mains .gear-carre{outline:2px solid var(--green);outline-offset:2px;opacity:1}
 /* v1.016 — La troupe du domaine en petits jetons, rangés par lieu ; la fiche d'un bâtiment, en fenêtre. */
 #dom-aventuriers.en-jetons{display:flex;flex-direction:column;gap:6px}
@@ -3694,29 +3622,7 @@ h3.cg-qui{display:flex;align-items:center;gap:8px;flex:0 1 auto;cursor:default}h
 .arbres-outils button,.arbres-outils select{width:auto;margin:0;padding:6px 12px;font:600 13px AaoTexte,system-ui}
 .arbres-outils button.on{background:var(--green);border-color:var(--green);color:#fff}
 .arbres-outils button:disabled{opacity:.5;cursor:default}
-.spherier-zone{flex:1;min-width:0;display:flex;flex-direction:column}
-.spherier-cadre{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel-2);max-height:calc(100vh - 260px)}
-.spherier{position:relative;margin:0 auto}
-.spherier.lier .sphere-noeud{cursor:crosshair}
-.spherier-liens{position:absolute;inset:0;pointer-events:none;overflow:visible}
-.spherier-lien{stroke:#7d7a74;stroke-opacity:.45;stroke-width:5;stroke-linecap:round;pointer-events:stroke}
-.spherier-lien.pris{stroke:#c99a3c;stroke-opacity:.75}
-.sphere-noeud{position:absolute;transform:translate(-50%,-50%);width:62px;height:62px;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:none}
-.sphere-noeud.tire{z-index:5;opacity:.85;cursor:grabbing}
-.sphere-rond{position:relative;display:grid;place-items:center;width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:3px solid rgb(var(--tint,150,150,150));background:color-mix(in srgb,rgb(var(--tint,150,150,150)) 22%,var(--panel));box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.sphere-rond>.logo-bonus{width:62%;height:62%;object-fit:contain}
-.sphere-rond>.bonus-valeur{position:absolute;right:-4px;bottom:-4px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:var(--panel);border:1.5px solid rgb(var(--tint,150,150,150));font:700 12px/17px AaoTexte,system-ui;color:var(--ink);text-align:center}
-.sphere-noeud.depart .sphere-rond{box-shadow:0 0 0 3px var(--panel-2),0 0 0 5px #c99a3c,0 2px 6px rgba(0,0,0,.2)}
-.sphere-noeud.choisi .sphere-rond{border-color:#c99a3c;box-shadow:0 0 10px 2px color-mix(in srgb,#c99a3c 45%,transparent)}
-.sphere-noeud.depart.choisi .sphere-rond{box-shadow:0 0 0 3px var(--panel-2),0 0 0 5px #c99a3c,0 0 12px 4px color-mix(in srgb,#c99a3c 45%,transparent)}
-.sphere-noeud:is(.dispo,.verrou) .sphere-rond>:is(.logo-bonus,.logo-equip){filter:grayscale(1);opacity:.75}
-.sphere-noeud.verrou .sphere-rond{background:color-mix(in srgb,#7d7a74 24%,var(--panel));border-color:var(--line-strong)}
-.sphere-noeud.verrou .sphere-rond>.bonus-valeur{border-color:var(--line-strong)}
-.sphere-paliers{position:absolute;left:50%;top:100%;transform:translateX(-50%);display:flex;gap:3px;margin-top:3px}
-.sphere-paliers i{width:6px;height:6px;border-radius:50%;border:1.2px solid var(--line-strong);background:var(--panel)}
-.sphere-paliers i.on{background:#c99a3c;border-color:#c99a3c}
-.sphere-rond.detail-sphere{width:96px;height:96px;flex:none}
-.arbres-v2 .arbres-v2-arbre>.spherier-zone{align-self:stretch}.spherier-zone>.spherier-cadre{flex:1;min-height:420px}
+
 /* v1.130 : les onglets de l'arbre à la teinte de ce qu'ils ouvrent ; le message d'un aventurier sans métier. */
 .arbres-onglets .vit-onglet{color:var(--teinte,var(--ink));border-color:color-mix(in srgb,var(--teinte,var(--line)) 45%,var(--line))}
 .arbres-onglets .vit-onglet.actif{background:var(--teinte,var(--green));border-color:var(--teinte,var(--green));color:#fff}
@@ -3756,203 +3662,34 @@ body.carte-pleine main.layout>.stack>.piste-des{height:210px}
 .place-fenetre{display:none}
 body.carte-pleine main.layout>.stack>.place-fenetre{display:block;flex:none;border:2px dashed var(--line);border-radius:10px;background:color-mix(in srgb,var(--panel) 35%,transparent)}
 /* v1.133 : le sphérier — l'icône plus grande dans son rond ; le coût sous le rond, sous les crans des paliers s'il en a. */
-.sphere-rond>:is(.logo-bonus,.logo-equip){width:84%;height:84%;object-fit:contain}
-.sphere-cout{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:4px;font:700 11px/1 AaoTexte,system-ui;color:var(--muted);white-space:nowrap;pointer-events:none}
-.sphere-cout.sous-paliers{margin-top:14px}
-.sphere-noeud.dispo .sphere-cout{color:var(--ink)}
-.sphere-noeud:hover{background:none}
 /* v1.134 : l'interface de la Table cachée (Tab) — panneaux et barre de la carte effacés, la barre d'actions reste ; le message en haut. */
 body.carte-pleine.interface-cachee main.layout>:is(.stack.left,.stack.right),body.carte-pleine.interface-cachee .map-panel>.mapbar{visibility:hidden}
 .interface-message{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:8;padding:8px 18px;border-radius:12px;background:#1b1410f2;color:#f6e9d8;
  border:1px solid #d29180;box-shadow:0 10px 28px rgba(0,0,0,.45);font:600 14px AaoTexte,system-ui;white-space:nowrap;pointer-events:none;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
 .interface-message[hidden]{display:none}
 body:not(.carte-pleine) .interface-message{display:none}
-/* v1.135 : dans le sphérier, la valeur d'un bonus se lit sur son icône, comme sur la fiche : blanche cernée de sombre, en bas à droite, un petit « + » devant. */
-.sphere-rond>.bonus-valeur{right:auto;bottom:auto;left:71%;top:71%;transform:translate(-50%,-50%);min-width:0;height:auto;padding:0;border:0;border-radius:0;background:none;
- color:#fff;font:900 19px/1 AaoTexte,system-ui;letter-spacing:-1px;white-space:nowrap;pointer-events:none;-webkit-text-stroke:3.6px #1d1a16;paint-order:stroke fill}
-.sphere-rond>.bonus-valeur::before{content:'+';position:absolute;right:100%;top:50%;transform:translateY(-52%);margin-right:-1px;font-size:12px;-webkit-text-stroke-width:2.4px;letter-spacing:0}
-.sphere-rond.detail-sphere>.bonus-valeur{font-size:28px;-webkit-text-stroke-width:5px}
-.sphere-rond.detail-sphere>.bonus-valeur::before{font-size:18px;-webkit-text-stroke-width:3.4px}
-/* v1.137 : le quadrillage du sphérier, chez le MJ ; les bonus de compétence, plus petits que les autres. */
-.spherier.grille{background-image:linear-gradient(to right,color-mix(in srgb,var(--line) 70%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--line) 70%,transparent) 1px,transparent 1px);
- background-size:var(--pas,40px) var(--pas,40px);background-position:-.5px -.5px}
-.sphere-noeud.competence{width:46px;height:46px}
-.sphere-noeud.competence .sphere-rond{border-width:2.5px}
-.sphere-noeud.competence .sphere-rond>.bonus-valeur{font-size:15px;-webkit-text-stroke-width:3px}
-.sphere-noeud.competence .sphere-rond>.bonus-valeur::before{font-size:10px;-webkit-text-stroke-width:2px}
-.sphere-rond>.bonus-lettres{font:800 16px AaoTexte,system-ui;color:rgb(var(--tint,150,150,150))}
-.spherier.grille{min-width:100%;min-height:100%}
-/* v1.138 : le panneau d'un bonus du sphérier — un seul bloc ; le bonus sur une ligne ; ce qu'il fait, en italique ; son coût sous le rond. */
-.arbres-detail .detail-tete-sphere .detail-droite{min-width:0;flex:1}
-.arbres-detail .detail-tete-sphere h3.detail-nom-bonus{white-space:nowrap;font-size:26px}
-.arbres-detail .detail-desc-bonus{margin:6px 0 0;font-style:italic;color:var(--muted);font-size:14px;line-height:1.4}
-.arbres-detail .detail-tete-sphere .detail-prix-rond{margin-top:-14px}
-.sphere-rond>.bonus-lettres{position:static;transform:none;margin:0}
-.sphere-rond.detail-sphere>.bonus-lettres{font-size:28px}
-/* v1.139 : le bloc d'un bonus — sa nature sous le nom, puis le trait ; l'icône du nom centrée sur le texte. */
-.arbres-detail .detail-type-bonus{margin:0;padding-bottom:7px;border-bottom:1px solid var(--line);color:var(--muted);font:400 15px/1.3 AaoTexte,system-ui}
-.arbres-detail h3.detail-nom-bonus .bonus-libelle{display:inline-flex;align-items:center;gap:.22em}
-.arbres-detail h3.detail-nom-bonus .bonus-libelle .bonus-ico{width:.95em;height:.95em;margin:0;vertical-align:0}
-/* v1.140 : le coût d'un bonus du sphérier dans son cartouche doré, comme dans le panneau ; gris tant qu'il ne s'achète pas. */
-.sphere-cout{padding:1px 7px;border:1.5px solid #c99a3c;border-radius:999px;background:var(--panel);color:var(--ink);font:700 11px/1.25 AaoTexte,system-ui}
-.sphere-noeud.verrou .sphere-cout{border-color:var(--line-strong);color:var(--muted)}
-/* v1.142 : les gemmes des bonus — la puce (quantité, icône), la barre « Infuser les Sphères », les ronds marqués, le tableau du MJ. */
-.puce-gemme{display:inline-flex;align-items:center;gap:2px;white-space:nowrap;vertical-align:middle}
-.puce-gemme b{font:800 1em/1 AaoTexte,system-ui}
-.puce-gemme img{width:1.45em;height:1.45em;object-fit:contain}
-.puce-gemme.manque b{color:light-dark(#b8352f,#ffa195)}
-.sphere-cout .puce-gemme img{width:15px;height:15px}
-.sphere-infusion{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px}
-.sphere-bourse{display:flex;align-items:center;min-width:0}.sphere-bourse .gemmes-ligne{margin:0}
-/* v1.145 : dans l'inventaire, les gemmes à droite de l'or, en bas du corps. */
-.corps .gemmes-corps{position:absolute;left:6px;right:6px;bottom:34px;margin:0;gap:2px 8px;z-index:1}
-.corps:has(.gemmes-corps),.corps-sac>.corps:has(.gemmes-corps){padding-bottom:62px}
-.corps .gemmes-corps .gem-ico{width:18px;height:18px}.corps .gemmes-corps b{font-size:13px}
-.infuser{display:inline-flex;align-items:center;gap:10px}
-.infuser .puce-gemme{padding:1px 8px;border-radius:999px;background:var(--panel);color:var(--ink)}
-.arbres-detail .sphere-infuser-bloc,.arbres-detail .sphere-desachete-bloc{display:flex;justify-content:center;margin:12px 0 4px}
-.arbres-detail .desacheter{display:inline-flex;align-items:center;gap:8px}
-.sphere-noeud.marque .sphere-rond{border-color:#c99a3c;border-style:dashed;box-shadow:0 0 12px 3px color-mix(in srgb,#c99a3c 50%,transparent)}
-.sphere-noeud.marque .sphere-rond>:is(.logo-bonus,.logo-equip){filter:none;opacity:1}
-.spherier-lien.marque{stroke:#c99a3c;stroke-opacity:.75;stroke-dasharray:8 7}
+
 .arbres-v2 .arbres-detail .detail-tete.cliquable.marquee{cursor:pointer;border-color:#c99a3c;border-style:dashed;background:var(--panel)}
-.gemmes-bonus-liste{display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:6px 18px}
-.gemmes-bonus-ligne{display:grid;grid-template-columns:26px 1fr 130px;align-items:center;gap:8px;margin:0}
-.gemmes-bonus-ligne img{width:24px;height:24px;object-fit:contain}
-.gemmes-bonus-ligne select{margin:0}
 /* v1.143 : sur la fiche et les cartes d'aventurier, l'écu de la DEF à la hauteur des autres icônes de caractéristique (44 px). */
 .stat-row.en-icones .stat-tile .ecu{width:36px;height:44px}
 .stat-row.en-icones .stat-tile .ecu img{width:100%;height:100%;display:block}
-/* v1.144 : l'onglet Gemmes du MJ ; la sphère qui monte quand une Brisure tombe ; le bouton du dé sur la fiche. */
-body.page-gemmes .intro,body.page-gemmes .mj-tools,body.page-gemmes main.layout,body.page-gemmes #save-status,body.page-gemmes footer{display:none!important}
-#gemmes-page{display:none;padding:16px 28px 26px}body.page-gemmes #gemmes-page{display:block}
-#gemmes-page .cat-panel{max-width:1100px}
-.gemmes-titre{margin:22px 0 4px;font:700 17px 'Killam',Georgia,serif;letter-spacing:.5px}
-.gemmes-table{border-collapse:collapse;margin:8px 0 4px;font-size:14px}
-.gemmes-table caption{text-align:left;font:700 13px AaoTexte,system-ui;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:12px 0 6px}
-.gemmes-table th{font:600 12px AaoTexte,system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--muted);text-align:left;padding:4px 10px 4px 0}
-.gemmes-table td{padding:3px 10px 3px 0;border-top:1px solid var(--line);vertical-align:middle}
-.gemmes-table input[type=number]{width:58px;margin:0}.gemmes-table select{width:auto;margin:0}
-.gemmes-table tr.inactif td:not(:first-child){opacity:.45}
-.gemmes-couleur{display:flex;align-items:center;gap:6px;white-space:nowrap}
-.gemmes-icone{width:22px;height:22px;object-fit:contain}
-.gemmes-nom{font-weight:600;min-width:220px}.gemmes-note{font-size:13px;max-width:420px}
-.gemmes-reglage{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:8px 0}
-.gemmes-reglage label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-.gemmes-reglage input[type=number]{width:58px;margin:0}.gemmes-reglage select{width:auto;margin:0}
-.floater .floater-gemme{width:1.15em;height:1.15em;vertical-align:-.22em;margin-left:.18em;filter:drop-shadow(0 min(1px,.05em) min(2px,.1em) rgba(0,0,0,.55))}
-#richesses-form .de-gemme-bouton{margin-right:auto}
-/* v1.147 : la sélection de plusieurs bonus du sphérier — anneau bleu —, et le rectangle qu'on trace sur le fond pour les prendre. */
-.sphere-noeud.selec .sphere-rond{box-shadow:0 0 0 3px var(--panel-2),0 0 0 5px #3f7bc0}
-.sphere-noeud.selec.depart .sphere-rond{box-shadow:0 0 0 3px var(--panel-2),0 0 0 5px #3f7bc0,0 0 0 8px #c99a3c}
-.sphere-lasso{position:absolute;border:1.5px dashed #c99a3c;background:color-mix(in srgb,#c99a3c 12%,transparent);pointer-events:none;z-index:6}
-/* v1.149 : les couleurs du sphérier chez un aventurier — tenu en vert, accessible en doré (tirets quand les gemmes manquent), fermé en
-   gris ; le lien de deux bonus tenus en vert, d'un seul en doré. Le rond choisi : un liseré bleu, à part. */
-.sphere-noeud.choisi .sphere-rond{border-color:rgb(var(--tint,150,150,150));box-shadow:0 2px 6px rgba(0,0,0,.2);outline:3px solid #3f7bc0;outline-offset:3px}
-.sphere-noeud.depart.choisi .sphere-rond{box-shadow:0 0 0 3px var(--panel-2),0 0 0 5px #c99a3c,0 2px 6px rgba(0,0,0,.2)}
-.sphere-noeud.acquis .sphere-rond{border-color:var(--green);box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 40%,transparent),0 2px 6px rgba(0,0,0,.2)}
-.sphere-noeud.dispo:not(.acquis) .sphere-rond{border-color:#c99a3c;box-shadow:0 0 10px 2px color-mix(in srgb,#c99a3c 50%,transparent)}
-.sphere-noeud.dispo.cher:not(.acquis) .sphere-rond{border-style:dashed;box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.sphere-noeud.acquis.dispo .sphere-rond{box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 40%,transparent),0 0 10px 3px color-mix(in srgb,#c99a3c 50%,transparent)}
-.sphere-noeud.acquis.depart .sphere-rond{box-shadow:0 0 0 3px var(--panel-2),0 0 0 5px var(--green),0 2px 6px rgba(0,0,0,.2)}
-.spherier-lien.pris{stroke:var(--green);stroke-opacity:.85}
-.spherier-lien.ouvert{stroke:#c99a3c;stroke-opacity:.85}
-/* v1.150 : le vert des bonus tenus, celui de l'émeraude en plus pâle ; accessible : fond doré pâle sans les gemmes, vert pâle avec. */
-.sphere-noeud.acquis .sphere-rond{border-color:#58b09f;box-shadow:0 0 0 2px color-mix(in srgb,#58b09f 40%,transparent),0 2px 6px rgba(0,0,0,.2)}
-.sphere-noeud.acquis.dispo .sphere-rond{box-shadow:0 0 0 2px color-mix(in srgb,#58b09f 40%,transparent),0 0 10px 3px color-mix(in srgb,#c99a3c 50%,transparent)}
-.sphere-noeud.acquis.depart .sphere-rond{box-shadow:0 0 0 3px var(--panel-2),0 0 0 5px #58b09f,0 2px 6px rgba(0,0,0,.2)}
-.sphere-noeud.dispo:not(.acquis) .sphere-rond{background:color-mix(in srgb,#58b09f 32%,var(--panel))}
-.sphere-noeud.dispo.cher:not(.acquis) .sphere-rond{border-style:solid;border-color:#c99a3c;background:color-mix(in srgb,#c99a3c 26%,var(--panel));box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.spherier-lien.pris{stroke:#58b09f;stroke-opacity:.9}
-/* v1.151 : le bonus choisi — et ceux de la sélection — portent une aura dorée légère, comme un talent choisi ; plus de liseré bleu. */
-.sphere-noeud.choisi .sphere-rond,.sphere-noeud.depart.choisi .sphere-rond{outline:none}
-.sphere-noeud.selec .sphere-rond,.sphere-noeud.selec.depart .sphere-rond{box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.sphere-noeud.selec.depart .sphere-rond,.sphere-noeud.selec.acquis.depart .sphere-rond{box-shadow:0 0 0 3px var(--panel-2),0 0 0 5px #c99a3c,0 2px 6px rgba(0,0,0,.2)}
-.sphere-noeud.selec.acquis .sphere-rond{box-shadow:0 0 0 2px color-mix(in srgb,#58b09f 40%,transparent),0 2px 6px rgba(0,0,0,.2)}
-.sphere-noeud:is(.choisi,.selec)::before{content:'';position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 18px 7px color-mix(in srgb,#c99a3c 55%,transparent);pointer-events:none}
-.sphere-noeud.selec::before{box-shadow:0 0 14px 6px color-mix(in srgb,#c99a3c 70%,transparent)}
-/* v1.152 : l'éditeur en place d'un bonus du sphérier — ses natures en icônes, ses pastilles comme celles des dés. */
-.arbres-detail .sphere-editeur{margin:12px 0 4px;display:flex;flex-direction:column;gap:10px}
-.sphere-types{display:flex;flex-wrap:wrap;gap:6px}
-.sphere-type{width:38px;height:38px;padding:0;margin:0;border:0;background:none;cursor:pointer;opacity:.5;transition:opacity .15s}
-.sphere-type .sphere-rond{width:100%;height:100%;border-width:2.5px}
-.sphere-type .sphere-rond>:is(.logo-bonus,.logo-equip){width:76%;height:76%}
-.sphere-type:is(.on,:hover){opacity:1}
-.sphere-type.on .sphere-rond{box-shadow:0 0 0 2px var(--panel-2),0 0 0 4px #c99a3c}
-.sphere-editeur .sphere-etat{width:auto;margin:0;align-self:flex-start}
-.sphere-pastilles{display:flex;flex-wrap:wrap;gap:8px}
-.sphere-pastilles .die-pick{flex:1 1 auto;min-width:0}
-.sphere-pastilles .die-pick .die-sq{display:grid;place-items:center;background:none}
-.sphere-pastilles .die-pick .die-sq>:is(img,svg,span){width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
-.sphere-pastilles .die-pick .die-sq .bonus-lettres{font:800 11px AaoTexte,system-ui;color:var(--ink)}
-.sphere-pastilles .sphere-val{flex:1;min-width:0;text-align:center;font:800 15px/1 AaoTexte,system-ui;color:var(--ink);white-space:nowrap}
 /* v1.153 : les pastilles de l'éditeur en place sont pâles — la teinte fondue au fond du panneau, un liseré de la teinte, l'encre
    de la page — pour ne pas crier sous le bloc. */
-.sphere-pastilles .die-pick{background:color-mix(in srgb,var(--teinte) 22%,var(--panel-2));border:1px solid color-mix(in srgb,var(--teinte) 45%,var(--panel-2));box-shadow:none}
-.sphere-pastilles .sphere-val,.sphere-pastilles .die-pick .die-sq .bonus-lettres,.sphere-pastilles .die-pick.clair .sphere-val,.sphere-pastilles .die-pick.clair .die-sq .bonus-lettres{color:var(--ink)}
-.sphere-pastilles .die-pick .die-sq>:is(img,svg,span){filter:none}
-.sphere-pastilles .die-pick button,.sphere-pastilles .die-pick.clair button{background:color-mix(in srgb,var(--teinte) 16%,var(--panel));color:var(--ink);border:1px solid color-mix(in srgb,var(--teinte) 40%,var(--panel-2))}
-.sphere-pastilles .die-pick button:hover,.sphere-pastilles .die-pick.clair button:hover{background:color-mix(in srgb,var(--teinte) 32%,var(--panel))}
-/* v1.154 : le tableau des couleurs des gemmes, en groupes — un titre en séparateur sur toute la largeur. */
-.gemmes-bonus-groupe{grid-column:1/-1;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font:700 12px AaoTexte,system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.gemmes-bonus-groupe:first-child{margin-top:0;padding-top:0;border-top:0}
-/* v1.155 : les gemmes en plus d'un bonus de PA ou de PM — une rangée de pastilles chacune, × pour l'ôter ; et le bouton qui en ajoute. */
-.sphere-prix-plus{align-items:center}
-.sphere-prix-plus .sphere-retire{flex:none;width:26px;height:26px;padding:0;margin:0;border:1px solid var(--line-strong);border-radius:50%;background:var(--panel);color:var(--muted);font:700 15px/1 AaoTexte,system-ui;cursor:pointer}
-.sphere-prix-plus .sphere-retire:hover{color:var(--ink);border-color:var(--ink)}
-.sphere-editeur .sphere-ajoute{align-self:flex-start;margin:0}
-.sphere-cout .puce-gemme+.puce-gemme,.detail-prix .puce-gemme+.puce-gemme,.desacheter .puce-gemme+.puce-gemme,.infuser .puce-gemme+.puce-gemme{margin-left:4px}
-.sphere-pastilles .die-pick .die-sq span>img{width:22px;height:22px;object-fit:contain;display:block}
-/* v1.160 : l'or et les gemmes sur une ligne, au bas du schéma ; la colonne des sphères des stats ; le tableau des déclencheurs
-   plus large, sa détection sur une ligne, et le compte de ses déclenchements. */
-.corps .richesses-corps{position:absolute;left:6px;right:4px;bottom:6px;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;z-index:1;pointer-events:none}
-.corps .richesses-corps .gemmes-corps{flex:1 1 auto;min-width:0;gap:1px 4px}.corps .richesses-corps .gemmes-corps .gem-vive{gap:1px}
-.corps .richesses-corps .gemmes-corps .gem-ico{width:14px;height:14px}.corps .richesses-corps .gemmes-corps b{font-size:12px}
-.corps .richesses-corps>*{pointer-events:auto}
-.corps .richesses-corps .or-corps,.corps .richesses-corps .gemmes-corps{position:static;margin:0}
-.corps:has(.richesses-corps .gemmes-corps),.corps-sac>.corps:has(.richesses-corps .gemmes-corps){padding-bottom:30px}
-.stats-sph .gemmes-ligne{justify-content:flex-end;margin:0;gap:2px 8px;flex-wrap:nowrap}.stats-sph .gemmes-ligne .gem-ico{width:18px;height:18px}.stats-sph .gemmes-ligne b{font-size:13px}
-#gemmes-page .cat-panel{max-width:1560px}
-#gemmes-page .gemmes-decl .gemmes-note{max-width:none;white-space:nowrap}
-.gemmes-fois{font:700 14px AaoTexte,system-ui;text-align:right;min-width:44px}.gemmes-fois.zero{color:var(--muted);font-weight:400}
-.gemmes-decl th:last-child{text-align:right}
-.gemmes-rafraichir{margin:6px 0 2px}
+
 /* v1.162 : le sphérier tout entier dans la fenêtre — la colonne du plan à sa taille, sans défilement ; le plan réduit s'il le faut. */
-.arbres-v2.sphere-plein{grid-template-columns:auto minmax(330px,380px)}
-.arbres-v2.sphere-plein .arbres-v2-arbre{overflow:visible}
-.arbres-v2.sphere-plein .spherier-cadre{overflow:hidden;overflow:clip;max-height:none;min-height:0;flex:none}
-.arbres-v2.sphere-plein .spherier{margin:0;transform-origin:0 0}
-.arbres-v2.sphere-plein .arbres-detail{min-height:0;align-self:stretch}
-/* v1.163 : la sphère gagnée, à droite du socle, à part des dégâts et des états. */
-.flotte-sphere{position:absolute;display:inline-flex;align-items:center;gap:2px;pointer-events:none;z-index:30;white-space:nowrap;transform:translate(0,-50%)}
-.flotte-sphere img{width:var(--t,22px);height:var(--t,22px);object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(255,255,255,.45))}
-.flotte-sphere b{font:800 calc(var(--t,22px)*.62)/1 AaoTexte,system-ui;color:#fff;-webkit-text-stroke:2.5px #1d1a16;paint-order:stroke fill}
-/* v1.403 — Le contour du chiffre suit sa taille : depuis que la sphère se règle sur le socle (v1.395), un contour fixe de 2,5 px, agrandi par le zoom, mangeait un chiffre devenu petit. */
-.flotte-sphere b{-webkit-text-stroke-width:calc(var(--t,22px)*.11)}
 /* v1.165 : la case du seuil prend la couleur de sa difficulté — bleu, vert, jaune, orange, rouge, tous clairs. */
-.gemmes-seuil.seuil-2{background:light-dark(#d6e8f7,#243c50)}.gemmes-seuil.seuil-3{background:light-dark(#d9efd5,#284223)}.gemmes-seuil.seuil-4{background:light-dark(#f6edc2,#463b00)}
-.gemmes-seuil.seuil-5{background:light-dark(#f8dcc0,#503109)}.gemmes-seuil.seuil-6{background:light-dark(#f6cfcf,#53282a)}
-/* v1.166 : les éclats d'une sphère gagnée — petits losanges de la couleur de la gemme, lumineux. */
-.eclat-sphere{position:absolute;pointer-events:none;z-index:30;background:var(--c);border-radius:2px;box-shadow:0 0 6px var(--c),inset 0 0 0 1px rgba(255,255,255,.55)}
-/* v1.168 : le coût en sphères caché ; le sphérier centré dans sa colonne quand la fenêtre a une taille commune. */
-.spherier.sans-couts .sphere-cout{display:none}
-.arbres-v2.sphere-plein .spherier-zone{align-items:center}
-.sphere-infusion .couts-sphere{margin-left:auto}
 /* v1.170 : la taille de la fenêtre des arbres, à la main du MJ — sa poignée de coin, le séparateur du panneau. */
 #arbres.taille-mj{max-width:98vw;max-height:98dvh;min-height:0}
-#arbres.taille-mj .arbres-v2,#arbres.taille-mj .arbres-v2.sphere-plein{grid-template-columns:minmax(0,1fr) var(--detail-w,360px)}
+#arbres.taille-mj .arbres-v2{grid-template-columns:minmax(0,1fr) var(--detail-w,360px)}
 #arbres.taille-mj .arbres-v2-arbre{overflow:auto}
 #arbres .arbres-v2{position:relative}
 /* v1.174 : le sphérier sans vide jusqu'au panneau de droite ; son quadrillage sur tout le cadre. */
-.arbres-v2.sphere-plein,#arbres.taille-mj .arbres-v2.sphere-plein{column-gap:0}
 /* v1.175 : dans tous les onglets, la partie des talents s'étend jusqu'au panneau de droite, sans vide ; ses colonnes en prennent toute la largeur. */
 #arbres .arbres-v2,#arbres.taille-mj .arbres-v2{column-gap:0}
 #arbres .arbres-v2 .arbres-v2-arbre>.arbres-cols>.arbre-col{flex:1 0 auto}
 /* v1.181 : la fenêtre a la taille de l'onglet Bonus ; le panneau de droite n'impose plus sa hauteur aux autres onglets. */
 #arbres .arbres-v2 .arbres-detail{min-height:0}
 #arbres .arbres-v2-arbre:has(>.arbres-sans-metier){min-height:0}
-.arbres-v2.sphere-plein .spherier-cadre.grille{background-image:linear-gradient(to right,color-mix(in srgb,var(--line) 70%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--line) 70%,transparent) 1px,transparent 1px);background-size:var(--pas,40px) var(--pas,40px)}
-.arbres-v2.sphere-plein .spherier-cadre.grille>.spherier.grille{background-image:none}
 .poignee-fenetre-arbres{position:absolute;right:3px;bottom:3px;width:22px;height:22px;cursor:nwse-resize;z-index:20;border-radius:4px;
  background:linear-gradient(135deg,transparent 45%,#c99a3c 45%,#c99a3c 55%,transparent 55%,transparent 68%,#c99a3c 68%,#c99a3c 78%,transparent 78%)}
 .poignee-fenetre-arbres[hidden]{display:none}
@@ -3961,17 +3698,7 @@ body.page-gemmes .intro,body.page-gemmes .mj-tools,body.page-gemmes main.layout,
 .poignee-blocs:hover{opacity:1}
 #arbres.redim{outline:2px dashed #c99a3c;outline-offset:-2px}
 .arbres-redim-btn[hidden]{display:none}
-#couche-spheres{position:absolute;inset:0;z-index:40;pointer-events:none}
-/* v1.183 : le badge « new » des déclencheurs ; la Brisure d'un titre aux Stats de Combat ; la Tour Mystique. */
-.gemmes-neuf{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--accent);color:#fff;font:700 10px/1.4 AaoTexte,system-ui;letter-spacing:1px;text-transform:uppercase;vertical-align:middle}
-.stats-titre-gemme{display:inline-flex;align-items:center;gap:3px;font:700 12px AaoTexte,system-ui;color:var(--ink)}.stats-titre-gemme img,.stats-titre-gemme .gem-ico{width:20px;height:20px;object-fit:contain}
-.gemmes-tour-achat td{white-space:nowrap}.gemmes-tour-achat input[type=number]{width:66px}.gemmes-tour-achat .gemmes-icone{vertical-align:middle;margin-right:4px}
-.vit-tour-savoir{display:flex;flex-direction:column;gap:6px}
-.vit-savoir-ligne{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
-.vit-savoir-ligne img{width:22px;height:22px;object-fit:contain;flex:none}.vit-savoir-ligne.inconnue{opacity:.55}.vit-savoir-nom{flex:1;font-weight:600}
-.vit-choix-couleurs{display:flex;flex-wrap:wrap;gap:6px}
-.vit-choix-couleur{display:inline-flex;align-items:center;gap:5px;margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel-2);color:var(--ink);cursor:pointer;font:600 14px AaoTexte,system-ui}
-.vit-choix-couleur:hover{background:var(--hover)}.vit-choix-couleur.inactif{opacity:.5;cursor:not-allowed}.vit-choix-couleur img{width:20px;height:20px}
+
 /* v1.184 : les Marques — leur icône dans les prix et sur la fiche. */
 .marque-ico{width:18px;height:18px;object-fit:contain;vertical-align:middle;flex:none}.marque-glyphe{display:inline-grid;place-items:center;font-size:14px;color:var(--accent)}
 .detail-prix{display:inline-flex;align-items:center;gap:4px}.detail-prix .marque-ico{width:16px;height:16px}
@@ -3981,30 +3708,20 @@ body.page-gemmes .intro,body.page-gemmes .mj-tools,body.page-gemmes main.layout,
 .arbres-v2-arbre.arbres-stats{grid-column:1 / -1;display:flex;align-items:flex-start;justify-content:center}
 .arbres-stats .hero-card{width:100%;max-width:none;box-sizing:border-box}
 .arbres-v2-arbre.arbres-inventaire{grid-column:1 / -1;display:flex;min-height:0;overflow:hidden}
-.corps-sac.inv-fenetre{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr) var(--detail-w,440px);gap:0 14px;min-height:0;height:100%;margin:0}
-.inv-gauche{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
-.inv-schema{position:absolute;left:0;top:0;width:420px;box-sizing:border-box}
-.inv-fenetre .corps{background:none;border:0;padding:10px 8px 8px}
+.corps-sac.inv-fenetre{position:relative;flex:1;display:grid;min-height:0;height:100%;margin:0}
 .inv-droite{min-height:0;overflow:auto;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.inv-droite .inv-plus{margin:0 0 6px;padding:6px 12px;border:1px solid var(--line-strong);border-radius:9px;background:var(--panel-2);font:600 13px AaoTexte,system-ui;color:var(--ink);cursor:pointer}
 .inv-fenetre .sac{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:0}.inv-fenetre .sac .sac-ligne{width:100%;box-sizing:border-box}
 .inv-fenetre .sac .sac-ligne{display:grid;grid-template-columns:repeat(auto-fill,52px);gap:8px;align-items:start;justify-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}.inv-fenetre .sac .sac-ligne:last-child{border-bottom:0}
 .inv-fenetre .sac .sac-ligne-titre{grid-column:1 / -1;justify-self:start;font-size:10.5px;margin:4px 0 0}
 .inv-fenetre .sac-carte{width:52px;align-items:center}
 .corps-sac.inv-fenetre .sac .sac-carte .cat-pill.gear-carre,.corps-sac.inv-fenetre .sac .sac-carte .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){width:52px;min-width:52px;height:52px;min-height:52px;max-width:none;aspect-ratio:1}
 .inv-fenetre .sac-carte .nom-sac{display:none}
-.corps .place.p-bourse{grid-column:1 / 4;min-height:0;align-items:stretch;margin-top:4px}
-.corps .place.p-bourse .bourse-corps{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:44px;box-sizing:border-box;padding:6px 12px;border:2px dashed var(--line-strong);border-radius:9px;background:color-mix(in srgb,var(--panel) 70%,transparent)}
-.corps .place.p-bourse .or-corps{position:static;display:flex;align-items:center;gap:5px}.corps .place.p-bourse .or-corps b{font:700 18px/1 'Killam',Georgia,serif;color:light-dark(#a0761a,#e3b661)}
-.corps .place.p-bourse .gemmes-corps{position:static;margin:0;gap:2px 10px}.corps .place.p-bourse .gemmes-corps .gem-ico{width:20px;height:20px}.corps .place.p-bourse .gemmes-corps b{font-size:14px}
-.corps .place.p-bourse.cliquable{cursor:pointer}.corps .place.p-bourse.cliquable:hover .bourse-corps{border-color:var(--accent)}
+
 .bloc-inventaire{display:flex;align-items:center;gap:10px;margin:2px 0 4px}
 .ouvre-inventaire{margin:0;padding:7px 14px;border:1px solid var(--line-strong);border-radius:9px;background:var(--panel-2);font:600 13px AaoTexte,system-ui;color:var(--ink);cursor:pointer}.ouvre-inventaire:hover{background:var(--hover)}
 .or-fiche{display:inline-flex;align-items:center;gap:5px}.or-fiche b{font:700 15px/1 'Killam',Georgia,serif;color:light-dark(#a0761a,#e3b661)}.or-fiche.zero b{opacity:.55}
-/* v1.189 : les titres qui donnent une Brisure, en doré — aux Stats de Combat et dans l'onglet Sphères. */
-.stats-prix.dore{border-color:#c99a3c;background:linear-gradient(135deg,#fbf0d4,#f0dca6);box-shadow:0 0 0 1px #c99a3c66,0 2px 6px #c99a3c33}
-.stats-prix.dore .stats-prix-texte strong{color:light-dark(#7a5a1a,#dcb879)}
-.gemmes-titres tr.dore td{background:light-dark(#fbf0d4,#223156)}.gemmes-titres tr.dore .gemmes-nom{color:light-dark(#7a5a1a,#dcb879);font-weight:600}
+
+
 /* v1.190 — L'onglet Statistiques de l'aventurier. */
 .arbres-v2-arbre.arbres-statistiques{grid-column:1 / -1;display:block;min-height:0;overflow:hidden}
 .vie-stats{display:flex;flex-direction:column;gap:10px;padding:4px 2px}
@@ -4041,20 +3758,12 @@ body.page-gemmes .intro,body.page-gemmes .mj-tools,body.page-gemmes main.layout,
 .fiche-onglet .talent-case-vide{display:none}
 .hero-card.fiche-onglet .talent-grille>*{width:100%}.hero-card.fiche-onglet .talent-grille>*>*{flex:0 0 calc((100% - 140px) / 6);min-width:0}
 /* v1.194 — Le schéma de l'inventaire, sa bourse en quatre lignes, son sac à huit colonnes. */
-.inv-schema .corps :is(.p-dos,.p-tete,.p-amulette,.p-munitions,.p-anneau,.p-mains,.p-bottes) .vide{width:50px;height:50px}
-.inv-schema .corps :is(.p-dos,.p-tete,.p-amulette,.p-munitions,.p-anneau,.p-mains,.p-bottes) .cat-pill.gear-carre,.inv-schema .corps :is(.p-dos,.p-tete,.p-amulette,.p-munitions,.p-anneau,.p-mains,.p-bottes) .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){min-width:50px;width:50px;height:50px;min-height:50px;padding:3px}
-.inv-schema .corps :is(.p-dos,.p-tete,.p-amulette,.p-munitions,.p-anneau,.p-mains,.p-bottes) .cat-pill.gear-carre .logo-equip{width:34px;height:34px}
-.inv-schema .corps .anneaux-groupe .place{min-width:50px}
-.corps .place.p-bourse .bourse-corps.bourse-lignes{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:6px}
-.corps .place.p-bourse .bourse-ligne{display:flex;align-items:center;gap:2px 12px;background:none;border:0;padding:0;box-shadow:none}
-.corps .place.p-bourse .bourse-ligne .gem-vive.zero{opacity:.4}
 .inv-fenetre .sac .sac-ligne{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;justify-items:stretch}
 .inv-fenetre .sac-carte{width:100%;min-width:0}
 .corps-sac.inv-fenetre .sac .sac-carte .cat-pill.gear-carre,.corps-sac.inv-fenetre .sac .sac-carte .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){width:100%;min-width:0;height:auto;min-height:0;aspect-ratio:1}
 .corps-sac.inv-fenetre .sac .sac-carte .cat-pill.gear-carre :is(.logo-equip,.glyphe){width:72%;height:72%}
 .corps-sac[data-brille="main"] .place.p-main :is(.vide,.gear-carre),.corps-sac[data-brille="torse"] .place.p-torse :is(.vide,.gear-carre),.corps-sac[data-brille="dos"] .place.p-dos :is(.vide,.gear-carre),.corps-sac[data-brille="tete"] .place.p-tete :is(.vide,.gear-carre),.corps-sac[data-brille="anneau"] .place.p-anneau :is(.vide,.gear-carre),.corps-sac[data-brille="amulette"] .place.p-amulette :is(.vide,.gear-carre),.corps-sac[data-brille="bottes"] .place.p-bottes :is(.vide,.gear-carre),.corps-sac[data-brille="mains"] .place.p-mains :is(.vide,.gear-carre),.corps-sac[data-brille="munitions"] .place.p-munitions :is(.vide,.gear-carre){outline:2px solid var(--green);outline-offset:2px;opacity:1;box-shadow:0 0 14px 4px color-mix(in srgb,var(--green) 55%,transparent)}
-.icone-case .gem-ico{width:100%;height:100%;object-fit:contain}.planche-vignette .gem-ico{width:100%;height:100%;object-fit:contain}.icone-nom.sphere-nom{display:block;text-align:center;font:600 12px/1.2 AaoTexte,system-ui;border:0;background:none}
-.gemmes-icones .gemmes-icone-choix{display:inline-grid;place-items:center;width:52px;height:52px;padding:4px;border:1px solid var(--line-strong);border-radius:10px;background:var(--panel-2);cursor:pointer}.gemmes-icones .gemmes-icone-choix:hover:not(:disabled){border-color:var(--accent)}.gemmes-icones .gemmes-icone-choix .gem-ico{width:40px;height:40px;object-fit:contain}.gemmes-icones .gemmes-icone-choix:disabled{cursor:default}
+
 /* v1.196 — La Bibliothèque ; « Ouvrir la Carte » dans la fenêtre d'un bâtiment. */
 .biblio-portrait{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--accent) 18%,var(--panel-2));border:2px solid color-mix(in srgb,var(--accent) 50%,transparent);font:700 26px 'Killam',Georgia,serif;color:var(--ink)}
 .biblio-portrait img{width:100%;height:100%;object-fit:cover}
@@ -4071,32 +3780,17 @@ body.page-gemmes .intro,body.page-gemmes .mj-tools,body.page-gemmes main.layout,
 #dom-fiche-fenetre .dom-cartes-menu{position:absolute;top:100%;right:48px;z-index:5;display:flex;flex-direction:column;gap:2px;min-width:200px;padding:6px;border:1px solid var(--line-strong);border-radius:10px;background:var(--panel);box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 30%,transparent)}
 #dom-fiche-fenetre .dom-cartes-menu button{text-align:left;padding:7px 10px;border:0;border-radius:7px;background:none;font:600 13px AaoTexte,system-ui;color:var(--ink);cursor:pointer}
 #dom-fiche-fenetre .dom-cartes-menu button:hover{background:var(--panel-2)}
-/* v1.197 — La bourse : le nombre d'une sphère posé sur son icône, sans cadre ; la fiche d'un autre aventurier, en lecture. */
-.corps .place.p-bourse .bourse-ligne .gem-vive.gem-chiffree{position:relative;display:inline-block;gap:0;padding:0;margin:0 4px 0 0;background:none;border:0;box-shadow:none}
-.corps .place.p-bourse .bourse-ligne .gem-chiffree .gem-ico{display:block;width:34px;height:34px}
-.corps .place.p-bourse .bourse-ligne .gem-chiffree b{position:absolute;right:1px;bottom:-4px;margin:0;color:#fff;font:900 18px/1 'Killam',AaoTexte,system-ui;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill;white-space:nowrap}
 #arbres.en-lecture :is(.inv-plus,.vide.equipable,#arbres-reset){display:none}
 /* v1.199 — La bourse : le nom de chaque ligne à gauche, les icônes alignées sur une même colonne. */
-.corps .place.p-bourse .bourse-corps.bourse-lignes .bourse-ligne{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:8px;width:100%}
-.corps .place.p-bourse .bourse-nom{font:600 10px/1.1 AaoTexte,system-ui;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
-.corps .place.p-bourse .bourse-items{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-width:0}
 /* v1.200 — L'en-tête de l'arbre dont tout est caché (le choix d'élément d'un Mystique, masqué) ne prend pas de place : les onglets se raccordent comme pour les autres classes. */
 #arbres.v2 .arbres-tete.v2:not(:has(>:not([hidden]))){display:none}
-.inv-schema .corps .silhouette{object-position:center top}
 /* v1.201 — L'icône de l'or des planches. */
 :root.icone-or :is(.piece-or,.richesse-or .piece){background:var(--icone-or) center / contain no-repeat;border-radius:0;box-shadow:none}
-/* v1.202 — Le total des sphères ; les en-têtes ornés de l'onglet Caractéristiques. */
-.stats-sph .stats-sph-total{margin-left:6px;font:700 15px/1 'Killam',Georgia,serif;color:var(--ink);white-space:nowrap}
 .fiche-onglet .fiche-titre{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 4px;font:700 26px/1 'Killam',Georgia,serif;font-variant:small-caps;letter-spacing:1.2px;text-transform:none;color:color-mix(in srgb,var(--classe,var(--accent)) 55%,var(--ink));text-shadow:0 1px 0 color-mix(in srgb,#fff 60%,transparent)}
 .fiche-onglet .page-droite .fiche-titre{color:color-mix(in srgb,var(--accent) 45%,var(--ink))}
 .fiche-onglet .fiche-titre::before,.fiche-onglet .fiche-titre::after{content:'';flex:0 1 120px;height:12px;
  background:radial-gradient(circle,var(--accent) 0 2.6px,transparent 3.2px) right center / 12px 12px no-repeat,linear-gradient(90deg,transparent,var(--accent)) left center / calc(100% - 16px) 1.5px no-repeat}
 .fiche-onglet .fiche-titre::after{background:radial-gradient(circle,var(--accent) 0 2.6px,transparent 3.2px) left center / 12px 12px no-repeat,linear-gradient(90deg,var(--accent),transparent) right center / calc(100% - 16px) 1.5px no-repeat}
-/* v1.204 — Dans la bourse, le montant d'or s'écrit sur sa pièce, comme le nombre d'une sphère. */
-.corps .place.p-bourse .bourse-lignes .or-corps{position:relative;display:inline-block;margin-right:4px}
-.corps .place.p-bourse .bourse-lignes .or-corps .piece-or{display:block;width:34px;height:34px;vertical-align:0}
-.corps .place.p-bourse .bourse-lignes .or-corps b{position:absolute;right:-4px;bottom:-4px;margin:0;color:#fff;font:900 18px/1 'Killam',AaoTexte,system-ui;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill;white-space:nowrap}
-.corps .place.p-bourse .bourse-lignes .or-corps.zero b{opacity:1}
 /* v1.205 — L'onglet Statistiques en lignes, sur deux colonnes. */
 .vie-stats.vie-colonnes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 .vie-colonne{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -4114,29 +3808,11 @@ body.page-gemmes .intro,body.page-gemmes .mj-tools,body.page-gemmes main.layout,
 .arbres-pt.marques-dispo b{font:900 24px/1 'Killam',AaoTexte,system-ui;letter-spacing:0;color:#fff;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill}
 #arbres #arbres-reset.dans-arbre{position:absolute;left:10px;top:8px;z-index:3;margin:0;padding:4px 10px;border-radius:8px;font:600 12px/1.2 AaoTexte,system-ui;letter-spacing:0;text-transform:none;color:var(--ink);background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid color-mix(in srgb,var(--ink) 20%,transparent);box-shadow:0 1px 3px color-mix(in srgb,var(--ink) 25%,transparent)}
 /* v1.207 — Les Richesses : un vrai bloc, bord plein, son titre orné ; de l'air autour des icônes et entre elles. */
-.corps .place.p-bourse .nom-place.bourse-titre{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:0 0 6px;font:700 17px/1 'Killam',Georgia,serif;font-variant:small-caps;letter-spacing:1px;text-transform:none;color:color-mix(in srgb,var(--accent) 45%,var(--ink))}
-.corps .place.p-bourse .nom-place.bourse-titre::before,.corps .place.p-bourse .nom-place.bourse-titre::after{content:'';flex:0 1 80px;height:10px;
- background:radial-gradient(circle,var(--accent) 0 2.2px,transparent 2.8px) right center / 10px 10px no-repeat,linear-gradient(90deg,transparent,var(--accent)) left center / calc(100% - 13px) 1.5px no-repeat}
-.corps .place.p-bourse .nom-place.bourse-titre::after{background:radial-gradient(circle,var(--accent) 0 2.2px,transparent 2.8px) left center / 10px 10px no-repeat,linear-gradient(90deg,var(--accent),transparent) right center / calc(100% - 13px) 1.5px no-repeat}
-.corps .place.p-bourse .bourse-corps.bourse-lignes{gap:12px;padding:14px 18px 16px;border:1px solid var(--line-strong);border-radius:12px;background:var(--panel-2);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 40%,transparent),0 2px 6px color-mix(in srgb,var(--ink) 18%,transparent)}
-.corps .place.p-bourse.cliquable:hover .bourse-corps.bourse-lignes{border-color:var(--accent)}
-.corps .place.p-bourse .bourse-corps.bourse-lignes .bourse-ligne{grid-template-columns:70px minmax(0,1fr);gap:12px}
-.corps .place.p-bourse .bourse-lignes .bourse-items{gap:12px 20px;padding:2px 10px 4px 0}
-.corps .place.p-bourse .bourse-ligne .gem-vive.gem-chiffree{margin:0}
-.corps .place.p-bourse .bourse-lignes .or-corps{margin:0;padding-right:0}
-.corps .place.p-bourse .bourse-lignes .or-corps b{left:16px;right:auto}
-.corps .place.p-bourse .bourse-corps.bourse-lignes>.bourse-titre{margin:0 0 2px}
 /* v1.208 — Les en-têtes ornés de l'inventaire, au-dessus de ses deux blocs. */
-.corps-sac.inv-fenetre{grid-template-rows:auto minmax(0,1fr);row-gap:8px}
-.corps-sac.inv-fenetre>.inv-titre{display:flex;align-items:center;justify-content:center;gap:12px;margin:0;font:700 24px/1 'Killam',Georgia,serif;font-variant:small-caps;letter-spacing:1.2px;color:color-mix(in srgb,var(--accent) 45%,var(--ink));text-shadow:0 1px 0 color-mix(in srgb,#fff 60%,transparent)}
-.corps-sac.inv-fenetre>.inv-titre::before,.corps-sac.inv-fenetre>.inv-titre::after{content:'';flex:0 1 110px;height:12px;
- background:radial-gradient(circle,var(--accent) 0 2.6px,transparent 3.2px) right center / 12px 12px no-repeat,linear-gradient(90deg,transparent,var(--accent)) left center / calc(100% - 16px) 1.5px no-repeat}
-.corps-sac.inv-fenetre>.inv-titre::after{background:radial-gradient(circle,var(--accent) 0 2.6px,transparent 3.2px) left center / 12px 12px no-repeat,linear-gradient(90deg,var(--accent),transparent) right center / calc(100% - 16px) 1.5px no-repeat}
 /* v1.209 — Le coût en Marques réglable d'un clic, chez le MJ. */
 .detail-prix.cout-editable{cursor:pointer}.detail-prix.cout-editable:hover{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
 .die-pick.cout-pick{display:inline-flex;flex:none;background:color-mix(in srgb,var(--teinte) 22%,var(--panel-2));border:1px solid color-mix(in srgb,var(--teinte) 45%,var(--panel-2));box-shadow:none}
 .die-pick.cout-pick .die-sq{display:grid;place-items:center;background:none}.die-pick.cout-pick .die-sq .marque-ico{width:20px;height:20px;object-fit:contain}
-.die-pick.cout-pick .sphere-val{min-width:24px;text-align:center;cursor:pointer}
 /* v1.209 — L'identité de l'aventurier dans l'en-tête de sa fiche. */
 #arbres .dialog-head .arbres-ident-avant{display:inline-flex;align-items:center;gap:10px;flex:none;margin-right:10px}
 #arbres .dialog-head .arbres-ident-avant .hero-aventure{margin:0;width:18px;height:18px}
@@ -4147,16 +3823,10 @@ body.page-gemmes .intro,body.page-gemmes .mj-tools,body.page-gemmes main.layout,
 #arbres .dialog-head .arbres-ident-apres .chip.chip-marques{display:inline-flex;align-items:center;gap:4px}
 #arbres .dialog-head .arbres-ident-outils{display:inline-flex;align-items:center;gap:2px;margin:0 8px 0 auto}
 /* v1.209 — Les puces des caractéristiques et compétences. */
-:is(.vignette-puces,.detail-puces){margin:2px 0 0;padding:0 0 0 16px;list-style:disc}
+:is(.vignette-puces){margin:2px 0 0;padding:0 0 0 16px;list-style:disc}
 .fiche-onglet .vignette-puces{font:italic 400 11.5px/1.35 AaoTexte,system-ui;color:color-mix(in srgb,var(--ink) 72%,transparent)}
-:is(.vignette-puces,.detail-puces) li::marker{color:var(--accent)}
-/* v1.210 — Les sphères réglables d'un clic dans les Richesses ; l'onglet MAJ. */
-.corps .place.p-bourse .bourse-ligne .gem-chiffree.reglable{cursor:pointer}.corps .place.p-bourse .bourse-ligne .gem-chiffree.reglable:hover{filter:brightness(1.12) drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 60%,transparent))}
-.corps .place.p-bourse .bourse-ajout{display:inline-grid;place-items:center;width:28px;height:28px;padding:0;border-radius:50%;border:1px dashed var(--line-strong);background:var(--panel);font:700 16px/1 AaoTexte,system-ui;color:var(--muted);cursor:pointer}
-.corps .place.p-bourse .bourse-ajout:hover{border-color:var(--accent);color:var(--accent)}
-.corps .place.p-bourse .bourse-palette{display:inline-flex;gap:6px;padding:4px 8px;border-radius:10px;border:1px solid var(--line-strong);background:var(--panel)}
-.corps .place.p-bourse .bourse-couleur{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
-.corps .place.p-bourse .bourse-couleur:hover{background:var(--panel-2)}.corps .place.p-bourse .bourse-couleur .gem-ico{width:26px;height:26px}
+:is(.vignette-puces) li::marker{color:var(--accent)}
+
 body.page-maj .intro,body.page-maj .mj-tools,body.page-maj main.layout,body.page-maj #save-status,body.page-maj footer{display:none!important}
 #maj-page{display:none;padding:16px 28px 26px}body.page-maj #maj-page{display:block}
 .maj-panel{max-width:1200px;margin:0 auto}
@@ -4193,20 +3863,9 @@ body.page-maj .intro,body.page-maj .mj-tools,body.page-maj main.layout,body.page
 .hero-card.fiche-onglet .talent-grille>*{gap:10px 14px}
 .hero-card.fiche-onglet .talent-grille>*>*{flex:0 0 62px;width:62px;min-width:0}
 .hero-card.fiche-onglet .talent-grille>:is(.rang-moyens,.talent-ameliorations)>*{flex-basis:44px;width:44px}
-/* v1.219 — Richesses, chez le MJ : le « + » reste sur la ligne de sa taille, même avec les cinq couleurs — six colonnes égales
-   par ligne, les sphères de chaque taille alignées en colonnes. */
-.corps .place.p-bourse .bourse-lignes .bourse-items{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center;gap:12px 4px;padding:2px 4px 4px 0}
-.corps .place.p-bourse .bourse-lignes .bourse-items>.bourse-palette{grid-column:1/-1;justify-self:start}
 /* v1.221 — Inventaire : « + Objet » en bas à droite du bloc ; Munitions et Anneaux un peu plus bas, les anneaux un peu plus
    écartés, les autres lignes inchangées ; « Mouvement » décalé à droite du pied de la silhouette ; « + » de l'or ; le joueur de
    l'aventurier à droite de l'en-tête. */
-.inv-droite:has(>.inv-plus){display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr)}
-.inv-droite>.inv-plus{align-self:end;justify-self:end;margin:10px 0 0}
-.inv-schema .corps>.p-munitions,.inv-schema .corps>.anneaux-groupe{transform:translateY(10px)}
-.inv-schema .corps>.anneaux-groupe{gap:12px}
-.inv-schema .corps .mouvement-corps{transform:translateX(26px)}
-.corps .place.p-bourse .bourse-saisie-or{width:7ch;height:28px;box-sizing:border-box;padding:2px 6px;border:1px solid var(--line-strong);border-radius:8px;background:var(--panel);font:700 14px/1 AaoTexte,system-ui;color:var(--ink);text-align:center;-moz-appearance:textfield;appearance:textfield}
-.corps .place.p-bourse .bourse-saisie-or::-webkit-inner-spin-button,.corps .place.p-bourse .bourse-saisie-or::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #arbres .dialog-head .arbres-ident-outils .hero-joueur{margin-right:8px}
 #arbres .dialog-head .arbres-ident-apres .chip.chip-marques{display:none}
 .inv-fenetre .inv-droite>.sac .sac-ligne{flex:none}
@@ -4226,17 +3885,8 @@ body.page-maj .intro,body.page-maj .mj-tools,body.page-maj main.layout,body.page
 #arbres .detail-bonus .detail-prix.cout-marque .marque-ico,#arbres .bonus-rond-panneau .detail-prix.cout-marque .marque-ico{width:24px;height:24px}
 #arbres .detail-bonus .detail-prix.cout-marque b,#arbres .bonus-rond-panneau .detail-prix.cout-marque b{font-size:14px;-webkit-text-stroke:3px #1d1a16}
 #arbres .detail-prix.cout-marque .marque-glyphe{font-size:24px;line-height:30px;text-align:center}
-/* v1.222 — Mouvement accru par un bonus : le total doré, le détail « (9 m + 1 m) » en noir à sa droite. */
-.corps .mouvement-corps .mouvement-ligne{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap}
-.corps .mouvement-corps .valeur.avec-bonus{color:#c99a3c}
-.corps .mouvement-corps .mouvement-detail{font:600 12px/1 AaoTexte,system-ui;color:var(--ink);white-space:nowrap}
 /* v1.222 — Richesses : le nombre d'or compte dans la largeur de la pièce, le « + » se pousse d'autant ; il ne touche jamais
    ni la pièce ni le nombre, quelle que soit la somme. */
-.corps .place.p-bourse .bourse-lignes .bourse-ligne:not(.gemmes-corps) .bourse-items{display:flex;align-items:center;gap:16px}
-.corps .place.p-bourse .bourse-lignes .bourse-ligne:not(.gemmes-corps) .or-corps{display:inline-flex;align-items:flex-end;flex:none}
-.corps .place.p-bourse .bourse-lignes .bourse-ligne:not(.gemmes-corps) .or-corps b{position:static;margin:0 0 0 -18px;transform:translateY(4px)}
-.corps .place.p-bourse .bourse-lignes .bourse-ligne:not(.gemmes-corps) .bourse-ajout-or{flex:none}
-.corps .place.p-bourse .bourse-lignes .bourse-ligne:not(.gemmes-corps) .or-corps .piece-or{order:-1}
 /* v1.222 — Arbre : une Marque par amélioration contre le rond, à la place de l'arc segmenté ; tenue, orange ; sinon, grise. */
 .arbre-satellites.sat-marques{position:absolute}
 .arbre-satellites.sat-marques .sat-marque{position:absolute;display:block;object-fit:contain;filter:grayscale(1);opacity:.55;pointer-events:none}
@@ -4253,8 +3903,6 @@ body.page-maj .intro,body.page-maj .mj-tools,body.page-maj main.layout,body.page
 #arbres.fiche-aventurier .arbres-pt.marques-dispo .marque-ico{width:34px;height:34px}
 #arbres.fiche-aventurier .arbres-pt.marques-dispo b{position:relative;left:12px;top:10px;font:900 18px/1 'Killam',AaoTexte,system-ui;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill;white-space:nowrap}
 #arbres.fiche-aventurier #arbres-reset.dans-arbre{left:auto;right:10px}
-#arbres .arbres-detail>.spheres-detail{margin-top:auto;position:static;display:block;width:100%;height:auto;background:none}
-#arbres .arbres-detail>.spheres-detail>.place.p-bourse{position:static;width:100%;margin:0}
 #arbres .arbres-v2-arbre:has(>.fiche-tete-arbre){flex-wrap:wrap;align-content:flex-start}
 #arbres .fiche-tete-arbre{flex:0 0 100%;width:100%}
 #arbres .fiche-tete-arbre{height:auto!important;min-height:0!important;max-height:none;padding:0!important;box-sizing:border-box;align-self:flex-start}
@@ -4268,7 +3916,6 @@ body.page-maj .intro,body.page-maj .mj-tools,body.page-maj main.layout,body.page
 .fiche-onglet .vignette-icone .comp-rond .comp-val{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:auto;height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font:900 24px/1 'Killam',AaoTexte,system-ui;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill;white-space:nowrap;z-index:1}
 .fiche-onglet .vignette-icone .comp-rond .comp-val.haute{color:color-mix(in srgb,#fff 30%,#58b09f);background:none;border:0}
 .fiche-onglet .vignette-icone .comp-rond .comp-lettre{visibility:hidden}
-#arbres .arbres-detail>.spheres-detail{border:0;padding:0;box-shadow:none;min-height:0}
 /* v1.224 — Arbre des paliers : le talent initial 15 % plus petit (102 px au lieu de 120). */
 .arbre-roue.arbre-paliers>.roue-centre .arbre-rond,.arbre-roue.arbre-paliers>.arbre-place-groupe.roue-centre,.arbre-roue.arbre-paliers>.arbre-noeud.choisi.roue-centre::after{width:102px;height:102px}
 /* v1.225 — Le coût sur la Marque, partout où il paraît (arbre, panneau, bulles) : chiffre deux fois plus gros, vert pâle quand
@@ -4279,16 +3926,12 @@ body.page-maj .intro,body.page-maj .mj-tools,body.page-maj main.layout,body.page
 :is(#arbres,body) .detail-prix.cout-marque.paye b{color:color-mix(in srgb,#fff 50%,#58b09f)}
 :is(#arbres,body) .detail-prix.cout-marque.trop-cher b{color:color-mix(in srgb,#fff 45%,var(--red-mat))}
 :is(#arbres,body) :is(.detail-bonus,.bonus-rond-panneau) .detail-prix.cout-marque b{font-size:26px;-webkit-text-stroke:4.5px #1d1a16;right:-10px;bottom:-10px}
-/* v1.226 — Le bonus du Mouvement doré dans son détail ; le Mouvement, 8e caractéristique de la fiche, à côté des Dégâts ; l'XP
-   reprend sa place à côté des Marques. */
-.corps .mouvement-corps .mouvement-detail .mouvement-plus{color:#c99a3c}
 .hero-card.fiche-onglet .fiche-page>.stat-row.en-icones>.vignette:has(.t-xp){grid-column:auto;justify-self:stretch;width:auto}
 .stat-row.en-icones .stat-tile.t-metres strong::after{content:'m';display:block;margin-top:-3px;text-align:center;font-size:13px;line-height:1;-webkit-text-stroke:3.5px #1d1a16}
 .stat-row.en-icones .stat-tile.t-metres strong{transform:translateY(5px)}
 .stat-row.en-icones .stat-tile.t-metres .stat-ico{width:44px;height:44px}
 /* v1.227 — Fiche : sans sa bourse, la barre du sphérier ne garde que « Coûts », à droite, sur toute la largeur ; les Marques du
    coin haut gauche de l'arbre deux fois plus grandes. */
-#arbres.fiche-aventurier .spherier-zone>.sphere-infusion{align-self:stretch;justify-content:flex-end}
 #arbres.fiche-aventurier .arbres-pt.marques-dispo .marque-ico{width:68px;height:68px}
 #arbres.fiche-aventurier .arbres-pt.marques-dispo b{left:24px;top:20px;font-size:36px;-webkit-text-stroke:6px #1d1a16}
 #arbres.fiche-aventurier .arbres-v2 .arbre-col>.arbre-titre.a-xp{min-height:80px}
@@ -4306,9 +3949,6 @@ body.page-maj .intro,body.page-maj .mj-tools,body.page-maj main.layout,body.page
 :is(#arbres,body) .detail-prix.cout-marque b{color:rgb(142,206,112)}
 :is(#arbres,body) .detail-prix.cout-marque.paye b{color:#fff}
 :is(#arbres,body) .detail-prix.cout-marque.trop-cher b{color:color-mix(in srgb,#fff 40%,var(--red-mat))}
-/* v1.230 — « Coûts » au bas du panneau de droite de l'onglet Bonus, à droite, juste au-dessus des Sphères. */
-#arbres .arbres-detail>.couts-sphere.couts-dans-detail{align-self:flex-end;margin:auto 0 0}
-#arbres .arbres-detail>.couts-sphere.couts-dans-detail+.spheres-detail{margin-top:8px}
 /* v1.231 — Onglet Talents : les Marques et « Réinitialiser l'arbre » se posent sur le haut de l'arbre sans y prendre de place ;
    l'arbre remonte d'autant et ne déborde plus en bas. */
 #arbres.fiche-aventurier .arbres-v2 .arbre-col{position:relative}
@@ -4322,8 +3962,6 @@ body.page-maj .intro,body.page-maj .mj-tools,body.page-maj main.layout,body.page
 :is(#arbres,body) .detail-am-nom .detail-prix.cout-marque.paye b{color:#fff!important}
 :is(#arbres,body) .detail-am-nom .detail-prix.cout-marque.trop-cher b{color:color-mix(in srgb,#fff 40%,var(--red-mat))!important}
 :is(#arbres,body) .detail-am-nom .detail-prix.cout-marque .marque-ico{filter:none}
-/* v1.234 — Onglet Bonus : l'en-tête dans le bloc du sphérier (colonne), sur sa largeur, sans en prendre la hauteur. */
-#arbres .spherier-zone>.fiche-tete-arbre{flex:none!important;align-self:stretch!important;width:auto}
 /* v1.235 — Onglet Talents : l'arbre remonte encore (l'en-tête plus serré, le plan de l'arbre 26 px plus haut), il tient sans défiler. */
 #arbres.fiche-aventurier .arbres-v2-arbre>.fiche-tete-arbre{margin:0 0 4px}
 /* v1.238 : plus de remontée qui recouvre l'en-tête ; l'arbre lui-même rapetisse un peu (12 %) pour tenir sans défiler. */
@@ -4336,8 +3974,6 @@ body.page-maj .intro,body.page-maj .mj-tools,body.page-maj main.layout,body.page
 #arbres .arbres-detail .detail-tete:has(>.cout-coin) .detail-nom-ligne{padding-right:46px}
 /* v1.237 — Fiche : PA et PM, leurs bulles bleue et brune, sur la ligne sous les Dégâts et le Mouvement. */
 .stat-row.en-icones .stat-tile:is(.t-pa,.t-pm) .stat-ico{width:44px;height:44px;object-fit:contain}
-/* v1.238 — Onglet Bonus : le bloc Sphères déborde le retrait du panneau pour garder l'échelle des Richesses de l'inventaire. */
-#arbres .arbres-detail>.spheres-detail{margin-left:-16px;margin-right:-16px;align-self:center}
 /* v1.239 — Le Mouvement s'écrit « 10m » sur une ligne ; une compétence améliorée prend le même doré qu'une caractéristique en hausse. */
 .stat-row.en-icones .stat-tile.t-metres strong{transform:none}
 .stat-row.en-icones .stat-tile.t-metres strong::after{display:inline;margin:0 0 0 1px;font-size:16px;line-height:1;-webkit-text-stroke:3.5px #1d1a16}
@@ -4347,7 +3983,6 @@ body.page-maj .intro,body.page-maj .mj-tools,body.page-maj main.layout,body.page
 #arbres .arbres-v2>.fiche-tete-arbre{grid-column:1/-1;justify-self:stretch;align-self:start;margin:0 0 8px}
 #arbres .arbres-v2:has(>.fiche-tete-arbre){grid-template-rows:auto minmax(0,1fr)}
 #arbres.fiche-aventurier .arbres-v2{column-gap:14px}
-#arbres .arbres-detail>.spheres-detail{margin-left:0;margin-right:0}
 
 /* v1.242 — Onglet Talents : l'arbre se réduit par une mise à l'échelle (la même dans tous les navigateurs ; le zoom de Safari le
    faisait remonter sur l'en-tête). Onglet Caractéristiques : une phrase en tête du bloc des Compétences. */
@@ -4355,16 +3990,12 @@ body.page-maj .intro,body.page-maj .mj-tools,body.page-maj main.layout,body.page
 .hero-card.fiche-onglet .fiche-page>.comp-ronds.cadre-comps:has(>.comps-intro){grid-template-rows:auto repeat(4,1fr)}
 /* v1.243 — Fiche : l'écart entre l'arbre et le panneau de droite l'emporte sur le « sans vide » du sphérier ; l'en-tête centré en
    hauteur entre les onglets et les blocs ; « Coûts » en bas à gauche de l'arbre des Bonus. */
-#arbres.fiche-aventurier .arbres-v2,#arbres.fiche-aventurier.taille-mj .arbres-v2.sphere-plein,#arbres.fiche-aventurier .arbres-v2.sphere-plein{column-gap:14px!important}
+#arbres.fiche-aventurier .arbres-v2{column-gap:14px!important}
 #arbres.fiche-aventurier .arbres-v2:has(>.fiche-tete-arbre){row-gap:0}
 #arbres.fiche-aventurier .arbres-v2>.fiche-tete-arbre{margin:4px 0 16px}
-#arbres .spherier-zone{position:relative}
-#arbres .spherier-zone>.couts-sphere.couts-dans-arbre{position:absolute;left:12px;bottom:12px;z-index:4;margin:0}
 /* v1.244 — Les icônes posées à la place des mots dans les puces : à la hauteur du texte. */
 li>.puce-ico,li>img.puce-ico,li>svg.puce-ico{display:inline-block;width:1.3em;height:1.3em;margin:0 .08em;vertical-align:-.3em;object-fit:contain}
 li>span.puce-ico.marque-glyphe{width:auto;height:auto;vertical-align:baseline}
-/* v1.245 — Le bloc d'un bonus, dans le panneau de droite du sphérier : le fond clair des cartes d'amélioration, plus le gris sombre. */
-.arbres-v2 .arbres-detail .detail-tete.detail-tete.detail-tete-sphere{background:light-dark(#ecebe6,#213055)}
 /* v1.249 — Arbre des paliers, chez les joueurs, au-delà de la limite : le repère « ? » de chaque talent, grisé, sans clic. */
 .arbre-noeud.remplissage.masque-limite{filter:grayscale(1);opacity:.45;pointer-events:none;cursor:default}
 /* v1.250 — Le bouton « ✎ Textes » de l'onglet Caractéristiques, chez le MJ, et sa fenêtre : un champ par caractéristique. */
@@ -4412,111 +4043,19 @@ li>span.puce-ico.marque-glyphe{width:auto;height:auto;vertical-align:baseline}
 .arbre-roue>.pastille-palier.palier-marques{display:inline-grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:0;background:none;overflow:visible}
 .arbre-roue>.pastille-palier.palier-marques .marque-ico{grid-area:1/1;width:42px;height:42px}
 .arbre-roue>.pastille-palier.palier-marques b{position:absolute;left:56%;top:56%;margin:0;color:#fff;font:900 24px/1 'Killam',AaoTexte,system-ui;letter-spacing:0;-webkit-text-stroke:4.5px #1d1a16;paint-order:stroke fill;white-space:nowrap}
-/* v1.263 — Arbre des Bonus : les ronds n'ont plus de contour derrière leurs icônes (bordure et anneaux) ; fond, halo et ombre restent. */
-.sphere-noeud .sphere-rond,.sphere-noeud:is(.acquis,.dispo,.choisi,.verrou,.marque,.cher) .sphere-rond{border-color:transparent!important}
-.sphere-noeud:is(.acquis,.depart,.selec) .sphere-rond,.sphere-noeud.acquis.depart .sphere-rond,.sphere-noeud.selec:is(.depart,.acquis) .sphere-rond{box-shadow:0 2px 6px rgba(0,0,0,.2)!important}
-.sphere-noeud.acquis.dispo .sphere-rond,.sphere-noeud.dispo:not(.acquis):not(.cher) .sphere-rond{box-shadow:0 0 10px 3px color-mix(in srgb,#c99a3c 50%,transparent)!important}
 /* v1.264 — Onglet Talents : le bloc Espèce au bas du panneau de droite, au dessin du bloc Sphères ; ses quatre ronds centrés, sans compteur. */
-/* v1.264 — Bonus : le bloc Sphères centré dans le panneau de droite. */
-#arbres .arbres-detail>.spheres-detail>.place.p-bourse{margin-left:auto!important;margin-right:auto!important}
 /* v1.264 — Le coût d'un talent trop cher : le rose de la pastille D&D (son rouge #d32f2f éclairci), plus le brun-rouge. */
 :is(#arbres,body) .detail-prix.cout-marque.trop-cher b,:is(#arbres,body) .detail-am-nom .detail-prix.cout-marque.trop-cher b{color:color-mix(in srgb,#d32f2f 30%,#fff)!important}
 /* v1.265 — Le bloc Espèce : un contour, détaché de la description au-dessus ; son titre à la taille de celui de l'arbre. */
-/* v1.267 — Panneau de droite (Talents, Bonus) : la description ne couvre plus toute la colonne ; elle prend la place au-dessus du bloc
-   du bas (Espèce, Sphères) et défile s'il le faut. Le bloc reste aligné en bas, à 14 px d'elle. */
-#arbres .arbres-detail:has(>.spheres-detail){display:flex;flex-direction:column;gap:14px}
-#arbres .arbres-detail:has(>.spheres-detail)>.detail-defile{position:static;inset:auto;flex:1 1 0;min-height:0}
-#arbres .arbres-detail>.spheres-detail{flex:none;margin-top:auto}
-/* v1.267 — Arbre des Bonus : un bonus inaccessible à 60 % de transparence, comme les liens ; son rond reste couvrant, les liens ne passent pas dessous. */
-.sphere-noeud.verrou .sphere-rond{background:color-mix(in srgb,color-mix(in srgb,#7d7a74 24%,var(--panel)) 40%,var(--panel-2))}
-.sphere-noeud.verrou .sphere-rond>*,.sphere-noeud.verrou>:not(.sphere-rond){opacity:.4!important}
-#arbres .arbres-detail:has(>.spheres-detail)>.detail-defile{margin-bottom:0}
-/* v1.268 — Les blocs Sphères (Bonus) et Espèce (Talents) quittent le panneau de la description : une rangée à eux sous ce panneau,
-   à 14 px, leur bas aligné sur celui de l'arbre ; le panneau s'arrête au-dessus. Les valeurs des bonus inaccessibles restent pleines. */
-#arbres .arbres-v2:has(>.spheres-detail){grid-template-rows:auto minmax(0,1fr) auto;row-gap:0}
-#arbres .arbres-v2:has(>.spheres-detail)>.arbres-v2-arbre{grid-row:2/4;grid-column:1}
-#arbres .arbres-v2:has(>.spheres-detail)>.arbres-detail{grid-row:2;grid-column:2;align-self:stretch}
-#arbres .arbres-v2>.spheres-detail{grid-row:3;grid-column:2;margin:14px 0 0!important;padding:0!important;align-self:end;width:auto!important}
-.sphere-noeud.verrou .sphere-rond>.bonus-valeur{opacity:1!important}
-#arbres .arbres-v2>.spheres-detail>.place.p-bourse{margin-left:auto!important;margin-right:auto!important}
-#arbres .arbres-v2>.spheres-detail{position:static;display:block;height:auto;min-height:0;border:0;background:none;box-shadow:none}
-/* v1.270 — Arbre des Bonus : le fond du rond dit son état. Acquis, vert pâle (celui d'une amélioration acquise) ; achetable, or jaune ;
-   atteignable mais trop cher, le rose des PV éclairci ; inaccessible, inchangé (gris, pâli). */
-.sphere-noeud.acquis .sphere-rond{background:light-dark(#d3e5cd,#293f22)!important}
-.sphere-noeud.dispo:not(.acquis):not(.cher) .sphere-rond{background:color-mix(in srgb,#f2c14e 50%,var(--panel))!important}
-.sphere-noeud.dispo.cher:not(.acquis) .sphere-rond{background:color-mix(in srgb,rgb(214,86,118) 28%,var(--panel))!important}
-/* v1.273 — Les liens du sphérier à la couleur du fond des ronds : entre deux bonus acquis, le vert pâle ; vers un bonus achetable,
-   l'or jaune ; vers un bonus trop cher, le rose ; vers un bonus inaccessible, gris comme avant. */
-.spherier-lien.pris{stroke:#d3e5cd;stroke-opacity:1}
-.spherier-lien.ouvert{stroke:color-mix(in srgb,#f2c14e 50%,var(--panel));stroke-opacity:1}
-.spherier-lien.ouvert.cher{stroke:color-mix(in srgb,rgb(214,86,118) 28%,var(--panel))}
-/* v1.274 — Le coût d'un bonus sous son rond, comme celui des Marques : l'icône de la sphère, son nombre en blanc cerné de noir en bas à droite. */
-.sphere-cout{padding:0;border:0;border-radius:0;background:none;display:inline-flex;align-items:center;gap:10px}
-.sphere-cout .puce-gemme{position:relative;display:inline-grid;place-items:center;gap:0}
-.sphere-cout .puce-gemme img{grid-area:1/1;width:28px;height:28px}
-.sphere-cout .puce-gemme b{position:absolute;right:-8px;bottom:-6px;color:#fff;font:900 18px/1 'Killam',AaoTexte,system-ui;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill;white-space:nowrap}
-.sphere-cout .puce-gemme+.puce-gemme{margin-left:0}
-/* v1.275 — Bonus : le bloc « Bonus Infusés », au dessin du bloc Sphères, juste au-dessus ; ses ronds comme ceux de la fiche. */
-#arbres .arbres-v2:has(>.infuses-detail){grid-template-rows:auto minmax(0,1fr) auto auto}
-#arbres .arbres-v2:has(>.infuses-detail)>.arbres-v2-arbre{grid-row:2/5}
-#arbres .arbres-v2>.infuses-detail{grid-row:3;grid-column:2;margin:14px 0 0;padding:0;position:static;display:block;height:auto;min-height:0;border:0;background:none;box-shadow:none}
-#arbres .arbres-v2:has(>.infuses-detail)>.spheres-detail{grid-row:4}
-#arbres .arbres-v2>.infuses-detail>.place.p-bourse{margin-left:auto;margin-right:auto}
-#arbres .infuses-detail .bourse-corps{align-items:center!important}
-#arbres .infuses-detail .infuses-ligne{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;width:100%}
-#arbres .infuses-detail .cat-pill.bonus-rond{position:relative;display:grid;place-items:center;width:46px;height:46px;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
-#arbres .infuses-detail .cat-pill.bonus-rond>:is(img,svg,.logo-equip,.bonus-lettres){width:100%;height:100%;margin:0;object-fit:contain}
-#arbres .infuses-detail .cat-pill.bonus-rond .bonus-valeur{position:absolute;left:62%;top:62%;color:#fff;font:900 17px/1 'Killam',AaoTexte,system-ui;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill;white-space:nowrap}
-#arbres .infuses-detail .cat-pill.bonus-rond .bonus-valeur::before{content:'+'}
-/* v1.276 — Le coût d'un bonus en bas à gauche de son rond, à cheval dessus ; le chiffre serré sur la sphère ; cinq sphères sur deux lignes. */
-.sphere-cout,.sphere-cout.sous-paliers{left:-12px;top:auto;bottom:-12px;transform:none;margin:0;z-index:2;gap:2px 4px;justify-content:flex-start}
-.sphere-cout:has(>.puce-gemme:nth-child(4)){display:grid;grid-template-columns:repeat(3,auto);top:calc(100% - 14px);bottom:auto}
-.sphere-cout .puce-gemme b{right:-3px;bottom:-3px}
-/* v1.277 — Un coût en plusieurs sphères : la première seule, et un « + » à sa droite (le détail reste au survol et dans le panneau). */
-.sphere-cout:has(>.puce-gemme:nth-child(4)){display:inline-flex;top:auto;bottom:-12px}
-.sphere-cout>.puce-gemme:nth-child(n+2){display:none}
-.sphere-cout:has(>.puce-gemme:nth-child(2))>.puce-gemme:first-child{margin-right:14px}
-.sphere-cout:has(>.puce-gemme:nth-child(2))>.puce-gemme:first-child::after{content:'+';position:absolute;left:100%;top:50%;transform:translate(4px,-50%);color:#fff;font:900 18px/1 'Killam',AaoTexte,system-ui;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill}
-/* v1.278 — Couts masqués : le coût à plusieurs sphères se masque aussi. Le « + » sur la ligne du chiffre, juste après lui. */
-.spherier.sans-couts .sphere-noeud:not(.dispo) .sphere-cout{display:none!important}
-.sphere-cout:has(>.puce-gemme:nth-child(2))>.puce-gemme:first-child::after{top:auto;bottom:-3px;left:calc(100% + 5px);transform:none}
-/* v1.279 — Le coût sur le bouton Infuser, au dessin de celui de l'arbre : l'icône de la sphère, son chiffre blanc cerné de noir en bas à droite. */
-.infuser .puce-gemme{position:relative;display:inline-grid;place-items:center;gap:0;padding:0;border-radius:0;background:none;margin-right:6px}
-.infuser .puce-gemme img{grid-area:1/1;width:26px;height:26px}
-.infuser .puce-gemme b{position:absolute;right:-5px;bottom:-4px;color:#fff;font:900 17px/1 'Killam',AaoTexte,system-ui;-webkit-text-stroke:3.5px #1d1a16;paint-order:stroke fill;white-space:nowrap}
-.infuser .puce-gemme+.puce-gemme{margin-left:4px}
-.infuser .puce-gemme.manque b{color:color-mix(in srgb,#d32f2f 30%,#fff)}
 /* v1.280 — Coût en Marques des talents : le chiffre en bas à gauche de la Marque (c'est un coût), comme entre les paliers ;
    payable, le vert pâle du fond des bonus acquis. */
 :is(#arbres,body) .detail-prix.cout-marque b,:is(#arbres,body) :is(.detail-bonus,.bonus-rond-panneau) .detail-prix.cout-marque b{left:-12px;right:auto}
 :is(#arbres,body) .detail-prix.cout-marque:not(.paye):not(.trop-cher) b,:is(#arbres,body) .detail-am-nom .detail-prix.cout-marque:not(.paye):not(.trop-cher) b{color:#d3e5cd!important}
 .arbre-roue>.pastille-palier.palier-marques b{left:auto;right:56%}
-/* v1.281 — Infuser : le bouton à la couleur du nom du bonus. Accessible mais faute de sphères : plein, pas translucide ; le chiffre
-   des sphères qui manquent en rouge. Coût en Marques : le chiffre davantage sur la Marque, à gauche. */
-.infuser.primary{background:var(--teinte-bonus,var(--accent));border-color:var(--teinte-bonus,var(--accent))}
-.infuser.primary.manque-spheres:disabled{opacity:1;filter:none;cursor:not-allowed}
-.infuser .puce-gemme.manque b{color:color-mix(in srgb,#d32f2f 80%,#fff)}
 :is(#arbres,body) .detail-prix.cout-marque b,:is(#arbres,body) :is(.detail-bonus,.bonus-rond-panneau) .detail-prix.cout-marque b{left:-3px}
 /* v1.282 — Le chiffre d'un coût : payable, vert #a9eb90 ; trop cher (Marques) ou sphère manquante (Infuser), rouge #e98575. */
 :is(#arbres,body) .detail-prix.cout-marque:not(.paye):not(.trop-cher) b,:is(#arbres,body) .detail-am-nom .detail-prix.cout-marque:not(.paye):not(.trop-cher) b{color:#a9eb90!important}
 :is(#arbres,body) .detail-prix.cout-marque.trop-cher b,:is(#arbres,body) .detail-am-nom .detail-prix.cout-marque.trop-cher b{color:#e98575!important}
-.infuser .puce-gemme.manque b{color:#e98575}
-/* v1.284 — Le coût en sphères (arbre des Bonus, bouton Infuser) au dessin du coût en Marques : le chiffre en bas à gauche de l'icône,
-   vert #a9eb90 si l'aventurier a la sphère, rouge #e98575 sinon ; blanc sur le plan du MJ. */
-.sphere-cout .puce-gemme b,.infuser .puce-gemme b{left:-6px;right:auto;bottom:-6px;color:#a9eb90}
-.sphere-cout .puce-gemme.manque b,.infuser .puce-gemme.manque b{color:#e98575}
-.sphere-cout.neutre .puce-gemme b{color:#fff}
-.sphere-cout .puce-gemme,.infuser .puce-gemme{margin-left:6px}
-.sphere-cout:has(>.puce-gemme:nth-child(2))>.puce-gemme:first-child::after{left:calc(100% + 2px)}
-/* v1.285 — Sphères, déclencheurs : un séparateur par couleur, son icône et son nom à gauche, le total des fois à droite. */
-.gemmes-decl tr.gemmes-separateur td{padding:14px 6px 4px;border-bottom:2px solid var(--line-strong);background:none}
-.gemmes-separateur .gemmes-sep-nom{display:inline-flex;align-items:center;gap:8px;font:700 12px/1 AaoTexte,system-ui;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink)}
-.gemmes-separateur .gemmes-sep-nom .gemmes-icone{width:22px;height:22px}
-.gemmes-separateur .gemmes-sep-fois{float:right;font:800 14px/22px AaoTexte,system-ui;color:var(--ink)}
-/* v1.286 — Le chiffre du coût en sphères posé sur l'icône, en bas à gauche, comme celui des Marques. */
-.sphere-cout .puce-gemme b,.infuser .puce-gemme b{left:1px;bottom:-3px}
-/* v1.287 — Coûts décochés : les coûts des bonus accessibles (achetables ou trop chers) restent ; les autres disparaissent. */
-.spherier.sans-couts .sphere-noeud.dispo .sphere-cout{display:inline-flex}
 /* v1.288 — Bonus de Classe, d'Espèce et de Création : toujours sur une ligne ; faute de place, les ronds se resserrent puis rétrécissent. */
 .hero-card.fiche-onglet .fiche-bonus-ligne .talent-ameliorations.rang-bonus{flex-wrap:nowrap}
 .hero-card.fiche-onglet .fiche-bonus-ligne .rang-bonus>.cat-pill.bonus-rond{flex:0 1 62px;width:62px;min-width:30px;height:auto;aspect-ratio:1}
@@ -4543,19 +4082,10 @@ li>span.puce-ico.marque-glyphe{width:auto;height:auto;vertical-align:baseline}
 @keyframes debut-rayonne-jeton{0%,100%{box-shadow:0 0 0 1px #ffe08a,0 0 4px 1px #ffcf5a}50%{box-shadow:0 0 0 1.5px #ffe08a,0 0 10px 4px #ffcf5a}}
 /* v1.297 — Le talent à actionner au-dessus du token, un tiers plus petit. */
 #pv-layer .debut-bouton{width:calc(var(--token)*.335);height:calc(var(--token)*.335);min-width:16px;min-height:16px;max-width:27px;max-height:27px;font-size:10px}
-/* v1.299 — Bilan de combat, au MJ : la bulle des sources des sphères. */
-.stats-sph.stats-sph-sources{cursor:help}
-.bulle-sources-sph .sources-sph{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
-.bulle-sources-sph .sources-sph li{display:flex;align-items:center;gap:6px;font-size:13px}
-.bulle-sources-sph .sources-sph li img,.bulle-sources-sph .sources-sph li svg{width:20px;height:20px;object-fit:contain;flex:none}
-.bulle .talent-detail.bulle-sources-sph{background:var(--panel);border-color:var(--line-strong);min-width:260px}
 /* v1.305 : au MJ, le coût total du talent à cheval sur le bas de son grand rond, sans agrandir le bloc. */
 .arbres-v2 .arbres-detail .detail-gauche>.detail-total{position:relative;z-index:1;margin-top:-30px}
 /* v1.307 : un point Bonus (PA ou PM gagné) se garde jusqu'à être dépensé : un léger halo vert dans la colonne des combattants. */
 .pastilles .pt.bonus:is(.action,.mvt){border-radius:50%;box-shadow:0 0 3px 2px #a9eb90}
-/* v1.307 : un titre de bonus long passe à la ligne, mot après mot, dans son cadre. */
-.arbres-detail h3.detail-nom-bonus.titre-long .bonus-libelle{display:inline}
-.arbres-detail h3.detail-nom-bonus.titre-long .bonus-libelle .bonus-ico{display:inline-grid;vertical-align:-.12em;margin:0 .15em}
 /* v1.309 : Bouclier de Feu — le nombre d'orbes se règle d'un compteur, − n +, avant Activer ; le PM Bonus gagné flotte en bille seule. */
 .choix-intervention .choix-nombre{display:inline-flex;align-items:center;gap:6px}
 .choix-intervention .choix-nombre-val{min-width:1.4em;text-align:center;font-size:18px}
@@ -4610,14 +4140,7 @@ img.espece-ico[src$="ressuscite.webp"]{filter:drop-shadow(0 0 .6px rgb(60 45 20 
 .talent-detail .talent-valeur .bulle-des.deux-lignes .pips{flex-wrap:wrap;width:calc(var(--par-ligne) * 20px + (var(--par-ligne) - 1) * 3px);row-gap:3px}
 /* v1.337 — Les cartes d'amélioration de l'arbre gardent les retours à la ligne de leur texte. */
 .arbres-detail .detail-amelioration p:not(.detail-am-nom){white-space:pre-line}
-/* v1.356 — Les sphères dans la fiche d'un aventurier : un champ par sphère, son icône devant. */
-table.gemmes.spheres-fiche{max-width:520px;margin:4px 0 6px}
-table.gemmes.spheres-fiche td{padding:2px}
-table.gemmes.spheres-fiche .sphere-champ{display:flex;align-items:center;gap:6px;margin:0}
-table.gemmes.spheres-fiche .sphere-champ img,table.gemmes.spheres-fiche th img{width:24px;height:24px;object-fit:contain;flex:none}
-table.gemmes.spheres-fiche input{width:100%;min-width:0;margin:0;padding:4px 6px}
-table.gemmes.spheres-fiche tbody th{font-size:13px}table.gemmes.spheres-fiche thead th{font-size:12px}
-table.gemmes.spheres-fiche thead td,table.gemmes.spheres-fiche tbody th{width:118px}
+
 /* v1.357 — Fiche de la Table : les talents sur deux rangées, comme la fiche Carac — en grand les Actions, Actions bonus, Mouvements,
    Réactions et débuts de combat ; en petit, dessous, les autres. Et les objets de la fiche, 40 % plus grands. */
 #sheet-talents .talent-grille.deux-rangs{display:flex;flex-direction:column;gap:10px}
@@ -4640,7 +4163,7 @@ body.table-attendue #map-view{visibility:hidden}
  body.joueur-en-ligne>header>nav.tabs{grid-column:2;justify-self:center}
  body.joueur-en-ligne>header>.view-controls{grid-column:3;justify-self:end;flex-wrap:nowrap;min-width:0}}
 .hero-vignette .vignette-proprio{display:inline-block;margin-top:6px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel-2);font:700 11px AaoTexte,system-ui;letter-spacing:.4px;color:var(--muted)}
-.maps-bar .field-check.map-sans-brisures,.maps-bar .field-check.map-jcj{white-space:nowrap}.maps-bar .map-sans-brisures input{width:auto;margin:0 6px 0 0}
+.maps-bar .field-check.map-jcj{white-space:nowrap}
 
 /* v1.378 — Stats de Combat en deux colonnes : les camps à gauche, les distinctions à droite. */
 #stats-combat:has(.stats-mise){width:min(1500px,97vw)}
@@ -4652,16 +4175,11 @@ body.table-attendue #map-view{visibility:hidden}
 .stats-cote>h3::before,.stats-cote>h3::after{content:'';flex:1;height:1px;background:currentColor;opacity:.4}
 .stats-cote .stats-distinctions{gap:14px;margin:0}
 .stats-cote .stats-rang{grid-template-columns:1fr;gap:8px}
-.stats-cote .stats-rang.dorees .stats-prix{position:relative;padding:10px 74px 10px 12px}
-.stats-cote .stats-rang.dorees .stats-prix-texte strong{font-size:15.5px}
-.stats-cote .stats-rang.dorees .stats-prix-val{font-size:12.5px}
-.stats-cote .stats-rang.dorees .stats-titre-gemme{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:15px}
-.stats-cote .stats-rang.dorees .stats-titre-gemme :is(img,.gem-ico){width:24px;height:24px}
-.stats-cote .stats-rang:not(.dorees){gap:0}
-.stats-cote .stats-rang:not(.dorees) .stats-prix{flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 4px;text-align:left;border:0;border-bottom:1px solid var(--line-strong);border-radius:0;background:none;box-shadow:none}
-.stats-cote .stats-rang:not(.dorees) .stats-prix-texte{flex:1;flex-direction:row;align-items:baseline;justify-content:space-between;gap:12px;overflow-wrap:normal}
-.stats-cote .stats-rang:not(.dorees) .stats-prix-val{text-align:right;white-space:nowrap}
-.stats-cote .stats-rang:not(.dorees) .stats-portrait.stats-jeton{width:32px;height:32px;border-width:2px;font-size:14px}
+.stats-cote .stats-rang{gap:0}
+.stats-cote .stats-rang .stats-prix{flex-direction:row;justify-content:flex-start;gap:12px;padding:8px 4px;text-align:left;border:0;border-bottom:1px solid var(--line-strong);border-radius:0;background:none;box-shadow:none}
+.stats-cote .stats-rang .stats-prix-texte{flex:1;flex-direction:row;align-items:baseline;justify-content:space-between;gap:12px;overflow-wrap:normal}
+.stats-cote .stats-rang .stats-prix-val{text-align:right;white-space:nowrap}
+.stats-cote .stats-rang .stats-portrait.stats-jeton{width:32px;height:32px;border-width:2px;font-size:14px}
 @media(max-width:1100px){.stats-mise{grid-template-columns:1fr}.stats-cote{border-left:0;padding-left:0}}
 .stats-principal .stats-table{font-size:14.5px}.stats-principal .stats-table td{padding:9px 8px}
 .stats-principal .stats-table .stats-portrait{width:32px;height:32px;font-size:14px}
@@ -4677,11 +4195,11 @@ body.table-attendue #map-view{visibility:hidden}
 #stats-combat>.dialog-head [data-close]{background:light-dark(#f6e8cf,#202f55);border-color:#c99a3c;color:light-dark(#521820,#f1a7ab)}
 #stats-combat-corps{padding:20px 24px 24px}
 .stats-score{box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px #c99a3c40,0 2px 6px #0000001f}
-.stats-score.tours{border-color:#c99a3c;background:linear-gradient(180deg,#fbf0d4,#f3e4bd)}
-.stats-principal .stats-camp{margin-top:16px;padding:4px 14px 10px;border:1px solid var(--line-strong);border-radius:12px;background:linear-gradient(180deg,#fffdf7,var(--panel) 70%);box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px #c99a3c33,0 2px 6px #0000001a}
+.stats-score.tours{border-color:#c99a3c;background:linear-gradient(180deg,light-dark(#fbf0d4,#25345a),light-dark(#f3e4bd,#223156))}
+.stats-principal .stats-camp{margin-top:16px;padding:4px 14px 10px;border:1px solid var(--line-strong);border-radius:12px;background:linear-gradient(180deg,light-dark(#fffdf7,#25345a),var(--panel) 70%);box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px #c99a3c33,0 2px 6px #0000001a}
 .stats-principal .stats-camp h3{margin:10px 0 6px}
 .stats-principal .stats-camp.troupe{border-color:#2f7a4b55}.stats-principal .stats-camp.adverse{border-color:#b8352f55}
-.stats-cote{align-self:stretch;border:1px solid #c99a3c88;border-radius:12px;padding:14px 14px 10px;background:linear-gradient(180deg,#fbf3df,var(--panel) 60%);box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px #c99a3c44,0 2px 6px #0000001a}
+.stats-cote{align-self:stretch;border:1px solid #c99a3c88;border-radius:12px;padding:14px 14px 10px;background:linear-gradient(180deg,light-dark(#fbf3df,#25345a),var(--panel) 60%);box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px #c99a3c44,0 2px 6px #0000001a}
 .stats-ico{width:15px;height:15px;object-fit:contain;vertical-align:-3px;margin-right:4px;flex:none}
 span.stats-ico,.stats-ico.glyphe-etat{display:inline-block;font-size:13px;line-height:15px}
 .stats-table th.avec-ico .stats-ico{width:14px;height:14px;margin-right:3px}
@@ -4690,8 +4208,7 @@ span.stats-ico,.stats-ico.glyphe-etat{display:inline-block;font-size:13px;line-h
 /* v1.380 — Colonnes égales : le nom, puis huit colonnes chiffrées de même largeur, puis les sphères (vides chez les adversaires). */
 .stats-principal .stats-table{table-layout:fixed}
 .stats-principal .stats-table th:first-child,.stats-principal .stats-table td:first-child{width:19%}
-.stats-principal .stats-table th:last-child,.stats-principal .stats-table td:last-child{width:19%}
-.stats-principal .stats-table th:not(:first-child):not(:last-child),.stats-principal .stats-table td.stats-n:not(.stats-sph){text-align:center}
+.stats-principal .stats-table th:not(:first-child),.stats-principal .stats-table td.stats-n{text-align:center}
 .stats-principal .stats-table th.avec-ico{white-space:nowrap}
 .stats-principal .stats-table .stats-nom{overflow:hidden;text-overflow:ellipsis}
 .stats-principal .stats-table .stats-barre{right:auto;left:50%;translate:-50% 0}
@@ -5098,7 +4615,7 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-
 .sac .cat-pill.gear-carre>:is(.logo-equip,.glyphe),.corps-sac .sac .sac-carte .cat-pill.gear-carre>:is(.logo-equip,.glyphe),.corps-sac.inv-fenetre .sac .sac-carte .cat-pill.gear-carre>:is(.logo-equip,.glyphe){width:86%;height:86%;margin:auto}
 /* v2.008 — Le nombre d'exemplaires dans l'inventaire (sac, objets de la fiche, pièces portées) : en haut à gauche, en gros
    chiffres blancs cernés de sombre, comme ceux de l'écu ; plus de petite étiquette dans le coin, sous l'écu. */
-:is(.sac,#gear,.corps-sac>.corps) .cat-pill.gear-carre .exemplaires{top:1px;left:3px;right:auto;bottom:auto;padding:0;border:0;border-radius:0;background:none;font:900 16px/1 'Killam',AaoTexte,system-ui;letter-spacing:0;color:#fff;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill;z-index:2;pointer-events:none}
+:is(.sac,#gear) .cat-pill.gear-carre .exemplaires{top:1px;left:3px;right:auto;bottom:auto;padding:0;border:0;border-radius:0;background:none;font:900 16px/1 'Killam',AaoTexte,system-ui;letter-spacing:0;color:#fff;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill;z-index:2;pointer-events:none}
 
 /* v1.576 — La section VFX de l'onglet Icônes : une carte par effet, une image de sa planche sur le noir de la planche d'origine. */
 .vfx-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:12px}

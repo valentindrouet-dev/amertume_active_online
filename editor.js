@@ -206,7 +206,7 @@ function migreArbres(c){const T=(c.talents||[]).filter(Boolean),fam=t=>(t.famill
  return change}
 /* Les onglets, et ceux que le MJ ouvre aux joueurs : la Table de jeu toujours, les Cartes jamais. Le
    choix voyage avec le contenu publié ; sans choix, les onglets d'avant. */
-const ONGLETS=[['accueil','Accueil'],['table','Table'],['maps','Cartes'],['domaine','Domaine'],['heroes','Aventuriers'],['talents','Talents'],['armory','Armurerie'],['bestiary','Bestiaire'],['icones','Icônes'],['gemmes','Gemmes'],['regles','Règles'],['settings','Paramètres']];
+const ONGLETS=[['accueil','Accueil'],['table','Table'],['maps','Cartes'],['domaine','Domaine'],['heroes','Aventuriers'],['talents','Talents'],['armory','Armurerie'],['bestiary','Bestiaire'],['icones','Icônes'],['regles','Règles'],['settings','Paramètres']];
 const ONGLETS_JOUEURS_DEFAUT=['table','domaine','heroes','bestiary','settings'];
 /* La page d'accueil des joueurs. Au premier chargement d'une session de navigation, un joueur arrive sur l'onglet que le MJ
    a choisi, dès que le contenu publié est là ; recharger la page garde l'onglet en cours. Le MJ n'est jamais déplacé. */
@@ -218,7 +218,7 @@ function accueilDeSession(){if(!accueilAFaire)return;
 function ongletsJoueurs(){const l=typeof catalog!=='undefined'&&catalog&&Array.isArray(catalog.ongletsJoueurs)?catalog.ongletsJoueurs:ONGLETS_JOUEURS_DEFAUT;
  // L'Accueil et la Table sont toujours ouverts : on y crée son aventurier, on y joue.
  // v0.924 : les Règles aussi, pour tout le monde.
- return ['accueil','table',...ONGLETS.map(([k])=>k).filter(k=>k!=='accueil'&&k!=='table'&&k!=='maps'&&k!=='gemmes'&&(k==='regles'||l.includes(k)))]}
+ return ['accueil','table',...ONGLETS.map(([k])=>k).filter(k=>k!=='accueil'&&k!=='table'&&k!=='maps'&&(k==='regles'||l.includes(k)))]}
 /* Lamevent s'appelle Ombrelame : la classe, ses arbres et leurs voies, la classe de ses effets, ses talents et
    leurs textes. Rien ne se perd : ce qui portait l'ancien nom porte le nouveau. */
 function ombrelame(s){return typeof s==='string'&&s.includes('Lamevent')?s.replace(/Lamevent/g,'Ombrelame'):s}
@@ -305,7 +305,7 @@ const POTIONS_HERBORISTERIE=[
  ['Œil de lanterne','Potion','commun',[['Fiole',1],['Eau',1],['Champignon lanterne',2]],'vision',{portee:18},'conso','Voit dans l’obscurité jusqu’au prochain Repos Long',12,15,1,1,49],
  ['Potion d’invisibilité','Potion','rare',[['Fiole',1],['Eau',1],['Lotus noir',1],['Gui d’argent',1]],'etat',{etat:'Invisible'},'conso','Le buveur devient Invisible',105,150,2,2,40],
  ['Souffle d’Hephos','Potion','rare',[['Fiole',1],['Eau',1],['Fleur d’Hephos',2]],'mouvement',{n:1},'conso','+1 PM jusqu’à la fin du combat',115,150,2,2,38],
- ['Élixir de Radiance','Élixir','mystique',[['Fiole',1],['Eau',1],['Soleil-de-nuit',1],['Racine-cristal tellurique',1],['Éclat de citrine',1]],'soin',{quantite:3,forme:'des',radiant:'oui'},'conso','Soigne 3d6 PV radiants',347,400,3,3,34],
+ ['Élixir de Radiance','Élixir','mystique',[['Fiole',1],['Eau',1],['Soleil-de-nuit',1],['Racine-cristal tellurique',1]],'soin',{quantite:3,forme:'des',radiant:'oui'},'conso','Soigne 3d6 PV radiants',347,400,3,3,34],
  ['Eau d’âme','Élixir','mystique',[['Fiole',1],['Eau',1],['Champignon d’âme',1],['Larme de dryade',1],['Argent',1]],'resurrection',{},'horsconso','Relève un aventurier tombé, hors combat',417,400,3,3,67],
  ['Élixir du flux','Élixir','mystique',[['Fiole',1],['Eau',1],['Sève du flux',1],['Essence arcanique',1],['Racine-cristal tellurique',1]],'fluxdes',{},'conso','Insensible à une couleur de dés jusqu’à la fin du combat',457,400,3,3,33],
  ['Onguent cicatrisant','Onguent','commun',[['Huile de base',1],['Herbe-à-plaie',1],['Mousse de pierre',1]],'soin',{quantite:1,forme:'des'},'horsconso','Hors combat : soigne 1d6 PV',8,15,1,1,3],
@@ -328,7 +328,7 @@ const POTIONS_HERBORISTERIE=[
  ['Bombe de braise','Explosif','inhabituel',[['Fiole',1],['Piment de braise',2],['Soufre',1],['Mèche',1]],'lancer',{de:'red',nb:2,etat:'Feu',crans:1,zone:'cible'},'conso','Lancée : 2 dés rouges, Feu',44,50,1,1,14],
  ['Grenade de givre','Explosif','inhabituel',[['Fiole',1],['Fleur de givre',2],['Soufre',1],['Mèche',1]],'lancer',{de:'blue',nb:2,etat:'Gel',crans:1,zone:'cible'},'conso','Lancée : 2 dés bleus, Gel',51,50,1,1,16],
  ['Charge d’orage','Explosif','rare',[['Fer',1],['Pollen d’orage',2],['Soufre',2],['Mèche',1]],'lancer',{de:'blue',nb:3,etat:'Foudre',crans:1,zone:'voisins'},'conso','Lancée : 3 dés bleus, Foudre sur la cible et ses voisins',71,150,2,2,13],
- ['Cœur du Premier Arbre','Explosif','epique',[['Graine du Premier Arbre',1],['Éclat de rubis',1],['Essence arcanique',2],['Soufre',2]],'lancer',{de:'black',nb:2,etat:'Entravé',crans:1,zone:'tous'},'conso','Lancé : 2 dés noirs, tous les adversaires Entravés',1049,0,3,3,43],
+ ['Cœur du Premier Arbre','Explosif','epique',[['Graine du Premier Arbre',1],['Essence arcanique',2],['Soufre',2]],'lancer',{de:'black',nb:2,etat:'Entravé',crans:1,zone:'tous'},'conso','Lancé : 2 dés noirs, tous les adversaires Entravés',1049,0,3,3,43],
  ['Bâton-lanterne','Utilitaire','commun',[['Bois',1],['Champignon lanterne',1],['Résine de pin noir',1]],'lumiere',{m:3},'conso','Lumière portée pour une carte',10,15,1,1,42],
  ['Encens de veille','Utilitaire','inhabituel',[['Gui d’argent',1],['Sauge des marais',2],['Cire',1]],'',{},'conso','Temple : la menace des Profondeurs recule d’un cran',38,50,1,1,66],
  ['Cataplasme de monture','Utilitaire','commun',[['Herbe-à-plaie',2],['Algue des puits',1]],'',{},'conso','Écuries : soigne une monture',7,15,1,1,2],
@@ -339,7 +339,6 @@ const POTIONS_HERBORISTERIE=[
 const BASES_HERBORISTERIE=[['Fiole','herbe','commun',3,true,49],['Eau','herbe','commun',1,true,39],['Huile de base','herbe','commun',3,true,19],['Graisse','herbe','commun',2,true,5],
  ['Cire','herbe','commun',3,true,10],['Mèche','herbe','commun',2,true,66],['Charbon de bois','herbe','commun',1,true,23],['Soufre','herbe','commun',6,true,4],
  ['Essence arcanique','herbe','rare',30,false,34],['Glande à venin','restes','inhabituel',8,false,0],['Os','restes','commun',2,false,0]];
-const GEMMES_HERBORISTERIE={'brisure de citrine':'eclat-citrine','eclat de citrine':'eclat-citrine','eclat de rubis':'eclat-rubis'};
 /* v1.014 — Les recettes du roncier : six pièces de plus, chacune dans sa catégorie. « q » : combien la recette en donne ;
    « tannerie » : apprise à l'herboristerie, fabriquée à la Tannerie. Une pièce du même nom déjà à l'armurerie (le Fongicide
    amer, les Gants de ronceur) reçoit sa recette sans rien perdre du reste. */
@@ -385,12 +384,12 @@ function semeRoncier(c,liste=RECETTES_RONCIER){const P='planches/HERBORISTERIE.w
  liste.forEach(r=>{const ingredients=[],recette=[];
   r.ingr.forEach(([n,q])=>{const k=cleNomHerbo(n);if(materiaux.has(k)){recette.push({cle:cleRessource(n),qte:q});return}const o=parNom(n);if(o)ingredients.push({id:o.id,n:q})});
   const herbo={rang:r.rang,labo:r.labo,apprentissage:r.app,...(r.q>1?{quantite:r.q}:{}),...(r.tannerie?{tannerie:true}:{}),...(r.forge?{forge:true}:{})},deja=parNom(r.name);
-  if(deja){Object.assign(deja,{ingredients,recette,gemmes:{},herbo});if(r.sousType&&deja.category==='object')Object.assign(deja,{category:'potion',sousType:r.sousType});
+  if(deja){Object.assign(deja,{ingredients,recette,herbo});if(r.sousType&&deja.category==='object')Object.assign(deja,{category:'potion',sousType:r.sousType});
    if(deja.category==='potion'&&!deja.sousType)deja.sousType=r.sousType||'Potion';if(r.slot&&deja.category==='armor'&&!deja.slot)deja.slot=r.slot;
    if(!deja.logo)deja.logo=P+r.ico;if(!(Number(deja.price)>0))deja.price=r.price;if(!String(deja.notes||'').trim())deja.notes=r.notes;if(!deja.rarete)deja.rarete=r.rarete;
    if(r.effet&&!OBJETS_CODES[deja.effet]){deja.effet=r.effet;deja.params={...r.params};deja.usage=r.usage}return}
   c.items.push({id:(r.category==='armor'?'armure-':'potion-')+cleNomHerbo(r.name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),name:r.name,category:r.category,...(r.sousType?{sousType:r.sousType}:{}),
-   ...(r.slot?{slot:r.slot,def:0}:{}),rarete:r.rarete,price:r.price,qty:1,logo:P+r.ico,effet:r.effet,params:{...r.params},usage:r.usage,notes:r.notes,ingredients,recette,gemmes:{},herbo,magasin:false})})}
+   ...(r.slot?{slot:r.slot,def:0}:{}),rarete:r.rarete,price:r.price,qty:1,logo:P+r.ico,effet:r.effet,params:{...r.params},usage:r.usage,notes:r.notes,ingredients,recette,herbo,magasin:false})})}
 const cleNomHerbo=n=>String(n||'').replace(/œ/g,'oe').replace(/Œ/g,'Oe').replace(/æ/g,'ae').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,"'").toLowerCase().replace(/\s+/g,' ').trim();
 const idPotion=n=>'potion-'+cleNomHerbo(n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function semePotions(c){const P='planches/HERBORISTERIE.webp#',parNom=n=>c.items.find(o=>o&&!o.forge&&cleNomHerbo(o.name)===cleNomHerbo(n));
@@ -398,17 +397,16 @@ function semePotions(c){const P='planches/HERBORISTERIE.webp#',parNom=n=>c.items
   c.items.push({id:(category==='restes'?'restes-':'herbe-')+cleNomHerbo(name).replace(/[^a-z0-9]+/g,'-'),name,category,price,qty:1,logo:ico?P+ico:'',rarete,magasin:false,...(herboriste?{herboriste:true}:{})})});
  const materiaux=new Set(MATERIAUX.map(cleNomHerbo));
  POTIONS_HERBORISTERIE.forEach(([name,sousType,rarete,ingr,effet,params,usage,notes,price,apprentissage,rang,labo,ico])=>{const id=idPotion(name);if(c.items.some(o=>o&&o.id===id))return;
-  const ingredients=[],recette=[],gemmes={};
-  ingr.forEach(([n,q])=>{const k=cleNomHerbo(n);if(GEMMES_HERBORISTERIE[k]){gemmes[GEMMES_HERBORISTERIE[k]]=q;return}
-   if(materiaux.has(k)){recette.push({cle:cleRessource(n),qte:q});return}const o=parNom(n);if(o)ingredients.push({id:o.id,n:q})});
+  const ingredients=[],recette=[];
+  ingr.forEach(([n,q])=>{const k=cleNomHerbo(n);if(materiaux.has(k)){recette.push({cle:cleRessource(n),qte:q});return}const o=parNom(n);if(o)ingredients.push({id:o.id,n:q})});
   const herbo={rang,labo,apprentissage,...(apprentissage?{}:{grimoire:true})};
   /* Une pièce du même nom existe déjà (la Potion de soin d'origine) : elle passe dans les Potions avec sa recette, sous son
      identifiant — les inventaires la gardent —, et garde ce qu'elle avait déjà : effet, prix, icône, texte. */
   const deja=parNom(name);
-  if(deja){Object.assign(deja,{category:'potion',sousType,rarete:deja.rarete||rarete,ingredients,recette,gemmes,herbo});
+  if(deja){Object.assign(deja,{category:'potion',sousType,rarete:deja.rarete||rarete,ingredients,recette,herbo});
    if(!deja.logo)deja.logo=P+ico;if(!(Number(deja.price)>0))deja.price=price;if(!String(deja.notes||'').trim())deja.notes=notes;
    if(!OBJETS_CODES[deja.effet]){deja.effet=effet;deja.params={...params};deja.usage=usage}return}
-  c.items.push({id,name,category:'potion',sousType,rarete,price,qty:1,logo:P+ico,effet,params:{...params},usage,notes,ingredients,recette,gemmes,herbo,magasin:false})});
+  c.items.push({id,name,category:'potion',sousType,rarete,price,qty:1,logo:P+ico,effet,params:{...params},usage,notes,ingredients,recette,herbo,magasin:false})});
  // Le grimoire du Cœur du Premier Arbre : trouvé en aventure, il en apprend la recette.
  if(!c.items.some(o=>o&&o.id==='grimoire-coeur-du-premier-arbre'))c.items.push({id:'grimoire-coeur-du-premier-arbre',name:'Grimoire : Cœur du Premier Arbre',category:'object',
   rarete:'epique',price:0,qty:1,logo:P+21,effet:'grimoire',params:{recette:idPotion('Cœur du Premier Arbre')},usage:'conso',notes:'',magasin:false})}
@@ -695,7 +693,7 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
  if(Array.isArray(c.niveauxXp)&&c.niveauxXp.length===20&&niveauxXpValides([...c.niveauxXp,...NIVEAUX_XP.slice(20).map((v,k)=>c.niveauxXp[19]+v-NIVEAUX_XP[19])]))c.niveauxXp=[...c.niveauxXp,...NIVEAUX_XP.slice(20).map(v=>c.niveauxXp[19]+v-NIVEAUX_XP[19])];
  // Les paliers d'XP réglés à la main : gardés s'ils tiennent et diffèrent de ceux d'origine.
  if(!niveauxXpValides(c.niveauxXp)||c.niveauxXp.every((v,i)=>v===NIVEAUX_XP[i]))delete c.niveauxXp;
- if(Array.isArray(c.ongletsJoueurs))c.ongletsJoueurs=ONGLETS.map(([k])=>k).filter(k=>k!=='maps'&&k!=='gemmes'&&(k==='table'||c.ongletsJoueurs.includes(k)));else delete c.ongletsJoueurs;
+ if(Array.isArray(c.ongletsJoueurs))c.ongletsJoueurs=ONGLETS.map(([k])=>k).filter(k=>k!=='maps'&&(k==='table'||c.ongletsJoueurs.includes(k)));else delete c.ongletsJoueurs;
  // v1.368 : les Fragments d'Âme donnés, par compte joueur : des entiers positifs, rien d'autre.
  if(c.fragmentsAme&&typeof c.fragmentsAme==='object'){const f={};Object.entries(c.fragmentsAme).forEach(([u,n])=>{if(/^[A-Za-z0-9_-]{6,128}$/.test(u)&&Number.isFinite(+n)&&+n>0)f[u]=Math.min(50,Math.trunc(+n))});if(Object.keys(f).length)c.fragmentsAme=f;else delete c.fragmentsAme}else delete c.fragmentsAme;
  // La page d'accueil des joueurs : un onglet connu, jamais les Cartes.
@@ -755,11 +753,11 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
  if(Array.isArray(c.majVerifiees))c.majVerifiees=c.majVerifiees.filter(v=>typeof v==='string'&&/^\d+\.\d+(#\d{1,3})?$/.test(v)).slice(-8000);else delete c.majVerifiees;
  // v1.402 : l'icône de chaque filtre du journal, choisie parmi les icônes du site.
  {const o=c.logosFiltres&&typeof c.logosFiltres==='object'&&!Array.isArray(c.logosFiltres)?c.logosFiltres:{};c.logosFiltres={};['tout','combat','exploration','discussion','session','vider'].forEach(k=>{const v=o[k];if(typeof v==='string'&&v&&v.length<=200&&!/["'<>&\\]/.test(v))c.logosFiltres[k]=v})}
- {const o=c.iconesFiche&&typeof c.iconesFiche==='object'&&!Array.isArray(c.iconesFiche)?c.iconesFiche:{};c.iconesFiche={};['profil','stats','inventaire','classe','bonus','espece','metier','statistiques'].forEach(k=>{const v=o[k];if(typeof v==='string'&&v&&v.length<=200&&!/["'<>&\\]/.test(v))c.iconesFiche[k]=v})}
- // v1.195 : l'icône choisie de chaque sphère ; et la planche des sphères, 6 × 5, découpée une fois.
- c.iconesGemmes=normaliseIconesGemmes(c.iconesGemmes);
- if(!c.semisForge.includes('planches-spheres')){if(!Array.isArray(c.planches))c.planches=[];const f='planches/SPHERES.webp',cases=[[0.04192,0.03785,0.16419,0.1361],[0.23231,0.03712,0.16507,0.13755],[0.42009,0.03785,0.16769,0.13683],[0.61397,0.03712,0.16681,0.13755],[0.80524,0.03712,0.16419,0.13755],[0.05328,0.19651,0.14585,0.13828],[0.24716,0.19651,0.14585,0.13828],[0.43668,0.19651,0.1441,0.13828],[0.62707,0.19651,0.14498,0.13828],[0.82183,0.19651,0.1441,0.13828],[0.04192,0.35153,0.16507,0.14265],[0.23144,0.35153,0.16943,0.14338],[0.42271,0.35153,0.17031,0.14265],[0.61485,0.35153,0.17031,0.1441],[0.80786,0.35153,0.17031,0.14338],[0.04279,0.51092,0.15371,0.12518],[0.23319,0.51092,0.15633,0.12518],[0.4262,0.51092,0.15371,0.12518],[0.61747,0.51019,0.15546,0.12591],[0.80961,0.50946,0.15721,0.12664],[0.04192,0.65284,0.15895,0.13464],[0.23319,0.65284,0.15983,0.13464],[0.42358,0.65284,0.15983,0.13464],[0.61223,0.65284,0.15983,0.13464],[0.80262,0.65211,0.16245,0.1361],[0.03057,0.80422,0.17293,0.14629],[0.22183,0.80349,0.1738,0.14702],[0.41135,0.80277,0.17467,0.14774],[0.60262,0.80277,0.17642,0.14993],[0.79476,0.80277,0.17555,0.14847]],noms=['Brisure de citrine','Brisure d’émeraude','Brisure de saphir','Brisure de rubis','Brisure de diamant','Éclat de citrine','Éclat d’émeraude','Éclat de saphir','Éclat de rubis','Éclat de diamant','Brôme de citrine','Brôme d’émeraude','Brôme de saphir','Brôme de rubis','Brôme de diamant','Gemme coussin de citrine','Gemme coussin d’émeraude','Gemme coussin de saphir','Gemme coussin de rubis','Gemme coussin de diamant','Gemme octogonale de citrine','Gemme octogonale d’émeraude','Gemme octogonale de saphir','Gemme octogonale de rubis','Gemme octogonale de diamant','Gemme ronde de citrine','Gemme ronde d’émeraude','Gemme ronde de saphir','Gemme ronde de rubis','Gemme ronde de diamant'];
-  if(!c.planches.some(x=>x&&x.fichier===f))c.planches.push({fichier:f,lignes:6,colonnes:5,cases,icones:cases.map((_,i)=>({nom:noms[i]||'',cat:'divers'}))});c.semisForge.push('planches-spheres')}
+ {const o=c.iconesFiche&&typeof c.iconesFiche==='object'&&!Array.isArray(c.iconesFiche)?c.iconesFiche:{};c.iconesFiche={};['profil','stats','inventaire','classe','espece','metier','statistiques'].forEach(k=>{const v=o[k];if(typeof v==='string'&&v&&v.length<=200&&!/["'<>&\\]/.test(v))c.iconesFiche[k]=v})}
+ /* v1.645 — Plus de sphères, d'Éclats ni d'onglet Bonus : ce qui en reste dans un contenu d'avant s'en va au chargement — les bonus du
+    sphérier (les aventuriers les perdent avec leurs talents inconnus), leurs réglages, et leur planche d'icônes si rien ne s'en sert. */
+ c.talents=(c.talents||[]).filter(t=>!(t&&t.spherier===true));['gemmesBonus','gemmesRegles','iconesGemmes'].forEach(k=>delete c[k]);
+ {const f='planches/SPHERES.webp';if((c.planches||[]).some(x=>x&&x.fichier===f)&&!JSON.stringify([c.items,c.talents,c.monsters,c.classes,c.logosBonus,c.iconesFiche,c.iconesCompetences]).includes(f+'#'))c.planches=c.planches.filter(x=>!x||x.fichier!==f)}
  // La classe où le MJ range chaque effet de talent, pour la bibliothèque : un nom par effet connu.
  const ce=c.classesEffets&&typeof c.classesEffets==='object'&&!Array.isArray(c.classesEffets)?c.classesEffets:{};
  c.classesEffets={};Object.entries(ce).forEach(([k,v])=>{if(TALENTS_CODES[k]&&typeof v==='string'&&v.trim())c.classesEffets[k]=v.trim().slice(0,60)});
@@ -783,23 +781,11 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
  {const l=c.arbresLibres&&typeof c.arbresLibres==='object'&&!Array.isArray(c.arbresLibres)?c.arbresLibres:{};c.arbresLibres={};
   Object.entries(l).slice(0,60).forEach(([k,v])=>{if(typeof k==='string'&&k&&v===true)c.arbresLibres[k.slice(0,60)]=true});if(!Object.keys(c.arbresLibres).length)delete c.arbresLibres}
  // v1.129 : six métiers d'office, une fois ; chacun en une seule colonne.
- // v1.137 : les bonus des sphériers se posent sur le quadrillage, une fois.
- /* v1.140 : les bonus ne s'obtiennent plus que dans l'onglet Bonus : ceux des arbres de talents s'en vont, une fois. Ce qu'un
+ /* v1.140 : les bonus des arbres de talents s'en vont, une fois. Ce qu'un
     aventurier y avait dépensé lui revient : son XP dépensée se lit sur ce qu'il tient encore. */
- // v1.142 : les bonus du sphérier se paient en gemmes : leur prix en XP s'efface, une fois ; ce qu'ils avaient coûté revient en XP.
- if(Array.isArray(c.semisForge)&&!c.semisForge.includes('gemmes-bonus')){(c.talents||[]).forEach(t=>{if(t&&t.spherier===true)t.couts=[0,0,0]});c.semisForge.push('gemmes-bonus')}
- // v1.154 : « Infliger un état » prend la couleur de l'état posé ; l'ancienne couleur fixe de ce déclencheur cède la place.
- // v1.163 : « Toucher une cible à distance » revient, en Citrine, à 5+.
- if(Array.isArray(c.semisForge)&&!c.semisForge.includes('tir-citrine')){const d=c.gemmesRegles&&c.gemmesRegles.declencheurs&&c.gemmesRegles.declencheurs['toucher-distance'];if(d&&typeof d==='object'){d.couleur='citrine';d.actif=true;d.seuil=5}c.semisForge.push('tir-citrine')}
  // v1.184 : les talents se paient en Marques (1 par 100 XP) : chaque coût en XP devient son équivalent en Marques, arrondi au-dessus, une fois.
  if(Array.isArray(c.semisForge)&&!c.semisForge.includes('marques')){(c.talents||[]).forEach(t=>{if(t&&Array.isArray(t.couts))t.couts=t.couts.map(x=>Math.ceil(Math.max(0,Math.trunc(Number(x))||0)/XP_PAR_MARQUE))});c.semisForge.push('marques')}
- // v1.183 : « Repousser ou attirer » passe en Rubis, un geste de Force, une fois.
- if(Array.isArray(c.semisForge)&&!c.semisForge.includes('force-rubis')){const d=c.gemmesRegles&&c.gemmesRegles.declencheurs&&c.gemmesRegles.declencheurs['deplacement-force'];if(d&&typeof d==='object'&&d.couleur==='citrine')d.couleur='rubis';c.semisForge.push('force-rubis')}
- if(Array.isArray(c.semisForge)&&!c.semisForge.includes('etat-couleur')){const d=c.gemmesRegles&&c.gemmesRegles.declencheurs&&c.gemmesRegles.declencheurs['etat-elementaire'];if(d&&typeof d==='object')d.couleur='etat';c.semisForge.push('etat-couleur')}
- {const g=c.gemmesBonus&&typeof c.gemmesBonus==='object'&&!Array.isArray(c.gemmesBonus)?c.gemmesBonus:{};c.gemmesBonus={};
-  Object.entries(g).forEach(([k,v])=>{if((/^([a-z]+|comp:[0-7])$/.test(k)||k.startsWith('etat:')&&ETATS_JEU.includes(k.slice(5)))&&['citrine','emeraude','saphir','rubis','diamant'].includes(v))c.gemmesBonus[k]=v});if(!Object.keys(c.gemmesBonus).length)delete c.gemmesBonus}
- if(Array.isArray(c.semisForge)&&!c.semisForge.includes('sans-bonus-arbres')){c.talents=(c.talents||[]).filter(t=>!(t&&t.effet==='bonus'&&t.spherier!==true));c.semisForge.push('sans-bonus-arbres')}
- if(Array.isArray(c.semisForge)&&!c.semisForge.includes('grille-sphere')){(c.talents||[]).forEach(t=>{if(t&&t.spherier===true&&t.sphere)t.sphere={x:surGrille(t.sphere.x),y:surGrille(t.sphere.y)}});c.semisForge.push('grille-sphere')}
+ if(Array.isArray(c.semisForge)&&!c.semisForge.includes('sans-bonus-arbres')){c.talents=(c.talents||[]).filter(t=>!(t&&t.effet==='bonus'));c.semisForge.push('sans-bonus-arbres')}
  if(Array.isArray(c.semisForge)&&!c.semisForge.includes('metiers-6')){const l=Array.isArray(c.metiers)?c.metiers:[];
   ['Alchimiste','Forgeron','Tanneur','Mineur','Herboriste','Arcaniste'].forEach(n=>{if(!l.some(m=>m&&m.nom===n))l.push({nom:n});c.nbArbres=c.nbArbres&&typeof c.nbArbres==='object'&&!Array.isArray(c.nbArbres)?c.nbArbres:{};c.nbArbres['Métier · '+n]=1});
   c.metiers=l;c.semisForge.push('metiers-6')}
@@ -927,17 +913,7 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   if(t.paliersActifs!==true||!(t.type==='ame'||t.effet==='bonus'))delete t.paliersActifs;
   // v1.112 : la place choisie par le MJ autour du centre de son palier, en pixels ; sans elle, le cercle la donne.
   if(t.orbite&&!(typeof t.orbite==='object'&&Number.isFinite(t.orbite.dx)&&Number.isFinite(t.orbite.dy)))delete t.orbite;
-  // v1.128 : un bonus du sphérier — sa place, ses liens, son départ.
-  // v1.142 : son prix en gemmes — une taille, une quantité ; la variété vient de sa caractéristique.
-  if(t.spherier!==true){delete t.spherier;delete t.sphere;delete t.liensSphere;delete t.departSphere;delete t.prixGemmes}
-  else{{const g=t.prixGemmes&&typeof t.prixGemmes==='object'?t.prixGemmes:{};t.prixGemmes={n:prixEnEclats(g)};
-   // v1.155 : les gemmes en plus d'un bonus de PA ou de PM, chacune sa couleur.
-   const plus=(Array.isArray(g.plus)?g.plus:[]).filter(x=>x&&typeof x==='object').slice(0,4).map(x=>({variete:['citrine','emeraude','saphir','rubis','diamant'].includes(x.variete)?x.variete:'citrine',n:prixEnEclats(x)}));
-   if(plus.length)t.prixGemmes.plus=plus}
-   // v1.152 : un bonus du sphérier n'a plus de paliers.
-   delete t.paliersActifs;delete t.paliers;
-   const s=t.sphere&&typeof t.sphere==='object'?t.sphere:{};t.sphere={x:Math.max(30,Math.min(4000,Math.round(Number(s.x)||0))),y:Math.max(30,Math.min(4000,Math.round(Number(s.y)||0)))};
-   t.liensSphere=[...new Set((Array.isArray(t.liensSphere)?t.liensSphere:[]).filter(id=>typeof id==='string'&&id&&id!==t.id))].slice(0,12);if(!t.liensSphere.length)delete t.liensSphere;if(t.departSphere!==true)delete t.departSphere}
+  delete t.sphere;delete t.liensSphere;delete t.departSphere;delete t.prixGemmes;delete t.spherier;
   if(t.orbite){const d=Math.hypot(t.orbite.dx,t.orbite.dy),f=d>400?400/d:1;t.orbite={dx:Math.round(t.orbite.dx*f),dy:Math.round(t.orbite.dy*f)}}
   // Un rond de remplissage est une case vide qui a une couleur : celle d'une nature de talent.
   if(t.remplissage!==true||t.vide!==true){delete t.remplissage;delete t.couleur}
@@ -1044,7 +1020,7 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   // v1.014 : une recette d'herboristerie peut porter sur toute pièce — les Gants de ronceur, une armure.
   if(o.category==='potion')o.sousType=SOUS_TYPES_POTION.includes(o.sousType)?o.sousType:'Potion';else delete o.sousType;
   {const h=normaliseHerbo(o.herbo);if(h)o.herbo=h;else delete o.herbo;
-   if(h||o.category==='potion'){o.ingredients=normaliseIngredients(o.ingredients);o.gemmes=normaliseGemmesRecette(o.gemmes)}else{delete o.ingredients;delete o.gemmes}}
+   if(h||o.category==='potion')o.ingredients=normaliseIngredients(o.ingredients);else delete o.ingredients;delete o.gemmes}
   if(o.herboriste===true)o.herboriste=true;else delete o.herboriste;
   // v1.538 : « Recette à la Une » — le MJ la met en tête des recettes du Laboratoire.
   if(o.aLaUne!==true)delete o.aLaUne;
@@ -1057,7 +1033,7 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   c.items.filter(o=>o&&o.category!=='recette'&&o.herbo).forEach(o=>{const id='recette-'+o.id;let r=parId.get(id);
    if(!r){r={id,category:'recette',recetteDe:o.id,price:o.herbo.apprentissage||0,qty:1,logo:'',notes:'',magasin:false};c.items.push(r);parId.set(id,r)}});
   c.items.forEach(r=>{if(!r||r.category!=='recette')return;const o=parId.get(r.recetteDe);r.name='Recette : '+o.name;r.rarete=rareteDe(o);
-   r.effet='grimoire';r.params={recette:o.id};r.usage='conso';r.consumable=true;r.bonus=[];delete r.mode;delete r.herbo;delete r.ingredients;delete r.gemmes;delete r.sousType});
+   r.effet='grimoire';r.params={recette:o.id};r.usage='conso';r.consumable=true;r.bonus=[];delete r.mode;delete r.herbo;delete r.ingredients;delete r.sousType});
   const lr=c.logosRecettes&&typeof c.logosRecettes==='object'&&!Array.isArray(c.logosRecettes)?c.logosRecettes:{};
   c.logosRecettes={};['herboristerie','tannerie','forge'].forEach(k=>{if(typeof lr[k]==='string'&&lr[k]&&lr[k].length<=120)c.logosRecettes[k]=lr[k]})}
  // Un modèle s'équipe depuis la v0.73 : les anciens reçoivent leurs emplacements vides.
@@ -1370,30 +1346,18 @@ const actorDialog=dialog('actor-editor','Modifier la fiche','<form id="actor-for
    d'un autre appareil parfois : il est relu, chiffres et noms bornés, avant d'être montré. */
 function lisBilan(o){if(!o||typeof o!=='object'||!Array.isArray(o.liste))return null;const n=v=>Math.max(0,Math.min(1e6,Math.trunc(Number(v))||0));
  return {tours:n(o.tours),duree:n(o.duree),liste:o.liste.slice(0,60).filter(x=>x&&typeof x==='object').map(x=>({id:String(x.id||'').slice(0,80),nom:String(x.nom||'?').slice(0,60),camp:x.camp==='troupe'?'troupe':'adverse',
-  inf:n(x.inf),infEtat:Math.min(n(x.inf),n(x.infEtat)),sub:n(x.sub),soin:n(x.soin),dist:n(x.dist),coups:n(x.coups),crit:n(x.crit),abat:n(x.abat),pic:n(x.pic),tir:n(x.tir),etats:n(x.etats),objets:n(x.objets),donne:n(x.donne),bloc:n(x.bloc),
-  sph:Object.fromEntries(Object.entries(x.sph&&typeof x.sph==='object'?x.sph:{}).filter(([k])=>/^(brisure|eclat|brome)-(citrine|emeraude|saphir|rubis|diamant)$/.test(k)).map(([k,v])=>[k,n(v)]).filter(([,v])=>v>0)),
-  // v1.299 : la source de chaque sphère gagnée — « déclencheur|sphère » —, pour la bulle du MJ.
-  sphSrc:Object.fromEntries(Object.entries(x.sphSrc&&typeof x.sphSrc==='object'?x.sphSrc:{}).slice(0,80).filter(([k])=>/^[a-z0-9-]{1,40}\|(brisure|eclat|brome)-(citrine|emeraude|saphir|rubis|diamant)$/.test(k)).map(([k,v])=>[k,n(v)]).filter(([,v])=>v>0))})),
-  // v1.183 : les titres remportés, et la Brisure que chacun a valu.
-  titres:Object.fromEntries(Object.entries(o.titres&&typeof o.titres==='object'?o.titres:{}).filter(([k,v])=>DISTINCTIONS.some(d=>d[0]===k)&&v&&typeof v==='object'&&/^(citrine|emeraude|saphir|rubis|diamant)$/.test(v.couleur)).map(([k,v])=>[k,{id:String(v.id||'').slice(0,80),couleur:v.couleur}]))}}
+  inf:n(x.inf),infEtat:Math.min(n(x.inf),n(x.infEtat)),sub:n(x.sub),soin:n(x.soin),dist:n(x.dist),coups:n(x.coups),crit:n(x.crit),abat:n(x.abat),pic:n(x.pic),tir:n(x.tir),etats:n(x.etats),objets:n(x.objets),donne:n(x.donne),bloc:n(x.bloc)}))}}
 const statsDialog=dialog('stats-combat','Stats de Combat','<div id="stats-combat-corps"></div>');
-/* v1.299 — Au MJ seul (les joueurs apprennent en jouant) : au survol des sphères d'un aventurier, ou du total, d'où chacune vient —
-   le déclencheur, la récompense du boss ou un titre —, une ligne par source, sa sphère et son nombre. */
-function sourcesSph(cell,l){if(view!=='mj')return;const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};const src={};l.forEach(x=>{Object.entries(x.sphSrc||{}).forEach(([k,v])=>{src[k]=(src[k]||0)+v});
-  // v1.300 : ce que la colonne compte sans source notée (gagné sur un appareil pas encore à jour) apparaît à part : le total tombe juste.
-  Object.entries(x.sph||{}).forEach(([g,v])=>{const vu=Object.entries(x.sphSrc||{}).filter(([k])=>k.endsWith('|'+g)).reduce((n,[,w])=>n+w,0);if(v>vu)src['inconnue|'+g]=(src['inconnue|'+g]||0)+v-vu})});
- if(!Object.keys(src).length)return;
- const nomSrc=c=>c==='inconnue'?'Source non notée':c==='boss'?'Boss vaincu':c.startsWith('titre-')?((DISTINCTIONS.find(d=>d[0]===c.slice(6))||[])[2]||'Titre'):((typeof DECLENCHEURS_GEMMES!=='undefined'&&DECLENCHEURS_GEMMES.find(d=>d.cle===c)||{}).nom||c);
- cell.classList.add('stats-sph-sources');
- surveille(cell,()=>{const d=el('div','talent-detail large bulle-sources-sph'),t=el('p','talent-bulle-nom');t.append(el('b','','Sources des sphères'));d.append(t);const ul=el('ul','sources-sph');
-  Object.entries(src).sort((x,y)=>y[1]-x[1]).forEach(([k,v])=>{const [c,g]=k.split('|'),[ta,co]=g.split('-'),li=el('li');if(typeof iconeDeGemme==='function')li.append(iconeDeGemme(ta,co,false));li.append(el('b','',String(v)),' ',nomSrc(c));ul.append(li)});
-  d.append(ul);ouvrirBulle(cell,d,'bulle-talent')})}
 /* v1.183 : le Meilleur soigneur se lit aux PV qu'il a soignés aux autres (« donne ») ; cinq titres de plus, et l'Intouchable, le moins
-   de dégâts subis parmi les aventuriers (cinquième champ : le minimum l'emporte). Chaque titre vaut une Brisure (gemmes.js). */
+   de dégâts subis parmi les aventuriers (cinquième champ : le minimum l'emporte). */
 const DISTINCTIONS=[['inf','⚔','Meilleur combattant','dégâts infligés'],['sub','🩸','Le plus éprouvé','PV perdus'],['donne','✚','Meilleur soigneur','PV soignés'],
  ['pic','💥','Coup le plus fort','dégâts d’un coup'],['abat','💀','Exécuteur','Mise à Mort'],['crit','✸','Roi du critique','critiques'],['dist','👣','Le plus mobile','m parcourus'],
  ['bloc','🛡','Le Rempart','dégâts bloqués par la DEF'],['tir','🏹','Meilleur tireur','dégâts à distance'],['etats','☠','Maître des états','états infligés'],['soin','💚','Le Survivant','PV récupérés'],
  ['objets','🧪','L’ingénieux','objets utilisés'],['intouch','✦','L’intouchable','dégâts subis',true]];
+// Qui tient une distinction, parmi ces lignes du bilan ; à la fin d'un combat, chacune compte comme un titre pour son aventurier.
+const tenantDe=(l,k,min)=>{const x=[...l].sort((x,y)=>min?x.sub-y.sub:y[k]-x[k])[0];return x&&(min||x[k]>0)?x:null};
+function compteTitres(b){const l=b.liste.filter(x=>x.camp==='troupe'&&actors.some(o=>o&&o.hero&&o.id===x.id));
+ DISTINCTIONS.forEach(([k,,,,min])=>{const x=tenantDe(l,k,min);if(x)ajouteVie(actors.find(o=>o&&o.id===x.id),'titres',1)})}
 /* v1.316 : les dégâts infligés se lisent en deux colonnes — ceux des coups, ceux des états (« infEtat ») ; le total « inf », coups et
    états ensemble, reste ce que comptent les titres et les scores. */
 const COLONNES_STATS=[['infD','Infligés'],['infEtat','Dégâts d’états'],['sub','Subis'],['soin','Soignés'],['dist','Distance'],['coups','Coups'],['crit','Critiques'],['abat','Mise à Mort']];
@@ -1407,39 +1371,26 @@ function ouvrirStatsCombat(brut){const b=lisBilan(brut);if(!b)return;const corps
   if(degats){const i=document.createElement('img');i.className='stats-degats';i.src=imgUrl('DEGATS.webp');i.alt='';i.draggable=false;v.append(' ',i)}
   d.append(v,el('span','',libelle));return d};
  const tete=el('div','stats-tableau');tete.append(score('troupe',somme(troupe,'inf'),'Dégâts des aventuriers',true),score('tours',b.tours,b.tours>1?'tours':'tour'),score('adverse',somme(adv,'inf'),'Dégâts des adversaires',true));corps.append(tete);
- /* v1.189 : les titres se disputent entre aventuriers seulement ; ceux qui donnent une Brisure (cochés dans l'onglet Sphères)
-    viennent en premier, en doré. */
- const RG=typeof reglesGemmes==='function'?reglesGemmes():null,brise=k=>!!(RG&&RG.titres&&RG.titres[k]&&RG.titres[k].actif);
- const prix=DISTINCTIONS.map(([k,ico,titre,unite,min])=>{const l=troupe,top=[...l].sort((x,y)=>min?x.sub-y.sub:y[k]-x[k])[0];
-  return top&&(min||top[k]>0)?{k,ico,titre,unite,top,val:min?top.sub:top[k],dore:brise(k)}:null}).filter(Boolean).map((p,i)=>[p,i]).sort(([x,i],[y,j])=>(y.dore-x.dore)||i-j).map(([p])=>p);
- /* v1.191 : deux lignes — celle des titres à Brisure, puis celle des autres ; chacune se partage sa largeur. */
- if(prix.length){const g=el('div','stats-distinctions'),rang=new Map();[true,false].forEach(d=>{const n=prix.filter(p=>p.dore===d).length;if(!n)return;const r=el('div','stats-rang'+(d?' dorees':''));r.style.setProperty('--n',n);rang.set(d,r);g.append(r)});
+ // v1.189 : les titres se disputent entre aventuriers seulement.
+ const prix=DISTINCTIONS.map(([k,ico,titre,unite,min])=>{const top=tenantDe(troupe,k,min);return top?{k,ico,titre,unite,top,val:min?top.sub:top[k]}:null}).filter(Boolean);
+ if(prix.length){const g=el('div','stats-distinctions'),rang=el('div','stats-rang');g.append(rang);
   // Le token dit qui ; son nom paraît en bulle, au survol.
-  prix.forEach(p=>{const c=el('div','stats-prix '+p.top.camp+(p.dore?' dore':'')),t=el('div','stats-prix-texte');
+  prix.forEach(p=>{const c=el('div','stats-prix '+p.top.camp),t=el('div','stats-prix-texte');
    t.append(el('strong','',p.titre),el('span','stats-prix-val',p.val+' '+p.unite));
-   // v1.183 : la Brisure que le titre a value, à côté.
-   const tg=b.titres&&b.titres[p.k];if(tg&&typeof iconeDeGemme==='function'){const g=el('span','stats-titre-gemme');g.append(iconeDeGemme('eclat',tg.couleur,false));g.title='1 '+nomGemme('eclat',tg.couleur,false).replace(/^\S+/,'Éclat');t.append(g)}
    const jeton=portraitStats(p.top);jeton.classList.add('stats-jeton');jeton.setAttribute('aria-label',p.top.nom);
    surveille(jeton,()=>{const d=el('div','talent-detail large'),n=el('p','talent-bulle-nom');n.append(el('b','',p.top.nom));d.append(n);ouvrirBulle(jeton,d,'bulle-talent')});
-   c.dataset.k=p.k;c.append(jeton,t);rang.get(p.dore).append(c)});corps.append(g)}
+   c.dataset.k=p.k;c.append(jeton,t);rang.append(c)});corps.append(g)}
  const maxInf=Math.max(1,...b.liste.map(x=>x.infD)),valeur=(c,v)=>c==='dist'?v+' m':String(v);
  [['troupe','Aventuriers',troupe],['adverse','Adversaires',adv]].forEach(([k,titre,l])=>{if(!l.length)return;
   const s=el('section','stats-camp '+k);s.append(el('h3','',titre));const t=el('table','stats-table'),th=t.createTHead().insertRow();
-  ['',...COLONNES_STATS.map(c=>c[1]),...(k==='troupe'?['Sphères']:[])].forEach(x=>th.append(el('th','',x)));
-  // v1.160 : chez les aventuriers, une colonne de plus — les sphères que chacun a gagnées pendant le combat.
-  const sph=(d,compte)=>{d.className='stats-n stats-sph';const g=Object.keys(compte).length?ligneGemmes(compte,null):null;if(g){d.append(g);
-   // v1.202 : au bout de la ligne, le total des sphères gagnées.
-   const n=Object.values(compte).reduce((s,v)=>s+(Number(v)||0),0),t=document.createElement('b');t.className='stats-sph-total';t.textContent='= '+n;g.append(t)}else{d.textContent='0';d.classList.add('zero')}};
+  ['',...COLONNES_STATS.map(c=>c[1])].forEach(x=>th.append(el('th','',x)));
   const tb=t.createTBody();[...l].sort((x,y)=>y.inf-x.inf||y.sub-x.sub).forEach(x=>{const r=tb.insertRow(),n=r.insertCell(),nom=el('span','stats-nom');
    nom.append(portraitStats(x),el('span','',x.nom));n.append(nom);
    COLONNES_STATS.forEach(([c])=>{const d=r.insertCell();d.className='stats-n '+c+(c==='infD'?' inf':'')+(x[c]?'':' zero');d.textContent=valeur(c,x[c]);
-    if(c==='infD'&&x.infD){const barre=el('i','stats-barre');barre.style.width=Math.round(x.infD/maxInf*100)+'%';d.append(barre)}});
-   if(k==='troupe'){const d=r.insertCell();sph(d,x.sph||{});sourcesSph(d,[x])}});
+    if(c==='infD'&&x.infD){const barre=el('i','stats-barre');barre.style.width=Math.round(x.infD/maxInf*100)+'%';d.append(barre)}})});
   const tf=t.createTFoot().insertRow();tf.insertCell().textContent='Total';COLONNES_STATS.forEach(([c])=>{const d=tf.insertCell();d.className='stats-n';d.textContent=valeur(c,somme(l,c))});
-  if(k==='troupe'){const tot={};l.forEach(x=>Object.entries(x.sph||{}).forEach(([g,v])=>{tot[g]=(tot[g]||0)+v}));const d=tf.insertCell();sph(d,tot);sourcesSph(d,l)}
   s.append(t);corps.append(s)});
- /* v1.378 — Deux colonnes : à gauche les scores et les tableaux des camps ; à droite les distinctions, les titres à Brisure en
-    cartes dorées, les autres en lignes. Sous les dégâts d'un camp, la part des coups et celle des états. */
+ /* v1.378 — Deux colonnes : à gauche les scores et les tableaux des camps ; à droite les distinctions. Sous les dégâts d'un camp, la part des coups et celle des états. */
  // v1.381 : sous les tours, la durée réelle du combat.
  // v1.382 : la durée a sa propre case, entre les tours et les dégâts des adversaires, au format des tours.
  if(b.duree&&typeof dureeLisible==='function'){const c=tete.querySelector('.stats-score.tours');if(c)c.after(score('tours duree',dureeLisible(b.duree),'Durée'))}
@@ -1452,13 +1403,12 @@ function ouvrirStatsCombat(brut){const b=lisBilan(brut);if(!b)return;const corps
    :k==='coma'?imageEtat('Coma'):logoBonus({carac:'dmg'})}catch(e){im=null}if(!im)return null;im=im.cloneNode?im:im;im.classList.add('stats-ico');im.setAttribute('aria-hidden','true');im.draggable=false;return im};
   const ICO_COL={infD:'degats',sub:'degats',soin:'soin',abat:'coma'},ICO_PRIX={inf:'degats',sub:'degats',pic:'degats',tir:'degats',intouch:'degats',donne:'soin',soin:'soin',abat:'coma'};
   /* v1.380 — Les en-têtes : Dégâts infligés et Distance par leur seule icône (Dégâts, Mouvement), « États » et « Kills » derrière
-     la leur, « Attaques » pour les coups. Les colonnes chiffrées ont toutes la même largeur ; le tableau des adversaires garde la
-     place des sphères, vide, pour que ses colonnes tombent sous celles des aventuriers. */
+     la leur, « Attaques » pour les coups. Les colonnes chiffrées ont toutes la même largeur. */
   const icoM=()=>{try{const im=logoBonus({carac:'metres'});if(im){im.classList.add('stats-ico');im.setAttribute('aria-hidden','true');return im}}catch(e){signaleErreur(e,'logoBonus')}return null};
   const ENTETES={infD:['degats','','Dégâts infligés'],infEtat:['degats','États'],sub:['degats','Subis'],soin:['soin','Soignés'],dist:['metres','','Distance'],coups:[null,'Attaques'],crit:[null,'Critiques'],abat:['coma','Kills']};
   corps.querySelectorAll('.stats-table').forEach(t=>{const ths=t.tHead&&t.tHead.rows[0]?[...t.tHead.rows[0].cells]:[];COLONNES_STATS.forEach(([c],i)=>{const e=ENTETES[c],th=ths[i+1];if(!e||!th)return;
    const im=e[0]==='metres'?icoM():e[0]?ico(e[0]):null;th.replaceChildren();if(im){th.classList.add('avec-ico');th.append(im)}if(e[1])th.append(e[1]);else{th.classList.add('ico-seule');th.setAttribute('aria-label',e[2]);th.title=e[2]}});
-   if(t.closest('.stats-camp.adverse'))[...(t.tHead?t.tHead.rows:[]),...t.tBodies[0].rows,...(t.tFoot?t.tFoot.rows:[])].forEach(r=>{const c=r.parentElement.tagName==='THEAD'?document.createElement('th'):document.createElement('td');c.className='stats-vide';r.append(c)})});
+   });
   // v1.382 : les scores du haut prennent la même icône Dégâts que les colonnes.
   corps.querySelectorAll('.stats-score img.stats-degats').forEach(i=>{const im=ico('degats');if(im){im.classList.add('stats-degats');i.replaceWith(im)}});
   corps.querySelectorAll('.stats-prix[data-k]').forEach(c=>{const k=ICO_PRIX[c.dataset.k],v=c.querySelector('.stats-prix-val');if(!k||!v)return;const im=ico(k);if(im)v.prepend(im)})}
@@ -1808,92 +1758,17 @@ function tuilesVives(a,tuiles,cles,carte){
    garde l'ancien, devenu orphelin. Le rang se relit donc au clic, et une carte périmée
    redessine la page au lieu d'ouvrir un index qui n'existe plus. */
 function heroRank(a){const i=actors.indexOf(a);if(i<0)renderHeroes();return i}
-/* ---------- Les richesses : l'or et les gemmes ---------- */
-/* L'or en tête, d'une pièce ; les gemmes en grille — une ligne par taille, une colonne par
-   variété —, les allumées en gros et, dessous, les éteintes. « poser(clé, texte) » rend le
-   compte modifiable d'un clic, au MJ ; sans lui, on lit. */
+/* ---------- L'or ---------- */
+// « poser(clé, texte) » rend le compte modifiable d'un clic, au MJ ; sans lui, on lit.
 function ligneOr(n,poser,qui){const l=document.createElement('div');l.className='richesse-or'+(n?'':' zero');
  const piece=document.createElement('i');piece.className='piece';const v=document.createElement('b');v.textContent=n.toLocaleString('fr-FR');
  // La pièce dit que c'est de l'or : la valeur se passe du mot.
  l.setAttribute('aria-label',n.toLocaleString('fr-FR')+' or');l.append(piece,v);
  if(poser)champVif(v,()=>n,t=>poser('or',t),'Or'+(qui?' — '+qui:''),'petit');return l}
-function grilleGemmes(compte,poser,qui){const tailles=TAILLES_GEMMES,varietes=VARIETES_GEMMES;
- const t=document.createElement('table');t.className='gemmes';
- // Une ligne par variété, de la moins chère à la plus chère ; une colonne par taille.
- const tete=t.createTHead().insertRow();tete.append(document.createElement('td'));
- tailles.forEach(([,nt])=>{const th=document.createElement('th');th.scope='col';th.textContent=nt;tete.append(th)});
- const corps=t.createTBody();
- varietes.forEach(([v,nv])=>{const r=corps.insertRow();r.className='g-'+v;
-  // En tête de ligne, la variété : sa plus grande gemme, et son nom.
-  const th=document.createElement('th');th.scope='row';
-  const nom=document.createElement('span');nom.textContent=nv;th.append(iconeDeGemme('eclat',v,false),nom);r.append(th);
-  tailles.forEach(([ta])=>{const td=r.insertCell();
-   // Les éteintes ne se montrent que si elles sont de retour.
-   [false,...(GEMMES_ETEINTES?[true]:[])].forEach(eteinte=>{const k=cleGemme(ta,v,eteinte),n=compte[k]||0,nom=nomGemme(ta,v,eteinte);
-    const el=document.createElement(eteinte?'small':'b');el.className=(eteinte?'gem-eteinte':'gem-vive')+(n?'':' zero');
-    // Chaque compte a l'icône de sa gemme ; éteinte, elle est grise.
-    el.append(iconeDeGemme(ta,v,eteinte),(eteinte?' ':'')+n);
-    // Au survol : la gemme, et ce qu'elle vaut pièce, allumée.
-    const titre=nom+(eteinte?'':' — '+valeurGemme(ta,v,false)+' or pièce');
-    el.setAttribute('aria-label',titre+' : '+n);el.title=titre;
-    if(poser)champVif(el,()=>compte[k]||0,val=>poser(k,val),titre+(qui?' — '+qui:''),'petit');
-    td.append(el)})})});
- // Dessous, ce que valent les gemmes allumées, ensemble.
- const total=valeurGemmes(compte);
- if(total){const c=t.createCaption();c.textContent='Valeur des gemmes'+(GEMMES_ETEINTES?' allumées':'')+' : '+total.toLocaleString('fr-FR')+' or'}
- return t}
-/* Les gemmes d'un aventurier, sur une ligne : celles qu'il a, une icône et un nombre chacune,
-   dans l'ordre des tailles (Brisures, Éclats, Brômes) puis des variétés, de la citrine au
-   diamant. Ni tableau, ni valeur en or ; rien du tout s'il n'en a aucune. Le MJ corrige un
-   nombre d'un clic. */
-function ligneGemmes(compte,poser,qui){const l=document.createElement('div');l.className='gemmes-ligne';
- TAILLES_GEMMES.forEach(([ta])=>VARIETES_GEMMES.forEach(([v])=>[false,...(GEMMES_ETEINTES?[true]:[])].forEach(eteinte=>{
-  const k=cleGemme(ta,v,eteinte),n=compte[k]||0;if(!n)return;const nom=nomGemme(ta,v,eteinte);
-  const el=document.createElement('span');el.className='gem-vive g-'+v+(eteinte?' gem-eteinte':'');
-  const b=document.createElement('b');b.textContent=n;el.append(iconeDeGemme(ta,v,eteinte),b);
-  el.title=nom;el.setAttribute('aria-label',nom+' : '+n);
-  if(poser)champVif(b,()=>compte[k]||0,val=>poser(k,val),nom+(qui?' — '+qui:''),'petit');
-  l.append(el)})));
- return l.childElementCount?l:null}
-/* L'icône d'une gemme, si son image est dans le dossier ; sinon le losange de sa couleur.
-   Éteinte, elle passe au gris. */
-function iconeDeGemme(taille,variete,eteinte){const l=iconeGemme(taille,variete);
- if(!LOGOS_RESSOURCES.includes(l)){const i=document.createElement('i');i.className='gemme'+(eteinte?' eteinte':'');return i}
- const im=document.createElement('img');im.className='gem-ico'+(eteinte?' eteinte':'');poseLogo(im,l);im.alt='';im.draggable=false;return im}
 // Poser un compte : un entier positif, ou rien — un compte à zéro disparaît.
 function poseCompte(compte,k,v){const n=lisCompte(v);if(n)compte[k]=n;else delete compte[k];return n}
-// Les richesses d'un aventurier, sur sa carte : le MJ les corrige, la troupe les lit.
-function blocRichesses(a){const out=document.createElement('div');out.className='richesses';
- a.richesses=normaliseCompte(a.richesses,CLES_RICHESSES);
- const poser=view==='mj'?(k,v)=>{poseCompte(a.richesses,k,v);out.replaceWith(blocRichesses(a));
-  rendrePlusTard();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))}:null;
- const g=ligneGemmes(a.richesses,poser,a.name);
- // L'or, puis les gemmes, chacun sous son titre, comme les lignes de l'inventaire.
- const titre=t=>{const x=document.createElement('span');x.className='richesses-titre';x.textContent=t;return x};
- out.append(titre('Or'),ligneOr(a.richesses.or||0,poser,a.name));if(g)out.append(titre('Gemmes'),g);return out}
-/* Le « + » des richesses, au MJ : ajouter — ou retirer — de l'or ou des gemmes à un aventurier.
-   Le menu dit ce qu'il a déjà de chaque. */
-const richessesDialog=dialog('richesses-ajout','Richesses','<form id="richesses-form"><div class="edit-grid"><label>Quoi<select name="quoi" id="richesses-quoi"></select></label>'
- +'<label>Quantité<input name="n" type="number" min="-999999" max="999999" step="1" value="1" required></label></div>'
- +'<div class="form-actions"><button type="button" id="richesses-vider">Tout retirer</button><button type="button" id="richesses-retirer">Retirer</button><button class="primary">Ajouter</button></div></form>');
 /* Une quantité signée : -40 retire 40, quel que soit le bouton qui part ; zéro ne fait rien. */
 const lisQuantite=v=>Math.max(-999999,Math.min(999999,Math.trunc(Number(String(v??'').replace(/[\s\u202f\u00a0]/g,'')))||0));
-let richessesActeur=null;
-function openRichesses(a){if(view!=='mj'||!a)return;richessesActeur=a;a.richesses=normaliseCompte(a.richesses,CLES_RICHESSES);
- richessesDialog.querySelector('h2').textContent='Richesses de '+a.name;
- const menu=$('richesses-quoi'),avant=menu.value;menu.replaceChildren();
- const opt=(k,t)=>new Option(t+((a.richesses[k]||0)?' — '+(a.richesses[k]).toLocaleString('fr-FR'):''),k);
- menu.add(opt('or','Or'));
- TAILLES_GEMMES.forEach(([ta,nt])=>{const g=document.createElement('optgroup');g.label=nt;VARIETES_GEMMES.forEach(([v])=>g.append(opt(cleGemme(ta,v,false),nomGemme(ta,v,false))));menu.append(g)});
- if(avant&&CLES_RICHESSES.includes(avant))menu.value=avant;
- $('richesses-form').elements.n.value='1';richessesDialog.showModal()}
-function bougeRichesse(signe){const a=richessesActeur,f=$('richesses-form').elements;if(!a)return;
- const k=f.quoi.value,q=lisQuantite(f.n.value);if(!CLES_RICHESSES.includes(k))return;
- // « Tout retirer » (signe 0) vide la ligne ; sinon, une quantité négative retire, quel que soit le bouton.
- const n=signe===0?-(a.richesses[k]||0):q<0?q:signe*q;if(!n)return;
- poseCompte(a.richesses,k,(a.richesses[k]||0)+n);richessesDialog.close();
- if(typeof renderHeroes==='function')renderHeroes();rendrePlusTard();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))}
-$('richesses-form').onsubmit=e=>{e.preventDefault();bougeRichesse(1)};$('richesses-retirer').onclick=()=>bougeRichesse(-1);$('richesses-vider').onclick=()=>bougeRichesse(0);
 // Ressusciter, chez le MJ : toute sa VIE (comme un repos long), ses PV au complet, de retour sur la carte, sans état.
 function ressusciter(a){if(view!=='mj'||!estMort(a)||a.poussiere===true)return;
  a.vie=Number(a.vieMax)||BASE_HEROS.vieMax;a.comaVie=false;a.horsCarte=false;a.states=[];a.cumuls={};a.bleed=0;if(typeof leveNecrose==='function')leveNecrose(a);if(typeof recalculerPV==='function')recalculerPV(a);a.hp=a.max;
@@ -1951,7 +1826,7 @@ function heroCard(a,i){const c=document.createElement('article');c.className='he
     clic, son arbre de talents s'ouvre — celui de l'aventurier, ou celui de la classe pour le MJ. */
  {const cl=classeDe(catalog.classes,a.role),nomCl=cl&&cl.name||(a.role||'Aventurier').split('·')[0].trim();
   classe.classList.add('cliquable');classe.setAttribute('role','button');classe.tabIndex=0;classe.setAttribute('aria-label','Talents de '+nomCl);
-  const ouvre=()=>{if(typeof peutVoirArbres==='function'&&peutVoirArbres(a))openArbres(a);else if(view==='mj')openArbresClasse(nomCl)};
+  const ouvre=()=>{if(typeof peutVoirArbres==='function'&&peutVoirArbres(a))openArbres(a)};
   classe.onclick=ev=>{ev.stopPropagation();fermerBulle();ouvre()};classe.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ouvre()}};
   const montre=()=>{const d=document.createElement('div');d.className='calcul-bulle classe-bulle';
    const t=document.createElement('div');t.className='calcul-ligne tete';const n=document.createElement('span');n.textContent=nomCl;n.style.color=teinte;t.append(n);d.append(t);
@@ -2104,7 +1979,7 @@ const surPageHeros=()=>document.body.classList.contains('page-heroes');
 const fichePosee=()=>arbresDialog.classList.contains('posee');
 function logeFiche(page){const hote=page?$('heros-fiche'):document.body;if(arbresDialog.parentElement===hote)return;
  if(arbresDialog.open)arbresDialog.close();arbresDialog.classList.toggle('posee',page);if(!page)['width','height','min-height'].forEach(k=>arbresDialog.style.removeProperty(k));hote.append(arbresDialog)}
-function poseFiche(a,onglet){logeFiche(true);if(!arbresDialog.open)arbresDialog.show();ficheId=a.id;arbresActeur=a;arbresClasse=null;arbresEspece=false;sphereSel=null;sphereLier=false;sphereSels=new Set();
+function poseFiche(a,onglet){logeFiche(true);if(!arbresDialog.open)arbresDialog.show();ficheId=a.id;arbresActeur=a;arbresClasse=null;arbresEspece=false;
  noteArbres('');arbresOnglet=onglet;renderArbres()}
 const troupeVisible=()=>trieHeros(actors.filter(a=>a&&a.hero&&herosDeLaPage(a)));
 // L'aventurier choisi ; sinon le sien, chez un joueur ; sinon le premier du groupe.
@@ -2137,7 +2012,6 @@ $('hero-extensions').onclick=()=>openExtensions();
    dans une fenêtre de la page Aventuriers, parmi les logos et les icônes des planches, celles de
    la planche Caractéristiques en tête. Elles voyagent avec le contenu publié. */
 function normaliseIconesCompetences(l){return COMPETENCES.map((_,k)=>{const v=Array.isArray(l)?l[k]:'';return typeof v==='string'&&v.length<=200&&!/["'<>&\\]/.test(v)?v:''})}
-function normaliseIconesGemmes(o){const r={};if(o&&typeof o==='object'&&!Array.isArray(o))Object.entries(o).forEach(([k,v])=>{if(/^(brisure|eclat|brome)-(citrine|emeraude|saphir|rubis|diamant)$/.test(k)&&typeof v==='string'&&v&&v.length<=200&&!/["'<>&\\]/.test(v))r[k]=v});return r}
 function iconesCompetences(){return normaliseIconesCompetences(typeof catalog!=='undefined'&&catalog?catalog.iconesCompetences:null)}
 function logoCompetence(k){const l=iconesCompetences()[k];return l?logoAttaque(l,'skill-ico'):null}
 /* Le rond d'une compétence : son logo, ou ses deux premières lettres ; le bord et le fond à la
@@ -2981,16 +2855,24 @@ const SILHOUETTE='<img class="silhouette" src="'+imgUrl('PERSO.png')+'" alt="" a
    pièce du sac sur le corps pour l'équiper à sa place, une pièce du corps sur le sac pour
    la reposer ; le clic fait de même. Une pièce sans place libre prend celle de la plus
    ancienne. */
-/* v1.185 : en fenêtre (« fenetre »), le même corps et le même sac, mais en deux parties — le schéma à gauche, avec la bourse
-   dessous ; le sac à droite, pièce par pièce, rangé par catégories, les noms toujours écrits. */
+// v1.645 (maquette de Valentin) : deux panneaux — l'Équipement, ses anneaux et son bilan ; le Sac, sa recherche et ses catégories.
 const CATEGORIES_SAC=[['armes','Armes',o=>['weapon','ammo'].includes(o.category)],['equipement','Équipements',o=>o.category==='armor'],['object','Objets',o=>['object','potion','cle','recette'].includes(o.category)],['treasure','Trésors',o=>o.category==='treasure'],
  ['restes','Restes',o=>typeof estReste==='function'?estReste(o):o.category==='restes'],['ressource','Ressources',o=>o.category==='ressource'||o.category==='herbe']];
-function corpsEtSac(a,fenetre){const out=document.createElement('div');out.className='corps-sac'+(fenetre?' inv-fenetre':'');
+// Un emplacement vide montre ce qu'il attend, au trait.
+const ICONES_PLACE={dos:'M8.5 4.5h7M8.5 4.5 5 19.5l3.2-1.4 1.8 1.7 2-1.7 2 1.7 1.8-1.7 3.2 1.4-3.5-15M10 4.5c0 1.6.9 2.5 2 2.5s2-.9 2-2.5',
+ tete:'M5.5 19v-8a6.5 6.5 0 0 1 13 0v8L14 20.5V14h-4v6.5ZM12 4.5V14M5.5 12.5H10M14 12.5h4.5',amulette:'M5 4c0 6 3 9 7 10 4-1 7-4 7-10M12 14l2.8 3.2-2.8 3.3-2.8-3.3Z',
+ droite:'M19.5 4.5l-4 .6L7.6 13l3.4 3.4 7.9-7.9ZM6 12.5l5.5 5.5M8.2 15.8l-3.7 3.7',torse:'M8 4.5l-3.5 3L7 11v8.5h10V11l2.5-3.5-3.5-3c-.5 2-2 3-4 3s-3.5-1-4-3Z',
+ gauche:'M12 3.5 19 6v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6ZM12 3.5v17',mains:'M8 20.5h8v-4l2.5-4.2c.7-1.3-.9-2.3-1.9-1.2l-1.1 1.4V5.8a1.2 1.2 0 0 0-2.4 0v4.7-5.8a1.2 1.2 0 0 0-2.4 0v5.8-4.9a1.2 1.2 0 0 0-2.4 0v6V8a1.1 1.1 0 0 0-2.2 0v5.5l1.9 3Z',
+ bottes:'M8.5 4h6v8.5l4 2.2c1 .6 1.5 1.4 1.5 2.5v2.3H8.5ZM8.5 7h6M8.5 16.5H12',munitions:'M5 19 15.5 8.5M14 6l5-1-1 5-2.5-1.5ZM5 19l-.5-3.5M5 19l3.5.5M7.5 16.5 7 13M7.5 16.5l3.5.5',
+ anneau:'M12 21a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11ZM9 3.5h6L17 6l-5 4-5-4ZM7 6h10'};
+// Ce qu'on cherche dans un sac : gardé d'un aventurier à l'autre, le temps de la page.
+let sacCherche='',sacCategorie='';
+function corpsEtSac(a){const out=document.createElement('div');out.className='corps-sac inv-fenetre';
  const i=actors.indexOf(a),peutEquiper=view==='mj'||(i>=0&&tientAventurier(a));
  const possede=(a.inventaire&&a.inventaire.length)?a.inventaire:[...(a.weapons||[]),...armuresDe(a),a.shieldId].filter(Boolean);
  const comptes=new Map();possede.map(objetDe).filter(Boolean).forEach(o=>comptes.set(o,(comptes.get(o)||0)+1));
  const portes=o=>o.category==='weapon'?gearCount(a,o.id):o.category==='ammo'?(o.id===a.munitionId?(comptes.get(o)||0):0):o.id===a.shieldId?1:armuresDe(a).filter(x=>x===o.id).length;
- const corps=document.createElement('div');corps.className='corps';corps.innerHTML=SILHOUETTE;
+ const corps=document.createElement('div');corps.className='corps inv-schema';corps.innerHTML=SILHOUETTE;
  /* Les mains, vues de face : la main droite de l'aventurier est à gauche de l'image. Elle tient
     la première arme — la main de base. La gauche tient le bouclier, ou la seconde arme ; une
     arme à deux mains tient les deux. */
@@ -2998,87 +2880,41 @@ function corpsEtSac(a,fenetre){const out=document.createElement('div');out.class
  const droite=armes[0]||null,gauche=droite&&weaponHands(droite)===2?{deux:droite}:(bouclier||armes[1]||null);
  const anneaux=portesA(a,'anneau',catalog.items).map(objetDe).filter(Boolean);
  const seul=slot=>{const id=portesA(a,slot,catalog.items)[0];return id?objetDe(id):null};
- /* Sous la main droite, les munitions ; les trois anneaux se serrent à droite de la même rangée. */
  const munition=a.munitionId?objetDe(a.munitionId):null;
  const places=[['dos','Dos',seul('dos')],['tete','Tête',seul('tete')],['amulette','Amulette',seul('amulette')],
   ['main','Main droite',droite],['torse','Torse',seul('torse')],['main','Main gauche',gauche],
-  ['munitions','Munitions',munition],['anneau','Anneau',anneaux[0]||null],['anneau','Anneau',anneaux[1]||null],['anneau','Anneau',anneaux[2]||null],
-  // v1.015 : les mains — des gants —, à gauche des bottes ; l'or passe dessous.
-  ['mains','Mains',seul('mains')],['bottes','Bottes',seul('bottes')]];
- const groupeAnneaux=document.createElement('div');groupeAnneaux.className='anneaux-groupe';
- places.forEach(([cle,nom,o],k)=>{const pl=document.createElement('div');pl.className='place p-'+cle+(cle==='bottes'?' bottes':'');pl.dataset.place=cle;if(cle==='main')pl.dataset.main=k===3?'droite':'gauche';
+  ['mains','Mains',seul('mains')],['bottes','Bottes',seul('bottes')],['munitions','Munitions',munition],
+  ...[0,1,2].map(k=>['anneau','Anneau '+(k+1),anneaux[k]||null])],portees=places.filter(([,,o])=>o).length;
+ const groupeAnneaux=document.createElement('div');groupeAnneaux.className='anneaux-groupe';corps.append(groupeAnneaux);
+ places.forEach(([cle,nom,o],k)=>{const pl=document.createElement('div');pl.className='place p-'+cle;pl.dataset.place=cle;if(cle==='main')pl.dataset.main=k===3?'droite':'gauche';
   const l=document.createElement('span');l.className='nom-place';l.textContent=nom;pl.append(l);
   if(o&&o.deux){const p=remplitMunition(gearCarre(o.deux,1,1),a,o.deux);p.classList.add('deux-mains');p.removeAttribute('title');p.setAttribute('aria-label',o.deux.name+' — à deux mains');pl.append(p)}
   /* Les munitions portées : toutes celles de ce type, leur nombre en pastille ; déséquipées, toutes
      retournent à l'inventaire. */
   else if(o){const n=cle==='munitions'?(comptes.get(o)||1):1,sq=carreDeFiche(a,o,n,true,portes,peutEquiper,true);
    if(n>1){const x=sq.querySelector('.exemplaires');if(x)x.textContent=String(n)}pl.append(sq)}
-  else{const v=document.createElement('span');v.className='vide';v.textContent='·';pl.append(v);
+  else{const v=document.createElement('span'),cote=cle==='main'?pl.dataset.main:'';v.className='vide';v.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONES_PLACE[cote||cle]+'"/></svg>';pl.append(v);
    // Un emplacement vide s'équipe d'un clic : ce qui lui va, du sac d'abord, puis de l'Armurerie.
-   if(peutEquiper&&!(cle!=='munitions'&&verrouEquip(a,{category:'armor'}))){const cote=cle==='main'?(k===3?'droite':'gauche'):'';v.textContent='+';v.classList.add('equipable');
+   if(peutEquiper&&!(cle!=='munitions'&&verrouEquip(a,{category:'armor'}))){v.classList.add('equipable');
     v.setAttribute('role','button');v.tabIndex=0;v.title='Équiper : '+nom;v.setAttribute('aria-label','Équiper '+nom+' de '+a.name);
     const ouvre=()=>choisirPourPlace(a,cle,cote,nom);v.onclick=ouvre;v.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ouvre()}}}}
-  /* À droite des bottes, la distance de mouvement de l'aventurier, ses objets compris : l'intitulé dans le style de ceux
-     des places, la distance dessous. */
-  if(cle==='bottes'&&a.hero){const m=document.createElement('span');m.className='mouvement-corps';
-   const e=document.createElement('span');e.className='etiquette';e.textContent='Mouvement\u00a0: ';
-   const v=document.createElement('span');v.className='valeur';v.textContent=String(+distanceMouvement(a,catalog.items||[]).toFixed(1)).replace('.',',')+'\u00a0m';
-   // v1.222 : un bonus de mouvement (talents, bonus, objets) : le total en doré, et à sa droite, en noir, « (9 m + 1 m) ».
-   {const fm=n=>String(+Number(n).toFixed(1)).replace('.',',')+'\u00a0m',tot=distanceMouvement(a,catalog.items||[]),base=mouvementPropre(a),plus=+(tot-base).toFixed(1);
-    if(plus>0){const ligne=document.createElement('span');ligne.className='mouvement-ligne';v.classList.add('avec-bonus');const d=document.createElement('span');d.className='mouvement-detail';d.append('('+fm(base)+' + ');{const g=document.createElement('span');g.className='mouvement-plus';g.textContent=fm(plus);d.append(g,')')}ligne.append(v,d);m.append(e,ligne);pl.append(m)}
-    else{m.append(e,v);pl.append(m)}}}
-  if(cle==='anneau'){groupeAnneaux.append(pl);if(!groupeAnneaux.isConnected)corps.append(groupeAnneaux)}else corps.append(pl)});
- // En bas à gauche du schéma, l'or de l'aventurier : la pièce et le nombre. Le MJ y ajoute ou retire or et gemmes d'un clic.
- if(a.hero&&fenetre){const n=orDe(a),or=document.createElement('span');or.className='or-corps'+(n?'':' zero');or.setAttribute('aria-label',n.toLocaleString('fr-FR')+' or');
-  const piece=document.createElement('i');piece.className='piece-or';const v=document.createElement('b');v.textContent=n.toLocaleString('fr-FR');or.append(piece,v);
-  // La bourse : un emplacement sous le schéma, l'or et les sphères ; le MJ y ajoute ou retire d'un clic.
-  const pl=document.createElement('div');pl.className='place p-bourse';pl.dataset.place='bourse';const l=document.createElement('span');l.className='nom-place bourse-titre';l.textContent='Richesses';pl.append(l);
-  const rang=document.createElement('div');rang.className='bourse-corps bourse-lignes';const lo=document.createElement('div');lo.className='bourse-ligne';
-  // v1.199 : chaque ligne porte son nom à gauche, et ses icônes s'alignent d'une ligne à l'autre ; l'or s'écrit « Or : 248 » puis la pièce.
-  const nomLigne=t=>{const s=document.createElement('span');s.className='bourse-nom';s.textContent=t;return s},contenu=()=>{const d=document.createElement('div');d.className='bourse-items';return d};
-  or.append(piece);{const d=contenu();d.append(or);if(view==='mj')d.append(plusOr(a));lo.append(nomLigne('Or'),d)}rang.append(lo);a.richesses=normaliseCompte(a.richesses,CLES_RICHESSES);
-  /* v1.194 : l'or, puis une ligne par taille — Brisures, Éclats, Brômes. v1.197 : seules les sphères qu'il possède, leur nombre
-     posé sur l'icône comme celui d'un bonus ; une taille dont il n'a rien ne fait pas de ligne. */
-  TAILLES_GEMMES.forEach(([ta,nomT,un])=>{const l=document.createElement('div');l.className='bourse-ligne gemmes-corps';l.setAttribute('aria-label',nomT);const d=contenu();
-   VARIETES_GEMMES.forEach(([v])=>{const k=cleGemme(ta,v,false),n=Math.max(0,Math.trunc(Number(a.richesses[k]))||0);if(!n)return;const el=document.createElement('span');el.className='gem-vive gem-chiffree g-'+v;
-    const b=document.createElement('b');b.textContent=n;el.append(iconeDeGemme(ta,v,false),b);el.title=n+' '+nomGemme(ta,v,false);
-    // v1.210 : chez le MJ, un clic sur une sphère en ajoute une, un clic droit en retire une.
-    if(view==='mj'){el.classList.add('reglable');el.onclick=e=>{e.stopPropagation();sphereEnPlus(a,k,1)};el.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();sphereEnPlus(a,k,-1)}}
-    d.append(el)});
-   // v1.210 : chez le MJ, chaque taille a sa ligne, et son « + » propose les cinq couleurs.
-   if(view==='mj'){const plus=document.createElement('button');plus.type='button';plus.className='bourse-ajout';plus.textContent='+';plus.setAttribute('aria-label','Ajouter : '+nomT);
-    plus.onclick=e=>{e.stopPropagation();const ouvert=d.querySelector('.bourse-palette');if(ouvert){ouvert.remove();return}const pal=document.createElement('span');pal.className='bourse-palette';
-     VARIETES_GEMMES.forEach(([v])=>{const k=cleGemme(ta,v,false),b2=document.createElement('button');b2.type='button';b2.className='bourse-couleur';b2.title='1 '+nomGemme(ta,v,false).replace(/^\S+/,un);b2.append(iconeDeGemme(ta,v,false));
-      b2.onclick=ev=>{ev.stopPropagation();sphereEnPlus(a,k,1)};pal.append(b2)});d.append(pal)};d.append(plus)}
-   if(d.childElementCount){l.append(nomLigne(un),d);rang.append(l)}});
-  if(view==='mj'){pl.classList.add('cliquable');pl.setAttribute('role','button');pl.tabIndex=0;pl.title='Or et sphères de '+a.name;pl.onclick=()=>openRichesses(a);pl.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRichesses(a)}}}
-  if(l.classList.contains('bourse-titre'))rang.prepend(l);pl.append(rang);corps.append(pl)}
- else if(a.hero){const n=orDe(a),or=document.createElement('span');or.className='or-corps'+(n?'':' zero');or.setAttribute('aria-label',n.toLocaleString('fr-FR')+' or');
-  const piece=document.createElement('i');piece.className='piece-or';const v=document.createElement('b');v.textContent=n.toLocaleString('fr-FR');or.append(piece,v);
-  if(view==='mj'){or.classList.add('cliquable');or.setAttribute('role','button');or.tabIndex=0;or.onclick=()=>openRichesses(a);or.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRichesses(a)}}}
-  // v1.160 : l'or et, à sa droite sur la même ligne, ses gemmes — chaque taille et chaque couleur qu'il tient, avec son compte.
-  const rang=document.createElement('div');rang.className='richesses-corps';rang.append(or);
-  const gm=ligneGemmes(a.richesses=normaliseCompte(a.richesses,CLES_RICHESSES),null,a.name);if(gm){gm.classList.add('gemmes-corps');rang.append(gm)}corps.append(rang)}
- let partDroite=null;if(fenetre){const partGauche=document.createElement('div');partGauche.className='inv-gauche';const schema=document.createElement('div');schema.className='inv-schema';schema.append(corps);partGauche.append(schema);
-  partDroite=document.createElement('div');partDroite.className='inv-droite';
-  // v1.208 : au-dessus de chaque bloc, son en-tête orné — Équipements, Inventaire.
-  const titre=t=>{const h=document.createElement('h3');h.className='inv-titre';h.textContent=t;return h};out.append(titre('Équipements'),titre('Inventaire'),partGauche,partDroite)}else out.append(corps);
+  if(cle==='anneau')groupeAnneaux.append(pl);else corps.insertBefore(pl,groupeAnneaux)});
+ groupeAnneaux.prepend(titreFilet('Anneaux',talEl('b','',anneaux.length+' / 3')));
+ // Au bas du panneau, ce que donne l'équipement : les dés de l'attaque, la DEF, la distance de mouvement — en doré quand un bonus l'allonge, son calcul derrière.
+ const at=activeAttack(a),metres=n=>String(+Number(n).toFixed(1)).replace('.',',')+'\u00a0m',tot=distanceMouvement(a,catalog.items||[]),propre=mouvementPropre(a),plus=+(tot-propre).toFixed(1);
+ const ligne=(nom,...x)=>talEl('span','',nom,...x),bilan=talEl('div','inv-bilan',at&&ligne('Attaque',dicePips(at.dice,at.etat)),ligne('Défense',shieldBadge(defAffichee(a))),
+  ligne('Mouvement',talEl('b',plus>0?'avec-bonus':'',metres(tot)),plus>0&&talEl('small','','('+metres(propre)+' + '+metres(plus)+')')));
+ const panneau=(cls,titre,compte,...x)=>talEl('section','ao-panneau '+cls,talEl('div','tal-tete',talEl('h4','',titre),compte),talEl('i','tirage-filet'),...x);
+ const cadre=talEl('div','inv-cadre',corps),piles=talEl('b','');out.append(panneau('inv-equipement','Équipement',talEl('b','',portees+' / '+places.length),cadre,bilan));
  // Le sac : ce qui n'est pas porté, puis les objets.
  const sac=document.createElement('div');sac.className='sac gear-grille';
- // Son titre, « Inventaire » et le « + » du MJ, est celui du bloc, au-dessus du corps et du sac.
- let rien=true;
- /* Trois lignes, d'elles-mêmes : l'équipement — armes, armures, munitions —, les objets, puis les
-    ressources et les restes. Chaque pièce n'y montre que son icône, en petit ; sa bulle dit tout. */
- const LIGNES_SAC=fenetre?CATEGORIES_SAC:[['equipement','Équipement',o=>['weapon','armor','ammo'].includes(o.category)],['objets','Objets',o=>!['weapon','armor','ammo','ressource','restes','herbe'].includes(o.category)],
-  ['matieres','Ressources et restes',o=>['ressource','restes','herbe'].includes(o.category)]];
- const lignes=new Map(LIGNES_SAC.map(([k,nom])=>{const l=document.createElement('div');l.className='sac-ligne sac-'+k;
-  const t=document.createElement('span');t.className='sac-ligne-titre';t.textContent=nom;l.append(t);return [k,l]}));
- const ligneDe=o=>lignes.get((LIGNES_SAC.find(([,,f])=>f(o))||LIGNES_SAC.find(([k])=>k==='object')||LIGNES_SAC[1])[0]);
- // v1.197 : armes et équipements par rareté croissante, dans la fenêtre.
- const rangRar=o=>{const r=rareteDe(o),i=RARETES.findIndex(([k])=>k===r);return i<0?RARETES.length:i},estEq=o=>['weapon','armor','ammo'].includes(o.category),entrees=[...comptes.entries()];
- // v1.221 : toutes les lignes de la fenêtre par rareté croissante, pas seulement les armes et équipements.
- (fenetre?[...entrees].sort(([x],[y])=>rangRar(x)-rangRar(y)):entrees).forEach(([o,n])=>{const equipement=o.category==='weapon'||o.category==='armor'||o.category==='ammo';
-  const reste=equipement?n-portes(o):n;if(reste<=0)return;rien=false;
+ /* Par catégories, chacune sa ligne et son compte. Chaque pièce n'y montre que son icône ; sa bulle dit tout. */
+ const lignes=new Map(CATEGORIES_SAC.map(([k,nom])=>{const l=document.createElement('div');l.className='sac-ligne sac-'+k;l.append(titreFilet(nom,talEl('b','')));return [k,l]}));
+ const ligneDe=o=>lignes.get((CATEGORIES_SAC.find(([,,f])=>f(o))||CATEGORIES_SAC.find(([k])=>k==='object'))[0]);
+ const rangRar=o=>{const r=rareteDe(o),i=RARETES.findIndex(([k])=>k===r);return i<0?RARETES.length:i};
+ // v1.221 : toutes les lignes par rareté croissante.
+ [...comptes.entries()].sort(([x],[y])=>rangRar(x)-rangRar(y)).forEach(([o,n])=>{const equipement=o.category==='weapon'||o.category==='armor'||o.category==='ammo';
+  const reste=equipement?n-portes(o):n;if(reste<=0)return;
   const p=carreDeFiche(a,o,reste,true,()=>0,peutEquiper,equipement?false:undefined);
   /* Au survol, une petite croix rouge retire de l'inventaire — après confirmation ; s'il y en a plusieurs, on choisit
      combien, ou tout. Ce qui est porté ne bouge pas : on ne retire que ce qui est dans le sac. */
@@ -3092,22 +2928,28 @@ function corpsEtSac(a,fenetre){const out=document.createElement('div');out.class
     render();if(typeof renderHeroes==='function')renderHeroes();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))};
    x.onpointerdown=ev=>ev.stopPropagation();p.append(x)}
   // Son nom dessous, sur la page des Aventuriers, quand le bouton « Noms » est allumé.
-  const w=document.createElement('div');w.className='sac-carte';const nomSac=document.createElement('span');nomSac.className='nom-carte nom-sac';nomSac.textContent=o.name;
+  const w=document.createElement('div');w.className='sac-carte';w.dataset.nom=o.name.toLowerCase();const nomSac=document.createElement('span');nomSac.className='nom-carte nom-sac';nomSac.textContent=o.name;
   // Le carré se tire aussi vers la fiche d'un autre aventurier : un exemplaire passe dans son inventaire.
   if(peutEquiper&&a.hero&&actors.includes(a)){p.draggable=true;
    p.addEventListener('dragstart',e=>{objetGlisse={de:a.id,id:o.id};try{if(!e.dataTransfer.getData('text/plain'))e.dataTransfer.setData('text/plain',o.id);e.dataTransfer.effectAllowed='move'}catch(_){}});
    p.addEventListener('dragend',()=>{objetGlisse=null;document.querySelectorAll('.corps-sac.recoit').forEach(x=>x.classList.remove('recoit'))})}
   w.append(p,nomSac);ligneDe(o).append(w)});
  lignes.forEach(l=>{if(l.childElementCount>1)sac.append(l)});
- if(rien){const v=document.createElement('span');v.className='muted';v.textContent='Rien dans le sac.';sac.append(v)}
- if(partDroite)partDroite.append(sac);else out.append(sac);
+ const pieces=[...sac.querySelectorAll('.sac-carte')],rien=talEl('span','muted');sac.append(rien);piles.textContent=pieces.length+(pieces.length>1?' piles':' pile');
+ // La recherche et la catégorie, sans tout redessiner : la frappe garde son champ.
+ const cherche=document.createElement('input'),categorie=document.createElement('select'),filtre=()=>{let vues=0;lignes.forEach((l,k)=>{let n=0;l.querySelectorAll('.sac-carte').forEach(c=>{c.hidden=!c.dataset.nom.includes(sacCherche.trim().toLowerCase());if(!c.hidden)n++});
+   l.hidden=!n||!!sacCategorie&&sacCategorie!==k;l.querySelector('.accueil-titre b').textContent=n;if(!l.hidden)vues++});rien.textContent=vues?'':pieces.length?'Aucun objet ne correspond.':'Rien dans le sac.'};
+ cherche.type='search';cherche.className='tal-cherche sac-cherche';cherche.placeholder='Rechercher un objet…';cherche.setAttribute('aria-label','Rechercher un objet');cherche.value=sacCherche;cherche.oninput=()=>{sacCherche=cherche.value;filtre()};
+ if(document.activeElement&&document.activeElement.classList.contains('sac-cherche'))queueMicrotask(()=>{cherche.focus();cherche.setSelectionRange(cherche.value.length,cherche.value.length)});
+ categorie.setAttribute('aria-label','Catégorie');categorie.append(new Option('Toutes catégories',''),...CATEGORIES_SAC.map(([k,nom])=>new Option(nom,k)));categorie.value=sacCategorie;categorie.onchange=()=>{sacCategorie=categorie.value;filtre()};filtre();
+ out.append(panneau('inv-sac','Sac',piles,talEl('div','tal-outils',cherche,categorie),sac));
  /* Le dépôt : sur le corps, la pièce s'équipe à sa place ; sur le sac, elle se repose. */
  if(peutEquiper){const redessine=()=>{render();if(typeof renderHeroes==='function')renderHeroes();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))};
   const recoit=(el,fn)=>{el.addEventListener('dragover',e=>{if(!gearGlisse)return;e.preventDefault();el.classList.add('survol');try{e.dataTransfer.dropEffect='move'}catch(_){}});
    el.addEventListener('dragleave',()=>el.classList.remove('survol'));
    el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('survol');const g=gearGlisse;gearGlisse=null;if(!g)return;g.cible=e.target&&e.target.closest?e.target.closest('.place'):null;
     const o=objetDe(g.id);if(o&&fn(o,g))redessine()})};
-  recoit(corps,(o,g)=>{if(g.porte)return false;
+  recoit(cadre,(o,g)=>{if(g.porte)return false;
    // Lâchée sur une main, la pièce prend cette main-là ; ailleurs sur le corps, sa place d'usage.
    const main=g.cible&&g.cible.dataset&&g.cible.dataset.main;return main?equiperDansMain(a,o,main):equiperPiece(a,o)});
   recoit(sac,(o,g)=>g.porte&&reposerPiece(a,o))}
@@ -3941,7 +3783,7 @@ function barreMasseBestiaire(boite){const barre=document.createElement('div');ba
    créatures posées suivent, et la case du tableau se redessine. */
 const panneauMasse=dialog('masse-panneau','Adversaire','<form id="masse-panneau-form" class="masse-panneau-form"><div id="masse-panneau-corps"></div></form>');
 $('masse-panneau-form').onsubmit=e=>e.preventDefault();
-const NOMS_PANNEAU={inventaire:'Inventaire',restes:'Restes',bourse:'Or et gemmes',attaques:'Attaques spéciales',talents:'Talents'};
+const NOMS_PANNEAU={inventaire:'Inventaire',restes:'Restes',bourse:'Or',attaques:'Attaques spéciales',talents:'Talents'};
 function ouvrePanneauMasse(m,quoi,apres){const corps=$('masse-panneau-corps'),form=$('masse-panneau-form');corps.replaceChildren();form.onchange=null;
  panneauMasse.querySelector('.dialog-head h2').textContent=m.name+' · '+NOMS_PANNEAU[quoi];
  const fini=()=>{sauveBestiaire([m]);apres()};
@@ -3992,8 +3834,8 @@ function tableMasseBestiaire(boite,liste){
   {cle:'talents',nom:'Talents',type:'panneau',tri:m=>(m.talents||[]).length},
   {cle:'inventaire',nom:'Inventaire',type:'panneau',tri:m=>(m.inventaire||[]).filter(id=>!estReste(objetDe(id))).length},
   {cle:'restes',nom:'Restes',type:'panneau',tri:m=>(m.inventaire||[]).filter(id=>estReste(objetDe(id))).length},
-  // L'or et les gemmes de sa bourse, en formules ; un clic ouvre la bourse à modifier.
-  {cle:'bourse',nom:'Or et gemmes',type:'panneau',tri:m=>normaliseBourse(m.bourse).length},
+  // L'or de sa bourse, en formule ; un clic ouvre la bourse à modifier.
+  {cle:'bourse',nom:'Or',type:'panneau',tri:m=>normaliseBourse(m.bourse).length},
   // Le loot forgé : sa chance qu'une pièce qui tombe soit forgée, la commune à défaut, et de tant à tant d'affixes.
   {cle:'forge',nom:'Loot forgé',type:'forge',tri:m=>forgeAdvEffectif(m).chance},
   {cle:'socle',nom:'Socle',type:'choix',opts:SOCLES_ADVERSAIRE,lit:m=>m.socle||'medium',ecrit:(m,v)=>{m.socle=dans(SOCLES_ADVERSAIRE,v,'medium')},tri:m=>SOCLES_ADVERSAIRE.findIndex(([k])=>k===(m.socle||'medium'))},
@@ -4371,18 +4213,18 @@ function renderTalents(){const cols=$('talent-cols');if(!cols)return;cols.replac
   return l.sort(parNom?(a,b)=>a[0].name.localeCompare(b[0].name,'fr'):(a,b)=>rang(a[0])-rang(b[0]))};
  /* Une classe, une espèce ou un métier : au MJ, son nom ouvre ses réglages, ⚙ son arbre, la case l'ouvre à la création d'aventurier.
     Vide, elle ne paraît qu'une fois choisie à gauche. */
- const section=(titre,lot,{reglages,arbre,titreArbre='Arbre de talents : ',creation}={})=>{if(!lot.length&&!(mj&&choisie))return null;
+ const section=(titre,lot,{reglages,arbre,creation}={})=>{if(!lot.length&&!(mj&&choisie))return null;
   const bloc=sectionLivre('cat-col armurerie-grille',titre,lot.length),tete=bloc.firstChild,h=tete.firstChild;
   if(mj&&reglages){const b=document.createElement('button');b.type='button';b.className='livre-reglages';b.textContent=titre;b.title='Réglages de '+titre;b.onclick=reglages;h.replaceChildren(b)}
   if(mj&&creation)tete.append(caseCreation(creation[0],creation[1],titre));
-  if(mj&&arbre){const b=document.createElement('button');b.type='button';b.className='livre-plus';b.textContent='⚙';b.title=titreArbre+titre;b.setAttribute('aria-label',b.title);b.onclick=arbre;tete.append(b)}
+  if(mj&&arbre){const b=document.createElement('button');b.type='button';b.className='livre-plus';b.textContent='⚙';b.title='Arbre de talents : '+titre;b.setAttribute('aria-label',b.title);b.onclick=arbre;tete.append(b)}
   range(lot).forEach(([t,i])=>{const c=talentRow(t,i);cartes.push([t,c]);bloc.append(c)});return bloc};
  for(const [f,lot] of lots){if(effets||choisie&&choisie!==f)continue;
   // Les espèces et les métiers, chacun leur section, deux par ligne ; un talent sans espèce ou sans métier ferme la marche.
   const groupes=f===FAMILLE_ESPECES?[...ESPECES.map(e=>[e.nom,t=>t.espece===e.id,{reglages:()=>openReglagesEspece(e.id),creation:['especes',e.id]}]),['Sans espèce',t=>!especeDe(t.espece)]]
    :f===FAMILLE_METIERS?[...metiersJeu().map(m=>[m.nom,t=>talentFamily(t)===familleMetier(m.nom),{arbre:()=>openArbresMetier(m.nom)}]),['Sans métier',t=>!metiersJeu().some(m=>talentFamily(t)===familleMetier(m.nom))]]:null;
   if(groupes){const g=document.createElement('div');g.className='livre-groupes';g.append(...groupes.map(([nom,est,outils])=>{const l=lot.filter(([t])=>est(t));return l.length||outils?section(nom,l,outils):null}).filter(Boolean));cols.append(g);continue}
-  const bloc=section(f,lot,{reglages:classeDe(catalog.classes,f)&&(()=>openReglagesClasse(f)),arbre:aUnArbre(f)&&(()=>openArbresClasse(f)),titreArbre:'Arbre des Bonus : ',creation:classeDe(catalog.classes,f)&&['classes',f]});
+  const bloc=section(f,lot,{reglages:classeDe(catalog.classes,f)&&(()=>openReglagesClasse(f)),creation:classeDe(catalog.classes,f)&&['classes',f]});
   if(bloc)cols.append(bloc)}
  poseBanque(cartes,effets);choisitLivre('talent',cartes,ficheTalent);bulleOrpheline()}
 /* La fiche d'un talent : son bouton en grand, sa classe, sa nature, ce qu'il coûte ; puis sa bulle, sans son nom, avec ses améliorations. */
@@ -4401,9 +4243,9 @@ $('talent-add').onclick=()=>openTalent(null);
    logos —, avec les noms des colonnes, la classe de chaque mécanique et les mots clés. */
 function sauvegardeTalents(){return {app:'amertume_online',type:'talents',version:1,tirages:1,exporte:new Date().toISOString(),
  talents:structuredClone(catalog.talents||[]),voies:structuredClone(catalog.voies||{}),nbArbres:structuredClone(catalog.nbArbres||{}),classesEffets:structuredClone(catalog.classesEffets||{}),nomsEffets:structuredClone(catalog.nomsEffets||{}),ordreEffets:[...(catalog.ordreEffets||[])],reglagesEffets:structuredClone(catalog.reglagesEffets||{}),logosBonus:structuredClone(catalog.logosBonus||{}),motsCles:[...(catalog.motsCles||[])],
- // v1.173 : tous les onglets de l'arbre — les couleurs de sphère des Bonus, les métiers, les réglages des espèces, les arbres agencés à la main, leurs limites, la taille de la fenêtre.
- gemmesBonus:structuredClone(catalog.gemmesBonus||{}),metiers:structuredClone(catalog.metiers||[]),especesReglages:structuredClone(catalog.especesReglages||{}),extensionsEspeces:structuredClone(catalog.extensionsEspeces||{}),
- arbresLibres:structuredClone(catalog.arbresLibres||{}),limitesArbres:structuredClone(catalog.limitesArbres||{}),iconesGemmes:structuredClone(catalog.iconesGemmes||{}),...(catalog.tailleArbres?{tailleArbres:structuredClone(catalog.tailleArbres)}:{})}}
+ // v1.173 : tous les onglets de l'arbre — les métiers, les réglages des espèces, les arbres agencés à la main, leurs limites, la taille de la fenêtre.
+ metiers:structuredClone(catalog.metiers||[]),especesReglages:structuredClone(catalog.especesReglages||{}),extensionsEspeces:structuredClone(catalog.extensionsEspeces||{}),
+ arbresLibres:structuredClone(catalog.arbresLibres||{}),limitesArbres:structuredClone(catalog.limitesArbres||{}),...(catalog.tailleArbres?{tailleArbres:structuredClone(catalog.tailleArbres)}:{})}}
 $('talent-sauve').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(sauvegardeTalents(),null,1)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download=nomSauvegarde().replace(/^amertume-/,'amertume-talents-');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)};
 $('talent-importe').onclick=()=>{$('talent-fichier').value='';$('talent-fichier').click()};
@@ -4422,7 +4264,7 @@ $('talent-fichier').onchange=async()=>{const f=$('talent-fichier').files[0];if(!
  if(d.reglagesEffets&&typeof d.reglagesEffets==='object')catalog.reglagesEffets={...(catalog.reglagesEffets||{}),...d.reglagesEffets};
  if(d.logosBonus&&typeof d.logosBonus==='object')catalog.logosBonus={...(catalog.logosBonus||{}),...d.logosBonus};
  if(Array.isArray(d.motsCles)&&d.motsCles.length)catalog.motsCles=d.motsCles;
- ['gemmesBonus','especesReglages','extensionsEspeces','arbresLibres','limitesArbres','iconesGemmes'].forEach(k=>{if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))catalog[k]={...(catalog[k]||{}),...d[k]}});
+ ['especesReglages','extensionsEspeces','arbresLibres','limitesArbres'].forEach(k=>{if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))catalog[k]={...(catalog[k]||{}),...d[k]}});
  if(Array.isArray(d.metiers))catalog.metiers=[...d.metiers,...(catalog.metiers||[]).filter(m=>m&&!d.metiers.some(x=>x&&x.nom===m.nom))];
  if(d.tailleArbres&&typeof d.tailleArbres==='object')catalog.tailleArbres=d.tailleArbres;
  normalizeCatalog(catalog);accordeArbres();accordeTalentsHeros();renderCatalogPages();render();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))};
@@ -4674,8 +4516,6 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
   +sel('Compétence','b_comp',pb.comp,optBonus('comp'))
   +sel('État','b_etat',pb.etat,optBonus('etat'))
   +field('Coût (Marques)','b_cout',coutPalier(t,1),'number','min="0" max="999999" step="1"')
-  // v1.142 : un bonus du sphérier coûte des gemmes, de la variété de sa caractéristique ; v1.561 : en Éclats, jusqu'à 999.
-  +(t.spherier===true?field('Prix (Éclats)','b_gemme_n',(t.prixGemmes&&t.prixGemmes.n)||1,'number','min="1" max="999" step="1"'):'')
   +'<label class="field-check"><input type="checkbox" name="b_paliers" '+(t.paliersActifs===true&&t.effet==='bonus'?'checked':'')+'>Paliers</label>'
   +'<div id="b-paliers" class="b-paliers-grille"'+(t.paliersActifs===true&&t.effet==='bonus'?'':' hidden')+'>'+[2,3].map(n=>{const q=t.paliers&&t.paliers[n]&&t.paliers[n].params;
    // Deux paliers au plus : les champs du troisième restent au formulaire, cachés, ce qu'ils gardent ne se perd pas.
@@ -4705,7 +4545,6 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
  // « Paliers » d'un bonus : la valeur du palier 2 se propose au double de la première.
  if(champs.b_paliers)champs.b_paliers.onchange=()=>{$('b-paliers').hidden=!champs.b_paliers.checked;
   if(champs.b_paliers.checked&&!champs.b_valeur_2.value)champs.b_valeur_2.value=Math.min(20,2*num(champs.b_valeur.value,1,20))};
- if(t.spherier===true){const l=champs.b_cout&&champs.b_cout.closest('label');if(l)l.classList.add('talent-cache');const lp=champs.b_paliers&&champs.b_paliers.closest('label');if(lp)lp.classList.add('talent-cache');const bp=$('b-paliers');if(bp)bp.hidden=true}
  [...champs.nature].forEach(r=>r.onchange=poseNature);champs.b_carac.onchange=apercuBonus;champs.b_valeur.oninput=apercuBonus;champs.b_comp.onchange=apercuBonus;if(champs.b_etat)champs.b_etat.onchange=apercuBonus;
  poseNature();
  /* « Autre classe… » ouvre le champ libre et lui donne la main ; revenir sur une classe
@@ -4830,8 +4669,7 @@ $('talent-form').onsubmit=e=>{e.preventDefault();if(view!=='mj')return;
   // Ses paliers : la valeur et le coût de chacun ; un palier sans valeur garde celle d'en dessous.
   const pal=!!(f.b_paliers&&f.b_paliers.checked);t.couts=[num(f.b_cout.value,0,999999),...[2,3].map(n=>pal&&f['b_cout_'+n]?num(f['b_cout_'+n].value,0,999999):0)];t.paliers={};
   if(pal){t.paliersActifs=true;[2,3].forEach(n=>{const v=f['b_valeur_'+n]&&f['b_valeur_'+n].value.trim();if(v)t.paliers[n]={effects:'',params:paramsTalent({effet:'bonus',params:{...t.params,valeur:v}})}})}
-  else delete t.paliersActifs;delete t.elementaire;delete t.volets;
-  if(t.spherier===true){t.couts=[0,0,0];t.prixGemmes={n:f.b_gemme_n?num(f.b_gemme_n.value,1,999):1,...(t.prixGemmes&&Array.isArray(t.prixGemmes.plus)?{plus:t.prixGemmes.plus}:{})}}}
+  else delete t.paliersActifs;delete t.elementaire;delete t.volets}
  litTirage(t,f);
  // Seul un bonus se pose sur un chemin : redevenu talent, il le quitte.
  if(!(t.effet==='bonus'||t.type==='ame'))delete t.chemin;
@@ -5583,39 +5421,25 @@ let catsInvAdv=new Set(['armes','armures']),filtreInvAdv='',filtreRestes='';
    « restes » ne montre et ne propose que des restes, sans familles à allumer. */
 function carreInventaire(o,n){const p=gearCarre(o,n,0);p.classList.remove('dispo');p.classList.add('petit');const m=p.querySelector('.marque-porte');if(m)m.remove();
  if(BULLES)surveille(p,()=>{const d=gearDetail(o,null,false);d.hidden=false;d.classList.add('large');ouvrirBulle(p,d,'bulle-gear')});return p}
-/* La bourse d'un adversaire ou d'un coffre, en petites lignes : l'or d'abord, puis une ligne par gemme,
-   « x d y » et, pour un adversaire, la chance en pour cent qu'elle tombe. Le « + » déplie la rangée des
-   gemmes : un clic en ajoute une ligne, la croix la retire. La saisie tient la bourse à jour aussitôt ;
-   « apres » suit chaque valeur arrêtée. */
+/* La bourse d'un adversaire ou d'un coffre : l'or, « x d y » et, pour un adversaire, la chance en pour cent qu'il tombe. La saisie
+   tient la bourse à jour aussitôt ; « apres » suit chaque valeur arrêtée. */
 function editeurBourse(cible,apres,avecChance=true){const boite=document.createElement('div');boite.className='bourse';
- const lignes=normaliseBourse(cible.bourse,avecChance),chance=avecChance?{p:100}:{};
- const or=lignes.find(l=>l.k==='or')||{k:'or',n:0,f:6,...chance};let gemmes=lignes.filter(l=>l.k!=='or');
- const pose=()=>{cible.bourse=normaliseBourse([or,...gemmes],avecChance)};
- const nombre=(l,cle,min,max,titre)=>{const c=document.createElement('input');c.type='number';c.min=String(min);c.max=String(max);c.value=String(l[cle]??(cle==='p'?100:min));
+ const or=normaliseBourse(cible.bourse,avecChance)[0]||{k:'or',n:0,f:6,...(avecChance?{p:100}:{})};
+ const pose=()=>{cible.bourse=normaliseBourse([or],avecChance)};
+ const nombre=(cle,min,max,titre)=>{const c=document.createElement('input');c.type='number';c.min=String(min);c.max=String(max);c.value=String(or[cle]??(cle==='p'?100:min));
   c.title=titre;c.setAttribute('aria-label',titre);c.className='bourse-'+cle;
   const lis=()=>Math.max(min,Math.min(max,Math.trunc(Number(c.value))||0));
-  c.oninput=()=>{l[cle]=lis();pose()};c.onchange=()=>{l[cle]=lis();c.value=String(l[cle]);pose();if(apres)apres()};return c};
- const ligne=(l,icone,nom,retirer)=>{const r=document.createElement('div');r.className='bourse-ligne';r.title=nom;
-  const d=document.createElement('span');d.textContent='d';
-  r.append(icone,nombre(l,'n',0,9999,'Nombre de dés, '+nom),d,nombre(l,'f',1,1000,'Faces de chaque dé, '+nom));
-  if(avecChance)r.append(nombre(l,'p',0,100,'Chance qu’il tombe, en pour cent, '+nom),'%');
-  if(retirer){const x=document.createElement('button');x.type='button';x.className='bourse-retirer';x.textContent='✕';x.title='Retirer : '+nom;x.setAttribute('aria-label',x.title);x.onclick=retirer;r.append(x)}
-  return r};
- const dessine=()=>{boite.replaceChildren();const piece=document.createElement('i');piece.className='piece-or';boite.append(ligne(or,piece,'Or'));
-  gemmes.forEach(l=>{const [t,v]=l.k.split('-');boite.append(ligne(l,iconeDeGemme(t,v,false),nomGemme(t,v,false),()=>{gemmes=gemmes.filter(x=>x!==l);pose();dessine();if(apres)apres()}))});
-  const plus=document.createElement('button');plus.type='button';plus.className='bourse-plus';plus.textContent='+ Gemme';plus.title='Ajouter une gemme';
-  const rangee=document.createElement('div');rangee.className='bourse-gemmes';rangee.hidden=true;
-  CLES_GEMMES.filter(k=>!gemmes.some(l=>l.k===k)).forEach(k=>{const [t,v]=k.split('-'),b=document.createElement('button');b.type='button';b.className='bourse-gemme';
-   b.title=nomGemme(t,v,false);b.setAttribute('aria-label','Ajouter : '+b.title);b.append(iconeDeGemme(t,v,false));
-   b.onclick=()=>{gemmes.push({k,n:1,f:1,...chance});pose();dessine();if(apres)apres()};rangee.append(b)});
-  plus.onclick=()=>{rangee.hidden=!rangee.hidden};boite.append(plus,rangee)};
- dessine();return boite}
-/* La bourse en lecture : une pièce ou une gemme, et sa formule, « 2d6 », ou son nombre quand le dé n'a
-   qu'une face ; la chance après, si elle n'est pas entière. */
+  c.oninput=()=>{or[cle]=lis();pose()};c.onchange=()=>{or[cle]=lis();c.value=String(or[cle]);pose();if(apres)apres()};return c};
+ const r=document.createElement('div'),piece=document.createElement('i'),d=document.createElement('span');r.className='bourse-ligne';r.title='Or';piece.className='piece-or';d.textContent='d';
+ r.append(piece,nombre('n',0,9999,'Nombre de dés, Or'),d,nombre('f',1,1000,'Faces de chaque dé, Or'));
+ if(avecChance)r.append(nombre('p',0,100,'Chance qu’il tombe, en pour cent, Or'),'%');
+ boite.append(r);return boite}
+/* La bourse en lecture : une pièce et sa formule, « 2d6 », ou son nombre quand le dé n'a qu'une face ; la chance après, si elle
+   n'est pas entière. */
 function ligneBourse(b){const l=document.createElement('div');l.className='bourse-lue';
  normaliseBourse(b).forEach(x=>{const e=document.createElement('span');e.className='bourse-lu';
-  const [t,v]=x.k.split('-'),nom=x.k==='or'?'Or':nomGemme(t,v,false),f=x.f>1?x.n+'d'+x.f:String(x.n),c=x.p!==undefined&&x.p<100?' · '+x.p+' %':'';
-  e.append(x.k==='or'?Object.assign(document.createElement('i'),{className:'piece-or'}):iconeDeGemme(t,v,false),f+c);e.title=nom+' : '+f+c;l.append(e)});
+  const f=(x.f>1?x.n+'d'+x.f:String(x.n))+(x.p!==undefined&&x.p<100?' · '+x.p+' %':'');
+  e.append(Object.assign(document.createElement('i'),{className:'piece-or'}),f);e.title='Or : '+f;l.append(e)});
  return l.childElementCount?l:null}
 function inventaireAdversaire(boite,cible,apres,genre){boite.replaceChildren();boite.classList.add('inv-adv');const restes=genre==='restes',dugenre=o=>estReste(o)===restes;
  const possede=document.createElement('div');possede.className='inv-possede';
@@ -5904,16 +5728,14 @@ function nommerVoie(famille,rang,nom){nom=String(nom||'').trim().slice(0,60);
  return true}
 /* La classe d'un aventurier telle que le catalogue la nomme : par son nom, ou par sa clé —
    une Gardienne trouve la colonne Gardien. */
-/* Ce qu'un aventurier garde au chargement : ses sphères du Bonus et les talents de son métier s'ils tiennent encore à un départ, et tout le
-   reste — v1.643 : les talents de sa classe viennent de ses tirages (combat.js), aucun arbre ne les lui retire. */
-function talentsDuSpherier(a){if(!a)return null;const garde=new Set(),classe=classeDuHeros(a),fm=familleMetierVue(a),tenu=t=>!!t&&(t.spherier===true||estFamilleMetier(talentFamily(t)));
- if(classe)spheresTenues(a,classe).forEach(id=>garde.add(id));
- if(fm){colonnesArbre(fm).forEach(col=>atteintsDepuis(a.talents,col.liste,null).forEach(id=>garde.add(id)));talentsFlottants(fm).forEach(fl=>garde.add(fl.id));
-  tousTalents().forEach(x=>{const c=lisChemin(x);if(c&&garde.has(c.de))garde.add(x.id)})}
- return (a.talents||[]).filter(id=>garde.has(id)||!tenu(talent(id)))}
+/* Les talents du métier d'un aventurier tiennent s'ils partent encore d'un départ de son arbre ; le reste vient de ses tirages, de son
+   espèce ou de sa classe (combat.js), aucun arbre ne le lui retire. */
 function accordeTalentsHeros(){let change=false;
- (typeof actors!=='undefined'?actors:[]).forEach(a=>{if(!a||!a.hero)return;const garde=talentsDuSpherier(a);
-  if(!garde||garde.length===(a.talents||[]).length)return;a.talents=garde;a.paliersTalents=normalisePaliersActeur(a);change=true});
+ (typeof actors!=='undefined'?actors:[]).forEach(a=>{if(!a||!a.hero)return;const garde=new Set(),fm=familleMetierVue(a);
+  if(fm){colonnesArbre(fm).forEach(col=>atteintsDepuis(a.talents,col.liste,null).forEach(id=>garde.add(id)));talentsFlottants(fm).forEach(fl=>garde.add(fl.id));
+   tousTalents().forEach(x=>{const c=lisChemin(x);if(c&&garde.has(c.de))garde.add(x.id)})}
+  const l=(a.talents||[]).filter(id=>{const t=talent(id);return garde.has(id)||!t||!estFamilleMetier(talentFamily(t))});
+  if(l.length===(a.talents||[]).length)return;a.talents=l;a.paliersTalents=normalisePaliersActeur(a);change=true});
  return change}
 function classeDuHeros(a){const sienne=(a&&a.role||'').split('·')[0].trim(),toutes=talentFamilies();
  const cle=typeof cleClasse==='function'?cleClasse(sienne):'';
@@ -6163,7 +5985,7 @@ function accordeFlottants(){if(typeof spectateur==='function'&&spectateur())retu
    for(let k=garde.length-1;k>=0;k--){const t=talent(garde[k]);if(de(t)&&!siens.includes(t))garde.splice(k,1)}siens.forEach(t=>{if(!garde.includes(t.id)){garde.push(t.id);equipeRosace(a,t)}})}
   if(garde.length!==l.length||garde.some((id,k)=>id!==l[k])){a.talents=garde;change=true}});
  return change}
-function colonnesArbre(classe){const talents=(catalog.talents||[]).filter(t=>t&&talentFamily(t)===classe&&!t.horsArbre&&!lisChemin(t)&&t.spherier!==true);
+function colonnesArbre(classe){const talents=(catalog.talents||[]).filter(t=>t&&talentFamily(t)===classe&&!t.horsArbre&&!lisChemin(t));
  const voies=voiesDe(classe),nommees=voies.filter(Boolean),accueil=rangDAccueil(classe);
  // Dans une colonne, de haut en bas puis de gauche à droite ; qui n'a pas encore de case, en dernier.
  const rang=t=>{const p=posDe(t);return p?[p.y,p.x]:[1e9,0]};
@@ -6557,32 +6379,20 @@ function peutVoirArbres(a){a=acteurCourant(a);return !!a&&!!a.hero&&(tientAventu
 function aUnArbre(f){return !!f&&f!==GENERIQUES&&(catalog.classes||[]).some(c=>c&&c.name===f)}
 function openArbres(a){a=acteurCourant(a);if(!peutVoirArbres(a))return;if(surPageHeros()){poseFiche(a,arbresOnglet);return}logeFiche(false);arbresActeur=a;arbresClasse=null;arbresEspece=false;arbresDialog.style.removeProperty('width');arbresDialog.style.removeProperty('min-height');
  noteArbres('');renderArbres();arbresDialog.showModal()}
-// L'arbre d'une classe, sans combattant : le MJ le bâtit, personne n'y apprend rien.
-function openArbresClasse(famille){if(view!=='mj'||!aUnArbre(famille))return;logeFiche(false);arbresActeur=null;arbresClasse=famille||GENERIQUES;
- noteArbres('');renderArbres();if(!arbresDialog.open)arbresDialog.showModal()}
-/* Sur le plan d'une classe, deux flèches au dehors des bords de la fenêtre : l'arbre de la classe voisine,
-   dans l'ordre de l'onglet Talents ; après la dernière, la première. Dans la fenêtre, pour rester cliquables. */
+/* Deux flèches au dehors des bords de la fenêtre : la fiche de l'aventurier voisin. Dans la fenêtre, pour rester cliquables. */
 const flechesArbres=[-1,1].map(sens=>{const b=document.createElement('button');b.type='button';b.className='arbres-fleche';b.hidden=true;
  b.textContent=sens<0?'‹':'›';b.onclick=()=>{
   // v1.194 : la fenêtre d'un aventurier passe à l'aventurier voisin, dans l'ordre de la page Aventuriers, sur le même onglet.
-  if(arbresActeur){const l=herosVoisins(),i=l.indexOf(arbresActeur);if(i<0||l.length<2)return;const o=arbresOnglet;openArbres(l[(i+sens+l.length)%l.length]);arbresOnglet=o;renderArbres();return}
-  const l=talentFamilies().filter(aUnArbre),i=l.indexOf(arbresClasse);
-  if(i>=0&&l.length>1)openArbresClasse(l[(i+sens+l.length)%l.length])};arbresDialog.append(b);return b});
+  if(arbresActeur){const l=herosVoisins(),i=l.indexOf(arbresActeur);if(i<0||l.length<2)return;const o=arbresOnglet;openArbres(l[(i+sens+l.length)%l.length]);arbresOnglet=o;renderArbres()}};arbresDialog.append(b);return b});
 // v1.218 : les flèches suivent l'ordre de la page Aventuriers — les Actifs, puis les Inactifs.
 // v1.509 : seul le MJ passe d'un aventurier à l'autre depuis la fiche ; un joueur reste sur la sienne.
 const herosVoisins=()=>{if(view!=='mj')return [];const l=trieHeros(actors.filter(a=>a&&a.hero&&herosDeLaPage(a)&&peutVoirArbres(a)));return [...l.filter(a=>a.enAventure===true),...l.filter(a=>a.enAventure!==true)]};
-function placeFlechesArbres(){if(fichePosee()){flechesArbres.forEach(b=>b.hidden=true);return}if(arbresDialog.open&&arbresActeur){const l=herosVoisins(),i=l.indexOf(arbresActeur);flechesArbres.forEach(b=>b.hidden=i<0||l.length<2);if(i<0||l.length<2)return;
-  const r=arbresDialog.getBoundingClientRect(),w=44;flechesArbres.forEach((b,k)=>{const v=l[(i+(k?1:-1)+l.length)%l.length];b.setAttribute('aria-label','Fiche de '+v.name);
-   b.style.setProperty('--encre',(typeof actorTint==='function'&&actorTint(v))||'var(--ink)');b.style.top=(r.top+r.height/2)+'px';b.style.left=(k?Math.min(innerWidth-w-4,r.right+10):Math.max(4,r.left-w-10))+'px'});return}
- const l=arbresDialog.open&&arbresClasse&&!arbresActeur&&view==='mj'?talentFamilies().filter(aUnArbre):[],i=l.indexOf(arbresClasse);
- flechesArbres.forEach(b=>b.hidden=i<0||l.length<2);if(i<0||l.length<2)return;
- const r=arbresDialog.getBoundingClientRect(),w=44;
- flechesArbres.forEach((b,k)=>{const voisine=l[(i+(k?1:-1)+l.length)%l.length];b.setAttribute('aria-label','Arbre de talents — '+voisine);
-  b.style.setProperty('--encre',teinteClasse(voisine)||'var(--ink)');b.style.top=(r.top+r.height/2)+'px';
-  b.style.left=(k?Math.min(innerWidth-w-4,r.right+10):Math.max(4,r.left-w-10))+'px'})}
+function placeFlechesArbres(){const l=arbresDialog.open&&arbresActeur&&!fichePosee()?herosVoisins():[],i=l.indexOf(arbresActeur),cache=i<0||l.length<2;flechesArbres.forEach(b=>b.hidden=cache);if(cache)return;
+ const r=arbresDialog.getBoundingClientRect(),w=44;flechesArbres.forEach((b,k)=>{const v=l[(i+(k?1:-1)+l.length)%l.length];b.setAttribute('aria-label','Fiche de '+v.name);
+  b.style.setProperty('--encre',(typeof actorTint==='function'&&actorTint(v))||'var(--ink)');b.style.top=(r.top+r.height/2)+'px';b.style.left=(k?Math.min(innerWidth-w-4,r.right+10):Math.max(4,r.left-w-10))+'px'})}
 window.addEventListener('resize',()=>{if(arbresDialog.open)placeFlechesArbres()});
 // Après un changement d'arbre : la popup, les onglets du catalogue, la table et la sauvegarde.
-// La partie chargée, chez le MJ : les aventuriers ne gardent que ce qu'ils ont activé dans le sphérier.
+// La partie chargée, chez le MJ : les talents de métier qui ne partent plus d'un départ s'en vont.
 document.addEventListener('amertume-partie-chargee',()=>{if(view==='mj'&&accordeTalentsHeros()){render();scheduleSave()}});
 // La limite de l'arbre d'une classe chez les joueurs : le niveau de sa barrière, ou 0 pour tout l'arbre.
 /* v0.982 : la partie visible des joueurs vaut pour tous les arbres à la fois (clé « * ») ; l'ancien réglage par classe ne sert
@@ -6791,12 +6601,11 @@ function gardeDefilement(racine){if(!racine)return ()=>{};
 function figeEnCombat(a){return view!=='mj'&&aventurierEnCombat(a)}
 /* v1.580 — La fenêtre des arbres, d'un seul tenant : l'arbre se dessine, puis chaque étape pose ce qui est à elle. L'ordre compte. */
 function renderArbres(){if(arbresDialog.open&&(fichePosee()||tailleArbresMJ()))appliqueTailleArbres();
- photographieSpheres();dessineArbres();
- if(arbresOnglet==='bonus')recadreSpherier();tente(arbreSansDefilement,'arbreSansDefilement');if(!arbresMesure&&!arbresHBcalcul)recadreArbrePlusTard();majRedim();
+ dessineArbres();tente(arbreSansDefilement,'arbreSansDefilement');if(!arbresMesure)recadreArbrePlusTard();majRedim();
  arbresDialog.classList.toggle('en-lecture',arbresEnLecture());placeReinitialiser();teteDeFiche();richessesDeFiche();
  tente(ajusteArbreTalents,'ajusteArbreTalents');requestAnimationFrame(()=>tente(ajusteArbreTalents,'ajusteArbreTalents'));
- coutsAuCoin();alertesNiveau();coutDeLArbre();tente(totalParTranches,'totalParTranches');tente(coutsFermes,'coutsFermes');
- if(!arbresMesure&&!arbresHBcalcul)tente(arbreSansDefilement,'arbreSansDefilement')}
+ coutsAuCoin();alertesNiveau();tente(totalParTranches,'totalParTranches');tente(coutsFermes,'coutsFermes');
+ if(!arbresMesure)tente(arbreSansDefilement,'arbreSansDefilement')}
 function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&&!arbresClasse))return;if(view==='mj'&&tarifeBonus())scheduleSave();queueMicrotask(gardeDefilement(arbresDialog));corps.replaceChildren();requestAnimationFrame(placeFlechesArbres);
  // Un nœud redessiné emporte sa bulle : elle ne reste pas accrochée à l'ancien.
  bulleOrpheline();
@@ -6818,7 +6627,7 @@ function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur
  // Une ligne en cours de tracé n'a de sens que dans l'édition.
  if(!(view==='mj'&&!arbresVueJoueur))lienDepuis=null;
  const classeBase=a?classeDuHeros(a):arbresClasse;
- // v1.128 : les onglets de l'arbre — la classe, son sphérier de Bonus, l'espèce, le métier. L'Espèce remplace son ancien bouton.
+ // v1.128 : les onglets de l'arbre.
  const onglets=ongletsArbre(a,classeBase);if(!onglets.some(([k])=>k===arbresOnglet)&&!(arbresOnglet==='groupe'&&fichePosee()&&view==='mj'))arbresOnglet=onglets[0][0];if(fichePosee())ficheVue=arbresOnglet;arbresEspece=arbresOnglet==='espece';arbresEspeceBtn.hidden=true;
  const famMetier=arbresOnglet==='metier'?familleMetierVue(a):'',classe=famMetier||classeBase;
  // Sur l'arbre d'une classe, au MJ seul et hors vue joueur : la somme des coûts en XP de tout ce qu'il porte. L'arbre d'un aventurier ne la montre pas.
@@ -7576,7 +7385,7 @@ function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur
   // v0.894 : l'arbre d'espèce n'a pas de talent de départ — ses talents ne sont pas liés ; son plan se resserre sur eux.
   const depart=c.sansDepart?null:c.liste.filter(t=>racines.has(t.id)).sort((x,y)=>cases.get(x.id).y-cases.get(y.id).y)[0];
   if(depart){const rx=cases.get(depart.id).x,e=Math.max(rx-x0,x1-rx);x0=rx-e;x1=rx+e}
-  const L=CASE_SPHERIER,plan=document.createElement('div');plan.className='arbre-plan';
+  const L=CASE_ARBRE,plan=document.createElement('div');plan.className='arbre-plan';
   /* v2 : une rangée plus haute, pour le nom sous chaque talent ; un petit rond garde sa distance à son talent. */
   /* v0.842 : les rangées plus serrées en hauteur, les ronds Passifs ayant rapetissé. */
   const LY=V2?130:L;
@@ -7720,18 +7529,13 @@ function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur
     retirent. Le plan du MJ les garde, pour y créer des talents ; les autres classes ne changent pas. */
  (classe&&!parTirages?colonnesArbre(classe):[]).filter(c=>!(a&&elementaire&&!c.liste.length)&&!(V2&&!mj&&!c.liste.length)).forEach(c=>grille.append(colonne(c,classe===GENERIQUES)));
  arbresDialog.classList.toggle('v2',V2);
- // v1.128 : l'onglet Bonus dessine le sphérier de la classe, et son panneau.
- const sphere=arbresOnglet==='bonus'&&V2&&classeBase?spherierArbre({a,mj,classe:classeBase,majTable,poserPalier,note}):null;
  if(V2){const cadre=document.createElement('div');cadre.className='arbres-v2';
   const g=document.createElement('div');g.className='arbres-v2-arbre';
-  if(sphere)g.append(sphere.el);
   // v1.187 : la fiche de l'aventurier, et son inventaire en deux parties.
-  else if(arbresOnglet==='profil'&&a)g.append(profilEl(a));
+  if(arbresOnglet==='profil'&&a)g.append(profilEl(a));
   else if(arbresOnglet==='groupe')g.append(groupeEl());
   else if(arbresOnglet==='stats'&&a){g.classList.add('arbres-stats');g.append(fichePosee()?ficheDePage(a):ficheOnglet(a))}
-  else if(arbresOnglet==='inventaire'&&a){g.classList.add('arbres-inventaire');const inv=corpsEtSac(a,true);
-   if(view==='mj'){const plus=document.createElement('button');plus.type='button';plus.className='inv-plus';plus.textContent='+ Objet';plus.title='Ajouter à l’inventaire de '+a.name;plus.onclick=()=>openPicker(a,'gear');const d=inv.querySelector('.inv-droite');if(d)d.append(plus)}
-   g.append(inv)}
+  else if(arbresOnglet==='inventaire'&&a){g.classList.add('arbres-inventaire');g.append(corpsEtSac(a))}
   else if(arbresOnglet==='statistiques'&&a){g.classList.add('arbres-statistiques');g.append(statsVieEl(a))}
   else if(arbresOnglet==='metier'&&!famMetier){if(a){const m=document.createElement('p');m.className='arbres-sans-metier';m.textContent='Vous n’avez pas encore de Métier, rendez-vous au Domaine pour en apprendre un !';g.append(m)}}
   else if(parTirages)g.append(ongletTalentsEl(a));
@@ -7749,7 +7553,7 @@ function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur
     const k=structuredClone(x);k.id=crypto.randomUUID();k.famille=talentFamily(T);k.voie=T.voie||'';delete k.pos;
     k.chemin=d?{de:T.id,dir:d,rang:1}:{de:T.id,dir:'so',rang:petitsDe(T,'so').length+1};k.ligneAuto=0;
     catalog.talents.push(k);arbreChange()},true)}
-  if(sphere)sphere.detail(panneau);else if((arbresOnglet==='metier'&&!famMetier)||parTirages||SANS_PANNEAU.includes(arbresOnglet)){}else{
+  if(!((arbresOnglet==='metier'&&!famMetier)||parTirages||SANS_PANNEAU.includes(arbresOnglet))){
   const tous=colonnesArbre(classe).flatMap(c=>c.liste).filter(t=>!estVide(t));
   const vuT=tous.find(t=>t.id===arbreDetailId)||tous.find(t=>t.flottant)||tous[0];if(vuT)remplitDetail(panneau,vuT)}}
  else corps.append(grille);
@@ -7765,7 +7569,7 @@ function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur
    dont les deux bouts sont appris se colore ; sans combattant, l'arbre se lit comme un plan, en
    traits pleins. Une ligne entre talents qui ne descend pas porte sa pointe ; le MJ la clique pour
    l'effacer. */
-const CASE_SPHERIER=170;
+const CASE_ARBRE=170;
 function traceChemins(){const corps=$('arbres-corps');if(!corps||!arbresDialog.open)return;
  // v0.972 : l'arbre en groupes n'a plus de lignes ; l'arbre d'espèce n'en a pas non plus.
  if(ARBRE_V3){corps.querySelectorAll('.arbre-chemins').forEach(s=>s.replaceChildren());corps.querySelectorAll('.arbre-col>.arbre-niveau').forEach(x=>x.remove());return}
@@ -7848,7 +7652,7 @@ function renderSettings(){const boite=$('raccourcis');if(!boite)return;
  // Les onglets ouverts aux joueurs : une case par onglet ; la Table cochée, les Cartes non, sans y toucher.
  $('bloc-onglets').hidden=view!=='mj';
  {const vus=ongletsJoueurs();$('onglets-joueurs').replaceChildren(...ONGLETS.map(([k,nom])=>{const l=document.createElement('label'),c=document.createElement('input');
-  c.type='checkbox';c.value=k;c.checked=vus.includes(k);c.disabled=k==='accueil'||k==='table'||k==='maps'||k==='gemmes'||k==='regles';
+  c.type='checkbox';c.value=k;c.checked=vus.includes(k);c.disabled=k==='accueil'||k==='table'||k==='maps'||k==='regles';
   c.onchange=()=>{catalog.ongletsJoueurs=[...$('onglets-joueurs').querySelectorAll('input:checked')].map(x=>x.value);normalizeCatalog(catalog);
    scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'));if(typeof majOnglets==='function')majOnglets();majPageAccueil()};
   l.append(c,' '+nom);return l}))}
@@ -8096,7 +7900,7 @@ $('actor-fields').innerHTML='<div class="edit-grid'+(a.hero?'':' grille-adv5')+'
   +'<div class="edit-grid'+(a.hero?'':' grille-adv4')+'">'+sel('Taille du socle','socle',a.socle,[['small','Petit'],['medium','Moyen'],['large','Grand'],['huge','Énorme']])+(!a.hero?sel('Type','type',a.type,[['standard','Standard'],['solitaire','Solitaire'],['alpha','Élite'],['boss','Boss']])+sel('Extension','extension',extensionValide(a.extension),[['','— aucune —'],...EXTENSIONS])+sel('Nature','nature',a.nature==='mortvivant'||a.nature==='mecanique'?a.nature:'vivant',[['vivant','Vivant'],['mortvivant','Mort-vivant'],['mecanique','Mécanique']])+'</div><div class="edit-grid">'+sel('Focus','menace',MENACE_NOMS[a.menace]?a.menace:'closest',Object.entries(MENACE_NOMS))+sel('Priorité d’action','priorite',prioriteDe(a),PRIORITES_IA)+'</div><div class="edit-grid">'+htmlFamillesAdv(a):'')+(!a.hero?'<label class="field-check"><input name="pnj" type="checkbox" '+(a.pnj?'checked':'')+'>PNJ</label>':'')+(a.pnj?sel('Alignement','alignement',alignementDe({pnj:true,alignement:a.alignement}),ALIGNEMENTS)+'<label class="field-check"><input name="unique" type="checkbox" '+(a.unique===true?'checked':'')+'>Unique</label>':'')+sel('Esquive','esquive',String(esquiveDe(a)),[['0','Aucune'],['2','2+'],['3','3+'],['4','4+'],['5','5+'],['6','6+']])+(a.hero?'<label class="field-check"><input name="rapide" type="checkbox" '+(a.rapide?'checked':'')+'>Rapide (manuel)</label>':'<label class="field-check"><input name="nyctalope" type="checkbox" '+(a.nyctalope===false?'':'checked')+'>Vision dans le noir</label>'+field('Mouvement (m)','mouvement',mouvementPropre(a),'number','min="0" max="99" step="0.5"')
    // v1.071 : ses PA et PM de chaque tour, sans talent.
    +field('<i class="pt pt-texte action" role="img" aria-label="PA"></i>','pa',pointsMax(a,'action',true),'number','min="1" max="'+POINTS_MAX.action+'" aria-label="Points d’Action"')
-   +field('<i class="pt pt-texte mvt" role="img" aria-label="PM"></i>','pm',pointsMax(a,'mouvement',true),'number','min="1" max="'+POINTS_MAX.mouvement+'" aria-label="Points de Mouvement"'))+'</div>'+'<div class="divider"></div><h2>Illustration du token</h2><img class="preview-token" id="draft-image" alt="Token" '+(a.image?'src="'+a.image+'"':'hidden')+'><div class="toolbar"><button type="button" id="token-upload">Importer et optimiser</button>'+'<button type="button" id="token-cadrage"'+(a.image?'':' hidden')+'>Ajuster</button>'+'<button type="button" id="token-remove">Retirer l’image</button></div><input id="token-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>'+(a.hero?'':champSprite(a)+'<div class="divider"></div><h2>Attaques spéciales</h2><div id="attack-edit-list"></div><button type="button" id="add-attack">+ Attaque</button><p class="muted">La réserve et le bonus de dégâts sont appliqués. Portée, cibles multiples et effets indiqués ci-dessous restent manuels.</p>')+'<div class="divider"></div><h2 class="sous-titre">Talents<button type="button" id="add-talent" class="ico plus" title="Créer un talent" aria-label="Créer un talent">+</button></h2><input id="talent-filter" placeholder="Filtrer les talents…" aria-label="Filtrer les talents"><div id="talent-picker"></div><p class="muted">Les talents se créent dans l’onglet Talents. Les Génériques viennent en tête, puis ceux de la '+(a.hero?'classe de l’aventurier':'famille de la créature')+'.</p>'+(a.hero?'<div class="divider"></div><h2>Compétences</h2><p class="muted">Chaque chiffre est un <b>bonus</b>, pas un nombre de dés : un test lance 1 dé plus ce bonus, chaque 4+ est une réussite, chaque 6 relance un dé de plus qui compte à son tour.</p><div class="edit-grid">'+skillNames.map((n,i)=>field(n,'skill'+i,a.skills[i],'number','min="0" max="30"')).join('')+'</div>':'')+(a.hero?'<div class="divider"></div><h2 class="sous-titre">Sphères</h2><div id="spheres-edit"></div>':'')+'<div class="divider"></div><h2 class="sous-titre">Inventaire<button type="button" id="add-gear" class="ico plus" title="Créer un objet" aria-label="Créer un objet">+</button>'+(a.hero?'':'<button type="button" id="forge-adv" class="ico plus" title="Forger une arme" aria-label="Forger une arme">⚒</button>')+'</h2><div id="inventaire-edit"></div>'+(a.hero?'<div class="edit-grid inv-ajout">'+sel('Ajouter à l’inventaire','inv_ajout','',inventaireOptions())+'<button type="button" id="inv-ajouter">Ajouter</button></div>':'')+'<p class="muted" id="equip-summary"></p><p class="muted">'+(a.hero?'L’inventaire dit tout ce que le combattant possède ; l’équipement, ce qu’il porte — deux mains au plus : une arme à une main et un bouclier, deux armes à une main, ou une arme à deux mains — et une armure. Les dés de l’attaque et la DEF découlent de ce qui est porté ; les objets restent dans l’inventaire.':'Un adversaire porte toujours tout ce qu’il possède, sans compter ses mains : chaque arme est une variante, son bouton en combat, et la meilleure pièce de chaque emplacement fait sa DEF. Le butin est la chance, pour chaque exemplaire, de revenir à l’aventurier le plus proche quand l’adversaire quitte la carte.')+'</p>'+(a.hero?'':'<div class="divider"></div><h2 class="sous-titre">Restes</h2><div id="restes-edit"></div>')+'<div class="divider"></div><label>'+(a.hero?'Inventaire et notes':'Notes')+'<textarea name="notes" rows="4">'+esc(a.notes)+'</textarea></label>';
+   +field('<i class="pt pt-texte mvt" role="img" aria-label="PM"></i>','pm',pointsMax(a,'mouvement',true),'number','min="1" max="'+POINTS_MAX.mouvement+'" aria-label="Points de Mouvement"'))+'</div>'+'<div class="divider"></div><h2>Illustration du token</h2><img class="preview-token" id="draft-image" alt="Token" '+(a.image?'src="'+a.image+'"':'hidden')+'><div class="toolbar"><button type="button" id="token-upload">Importer et optimiser</button>'+'<button type="button" id="token-cadrage"'+(a.image?'':' hidden')+'>Ajuster</button>'+'<button type="button" id="token-remove">Retirer l’image</button></div><input id="token-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>'+(a.hero?'':champSprite(a)+'<div class="divider"></div><h2>Attaques spéciales</h2><div id="attack-edit-list"></div><button type="button" id="add-attack">+ Attaque</button><p class="muted">La réserve et le bonus de dégâts sont appliqués. Portée, cibles multiples et effets indiqués ci-dessous restent manuels.</p>')+'<div class="divider"></div><h2 class="sous-titre">Talents<button type="button" id="add-talent" class="ico plus" title="Créer un talent" aria-label="Créer un talent">+</button></h2><input id="talent-filter" placeholder="Filtrer les talents…" aria-label="Filtrer les talents"><div id="talent-picker"></div><p class="muted">Les talents se créent dans l’onglet Talents. Les Génériques viennent en tête, puis ceux de la '+(a.hero?'classe de l’aventurier':'famille de la créature')+'.</p>'+(a.hero?'<div class="divider"></div><h2>Compétences</h2><p class="muted">Chaque chiffre est un <b>bonus</b>, pas un nombre de dés : un test lance 1 dé plus ce bonus, chaque 4+ est une réussite, chaque 6 relance un dé de plus qui compte à son tour.</p><div class="edit-grid">'+skillNames.map((n,i)=>field(n,'skill'+i,a.skills[i],'number','min="0" max="30"')).join('')+'</div>':'')+'<div class="divider"></div><h2 class="sous-titre">Inventaire<button type="button" id="add-gear" class="ico plus" title="Créer un objet" aria-label="Créer un objet">+</button>'+(a.hero?'':'<button type="button" id="forge-adv" class="ico plus" title="Forger une arme" aria-label="Forger une arme">⚒</button>')+'</h2><div id="inventaire-edit"></div>'+(a.hero?'<div class="edit-grid inv-ajout">'+sel('Ajouter à l’inventaire','inv_ajout','',inventaireOptions())+'<button type="button" id="inv-ajouter">Ajouter</button></div>':'')+'<p class="muted" id="equip-summary"></p><p class="muted">'+(a.hero?'L’inventaire dit tout ce que le combattant possède ; l’équipement, ce qu’il porte — deux mains au plus : une arme à une main et un bouclier, deux armes à une main, ou une arme à deux mains — et une armure. Les dés de l’attaque et la DEF découlent de ce qui est porté ; les objets restent dans l’inventaire.':'Un adversaire porte toujours tout ce qu’il possède, sans compter ses mains : chaque arme est une variante, son bouton en combat, et la meilleure pièce de chaque emplacement fait sa DEF. Le butin est la chance, pour chaque exemplaire, de revenir à l’aventurier le plus proche quand l’adversaire quitte la carte.')+'</p>'+(a.hero?'':'<div class="divider"></div><h2 class="sous-titre">Restes</h2><div id="restes-edit"></div>')+'<div class="divider"></div><label>'+(a.hero?'Inventaire et notes':'Notes')+'<textarea name="notes" rows="4">'+esc(a.notes)+'</textarea></label>';
 /* Un adversaire qui porte une armure tire sa DEF d'elle seule : le champ se tait et
    montre ce que l'armure donne. Son chiffre propre reste dessous — readActor ne lit pas
    un champ éteint — et revient tel quel si l'armure s'en va. */
@@ -8106,8 +7910,6 @@ $('actor-fields').innerHTML='<div class="edit-grid'+(a.hero?'':' grille-adv5')+'
 /* Les points de vie d'un aventurier ne se saisissent plus : son bonus vient de sa classe
    et de son espèce, et son maximum en découle — Vie × Endurance + bonus. Les deux champs
    se recalculent à chaque frappe dans Vie, Endurance, la classe ou l'espèce. */
-/* v1.356 — Les sphères de l'aventurier, une par champ : une ligne par variété, une colonne par taille ; lues à l'enregistrement. */
-if(a.hero&&$('spheres-edit'))$('spheres-edit').replaceChildren(grilleSpheresFiche(a.richesses||{}));
 if(a.hero){const f=$('actor-form').elements;brancheEspeceFiche();
  const majPV=()=>{const bonus=bonusPV(catalog.classes,f.role.value,f.race.value);
   f.pvBonus.value=bonus;
@@ -8288,19 +8090,6 @@ function choixTalents(boite,cible,filtre,familles,apres){boite.replaceChildren()
 /* Recharger les quatre listes d'équipement en place : reconstruire tout le formulaire
    perdrait ce qui y est saisi et pas encore enregistré. Le choix courant est conservé,
    et un objet tout neuf va se poser dans le premier emplacement libre qui l'accepte. */
-{const ra=readActor;readActor=function(...x){const a=ra(...x),b=$('spheres-edit');if(a&&a.hero&&b&&b.isConnected){const r={...(a.richesses||{})};
- b.querySelectorAll('input[data-gemme]').forEach(i=>{const n=lisCompte(i.value);if(n)r[i.dataset.gemme]=n;else delete r[i.dataset.gemme]});a.richesses=r}return a}}
-function grilleSpheresFiche(compte){const t=document.createElement('table');t.className='gemmes spheres-fiche';
- const tete=t.createTHead().insertRow();tete.append(document.createElement('td'));
- TAILLES_GEMMES.forEach(([,nt])=>{const th=document.createElement('th');th.scope='col';th.textContent=nt;tete.append(th)});
- const corps=t.createTBody();
- VARIETES_GEMMES.forEach(([v,nv])=>{const r=corps.insertRow();r.className='g-'+v;const th=document.createElement('th');th.scope='row';
-  const nom=document.createElement('span');nom.textContent=nv;th.append(iconeDeGemme('eclat',v,false),nom);r.append(th);
-  TAILLES_GEMMES.forEach(([ta])=>{const td=r.insertCell(),k=cleGemme(ta,v,false),i=document.createElement('input');
-   i.type='number';i.min='0';i.max='999999';i.value=String(Math.max(0,Math.trunc(Number(compte[k]))||0));i.dataset.gemme=k;
-   const nomG=nomGemme(ta,v,false);i.title=nomG;i.setAttribute('aria-label',nomG);
-   const l=document.createElement('label');l.className='sphere-champ';l.append(iconeDeGemme(ta,v,false),i);td.append(l)})});
- return t}
 function readActor(){const f=$('actor-form').elements;readAttacks();const a=structuredClone(draft);for(const k of ['name','role','notes','socle'])a[k]=f[k].value.trim();a.states=[...statesOf(draft)];for(const k of ['sexe','race'])if(f[k])a[k]=f[k].value.trim();if(a.hero&&f.espece&&especeDe(f.espece.value)){const e=especeDe(f.espece.value),c={espece:e.id};a.espece=e.id;a.race=e.nom;
   if(f.especeSavoir){delete a.savoirAnterieur;delete a.competent;a[champSavoir(c)]=f.especeSavoir.value===''?null:Number(f.especeSavoir.value)}
   if(f.especeHeritage)a.heritage=f.especeHeritage.value||null;if(f.especeAscendance)a.ascendance=f.especeAscendance.value||null;
@@ -8387,7 +8176,7 @@ $('actor-form').onsubmit=e=>{e.preventDefault();if(view!=='mj')return;const a=re
     avait changé depuis — sa position surtout, quand le joueur bougeait pendant que le MJ éditait — repartait à l'ancienne valeur.
     Ce que la fiche n'édite pas reste celui du combattant à l'instant. */
  else if(editing===null){actors.push(a);selected=actors.length-1}
- else{const vif=actors[editing];if(vif)['x','y','checks','mvtReste','mvtTour','talentsJoues','target','targets','tourVu','origineTour','dernierLibre','ajuste','bilan','gemmesSuivi','statsVie','demandeCombat','sortiCombat','lameventPret','accelM','limitesCombat','grimoire','arcanes','arcanesPrets','tirages','rosace','talentsAvantTirages'].forEach(k=>{if(vif[k]===undefined)delete a[k];else a[k]=structuredClone(vif[k])});
+ else{const vif=actors[editing];if(vif)['x','y','checks','mvtReste','mvtTour','talentsJoues','target','targets','tourVu','origineTour','dernierLibre','ajuste','bilan','statsVie','demandeCombat','sortiCombat','lameventPret','accelM','limitesCombat','grimoire','arcanes','arcanesPrets','tirages','rosace','talentsAvantTirages'].forEach(k=>{if(vif[k]===undefined)delete a[k];else a[k]=structuredClone(vif[k])});
   // v1.643 : ses talents aussi, qu'un tirage a pu changer pendant l'édition ; et une autre classe refait tous ses tirages.
   if(vif&&a.hero&&a.tirages){a.talents=[...(vif.talents||[])];if(cleClasse(vif.role)!==cleClasse(a.role)){delete a.tirages;passeAuxTirages(a,catalog.talents)}}actors[editing]=a}
  actorDialog.close();renderHeroes();render();scheduleSave()};
@@ -8503,11 +8292,11 @@ function butinDesRetires(partants,tirage=Math.random,pour=null){const heros=acto
    if(donne===o)for(let i=0;i<qte;i++)ajouterInventaire(h,o);if(typeof noteTrouve==='function')noteTrouve(h,donne,qte);if(!gains.has(h))gains.set(h,{objets:new Map(),de:new Set(),richesses:{},src:new Map()});const g=gains.get(h);g.objets.set(donne.id,(g.objets.get(donne.id)||0)+qte);g.de.add(f);
    // Qui l'a laissée tomber : son modèle au Bestiaire et son nom, pour la bulle de la pièce au journal.
    if(!g.src.has(donne.id))g.src.set(donne.id,[]);g.src.get(donne.id).push({t:String(f.template||''),n:String(f.name||'').slice(0,40)})});
-  // L'or et les gemmes de sa bourse, tirés aux dés : au même aventurier.
   plantes.forEach(o=>{if(!ajouterInventaire(h,o))return;if(typeof noteTrouve==='function')noteTrouve(h,o);if(!gains.has(h))gains.set(h,{objets:new Map(),de:new Set(),richesses:{},src:new Map()});const g=gains.get(h);g.objets.set(o.id,(g.objets.get(o.id)||0)+1);g.de.add(f);
    if(!g.src.has(o.id))g.src.set(o.id,[]);g.src.get(o.id).push({t:String(f.template||''),n:String(f.name||'').slice(0,40)})});
   if(pour)f.bourse=[];
-  Object.entries(tire).forEach(([k,v])=>{if(k==='or')ajouteOr(h,v);else{h.richesses={...(h.richesses||{})};h.richesses[k]=(Math.trunc(Number(h.richesses[k]))||0)+v}
+  // L'or de sa bourse, tiré aux dés : au même aventurier.
+  Object.entries(tire).forEach(([k,v])=>{ajouteOr(h,v);
    if(!gains.has(h))gains.set(h,{objets:new Map(),de:new Set(),richesses:{},src:new Map()});const g=gains.get(h);g.richesses[k]=(g.richesses[k]||0)+v;g.de.add(f)})});
  // Chaque pièce part au journal sous son identifiant, « ⟦id⟧ » : le journal y pose son logo, et sa bulle.
  // La ligne ne dit que ce qui est trouvé ; qui l'a laissé tombé se lit dans la bulle de chaque pièce.
@@ -8585,8 +8374,8 @@ chargeDossiersLogos();
 const fichierLogo=l=>estLogoDossier(l)?l:l+(EXTENSIONS_LOGO[l]||'.png');
 // Un logo qu'un talent ou une attaque peut porter : une image déclarée, ou une icône d'un dossier.
 const logoValide=l=>LOGOS_TOUS.includes(l)||estLogoDossier(l);
-/* Les icônes des ressources, de même : les img/ressource_*.png — les gemmes, cinq variétés en
-   trois tailles. La grille des gemmes y puise ; un talent peut les prendre pour logo. */
+/* Les icônes des ressources, de même : les img/ressource_*.png — des pierres, cinq variétés ; un talent, un objet ou un trésor peut
+   les prendre pour logo. */
 const LOGOS_RESSOURCES=['ressource_brisure_citrine','ressource_brisure_diamant','ressource_brisure_emeraude','ressource_brisure_rubis','ressource_brisure_saphir',
  'ressource_eclat_citrine','ressource_eclat_diamant','ressource_eclat_emeraude','ressource_eclat_rubis','ressource_eclat_saphir',
  'ressource_gemme_citrine','ressource_gemme_diamant','ressource_gemme_emeraude','ressource_gemme_rubis','ressource_gemme_saphir'];
@@ -8605,11 +8394,9 @@ const nomLogo=l=>{if(NOMS_LOGOS[l])return NOMS_LOGOS[l];
  // Une icône du dossier des talents se nomme par son fichier : « talents/brise_glace.png », « Brise glace ».
  if(estLogoDossier(l))return nomLogo(String(l).replace(/^[a-z]+\//i,'').replace(/\.[a-z]+$/i,''));
  if(String(l||'').includes('{logo}'))return nomLogo(String(l).replace('{logo}','x')).replace(/ x$/,'')+' de l’élément';
- // Une gemme se nomme comme dans sa grille : « Éclat de rubis ».
- const g=/^ressource_([a-z]+)_([a-z]+)$/.exec(String(l||''));
- // v1.561 : les images des Brisures et des Brômes restent des logos, sous leur nom d'avant.
- if(g&&typeof VARIETES_GEMMES!=='undefined'){const t=[['brisure','Brisure'],['eclat','Éclat'],['gemme','Brôme']].find(([k])=>k===g[1]),v=VARIETES_GEMMES.find(([k])=>k===g[2]);
-  if(t&&v)return t[1]+(/^[aeiouéèêh]/i.test(v[1])?' d’':' de ')+v[1].toLowerCase()}let n=String(l||'').replace(/^(weapon|spell|item|attack)_/,'').replace(/[_-]+/g,' ');
+ // Une pierre se nomme par sa variété : « Rubis ».
+ const g=/^ressource_[a-z]+_([a-z]+)$/.exec(String(l||''));if(g)return g[1]==='emeraude'?'Émeraude':g[1][0].toUpperCase()+g[1].slice(1);
+ let n=String(l||'').replace(/^(weapon|spell|item|attack)_/,'').replace(/[_-]+/g,' ');
  if(n===n.toUpperCase()&&!/^DEF\b/.test(n))n=n.toLowerCase();return n?n[0].toUpperCase()+n.slice(1):''};
 // Un menu de logos en familles : un groupe par famille, « — aucun — » en tête.
 // Les icônes de planches en tête, par catégorie : ce sont les nouvelles qu'on cherche.
@@ -8692,7 +8479,7 @@ function menuIcones(sel,icone){
  sel.addEventListener('change',maj);maj();w.append(b);return w}
 // L'icône d'une ressource, par sa clé : celle de sa pièce à l'Armurerie.
 function iconeRessource(k){const r=ressourcesJeu().find(x=>x.cle===k);return r&&r.piece?logoEquipement(r.piece,'menu-icones-img'):null}
-// Une ressource ou un trésor peut prendre une gemme, un éclat : ces logos-là s'affichent aussi.
+// Une ressource ou un trésor peut prendre une pierre : ces logos-là s'affichent aussi.
 function logoEquipement(o,cls){if(o&&o.id===ID_MARQUE_OBJET&&!o.logo)return logoMarqueObjet(cls);return logoImage(o&&o.logo,[...LOGOS_EQUIPEMENT,...LOGOS_OBJET,...LOGOS_RESSOURCES],cls)}
 // v1.291 : le Trésor « Marque » se dessine en Marque, son gain écrit en bas à droite.
 const ID_MARQUE_OBJET='tresor-marque';
@@ -8898,10 +8685,8 @@ function dessineBonusItem(){const boite=$('item-bonus');if(!boite)return;boite.r
  if(!boite.childElementCount){const v=document.createElement('p');v.className='muted';v.textContent='Aucun bonus : la pièce ne confère rien de plus que ses dés ou sa DEF.';boite.append(v)}}
 /* v1.013 — La recette d'herboristerie d'une potion : son sous-type ; le rang d'herboriste, le niveau de labo et le prix pour
    l'apprendre — ou un grimoire ; puis ses ingrédients, chacun sur sa ligne : une pièce de l'armurerie, une ressource de la
-   réserve du domaine (« r: »), une gemme de la bourse (« g: »). */
-const GEMMES_RECETTE=[['eclat-citrine','Éclat de citrine'],['eclat-rubis','Éclat de rubis'],...TAILLES_GEMMES.flatMap(([t,nt])=>VARIETES_GEMMES.map(([v,nv])=>[t+'-'+v,nt+' de '+nv.toLowerCase()]))].filter(([k],i,l)=>l.findIndex(([x])=>x===k)===i);
-function lignesIngredients(a){return [...normaliseIngredients(a.ingredients).map(x=>({v:x.id,n:x.n})),...normaliseRecette(a.recette).map(r=>({v:'r:'+r.cle,n:r.qte})),
- ...Object.entries(normaliseGemmesRecette(a.gemmes)).map(([k,n])=>({v:'g:'+k,n}))]}
+   réserve du domaine (« r: »). */
+function lignesIngredients(a){return [...normaliseIngredients(a.ingredients).map(x=>({v:x.id,n:x.n})),...normaliseRecette(a.recette).map(r=>({v:'r:'+r.cle,n:r.qte}))]}
 function sectionRecetteHerbo(a){const h=normaliseHerbo(a.herbo)||{rang:1,labo:1,apprentissage:0};
  return '<h2 class="sous-titre">Recette d’herboristerie</h2><div class="edit-grid">'
   +(a.category==='potion'?sel('Sous-type','sousType',SOUS_TYPES_POTION.includes(a.sousType)?a.sousType:'Potion',SOUS_TYPES_POTION.map(t=>[t,t])):'')
@@ -8916,7 +8701,7 @@ function sectionRecetteHerbo(a){const h=normaliseHerbo(a.herbo)||{rang:1,labo:1,
 function optionsIngredient(v){const items=(catalog.items||[]).filter(o=>o&&!o.forge&&o.id).sort((x,y)=>String(x.name).localeCompare(String(y.name),'fr'));
  const grp=(t,l)=>l.length?'<optgroup label="'+esc(t)+'">'+l.map(([k,n])=>'<option value="'+esc(k)+'"'+(k===v?' selected':'')+'>'+esc(n)+'</option>').join('')+'</optgroup>':'';
  return grp('Herboristerie',items.filter(o=>o.category==='herbe').map(o=>[o.id,o.name]))+grp('Restes',items.filter(o=>o.category==='restes').map(o=>[o.id,o.name]))
-  +grp('Réserve du domaine',listeRessources().map(([k,n])=>['r:'+k,n]))+grp('Gemmes de la bourse',GEMMES_RECETTE.map(([k,n])=>['g:'+k,n]))
+  +grp('Réserve du domaine',listeRessources().map(([k,n])=>['r:'+k,n]))
   +grp('Potions',items.filter(o=>o.category==='potion').map(o=>[o.id,o.name]))
   +grp('Autres pièces',items.filter(o=>!['herbe','restes','ressource','potion'].includes(o.category)).map(o=>[o.id,o.name]))}
 function dessineIngredients(){const boite=$('herbo-ingredients');if(!boite)return;boite.replaceChildren();
@@ -8925,9 +8710,8 @@ function dessineIngredients(){const boite=$('herbo-ingredients');if(!boite)retur
   l.querySelector('button').onclick=()=>{itemDraft=itemDepuisForm(itemDraft);const t=lignesIngredients(itemDraft);t.splice(i,1);poseIngredients(itemDraft,t);dessineIngredients()};boite.append(l)});
  const plus=$('herbo-ajout');if(plus)plus.onclick=()=>{itemDraft=itemDepuisForm(itemDraft);const t=lignesIngredients(itemDraft);
   const libre=(catalog.items||[]).find(o=>o&&o.category==='herbe'&&!t.some(x=>x.v===o.id));if(!libre)return;t.push({v:libre.id,n:1});poseIngredients(itemDraft,t);dessineIngredients()}}
-function poseIngredients(a,lignes){a.ingredients=normaliseIngredients(lignes.filter(x=>x.v&&!/^[rg]:/.test(x.v)).map(x=>({id:x.v,n:x.n})));
- a.recette=normaliseRecette(lignes.filter(x=>x.v.startsWith('r:')).map(x=>({cle:x.v.slice(2),qte:x.n})));
- const g={};lignes.filter(x=>x.v.startsWith('g:')).forEach(x=>{g[x.v.slice(2)]=(g[x.v.slice(2)]||0)+(Number(x.n)||1)});a.gemmes=normaliseGemmesRecette(g)}
+function poseIngredients(a,lignes){a.ingredients=normaliseIngredients(lignes.filter(x=>x.v&&!x.v.startsWith('r:')).map(x=>({id:x.v,n:x.n})));
+ a.recette=normaliseRecette(lignes.filter(x=>x.v.startsWith('r:')).map(x=>({cle:x.v.slice(2),qte:x.n})));}
 function lisRecetteHerbo(a,f){if(f.sousType)a.sousType=SOUS_TYPES_POTION.includes(f.sousType.value)?f.sousType.value:'Potion';
  a.herbo=normaliseHerbo({rang:f.herboRang.value,labo:f.herboLabo.value,apprentissage:f.herboPrix.value,grimoire:f.herboGrimoire.checked,quantite:f.herboQte?f.herboQte.value:1,tannerie:!!(f.herboTannerie&&f.herboTannerie.checked),forge:!!(f.herboForge&&f.herboForge.checked)});
  if($('herbo-ingredients')){const l=[];for(let i=0;f['ingr_v_'+i];i++)l.push({v:f['ingr_v_'+i].value,n:Math.max(1,Math.min(99,Math.trunc(Number(f['ingr_n_'+i].value))||1))});poseIngredients(a,l)}}
@@ -9179,7 +8963,7 @@ function appliquerSauvegarde(s){actors.splice(0,actors.length,...s.actors.map(no
    illisible n'empêche pas l'export : le journal dit ce qui manque au fichier. */
 const ANNEXES_SAUVEGARDE=[];
 // Les réglages de l'appareil. Ni l'onglet ouvert, ni la table en ligne, ni les marques de fenêtre : ils ne servent qu'ici.
-const REGLAGES_APPAREIL=['aao-aimant','aao-famille-outils','aao-raccourcis','aao-portees','aao-distances','aao-noms','aao-tris','aao-biblio-plis','aao-xp-visible','aao-bulles-coffres','aao-fouilles','aao-mouvement-limite','aao-bruit-coupe','aao-impraticables','aao-couts-sphere','aao-notes-mj-table',
+const REGLAGES_APPAREIL=['aao-aimant','aao-famille-outils','aao-raccourcis','aao-portees','aao-distances','aao-noms','aao-tris','aao-biblio-plis','aao-xp-visible','aao-bulles-coffres','aao-fouilles','aao-mouvement-limite','aao-bruit-coupe','aao-impraticables','aao-notes-mj-table',
  /* v1.343 : tout ce que l'appareil retient d'autre, pour reprendre ailleurs comme ici — zoom par carte, tailles, places et colonnes
     des panneaux, fiches et lieux repliés, carte éditée, tri des aventuriers, plis de la forge, thème, vue, onglet ouvert, table en ligne. */
  'aao-zooms','aao-tailles','aao-fenetres','aao-colonnes','aao-fiche-textes','aao-lieux-replies','aao-carte-editee',
@@ -9607,36 +9391,25 @@ function poseIndicePerf(){const b=$('indice-perf');
  requestAnimationFrame(pas)}
 poseIndicePerf();document.addEventListener('amertume-mj-change',poseIndicePerf);
 
-/* v1.128 — Les onglets de l'arbre, le sphérier des Bonus, les métiers.
-   Le sphérier : par classe, des bonus (caractéristiques, compétences, orbes…) que le MJ pose où il veut, relie entre eux et marque
-   de départ (t.spherier, t.sphere {x,y}, t.liensSphere, t.departSphere). Un aventurier achète un bonus de départ, ou un bonus relié
-   à un bonus qu'il tient ; rendu, ce qui n'est plus relié à un départ tenu tombe avec lui. Les métiers : une liste que le MJ nomme
-   (catalog.metiers), un champ de la fiche (a.metier), un arbre par métier — celui d'une classe, famille « Métier · nom ». */
-let arbresOnglet='classe',arbresMetierMJ='',sphereSel=null,sphereLier=false,sphereClic=null,sphereSels=new Set(),lassoFait=false;
-const estSphere=t=>!!t&&t.spherier===true;
-const talentsSphere=classe=>(catalog.talents||[]).filter(t=>estSphere(t)&&talentFamily(t)===classe);
-const voisinsSphere=(t,liste)=>liste.filter(x=>x!==t&&((x.liensSphere||[]).includes(t.id)||(t.liensSphere||[]).includes(x.id)));
-// Ce qu'un aventurier tient vraiment du sphérier de sa classe : depuis les départs tenus, de lien en lien tenu.
-function spheresTenues(a,classe){const l=talentsSphere(classe),tient=new Set(a&&a.talents||[]),vus=new Set(),file=l.filter(t=>t.departSphere&&tient.has(t.id));
- file.forEach(t=>vus.add(t.id));while(file.length){const t=file.shift();voisinsSphere(t,l).forEach(x=>{if(tient.has(x.id)&&!vus.has(x.id)){vus.add(x.id);file.push(x)}})}return vus}
-const sphereOuverte=(a,t,l)=>t.departSphere===true||voisinsSphere(t,l).some(x=>(a.talents||[]).includes(x.id));
+/* v1.128 — Les onglets de l'arbre, les métiers : une liste que le MJ nomme (catalog.metiers), un champ de la fiche (a.metier), un
+   arbre par métier — celui d'une classe, famille « Métier · nom ». */
+let arbresOnglet='classe',arbresMetierMJ='';
 const PREFIXE_METIER='Métier · ';
 const metiersJeu=()=>Array.isArray(catalog.metiers)?catalog.metiers:[];
 const familleMetier=nom=>nom?PREFIXE_METIER+nom:'';
 function familleMetierVue(a){const l=metiersJeu();if(a)return a.metier&&l.some(m=>m.nom===a.metier)?familleMetier(a.metier):'';
  if(!l.some(m=>m.nom===arbresMetierMJ))arbresMetierMJ=l[0]?l[0].nom:'';return familleMetier(arbresMetierMJ)}
-// v1.130 : chaque onglet à la teinte de ce qu'il ouvre — la classe, l'espèce, le métier ; Bonus en or. Un aventurier a toujours son onglet Métier.
+// v1.130 : chaque onglet à la teinte de ce qu'il ouvre — la classe, l'espèce, le métier. Un aventurier a toujours son onglet Métier.
 function ongletsArbre(a,classe){if(!a&&estFamilleMetier(classe)){const n=classe.slice(PREFIXE_METIER.length);return [['classe',n,teinteMetier(n)]]}
- // v1.190 : pour un aventurier — Caractéristiques, Inventaire, Talents, Bonus, Espèce, Métier, Statistiques.
- const plan=view==='mj'&&!a&&!arbresVueJoueur,fm=familleMetierVue(a),l=a?[...(fichePosee()?[['profil','Profil','']]:[]),['stats','Caractéristiques',''],['inventaire','Inventaire',''],['classe','Talents',teinteClasse(classe)]]:[];
- if(classe&&(plan||!a||talentsSphere(classe).length))l.push(['bonus','Bonus','#c99a3c']);
+ // v1.190 : pour un aventurier — Caractéristiques, Inventaire, Talents, Métier, Statistiques.
+ const fm=familleMetierVue(a),l=a?[...(fichePosee()?[['profil','Profil','']]:[]),['stats','Caractéristiques',''],['inventaire','Inventaire',''],['classe','Talents',teinteClasse(classe)]]:[];
  if(a)l.push(['metier','Métier',fm?teinteMetier(a.metier):''],['statistiques','Statistiques','']);
  return l}
 function barreOngletsArbre(onglets){const b=document.createElement('div');b.className='vit-onglets arbres-onglets';b.setAttribute('role','tablist');
  onglets.forEach(([k,n,teinte])=>{const t=document.createElement('button');t.type='button';t.className='vit-onglet'+(arbresOnglet===k?' actif':'');if(fichePosee()){const i=document.createElement('span');i.className='onglet-icone';i.append(iconeOnglet(k));t.append(i,n)}else t.textContent=n;if(teinte)t.style.setProperty('--teinte',teinte);t.setAttribute('role','tab');t.setAttribute('aria-selected',String(arbresOnglet===k));t.dataset.onglet=k;
   // La fenêtre garde sa taille d'un onglet à l'autre.
   t.onclick=()=>{if(arbresOnglet===k)return;if(!fichePosee()){const r=arbresDialog.getBoundingClientRect();arbresDialog.style.width=Math.round(r.width)+'px';arbresDialog.style.minHeight=Math.round(r.height)+'px'}
-   arbresOnglet=k;sphereSel=null;sphereLier=false;sphereSels=new Set();renderArbres()};b.append(t)});
+   arbresOnglet=k;renderArbres()};b.append(t)});
  return b}
 const boutonOutil=(texte,fn,on)=>{const b=document.createElement('button');b.type='button';b.textContent=texte;if(on)b.classList.add('on');b.onclick=fn;return b};
 // Chez le MJ, sur l'onglet Métier : le métier regardé, en créer un, le renommer, le supprimer.
@@ -9656,155 +9429,10 @@ function outilsMetier(){const o=document.createElement('div');o.className='arbre
    actors.forEach(x=>{if(!x)return;if(x.metier===v)delete x.metier;if(Array.isArray(x.talents))x.talents=x.talents.filter(id=>!ids.has(id));x.paliersTalents=normalisePaliersActeur(x)});
    arbresMetierMJ='';arbresDialog.close();arbreChange()}))}
  return o}
-// La teinte d'un bonus : celle de sa caractéristique ; d'une compétence, celle de son logo ; d'un orbe, le violet.
-function teinteSphere(t,f){const p=paramsTalent(t)||{},c=p.carac||'pv';if(c==='comp'){const k=Math.max(0,Math.min(7,Number(p.comp)||0));f(SKILL_TINTS[k]);teinteCompetence(k,f)}else f(c==='orbe'||c==='etat'||c==='etatadv'?'138,99,201':c==='metres'?STAT_TINTS.pm:c==='armure'?STAT_TINTS.def:STAT_TINTS[c]||'150,150,150')}
-function bulleSphere(el,t,n){surveille(el,()=>{const xp=talentAuPalier(t,Math.max(1,n||1)),p=paramsTalent(xp)||{},d=document.createElement('div');d.className='talent-detail large bulle-bonus bonus-'+(p.carac||'pv');
- const l=document.createElement('p');l.className='talent-bulle-nom';const b=document.createElement('b');b.append(libelleBonusEl(p,{talent:xp}));l.append(b);d.append(l);ouvrirBulle(el,d,'bulle-talent')})}
-/* Le sphérier d'une classe : le plan (ses ronds, ses liens) et le panneau de droite. « ctx » vient de renderArbres. */
-function spherierArbre(ctx){const {a,mj,classe,majTable,poserPalier,note}=ctx,l=talentsSphere(classe),tient=t=>!!a&&(a.talents||[]).includes(t.id);
- if(!l.some(t=>t.id===sphereSel))sphereSel=null;
- const zone=document.createElement('div');zone.className='spherier-zone';
- const plan=document.createElement('div');plan.className='spherier'+(sphereLier?' lier':'')+(mj?' grille':'')+(coutsSphereVus()?'':' sans-couts');plan.style.setProperty('--pas',GRILLE_SPHERE+'px');
- /* v1.164 : le plan colle aux bonus — ses bords à une case des ronds les plus à gauche, à droite, en haut et en bas (un peu plus en bas,
-    pour le prix sous le rond). Il se dessine décalé de OX, OY : les positions gardées ne changent pas ; le quadrillage suit. */
- const MARGE_S=GRILLE_SPHERE,xs=l.map(t=>t.sphere.x),ys=l.map(t=>t.sphere.y);
- const OX=l.length?Math.min(...xs)-MARGE_S:0,OY=l.length?Math.min(...ys)-MARGE_S:0;
- const W=l.length?Math.max(240,Math.max(...xs)-OX+MARGE_S):480,H=l.length?Math.max(200,Math.max(...ys)-OY+MARGE_S+24):320;plan.style.width=W+'px';plan.style.height=H+'px';
- plan.style.backgroundPosition=(-OX)+'px '+(-OY)+'px';
- // Chez le MJ : ajouter, lier, marquer le départ, supprimer, copier le sphérier d'une autre classe.
- if(mj){const o=document.createElement('div');o.className='arbres-outils spherier-outils';const sel=l.find(t=>t.id===sphereSel)||null;
-  o.append(boutonOutil('+ Bonus',()=>{const g=zone.querySelector('.spherier'),cx=OX+(g?Math.round((g.parentElement.scrollLeft+g.parentElement.clientWidth/2)/(g._s||1)):W/2),cy=OY+(g?Math.round((g.parentElement.scrollTop+Math.min(g.parentElement.clientHeight,H*(g._s||1))/2)/(g._s||1)):H/2);
-   // La place libre la plus proche du milieu de la vue : un nouveau rond ne se pose pas sur un autre.
-   let px=surGrille(Math.max(60,cx)),py=surGrille(Math.max(60,cy));for(let k=0;k<200&&l.some(o=>Math.hypot(o.sphere.x-px,o.sphere.y-py)<80);k++){px+=2*GRILLE_SPHERE;if(px>OX+W-60){px=surGrille(Math.max(60,OX+MARGE_S));py+=2*GRILLE_SPHERE}}
-   choisirBonusSphere(classe,{x:px,y:py})}));
-  o.append(boutonOutil('Lier',()=>{sphereLier=!sphereLier;renderArbres()},sphereLier));
-  o.append(boutonCoutsSphere());
-  const dep=boutonOutil('Départ',()=>{if(!sel)return;if(sel.departSphere)delete sel.departSphere;else sel.departSphere=true;arbreChange()},!!(sel&&sel.departSphere));dep.disabled=!sel;o.append(dep);
-  // v1.147 : Supprimer ôte le bonus choisi et toute la sélection.
-  const sup=boutonOutil('Supprimer',()=>{const cibles=l.filter(t=>t===sel||sphereSels.has(t.id));if(!cibles.length)return;const ids=new Set(cibles.map(t=>t.id));
-   catalog.talents=catalog.talents.filter(t=>!ids.has(t&&t.id));l.forEach(t=>{if(t.liensSphere)t.liensSphere=t.liensSphere.filter(id=>!ids.has(id))});
-   actors.forEach(x=>{if(x&&Array.isArray(x.talents)&&x.talents.some(id=>ids.has(id))){x.talents=x.talents.filter(id=>!ids.has(id));x.paliersTalents=normalisePaliersActeur(x)}});sphereSel=null;sphereSels=new Set();arbreChange()});sup.disabled=!sel&&!sphereSels.size;sup.classList.add('danger');o.append(sup);
-  const autres=(catalog.classes||[]).map(c=>c&&c.name).filter(n=>n&&n!==classe&&talentsSphere(n).length);
-  if(autres.length){const s=document.createElement('select');s.setAttribute('aria-label','Copier le sphérier d’une autre classe');s.add(new Option('Copier depuis…',''));autres.forEach(n=>s.add(new Option(n,n)));
-   s.onchange=async()=>{const de=s.value;s.value='';if(!de)return;
-    if(l.length&&!await demander('Remplacer le sphérier de '+classe+' ('+l.length+' bonus) par celui de '+de+' ? Les aventuriers perdent les bonus de l’ancien, et leur XP leur revient.','Remplacer'))return;
-    const ids=new Set(l.map(t=>t.id));catalog.talents=catalog.talents.filter(t=>!ids.has(t&&t.id));actors.forEach(x=>{if(x&&Array.isArray(x.talents)&&x.talents.some(id=>ids.has(id))){x.talents=x.talents.filter(id=>!ids.has(id));x.paliersTalents=normalisePaliersActeur(x)}});
-    const src=talentsSphere(de),neuf=new Map(src.map(t=>[t.id,crypto.randomUUID()]));
-    src.forEach(t=>{const k=structuredClone(t);k.id=neuf.get(t.id);k.famille=classe;if(k.liensSphere)k.liensSphere=k.liensSphere.map(id=>neuf.get(id)).filter(Boolean);catalog.talents.push(k)});
-    sphereSel=null;arbreChange()};o.append(s)}
-  zone.append(o)}
-  // v1.142 : chez un aventurier, en tête, « Infuser les Sphères » et le prix de ce qui est marqué.
-  if(a){const bi=barreInfusion(ctx,l);bi.append(boutonCoutsSphere());zone.append(bi)}
- // Les liens, sous les ronds : dorés quand l'aventurier tient leurs deux bouts.
- const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('class','spherier-liens');svg.setAttribute('viewBox',OX+' '+OY+' '+W+' '+H);svg.style.width=W+'px';svg.style.height=H+'px';plan.append(svg);
- const vus=new Set();l.forEach(t=>voisinsSphere(t,l).forEach(x=>{const k=[t.id,x.id].sort().join('|');if(vus.has(k))return;vus.add(k);const ln=document.createElementNS(NS,'line');
-  [['x1',t.sphere.x],['y1',t.sphere.y],['x2',x.sphere.x],['y2',x.sphere.y]].forEach(([c,v])=>ln.setAttribute(c,String(v)));// v1.273 : un lien ouvert prend l'état du bonus qu'il mène : achetable, ou trop cher.
-  const bout=tient(t)?x:t,cherL=!!a&&prixSpheres(bout).some(p=>gemmesDe(a,p.cle)<p.n);
-  ln.setAttribute('class','spherier-lien'+(tient(t)&&tient(x)?' pris':(tient(t)||tient(x))&&a?' ouvert'+(cherL?' cher':''):''));
-  if(mj){ln.addEventListener('click',()=>{t.liensSphere=(t.liensSphere||[]).filter(id=>id!==x.id);x.liensSphere=(x.liensSphere||[]).filter(id=>id!==t.id);arbreChange()})}svg.append(ln)}));
- const dispo=a?xpDisponible(a,catalog.talents):0;
- l.forEach(t=>{const el=document.createElement('button');el.type='button';el.dataset.id=t.id;const k=a?palierDe(a,t):0,ouvert=!!a&&sphereOuverte(a,t,l);
-  /* v1.149 : l'état d'un rond — tenu (vert) ; accessible, relié à un bonus tenu ou de départ (doré, en tirets si les gemmes
-     manquent) ; fermé (gris). Plus de marquage au clic : le clic choisit, Infuser achète. */
-  const accessible=k>0||ouvert,cher=!!a&&prixSpheres(t).some(p=>gemmesDe(a,p.cle)<p.n);
-  const etat=!a?'':(k>0?'acquis':'')+(k<paliersDe(t)&&accessible?(k>0?' ':'')+'dispo'+(cher?' cher':''):k>0?'':'verrou');
-  el.className='sphere-noeud'+(etat?' '+etat:'')+(t.departSphere?' depart':'')+(t.id===sphereSel?' choisi':'')+(sphereSels.has(t.id)?' selec':'')+(((paramsTalent(t)||{}).carac)==='comp'?' competence':'');el.style.left=(t.sphere.x-OX)+'px';el.style.top=(t.sphere.y-OY)+'px';
-  const r=document.createElement('span');r.className='sphere-rond';poseLogoBonus(r,t);el.append(r);teinteSphere(t,v=>el.style.setProperty('--tint',v));
-  if(paliersDe(t)>1&&a){const p=document.createElement('span');p.className='sphere-paliers';for(let n=1;n<=paliersDe(t);n++){const i=document.createElement('i');if(k>=n)i.className='on';p.append(i)}el.append(p)}
-  // v1.133 : sous le rond, son coût — celui du palier suivant chez un aventurier, rien quand il les tient tous.
-  // v1.142 : sous le rond, son prix en gemmes — rien quand l'aventurier en tient tous les paliers.
-  if(!a||k<paliersDe(t)){const c=document.createElement('span');c.className='sphere-cout'+(paliersDe(t)>1&&a?' sous-paliers':'');// v1.284 : chaque sphère dit si l'aventurier l'a (vert) ou non (rouge), comme un coût en Marques.
-   prixSpheres(t).forEach(p=>c.append(puceGemme(p,!!a&&gemmesDe(a,p.cle)<p.n)));if(!a)c.classList.add('neutre');el.append(c)}
-  bulleSphere(el,t,k||1);
-  // Chez le MJ, un rond se prend et se pose où l'on veut ; un clic le choisit ; en mode Lier, un clic lie (ou délie) le rond choisi à celui-ci.
-  /* v1.147 : plusieurs bonus se sélectionnent — Ctrl (⌘) + clic, ou un rectangle tracé sur le fond — et bougent ensemble : le
-     groupe suit le rond pris, chacun gardant ses écarts, sur le quadrillage. */
-  /* v1.162 : le plan tient tout entier dans la fenêtre, à l'échelle s'il le faut (plan._s). Le bonus suit le pointeur, mesuré dans
-     le plan à son échelle ; tenu contre le bord droit ou le bas du cadre, le plan grandit de quatre cases, contre le bord gauche tout
-     le reste glisse de quatre cases vers la droite (gardé au lâcher) ; chaque fois, il se recale dans la fenêtre. */
-  if(mj){el.addEventListener('pointerdown',e=>{if(e.button!==0)return;const x0=e.clientX,y0=e.clientY,cad=plan.parentElement;
-    const groupe=sphereSels.has(t.id)&&sphereSels.size>1?l.filter(x=>sphereSels.has(x.id)):[t];
-    const s0=new Map(groupe.map(x=>[x.id,{...x.sphere}])),els=new Map(groupe.map(x=>[x.id,plan.querySelector('.sphere-noeud[data-id="'+x.id+'"]')]));let bouge=false;
-    const autres=[...plan.querySelectorAll('.sphere-noeud')].filter(n=>!groupe.some(x=>x.id===n.dataset.id));let dernier=null,boucle=0,decale=0,elargi=0;
-    const ech=()=>plan._s||1,dansPlan=(cx,cy)=>{const r=plan.getBoundingClientRect();return [(cx-r.left)/ech()+OX,(cy-r.top)/ech()+OY]};
-    const prise=(()=>{const [px,py]=dansPlan(x0,y0);return [px-t.sphere.x,py-t.sphere.y]})();
-    const place=()=>{if(!dernier)return;const [px,py]=dansPlan(dernier.x,dernier.y),p0=s0.get(t.id);
-     // Le bonus tenu reste sous le pointeur ; seuls les autres glissent quand le plan s'agrandit à gauche.
-     const gx=Math.max(GRILLE_SPHERE,OX+MARGE_S),gy=Math.max(GRILLE_SPHERE,OY+MARGE_S),ox=Math.max(gx,surGrille(px-prise[0]))-p0.x,oy=Math.max(gy,surGrille(py-prise[1]))-p0.y;
-     groupe.forEach(x=>{const n=els.get(x.id),p=s0.get(x.id);if(!n)return;n.style.left=(Math.max(gx,p.x+ox)-OX)+'px';n.style.top=(Math.max(gy,p.y+oy)-OY)+'px'})};
-    const grandit=(dw,dh)=>{plan.style.width=((parseFloat(plan.style.width)||W)+dw)+'px';plan.style.height=((parseFloat(plan.style.height)||H)+dh)+'px';
-     svg.style.width=plan.style.width;svg.style.height=plan.style.height;svg.setAttribute('viewBox',(OX-decale)+' '+OY+' '+parseFloat(plan.style.width)+' '+parseFloat(plan.style.height));cadreSpherier(plan)};
-    const versGauche=()=>{const k=4*GRILLE_SPHERE;decale+=k;autres.forEach(n=>{n.style.left=(parseFloat(n.style.left)+k)+'px'});grandit(k,0)};
-    const bord=()=>{boucle=0;if(!bouge||!dernier||!cad)return;const r=cad.getBoundingClientRect(),m=36,now=performance.now();
-     const g=dernier.x<r.left+m,d=dernier.x>r.right-m,b=dernier.y>r.bottom-m;
-     if((g||d||b)&&now-elargi>350){elargi=now;if(g)versGauche();else grandit(d?4*GRILLE_SPHERE:0,b?4*GRILLE_SPHERE:0);place()}
-     if(g||d||b)boucle=requestAnimationFrame(bord)};
-    const mv=ev=>{const dx=ev.clientX-x0,dy=ev.clientY-y0;if(!bouge&&Math.hypot(dx,dy)<5)return;if(!bouge){bouge=true;groupe.forEach(x=>{const n=els.get(x.id);if(n)n.classList.add('tire')});if(typeof fermerBulle==='function')fermerBulle()}
-     dernier={x:ev.clientX,y:ev.clientY};place();if(!boucle)boucle=requestAnimationFrame(bord)};
-    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(boucle)cancelAnimationFrame(boucle);boucle=0;
-     if(bouge){if(decale)l.forEach(x=>{if(!els.has(x.id))x.sphere={x:x.sphere.x+decale,y:x.sphere.y}});
-      groupe.forEach(x=>{const n=els.get(x.id);if(n)x.sphere={x:Math.max(GRILLE_SPHERE,surGrille(parseFloat(n.style.left)+OX)),y:Math.max(GRILLE_SPHERE,surGrille(parseFloat(n.style.top)+OY))}});sphereSel=t.id;arbreChange();return}
-     if(e.ctrlKey||e.metaKey){if(sphereSels.has(t.id))sphereSels.delete(t.id);else sphereSels.add(t.id);sphereSel=t.id;renderArbres();return}
-     const s=l.find(x=>x.id===sphereSel);
-     /* v1.133 : Maj + clic sur un autre rond le relie au rond choisi, qui passe à celui-ci : on trace un chemin de proche en proche.
-        v1.135 : déjà reliés, Maj + clic défait le lien. */
-     if(e.shiftKey&&s&&s!==t){if(voisinsSphere(t,l).includes(s)){t.liensSphere=(t.liensSphere||[]).filter(id=>id!==s.id);s.liensSphere=(s.liensSphere||[]).filter(id=>id!==t.id)}
-      else s.liensSphere=[...(s.liensSphere||[]),t.id];sphereSel=t.id;arbreChange();return}
-     // v1.138 : chez le MJ qui regarde un aventurier, le clic achète ou rend, comme chez le joueur.
-     if(a&&!e.shiftKey&&!sphereLier){sphereSel=t.id;sphereSels=new Set([t.id]);renderArbres();return}
-     /* v1.136 : un double-clic sur un bonus ouvre son éditeur. Le premier clic redessine le plan : les deux clics se comptent ici,
-        sur le même bonus, à moins de 450 ms. */
-     {const now=performance.now(),d=sphereClic;sphereClic={id:t.id,at:now};if(d&&d.id===t.id&&now-d.at<450&&!sphereLier){sphereClic=null;sphereSel=t.id;openTalent(catalog.talents.indexOf(t),renderArbres);return}}
-     if(sphereLier&&s&&s!==t){const lie=voisinsSphere(t,l).includes(s);if(lie){t.liensSphere=(t.liensSphere||[]).filter(id=>id!==s.id);s.liensSphere=(s.liensSphere||[]).filter(id=>id!==t.id)}else s.liensSphere=[...(s.liensSphere||[]),t.id];arbreChange();return}
-     sphereSel=t.id;sphereSels=new Set([t.id]);renderArbres()};
-    addEventListener('pointermove',mv);addEventListener('pointerup',up)})}
-  // v1.138 : chez un aventurier, un clic achète le bonus — ou son palier suivant — et le reclic le rend.
-  else el.onclick=()=>{sphereSel=t.id;renderArbres()};
-  plan.append(el)});
- // v1.133 : chez le MJ, un clic sur le fond du plan y pose un bonus, choisi parmi ceux qui existent.
- if(mj){plan.addEventListener('pointerdown',e=>{if(e.button!==0||(e.target!==plan&&e.target!==svg))return;const r=plan.getBoundingClientRect(),k=plan._s||1,x0=(e.clientX-r.left)/k,y0=(e.clientY-r.top)/k;let boite=null,z=null;
-   const mv=ev=>{const x1=(ev.clientX-r.left)/k,y1=(ev.clientY-r.top)/k;if(!boite){if(Math.hypot(x1-x0,y1-y0)<5)return;boite=document.createElement('div');boite.className='sphere-lasso';plan.append(boite)}
-    const L=Math.min(x0,x1),T=Math.min(y0,y1),W=Math.abs(x1-x0),H=Math.abs(y1-y0);Object.assign(boite.style,{left:L+'px',top:T+'px',width:W+'px',height:H+'px'});z={L,T,R:L+W,B:T+H}};
-   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(!boite)return;boite.remove();lassoFait=true;
-    const dans=l.filter(t=>t.sphere.x-OX>=z.L&&t.sphere.x-OX<=z.R&&t.sphere.y-OY>=z.T&&t.sphere.y-OY<=z.B).map(t=>t.id);
-    sphereSels=e.ctrlKey||e.metaKey?new Set([...sphereSels,...dans]):new Set(dans);if(dans.length)sphereSel=dans[0];renderArbres()};
-   addEventListener('pointermove',mv);addEventListener('pointerup',up)});
-  plan.addEventListener('click',e=>{if(lassoFait){lassoFait=false;return}if(e.target!==plan&&e.target!==svg)return;const r=plan.getBoundingClientRect(),k=plan._s||1;
-   choisirBonusSphere(classe,{x:Math.max(GRILLE_SPHERE,surGrille((e.clientX-r.left)/k+OX)),y:Math.max(GRILLE_SPHERE,surGrille((e.clientY-r.top)/k+OY))})})}
- if(!mj)plan.addEventListener('click',e=>{if(e.target!==plan&&e.target!==svg)return;sphereSel=null;sphereSels=new Set();renderArbres()});
- const cadre=document.createElement('div');cadre.className='spherier-cadre';cadre.append(plan);zone.append(cadre);
- /* v1.138 — Le panneau de droite : un seul bloc — le grand rond et, dessous, son coût ; à droite, le bonus sur une ligne et, en
-    italique, ce que fait sa caractéristique. Chez le MJ, sur le plan d'une classe, un clic l'édite ; chez un aventurier, un clic
-    l'achète ou le rend, comme sur son rond. */
- // v1.150 : chez un aventurier, rien de choisi laisse le panneau vide ; un clic dans le vide du plan décoche.
- const detail=aside=>{aside.replaceChildren();const t=l.find(x=>x.id===sphereSel)||(a?null:l.find(x=>x.departSphere)||l[0]);if(!t)return;
-  const panneau=document.createElement('div');panneau.className='detail-defile';aside.append(panneau);const max=paliersDe(t),k=a?palierDe(a,t):0;
-  const vu=talentAuPalier(t,Math.max(1,k)),p=paramsTalent(vu)||{};
-  const tete=document.createElement('div');tete.className='detail-tete detail-tete-sphere';const rond=document.createElement('span');rond.className='sphere-rond detail-sphere';poseLogoBonus(rond,vu);teinteSphere(t,v=>rond.style.setProperty('--tint',v));
-  const pile=document.createElement('span');pile.className='detail-gauche';pile.append(rond);
-  // v1.284 : chez un aventurier, plus de prix sous le rond : le bouton Infuser le porte. Le plan du MJ le garde.
-  if(!a){const pr=document.createElement('span');pr.className='detail-prix detail-prix-rond';prixSpheres(t).forEach(p=>pr.append(puceGemme(p)));pile.append(pr)}
-  const droite=document.createElement('div');droite.className='detail-droite';const nom=document.createElement('h3');nom.className='detail-nom-bonus';nom.append(libelleBonusEl(p,{talent:vu}));
-  {const L=String(nom.textContent||'').length;if(L>12)nom.style.fontSize=(L>26?17:L>20?20:L>16?23:26)+'px';
-   // v1.307 : un titre long — « Inflige Feu 1 à un adversaire au début du combat » — passe à la ligne et reste dans son cadre.
-   if(L>30){nom.classList.add('titre-long');nom.style.whiteSpace='normal';nom.style.fontSize='20px';nom.style.lineHeight='1.2'}}
-  // v1.139 : sous le nom, sa nature — Caractéristique, Compétence ou Bonus — et le trait, comme pour un talent.
-  const nat=document.createElement('p');nat.className='detail-type-bonus';nat.textContent=natureBonus(p);
-  const desc=document.createElement('p');desc.className='detail-desc-bonus';desc.textContent=descriptionBonus(p);
-  // v1.209 : une caractéristique ou une compétence se dit en puces, comme sur l'onglet Caractéristiques.
-  {const ul=pucesFiche(p.carac==='comp'?skillNames[Math.max(0,Math.min(7,Number(p.comp)||0))]:p.carac,'detail-desc-bonus detail-puces');droite.append(nom,nat,ul||desc)}
-  tete.append(pile,droite);panneau.append(tete);
-  if(a){const bi=boutonInfuser(ctx,t,l);if(bi)panneau.append(bi);const bd=boutonDesacheter(ctx,t,l);if(bd)panneau.append(bd)}
-  else if(mj)panneau.append(editeurSphere(t));
-  if(mj&&!a){tete.classList.add('editable');tete.tabIndex=0;tete.setAttribute('role','button');tete.onclick=()=>openTalent(catalog.talents.indexOf(t),renderArbres)}
-  else if(a){const ok=k<max&&(k>0||sphereOuverte(a,t,l));tete.classList.add(k>0?'acquise':ok?'achetable':'fermee')}
-  tete.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&tete.onclick){e.preventDefault();tete.onclick()}}};
- return {el:zone,detail}}
 // Un aventurier : son métier, s'il en a un.
 {const na=normalizeActor;normalizeActor=function(a,...x){const r=na(a,...x);if(a){if(typeof a.metier!=='string'||!a.metier.trim())delete a.metier;else a.metier=a.metier.trim().slice(0,40)}return r}}
-// Ouvrir l'arbre d'un aventurier, ou le plan d'une classe : sur l'onglet de la classe.
-{const oa=openArbres;openArbres=function(...x){arbresOnglet='classe';sphereSel=null;sphereLier=false;sphereSels=new Set();return oa.apply(this,x)}}
-{const oc=openArbresClasse;openArbresClasse=function(...x){arbresOnglet='bonus';sphereSel=null;sphereLier=false;sphereSels=new Set();return oc.apply(this,x)}}
+// Ouvrir la fiche d'un aventurier : sur l'onglet de sa classe.
+{const oa=openArbres;openArbres=function(...x){arbresOnglet='classe';return oa.apply(this,x)}}
 
 /* v1.129 — Les métiers ont leur catégorie, comme les espèces : « Métiers » dans l'onglet Talents, un séparateur par métier. Leurs
    talents gardent leur famille propre (« Métier · nom »), qui fait leur arbre ; la catégorie ne fait que les rassembler. */
@@ -9813,7 +9441,7 @@ const estFamilleMetier=f=>String(f||'').startsWith(PREFIXE_METIER);
 {const tf=talentFamilies;talentFamilies=function(){const l=tf().filter(f=>!estFamilleMetier(f)),i=l.indexOf('Espèces');
  if(metiersJeu().length||(catalog.talents||[]).some(t=>t&&estFamilleMetier(talentFamily(t))))l.splice(i<0?l.length:i+1,0,FAMILLE_METIERS);return l}}
 // L'arbre d'un métier, au MJ : comme celui d'une classe, sur son seul onglet.
-function openArbresMetier(nom){if(view!=='mj'||!metiersJeu().some(m=>m.nom===nom))return;logeFiche(false);arbresActeur=null;arbresMetierMJ=nom;arbresClasse=familleMetier(nom);arbresOnglet='classe';sphereSel=null;sphereLier=false;sphereSels=new Set();
+function openArbresMetier(nom){if(view!=='mj'||!metiersJeu().some(m=>m.nom===nom))return;logeFiche(false);arbresActeur=null;arbresMetierMJ=nom;arbresClasse=familleMetier(nom);arbresOnglet='classe';
  arbresDialog.style.removeProperty('width');arbresDialog.style.removeProperty('min-height');noteArbres('');renderArbres();if(!arbresDialog.open)arbresDialog.showModal()}
 $('talent-metier').onclick=()=>{const n=String(prompt('Nom du nouveau métier','')||'').replace(/["<>·]/g,'').trim().slice(0,40);if(!n||metiersJeu().some(m=>m.nom===n))return;
  catalog.metiers=[...metiersJeu(),{nom:n}];catalog.nbArbres={...(catalog.nbArbres||{}),[familleMetier(n)]:1};livreChoix.talent=FAMILLE_METIERS;renderTalents();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))};
@@ -9822,231 +9450,9 @@ $('talent-metier').onclick=()=>{const n=String(prompt('Nom du nouveau métier','
 const TEINTES_METIERS={Alchimiste:'#7a5cb8',Forgeron:'#c2692a',Tanneur:'#8a5a2b',Mineur:'#6e6a66',Herboriste:'#2f7a4b',Arcaniste:'#3a6fc2'};
 function teinteMetier(nom){const m=metiersJeu().find(x=>x.nom===nom);return (m&&m.teinte)||TEINTES_METIERS[nom]||'#9d7b1e'}
 
-/* v1.133 — Ajouter un bonus au sphérier : les bonus qui existent, comme dans l'onglet Talents — PV max, Endurance, Vie, Dégâts et
-   chaque compétence, l'Endurance à +2, les autres à +1 — posés d'un clic, à 100 XP ; tout autre bonus par « Autre bonus », qui
-   s'ouvre à l'édition. Le premier bonus d'un sphérier en est le départ. */
-const choixSphereDialog=dialog('sphere-choix','Ajouter un bonus','<div id="sphere-choix-liste" class="arbre-choix-liste"></div>');
-function choisirBonusSphere(classe,pos){if(view!=='mj'||!classe||!pos)return;const boite=$('sphere-choix-liste');if(!boite)return;boite.replaceChildren();
- const pose=(params,nom)=>{const l=talentsSphere(classe),t={id:crypto.randomUUID(),name:nom,famille:classe,voie:'',type:'pass',level:1,effects:'',effet:'bonus',params,couts:[0,0,0],prixGemmes:{n:1},
-  spherier:true,sphere:{x:pos.x,y:pos.y},...(l.length?{}:{departSphere:true})};catalog.talents.push(t);sphereSel=t.id;choixSphereDialog.close();arbreChange();return t};
- const h=document.createElement('h3');h.className='arbre-choix-groupe';h.textContent='Bonus';
- const rang=document.createElement('div');rang.className='bonus-generiques';
- BONUS_PROPOSES().forEach(([carac,nom,k])=>{
-  const v=carac==='endu'?2:1,params={carac,valeur:v,...(carac==='comp'?{comp:String(k)}:{}),...(carac==='etat'||carac==='etatadv'?{etat:k}:{})},b=document.createElement('button');b.type='button';b.className='bonus-generique arbre-noeud petit bonus bonus-'+carac;
-  const r=document.createElement('span');r.className='arbre-rond';b.append(r);poseLogoBonus(r,{effet:'bonus',params});b.setAttribute('aria-label','+'+v+' '+nom);b.title='+'+v+' '+nom;
-  b.onclick=()=>pose(params,libelleBonus(params));rang.append(b)});
- const autre=document.createElement('button');autre.type='button';autre.className='arbre-choix-neuf';autre.textContent='✚ Autre bonus';
- autre.onclick=()=>{const t=pose({carac:'orbe',valeur:1},'Bonus');openTalent(catalog.talents.indexOf(t),renderArbres)};
- boite.append(h,rang,autre);choixSphereDialog.showModal()}
-
-/* v1.136 — Sur l'arbre Bonus, chez le MJ, la touche Suppr (ou Effacer) supprime le bonus choisi, comme le bouton Supprimer ; jamais
-   dans un champ. */
-/* v1.160 — Ctrl (⌘) + Z dans l'éditeur du sphérier, chez le MJ : chaque état des bonus du sphérier qu'affiche le plan se garde
-   (jusqu'à cinquante) ; la touche revient au précédent — un ajout, un déplacement, un lien, une suppression, un réglage.
-   L'état se photographie à chaque dessin du plan : ce qui a changé depuis le dessin d'avant fait un pas. */
-let spheresHisto=[],spheresPhoto=null,spheresRetour=false;
-const photoSpheres=()=>JSON.stringify((catalog.talents||[]).filter(t=>t&&t.spherier===true));
-const enEditionSphere=()=>arbresDialog.open&&view==='mj'&&arbresOnglet==='bonus'&&!!arbresClasse&&!arbresActeur&&!arbresVueJoueur;
-function photographieSpheres(){if(enEditionSphere()){const p=photoSpheres();
-  if(spheresPhoto!==null&&p!==spheresPhoto&&!spheresRetour){spheresHisto.push(spheresPhoto);if(spheresHisto.length>50)spheresHisto.shift()}spheresPhoto=p}}
-arbresDialog.addEventListener('close',()=>{if(arbresDialog.open)return;spheresHisto=[];spheresPhoto=null});
-function annuleSphere(){if(!enEditionSphere()||!spheresHisto.length)return false;const avant=spheresHisto.pop(),l=JSON.parse(avant);
- catalog.talents=[...(catalog.talents||[]).filter(t=>!(t&&t.spherier===true)),...l];
- const ids=new Set(l.map(t=>t.id));if(sphereSel&&!ids.has(sphereSel))sphereSel=null;sphereSels=new Set([...sphereSels].filter(id=>ids.has(id)));
- spheresRetour=true;try{arbreChange()}finally{spheresRetour=false}spheresPhoto=photoSpheres();return true}
-document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||String(e.key).toLowerCase()!=='z'||!enEditionSphere())return;
- if([...document.querySelectorAll('dialog[open]')].some(d=>d!==arbresDialog))return;
- if(e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"]'))return;
- e.preventDefault();annuleSphere()});
-document.addEventListener('keydown',e=>{if((e.key!=='Delete'&&e.key!=='Backspace')||e.altKey||e.ctrlKey||e.metaKey||!arbresDialog.open||view!=='mj'||arbresOnglet!=='bonus'||!sphereSel)return;
- if([...document.querySelectorAll('dialog[open]')].some(d=>d!==arbresDialog))return;
- if(e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"]'))return;
- const b=arbresDialog.querySelector('.spherier-outils button.danger');if(!b||b.disabled)return;e.preventDefault();b.click()});
-
-/* v1.137 — Le quadrillage du sphérier : 40 px ; un bonus posé, glissé ou ajouté s'y accroche, pour des lignes droites et des
-   figures symétriques. Les bonus proposés, dans l'onglet Talents comme dans le sphérier : PV max, Endurance, Vie, DEF, Dégâts,
-   mètres de mouvement, Armure au début du combat, Rage au début du combat — l'état se change à l'édition —, puis chaque compétence. */
-const GRILLE_SPHERE=40;
-function surGrille(v){return Math.round((Number(v)||0)/40)*40}
-function BONUS_PROPOSES(){return [['pv','PV max'],['endu','Endurance'],['vie','Vie'],['def','DEF'],['dmg','Dégâts'],['rapidite','Rapidité'],['metres','m de mouvement'],['armure','Armure au début du combat'],['etat','Rage au début du combat','Rage'],['etatadv','Feu infligé à un adversaire au début du combat','Feu'],...skillNames.map((n,k)=>['comp',n,k])]}
-
-// Ce que fait la caractéristique d'un bonus, en une phrase.
-// v1.139 : la nature d'un bonus ; une compétence dit à quoi servent ses tests en jeu ; les caractéristiques, leur règle.
-function natureBonus(p){const c=p&&p.carac||'pv';return c==='comp'?'Compétence':['pv','endu','vie','def','dmg','rapidite'].includes(c)?'Caractéristique':'Bonus'}
-function descriptionBonus(p){const c=p&&p.carac||'pv',e=p&&p.etat||'Rage';
- if(c==='comp'){const n=skillNames[Math.max(0,Math.min(7,Number(p.comp)||0))]||'',u=USAGES_COMPETENCES[COMPETENCES[Math.max(0,Math.min(7,Number(p.comp)||0))]]||'';
-  return 'Un point de plus en '+n+'. '+(u?'En jeu : '+u.charAt(0).toLowerCase()+u.slice(1)+' ':'')+ECHELLE_COMPETENCES}
- if(c==='vie'||c==='endu'||c==='pv'||c==='dmg')return TEXTES_CARACS[c];
- if(c==='etat')return 'L’aventurier commence chaque combat avec '+e+(cumulable(e)?', autant de crans que le bonus.':'.');
- if(c==='etatadv'){const x=etatAdvBonus(p);return 'Au début de chaque combat, l’adversaire le plus proche en vue de l’aventurier subit '+x+(cumulable(x)?', autant de crans que le bonus.':'.')}
- return ({pv:'Les PV maximum : ce que l’aventurier encaisse avant de tomber.',vie:'La VIE : à 0 PV, l’aventurier en perd 1 ; à 0 VIE, il meurt.',
-  endu:'L’Endurance : sa ténacité, qui mesure bien des talents et l’aide à se relever.',def:'La DEF : elle s’ajoute à celle de ses armures et de son bouclier contre les coups.',
-  dmg:'Le bonus de Dégâts s’ajoute à chaque coup qui porte.',rapidite:'La Rapidité : chaque point accélère de 1 % les attaques et la recharge des PA et des PM.',orbe:'Un Orbe mystique de plus à lancer, pour qui a un talent d’orbes.',
-  pa:'Un point d’Action de plus à chaque tour.',pm:'Un point de Mouvement de plus à chaque tour.',metres:'Des mètres de plus à chaque mouvement.',
-  armure:'De l’Armure au début de chaque combat : elle encaisse avant les PV et tombe à la fin du combat.'})[c]||''}
-
-/* v1.142 — Les bonus du sphérier se paient en gemmes, de la bourse de l'aventurier. Chaque caractéristique, chaque compétence a sa
-   variété — le tableau du MJ (catalog.gemmesBonus), sinon la proposition ci-dessous ; chaque bonus son prix, une taille et une
-   quantité (t.prixGemmes). Un clic marque un bonus — de départ, ou relié à un bonus tenu ou marqué — ou le démarque, avec ce qui
-   ne tenait plus que par lui ; « Infuser les Sphères » apprend tout ce qui est marqué et consomme les gemmes : sans retour. */
-const GEMMES_BONUS_DEFAUT={vie:'diamant',pv:'rubis',endu:'emeraude',def:'saphir',dmg:'rubis',rapidite:'emeraude',orbe:'saphir',pa:'diamant',pm:'emeraude',metres:'emeraude',armure:'saphir',etat:'rubis'};
-// v1.154 : chaque état a sa couleur (clé « etat:Feu »…) ; sinon la proposition ci-dessous, puis celle des états en général.
-const GEMMES_ETATS_DEFAUT={Blindage:'diamant',Furie:'rubis',Invisible:'citrine',Onde:'saphir',Vie:'emeraude',Rage:'rubis',Feu:'rubis',Gel:'saphir',Foudre:'citrine',Poison:'emeraude',Nécrose:'emeraude',Corruption:'emeraude',Saignée:'rubis',Affaibli:'diamant','Au sol':'diamant',Immobilisé:'diamant',Entravé:'diamant',Aveugle:'citrine',Surpris:'citrine',Charme:'saphir',Sommeil:'saphir',Faille:'saphir'};
-const cleGemmeBonus=p=>{const c=p&&p.carac||'pv';return c==='comp'?'comp:'+Math.max(0,Math.min(7,Number(p.comp)||0)):c==='etat'?'etat:'+(ETATS_JEU.includes(p.etat)?p.etat:'Rage'):c==='etatadv'?'etat:'+etatAdvBonus(p):c};
-function varieteBonus(p){const k=cleGemmeBonus(p),v=(catalog.gemmesBonus||{})[k];return VARIETES_GEMMES.some(([x])=>x===v)?v:k.startsWith('comp:')?'citrine':k.startsWith('etat:')?GEMMES_ETATS_DEFAUT[k.slice(5)]||GEMMES_BONUS_DEFAUT.etat:GEMMES_BONUS_DEFAUT[k]||'citrine'}
-/* v1.154 : le tableau des couleurs, en quatre groupes — les caractéristiques, les compétences, les bonus, les états infligés
-   (chacun sa couleur : ce que paie « + état au début du combat », ce que rapporte l'état posé sur un adversaire). */
-function GROUPES_GEMMES_BONUS(){const o=TALENTS_CODES.bonus.params.find(p=>p.cle==='carac').options||[],nom=k=>(o.find(([x])=>x===k)||[])[1]||k;
- return [['Caractéristiques',['pv','endu','vie','def','dmg','rapidite','orbe','pa','pm'].map(k=>[k,nom(k)])],['Compétences',skillNames.map((n,i)=>['comp:'+i,n])],
-  ['Bonus',['metres','armure'].map(k=>[k,nom(k)])],['États infligés',ETATS_JEU.map(e=>['etat:'+e,e])]]}
-const paramsCleGemme=k=>k.startsWith('comp:')?{carac:'comp',comp:k.slice(5)}:k.startsWith('etat:')?{carac:'etat',etat:k.slice(5)}:{carac:k};
-// Remplit une boîte des lignes du tableau, groupe par groupe, un titre en séparateur ; « apres » joue après chaque changement.
-function remplitGemmesBonus(boite,apres){boite.replaceChildren();GROUPES_GEMMES_BONUS().forEach(([titre,lignes])=>{const h=document.createElement('div');h.className='gemmes-bonus-groupe';h.textContent=titre;boite.append(h);
-  lignes.forEach(([k,n])=>{const r=document.createElement('label');r.className='gemmes-bonus-ligne';const nom=document.createElement('span');nom.textContent=n;
-   const s=document.createElement('select');VARIETES_GEMMES.forEach(([v,nv])=>s.add(new Option(nv,v)));s.value=varieteBonus(paramsCleGemme(k));
-   const im=document.createElement('img');im.alt='';im.className='gemmes-icone';const pose=()=>{poseGemme(im,'eclat',s.value)};pose();
-   s.onchange=()=>{catalog.gemmesBonus={...(catalog.gemmesBonus||{}),[k]:s.value};pose();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'));apres()};
-   r.append(im,nom,s);boite.append(r)})})}
-/* v1.561 : un prix du sphérier est en Éclats. Un prix d'avant porte encore sa taille : il se convertit une fois, ×1 la Brisure,
-   ×10 l'Éclat, ×100 le Brôme ; sans taille, il est déjà en Éclats (l'ancienne taille par défaut était la Brisure, ×1). */
-function prixEnEclats(g){const n=Math.max(1,Math.trunc(Number(g&&g.n))||1);return Math.min(999,n*(g&&({brisure:1,eclat:10,brome:100})[g.taille]||1))}
-function prixSphere(t){const g=t&&t.prixGemmes||{},taille='eclat',variete=varieteBonus(paramsTalent(t)||{});
- return {taille,variete,n:Math.max(1,Math.trunc(Number(g.n))||1),cle:cleGemme(taille,variete,false)}}
-/* v1.155 — Un bonus de PA ou de PM se paie de plusieurs gemmes : la sienne (couleur du tableau), puis celles qu'on lui ajoute,
-   chacune sa couleur, sa taille, sa quantité. Tout le prix d'un bonus, gemmes semblables réunies. */
-const PRIX_MULTIPLES=['pa','pm'];
-const prixMultiple=t=>PRIX_MULTIPLES.includes((paramsTalent(t)||{}).carac);
-function prixSpheres(t){const l=[prixSphere(t)],g=t&&t.prixGemmes||{};if(!prixMultiple(t)||!Array.isArray(g.plus))return l;
- g.plus.forEach(x=>{const taille='eclat',variete=VARIETES_GEMMES.some(([v])=>v===(x&&x.variete))?x.variete:'citrine',n=Math.max(1,Math.trunc(Number(x&&x.n))||1),cle=cleGemme(taille,variete,false),e=l.find(y=>y.cle===cle);
-  if(e)e.n+=n;else l.push({taille,variete,n,cle})});return l}
-// Une gemme et sa quantité : « 2 » puis l'icône, son nom au survol.
-function puceGemme(pr,manque){const s=document.createElement('span');s.className='puce-gemme'+(manque?' manque':'');s.title=pr.n+' '+nomGemme(pr.taille,pr.variete,false);
- const b=document.createElement('b');b.textContent=String(pr.n);const im=document.createElement('img');poseGemme(im,pr.taille,pr.variete);im.alt='';im.draggable=false;s.append(b,im);return s}
-// Les marques d'un aventurier : seulement sur cet appareil, le temps de choisir.
-const sphereMarques=new Map();
-function marquesDe(a){const k=a&&a.id;if(!k)return new Set();if(!sphereMarques.has(k))sphereMarques.set(k,new Set());return sphereMarques.get(k)}
-const tientSphere=(a,t)=>!!a&&(a.talents||[]).includes(t.id);
-function totalMarques(a,l){const m=marquesDe(a),tot=new Map();l.filter(t=>m.has(t.id)).forEach(t=>prixSpheres(t).forEach(p=>{const e=tot.get(p.cle)||{...p,n:0};e.n+=p.n;tot.set(p.cle,e)}));return [...tot.values()]}
-const gemmesDe=(a,cle)=>Math.max(0,Math.trunc(Number(a&&a.richesses&&a.richesses[cle]))||0);
-function barreInfusion(ctx,l){const {a}=ctx,b=document.createElement('div');b.className='sphere-infusion';const tot=totalMarques(a,l),assez=tot.every(p=>gemmesDe(a,p.cle)>=p.n);
- // v1.145 : à gauche, la bourse de l'aventurier — ce qu'il peut dépenser.
- const bourse=document.createElement('div');bourse.className='sphere-bourse';const lg=ligneGemmes(a.richesses=normaliseCompte(a.richesses,CLES_RICHESSES),null,a.name);
- if(lg)bourse.append(lg);else{const v=document.createElement('span');v.className='muted';v.textContent='Aucune gemme';bourse.append(v)}b.append(bourse);
- return b}
-/* v1.146 — Sous le bloc d'un bonus, « Infuser les Sphères » : il infuse ce bonus, avec ceux qu'on a marqués, et dit le prix de
-   l'ensemble ; grisé quand le bonus n'est relié à rien de tenu ou que les gemmes manquent ; absent quand tous ses paliers sont pris. */
-function boutonInfuser(ctx,t,l){const {a}=ctx,k=palierDe(a,t);if(k>=paliersDe(t))return null;const ouvert=k>0||sphereOuverte(a,t,l),tot=prixSpheres(t);
- const assez=tot.every(p=>gemmesDe(a,p.cle)>=p.n),b=document.createElement('div');b.className='sphere-infuser-bloc';
- const bt=document.createElement('button');bt.type='button';bt.className='primary infuser';bt.append('Infuser les Sphères');tot.forEach(p=>bt.append(puceGemme(p,gemmesDe(a,p.cle)<p.n)));
- bt.disabled=!ouvert||!assez||(estMort(a)&&view!=='mj')||figeEnCombat(a);
- // v1.281 : le bouton à la couleur du nom du bonus ; accessible mais faute de sphères, il reste plein, le prix manquant en rouge.
- teinteSphere(t,v=>bt.style.setProperty('--teinte-bonus','rgb('+v+')'));if(ouvert&&!assez)bt.classList.add('manque-spheres');
- bt.title=!ouvert?'Ce bonus n’est relié ni à un bonus de départ, ni à un bonus tenu.':!assez?'Il manque des gemmes de cette couleur.':figeEnCombat(a)?'Pas pendant un combat.':'';
- bt.onclick=()=>infuseSpheres(ctx,l,t);b.append(bt);return b}
-/* v1.148 — Au MJ seul, sous le bloc d'un bonus infusé : « Désacheter » rend le dernier palier — le bonus entier s'il n'en a qu'un —
-   et rend ses gemmes ; ce qui ne tient plus à un départ tombe avec lui, gemmes rendues aussi. Un joueur ne le peut pas. */
-function boutonDesacheter(ctx,t,l){const {a}=ctx;if(view!=='mj'||arbresVueJoueur||!a)return null;const k=palierDe(a,t);if(!k)return null;
- const b=document.createElement('div');b.className='sphere-desachete-bloc';const bt=document.createElement('button');bt.type='button';bt.className='desacheter';bt.append('Désacheter');prixSpheres(t).forEach(p=>bt.append(puceGemme(p)));
- bt.title='Rend le dernier palier et ses gemmes ; ce qui ne tient plus à un départ tombe aussi.';bt.onclick=()=>desacheteSphere(ctx,t,l);b.append(bt);return b}
-function desacheteSphere(ctx,t,l){const {a,classe,poserPalier,note,majTable}=ctx;if(view!=='mj'||!a)return;const k=palierDe(a,t);if(!k)return;
- const rendus=new Map(),rend=(x,n)=>prixSpheres(x).forEach(p=>rendus.set(p.cle,(rendus.get(p.cle)||0)+p.n*n));
- if(k>1){poserPalier(t,k-1);rend(t,1)}
- else{a.talents=(a.talents||[]).filter(id=>id!==t.id);rend(t,1);const garde=spheresTenues(a,classe);
-  l.forEach(x=>{if(x!==t&&tientSphere(a,x)&&!garde.has(x.id)){rend(x,palierDe(a,x));a.talents=a.talents.filter(id=>id!==x.id);poserPalier(x,1)}})}
- a.richesses={...(a.richesses||{})};rendus.forEach((n,cle)=>{a.richesses[cle]=(Math.trunc(Number(a.richesses[cle]))||0)+n});
- // v1.289 : ce qui est rendu ne compte plus comme dépensé.
- if(a.statsVie&&a.statsVie.gemmesDep){let r=0;rendus.forEach(n=>{r+=n});a.statsVie.gemmesDep=Math.max(0,a.statsVie.gemmesDep-r)}
- a.paliersTalents=normalisePaliersActeur(a);marquesDe(a).clear();
-
- note('');majTable()}
-function infuseSpheres(ctx,l,seul){const {a,poserPalier,note,majTable}=ctx;if(!a)return;const m=marquesDe(a),marques=seul?[seul]:l.filter(t=>m.has(t.id));
- const tm=new Map();marques.forEach(t=>prixSpheres(t).forEach(p=>{const e=tm.get(p.cle)||{...p,n:0};e.n+=p.n;tm.set(p.cle,e)}));const tot=[...tm.values()];
- if(!marques.length||tot.some(p=>gemmesDe(a,p.cle)<p.n))return;
- a.richesses={...(a.richesses||{})};tot.forEach(p=>{a.richesses[p.cle]=gemmesDe(a,p.cle)-p.n;if(!a.richesses[p.cle])delete a.richesses[p.cle]});
- // v1.289 : les sphères dépensées, aux statistiques de l'aventurier.
- if(typeof ajouteVie==='function')ajouteVie(a,'gemmesDep',tot.reduce((n,p)=>n+p.n,0));
- marques.forEach(t=>{const k=palierDe(a,t);if(k===0)a.talents=[...(a.talents||[]),t.id];else poserPalier(t,k+1)});
- m.clear();a.paliersTalents=normalisePaliersActeur(a);
- note('');majTable()}
-
-/* v1.152 — Sous le bloc d'un bonus, au MJ, sur le plan d'une classe : l'éditeur en place. La nature du bonus se choisit parmi ses
-   icônes ; la valeur, le prix et la taille des gemmes se règlent dans des pastilles, celles des dés. Rien ne s'ouvre ; chaque
-   changement se garde aussitôt. Un bonus d'état choisit son état dans un menu. */
-const TEINTES_GEMMES={citrine:'#d9b45a',emeraude:'#2f7a4b',saphir:'#3a6fc2',rubis:'#b8352f',diamant:'#8fa3ad'};
-function editeurSphere(t){const p=paramsTalent(t)||{},box=document.createElement('div');box.className='sphere-editeur';
- const sauve=()=>{t.params=paramsTalent({effet:'bonus',params:t.params});t.name=libelleBonus(t.params);delete t.paliersActifs;delete t.paliers;t.couts=[0,0,0];arbreChange()};
- // La nature : une icône par bonus proposé, celle du bonus en relief.
- const types=document.createElement('div');types.className='sphere-types';
- // v1.155 : PA et PM aussi, après la DEF.
- const natures=BONUS_PROPOSES();if(!natures.some(([c])=>c==='pa'))natures.splice(Math.max(0,natures.findIndex(([c])=>c==='def')+1),0,['pa','Point d’Action'],['pm','Point de Mouvement']);
- natures.forEach(([carac,nom,k])=>{const params={carac,valeur:1,...(carac==='comp'?{comp:String(k)}:{}),...(carac==='etat'?{etat:p.etat||'Rage'}:carac==='etatadv'?{etat:etatAdvBonus(p)}:{})};
-  const estCe=p.carac===carac&&(carac!=='comp'||String(p.comp)===String(k)),b=document.createElement('button');b.type='button';b.className='sphere-type'+(estCe?' on':'');
-  const r=document.createElement('span');r.className='sphere-rond';poseLogoBonus(r,{effet:'bonus',params});const v=r.querySelector('.bonus-valeur');if(v)v.remove();b.append(r);
-  teinteSphere({effet:'bonus',params},x=>b.style.setProperty('--tint',x));b.title=nom;b.setAttribute('aria-label',nom);
-  b.onclick=()=>{if(estCe)return;t.params={...(t.params||{}),carac,...(carac==='comp'?{comp:String(k)}:{}),...(carac==='etat'?{etat:(t.params&&t.params.etat)||'Rage'}:carac==='etatadv'?{etat:etatAdvBonus(t.params)}:{})};t.logo='';sauve()};
-  types.append(b)});
- box.append(types);
- if(p.carac==='etat'||p.carac==='etatadv'){const adv=p.carac==='etatadv',s=document.createElement('select');s.className='sphere-etat';s.setAttribute('aria-label','État');ETATS_JEU.filter(e=>!adv||!ETATS_POSITIFS.includes(e)).forEach(e=>s.add(new Option(e,e)));s.value=adv?etatAdvBonus(p):p.etat||'Rage';s.onchange=()=>{t.params={...(t.params||{}),etat:s.value};sauve()};box.append(s)}
- // Les pastilles : la valeur du bonus, le prix en Éclats.
- const pr=prixSphere(t),teinteGemme=TEINTES_GEMMES[pr.variete]||'#8fa3ad',clairGemme=pr.variete==='citrine'||pr.variete==='diamant';
- const pastille=(teinte,clair,icone,texte,nom,moins,plus)=>{const d=document.createElement('div');d.className='die-pick'+(clair?' clair':'');d.style.setProperty('--teinte',teinte);d.title=nom;
-  const i=document.createElement('i');i.className='die-sq';i.setAttribute('aria-hidden','true');if(icone)i.append(icone);
-  const bm=document.createElement('button');bm.type='button';bm.textContent='−';bm.setAttribute('aria-label',nom+' : moins');bm.onclick=moins;
-  const val=document.createElement('b');val.className='sphere-val';val.textContent=texte;
-  const bp=document.createElement('button');bp.type='button';bp.textContent='+';bp.setAttribute('aria-label',nom+' : plus');bp.onclick=plus;
-  d.append(i,bm,val,bp);return d};
- const pastilles=document.createElement('div');pastilles.className='sphere-pastilles';
- {const ic=document.createElement('span');poseLogoBonus(ic,t);const v=ic.querySelector('.bonus-valeur');if(v)v.remove();
-  const n=Math.max(1,(p.valeur|0)||1),pose=k=>{t.params={...(t.params||{}),valeur:Math.max(1,Math.min(20,k))};sauve()};
-  let tint='150,150,150';teinteSphere(t,x=>{tint=x});
-  pastilles.append(pastille('rgb('+tint+')',['comp','pv'].includes(p.carac)?false:false,ic,'+'+n,'Valeur du bonus',()=>pose(n-1),()=>pose(n+1)))}
- {const im=document.createElement('img');poseGemme(im,pr.taille,pr.variete);im.alt='';const pose=k=>{t.prixGemmes={...t.prixGemmes,n:Math.max(1,Math.min(999,k))};sauve()};
-  pastilles.append(pastille(teinteGemme,clairGemme,im,String(pr.n),'Prix en gemmes',()=>pose(pr.n-1),()=>pose(pr.n+1)))}
- box.append(pastilles);
- // v1.155 : un bonus de PA ou de PM — d'autres gemmes à son prix, une rangée chacune : couleur, quantité, taille ; × l'ôte.
- if(prixMultiple(t)){const plus=()=>Array.isArray(t.prixGemmes&&t.prixGemmes.plus)?t.prixGemmes.plus:[],posePlus=l=>{t.prixGemmes={...t.prixGemmes,plus:l};if(!l.length)delete t.prixGemmes.plus;sauve()};
-  plus().forEach((x,j)=>{const r=document.createElement('div');r.className='sphere-pastilles sphere-prix-plus';const v=VARIETES_GEMMES.findIndex(([k])=>k===x.variete),vi=v<0?0:v,ti=0;
-   const change=o=>posePlus(plus().map((y,k)=>k===j?{...y,...o}:y)),ic=()=>{const im=document.createElement('img');poseGemme(im,TAILLES_GEMMES[ti][0],VARIETES_GEMMES[vi][0]);im.alt='';return im};
-   const te=TEINTES_GEMMES[VARIETES_GEMMES[vi][0]]||'#8fa3ad',cl=['citrine','diamant'].includes(VARIETES_GEMMES[vi][0]),n=Math.max(1,x.n|0||1),nv=VARIETES_GEMMES.length;
-   r.append(pastille(te,cl,ic(),VARIETES_GEMMES[vi][1],'Couleur de la gemme',()=>change({variete:VARIETES_GEMMES[(vi+nv-1)%nv][0]}),()=>change({variete:VARIETES_GEMMES[(vi+1)%nv][0]})),
-    pastille(te,cl,ic(),String(n),'Quantité',()=>change({n:Math.max(1,n-1)}),()=>change({n:Math.min(999,n+1)})));
-   const x0=document.createElement('button');x0.type='button';x0.className='sphere-retire';x0.textContent='×';x0.title='Ôter cette gemme';x0.setAttribute('aria-label','Ôter cette gemme');x0.onclick=()=>posePlus(plus().filter((y,k)=>k!==j));r.append(x0);box.append(r)});
-  if(plus().length<4){const aj=document.createElement('button');aj.type='button';aj.className='sphere-ajoute';aj.textContent='+ Gemme';aj.onclick=()=>posePlus([...plus(),{variete:VARIETES_GEMMES.map(([k])=>k).find(k=>!prixSpheres(t).some(p=>p.variete===k))||'citrine',n:1}]);box.append(aj)}}
- return box}
-
-/* v1.162 — Le sphérier tient tout entier dans la fenêtre des arbres, sans défilement : la fenêtre s'élargit autant que l'écran le
-   permet ; au-delà, le plan se réduit à l'échelle (plan._s), chez le MJ comme chez un aventurier. */
-function cadreSpherier(plan){const cad=plan&&plan.parentElement,v2=plan&&plan.closest('.arbres-v2');if(!cad||!v2||!arbresDialog.open)return;
- v2.classList.add('sphere-plein');if(!arbresTaille){arbresDialog.style.removeProperty('width');arbresDialog.style.removeProperty('min-height')}
- const W=parseFloat(plan.style.width)||plan.offsetWidth,H=parseFloat(plan.style.height)||plan.offsetHeight,cs=getComputedStyle(arbresDialog);
- const aside=v2.querySelector('.arbres-detail'),aw=aside?aside.getBoundingClientRect().width:340,gap=parseFloat(getComputedStyle(v2).columnGap)||22;
- const dispoW=(arbresTaille?arbresTaille.w:innerWidth*.96)-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-(parseFloat(cs.borderLeftWidth)||0)*2-gap-aw-6;
- const haut=cad.getBoundingClientRect().top-arbresDialog.getBoundingClientRect().top+arbresDialog.scrollTop;
- const dispoH=(arbresTaille?arbresTaille.h:innerHeight*.96)-haut-(parseFloat(cs.paddingBottom)||0)-8;
- const k=Math.max(.25,Math.min(1,dispoW/W,dispoH/H));plan._s=k;
- /* v1.174 : la fenêtre a sa taille — le cadre du sphérier remplit sa colonne jusqu'au panneau de droite et jusqu'en bas, sans vide ;
-    le plan s'y centre, et le quadrillage passe sur tout le cadre, au pas du plan. */
- if(arbresTaille&&!arbresMesure){const zw=(cad.closest('.arbres-v2-arbre')||{}).clientWidth||0,cw=Math.max(W*k+2,dispoW,zw),ch=H*k+2,tx=Math.round((cw-2-W*k)/2),ty=0;
-  plan.style.transform='translate('+tx+'px,'+ty+'px)'+(k<1?' scale('+k+')':'');cad.style.width=Math.floor(cw)+'px';cad.style.height=Math.floor(ch)+'px';
-  const bp=String(plan.style.backgroundPosition||'0px 0px').split(' ').map(v=>parseFloat(v)||0),pas=(parseFloat(plan.style.getPropertyValue('--pas'))||40)*k;
-  cad.classList.toggle('grille',plan.classList.contains('grille'));cad.style.setProperty('--pas',pas+'px');cad.style.backgroundPosition=(tx+bp[0]*k-.5)+'px '+(ty+(bp[1]||0)*k-.5)+'px';
-  if(aside){const d=aside.getBoundingClientRect().left-cad.getBoundingClientRect().right;if(d>.5)cad.style.width=Math.floor(cw+d)+'px'}return}
- cad.classList.remove('grille');cad.style.removeProperty('background-position');
- plan.style.transform=k<1?'scale('+k+')':'';cad.style.width=Math.ceil(W*k+2)+'px';cad.style.height=Math.ceil(H*k+2)+'px'}
-function recadreSpherier(){const p=arbresDialog.querySelector('.spherier');if(p)cadreSpherier(p)}
-addEventListener('resize',()=>{if(arbresDialog.open&&arbresOnglet==='bonus')recadreSpherier()});
 /* v1.174 — Aucun onglet de la fenêtre des arbres ne défile vers le bas : l'arbre qui dépasse se réduit, d'un bloc, jusqu'à tenir. */
-/* v1.181 — Tous les onglets ont la taille de l'onglet Bonus, verrouillée : celui-ci se cale sur son sphérier, sa hauteur se garde, et
-   chaque autre onglet la prend telle quelle. Ouvert sur un autre onglet, le Bonus se dessine d'abord, sans être montré, pour la donner. */
-let arbresHB=null,arbresHBcalcul=false;
-const cleArbresHB=()=>String(arbresClasse||'')+'|'+(arbresActeur&&arbresActeur.id||'')+'|'+(arbresTaille?arbresTaille.w+'x'+arbresTaille.h:'');
-function arbreSansDefilement(){const D=arbresDialog;if(!D.open||!arbresTaille||arbresMesure||arbresHBcalcul&&arbresOnglet!=='bonus')return;
- const aBonus=!fichePosee()&&!!D.querySelector('.arbres-onglets [data-onglet="bonus"]'),cle=cleArbresHB();
- if(arbresOnglet!=='bonus'&&aBonus&&!arbresHBcalcul&&!(arbresHB&&arbresHB.cle===cle)){
-  const garde={onglet:arbresOnglet,sel:sphereSel,sels:new Set(sphereSels),lier:sphereLier};arbresHBcalcul=true;
-  try{arbresOnglet='bonus';renderArbres()}finally{arbresOnglet=garde.onglet;sphereSel=garde.sel;sphereSels=garde.sels;sphereLier=garde.lier;arbresHBcalcul=false}
-  renderArbres();return}
- const fixe=arbresOnglet!=='bonus'?(aBonus&&arbresHB?arbresHB.h:arbresTaille.h):arbresTaille.h;
+let arbresCible=0;
+function arbreSansDefilement(){const D=arbresDialog;if(!D.open||!arbresTaille||arbresMesure)return;const fixe=arbresTaille.h;
  const pose=h=>{D.style.height=h+'px';D.style.minHeight=h+'px'};pose(fixe);
  /* v1.477 : la hauteur réellement obtenue — une fenêtre du navigateur plus basse que la hauteur voulue la plafonne (max-height) ; c'est sur
     elle que tout se cale, sans quoi le contenu, calé sur la hauteur voulue, dépassait et la fenêtre défilait. */
@@ -10054,20 +9460,16 @@ function arbreSansDefilement(){const D=arbresDialog;if(!D.open||!arbresTaille||a
  const zone=D.querySelector('.arbres-v2-arbre'),v2=zone&&zone.closest('.arbres-v2');if(v2)['min-height','height','grid-template-rows'].forEach(k=>v2.style.removeProperty(k));D.style.removeProperty('--taille-talent');D.style.removeProperty('--ech-frise');
  if(zone&&(arbresOnglet==='inventaire'||arbresOnglet==='statistiques'||arbresOnglet==='stats')){const cs=getComputedStyle(D),bas=vrai-(parseFloat(cs.paddingBottom)||0)-8-(parseFloat(cs.borderBottomWidth)||0),h=bas-(zone.getBoundingClientRect().top-D.getBoundingClientRect().top+D.scrollTop);
   zone.style.height=Math.max(200,Math.floor(h))+'px';if(arbresOnglet==='inventaire')cadreInventaire();else if(!fichePosee())cadreStatsVie(zone,arbresOnglet==='stats'?'.fiche-onglet':'.vie-stats')}
- else if(zone&&arbresOnglet!=='bonus'){try{if(!cadreRoue(zone))reduitArbre(zone)}catch(e){signaleErreur(e,'cadreRoue')}
+ else if(zone){try{if(!cadreRoue(zone))reduitArbre(zone)}catch(e){signaleErreur(e,'cadreRoue')}
   // v1.476 : si la fenêtre défile encore (une police chargée après coup, un en-tête plus haut), la frise se recadre d'autant plus petite.
   try{const trop=D.scrollHeight-D.clientHeight;if(trop>1&&zone.querySelector('.arbre-frise')){arbresCible=vrai-trop;cadreRoue(zone);arbresCible=vrai}}catch(e){arbresCible=vrai}
-  // Le bloc de l'arbre et son panneau descendent jusqu'au bas de la fenêtre, comme le sphérier.
+  // Le bloc de l'arbre et son panneau descendent jusqu'au bas de la fenêtre.
   if(v2){const cs=getComputedStyle(D),bas=vrai-(parseFloat(cs.paddingBottom)||0)-8-(parseFloat(cs.borderBottomWidth)||0),h=bas-(v2.getBoundingClientRect().top-D.getBoundingClientRect().top+D.scrollTop);
    if(h>v2.offsetHeight)v2.style.minHeight=Math.floor(h)+'px';
    /* v1.477 : sur la fiche d'un aventurier, le bloc de l'arbre a exactement la hauteur qui reste — ni plus ni moins : la fiche du talent prend
       ce que l'espèce lui laisse, rien ne peut plus faire défiler la fenêtre. */
    if(arbresActeur&&zone.querySelector('.arbre-frise')){v2.style.removeProperty('min-height');v2.style.height=Math.floor(h)+'px';v2.style.gridTemplateRows='auto minmax(0,1fr) auto';D.scrollTop=0}}}
- if(arbresOnglet==='bonus'&&v2){const cs=getComputedStyle(D),bas=v2.getBoundingClientRect().bottom-D.getBoundingClientRect().top+D.scrollTop+(parseFloat(cs.paddingBottom)||0)+8+(parseFloat(cs.borderBottomWidth)||0);
-  // v1.563 : un sphérier encore vide (une classe neuve) ne rapetisse plus la fenêtre, ni l'arbre avec elle.
-  const h=!fichePosee()&&D.querySelector('.spherier .sphere-noeud')?Math.ceil(Math.min(arbresTaille.h,bas)):arbresTaille.h;arbresHB={h,cle};pose(h)}
  D.scrollTop=0}
-let arbresCible=0;
 /* v1.179 — Un arbre d'une seule colonne prend toute la place de son bloc : ses ronds visibles (pas les places vides du plan) se
    mesurent, et l'arbre grandit ou rapetisse d'un bloc jusqu'aux bords de sa colonne, ou jusqu'au bas de la fenêtre, le premier atteint. */
 function cadreRoue(zone){const roues=[...zone.querySelectorAll('.arbre-roue')],cols=[...zone.querySelectorAll('.arbres-cols>.arbre-col')];
@@ -10115,26 +9517,22 @@ let recadrageArbre=0;
 function recadreArbrePlusTard(){clearTimeout(recadrageArbre);recadrageArbre=setTimeout(()=>tente(arbreSansDefilement,'arbreSansDefilement'),90)}
 addEventListener('resize',recadreArbrePlusTard);
 
-/* v1.168 — Le coût en sphères sous les ronds du sphérier se montre ou se cache, d'un bouton ; le choix se garde sur l'appareil. */
-const coutsSphereVus=()=>{try{return localStorage.getItem('aao-couts-sphere')!=='0'}catch(e){return true}};
-function boutonCoutsSphere(){const b=boutonOutil('Coûts',()=>{try{localStorage.setItem('aao-couts-sphere',coutsSphereVus()?'0':'1')}catch(e){}renderArbres()},coutsSphereVus());
- b.classList.add('couts-sphere');b.setAttribute('aria-pressed',String(coutsSphereVus()));b.title=coutsSphereVus()?'Cacher le coût en sphères des bonus':'Montrer le coût en sphères des bonus';return b}
 /* v1.168 — Une taille commune à tous les onglets de la fenêtre des arbres. À l'ouverture, chaque onglet se dessine à sa taille
    naturelle, sans être montré (tout se fait avant la peinture suivante) ; la fenêtre prend la plus grande largeur et la plus grande
-   hauteur, bornées à l'écran, et ne change plus d'un onglet à l'autre. Le sphérier s'y cale, réduit s'il le faut. */
+   hauteur, bornées à l'écran, et ne change plus d'un onglet à l'autre. */
 let arbresTaille=null,arbresMesure=false;
 function tailleCommuneArbres(){if(!arbresDialog.open||arbresMesure)return;if(appliqueTailleArbres()){renderArbres();return}arbresMesure=true;
- const garde={onglet:arbresOnglet,sel:sphereSel,sels:new Set(sphereSels),lier:sphereLier,haut:arbresDialog.scrollTop};
+ const garde={onglet:arbresOnglet,haut:arbresDialog.scrollTop};
  try{arbresTaille=null;const cles=[...arbresDialog.querySelectorAll('.arbres-onglets [data-onglet]')].map(b=>b.dataset.onglet);if(!cles.length)cles.push(arbresOnglet);
   let w=0,h=0;
   cles.forEach(k=>{arbresOnglet=k;arbresDialog.style.removeProperty('width');arbresDialog.style.removeProperty('min-height');arbresDialog.style.removeProperty('height');renderArbres();
    const r=arbresDialog.getBoundingClientRect(),z=arbresDialog.querySelector('.arbres-v2-arbre');let lw=r.width;if(z&&z.scrollWidth>z.clientWidth+1)lw+=z.scrollWidth-z.clientWidth+2;
    w=Math.max(w,lw);h=Math.max(h,Math.max(r.height,arbresDialog.scrollHeight))});
   arbresTaille={w:Math.round(Math.min(innerWidth*.96,w)),h:Math.round(Math.min(innerHeight*.96,h))}}
- finally{arbresOnglet=garde.onglet;sphereSel=garde.sel;sphereSels=garde.sels;sphereLier=garde.lier;
+ finally{arbresOnglet=garde.onglet;
   if(arbresTaille){arbresDialog.style.width=arbresTaille.w+'px';arbresDialog.style.minHeight=arbresTaille.h+'px'}
   arbresMesure=false;renderArbres();arbresDialog.scrollTop=garde.haut}}
-['openArbres','openArbresClasse','openArbresMetier'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(...x){arbresTaille=null;const r=f(...x);tailleCommuneArbres();return r}});
+['openArbres','openArbresMetier'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(...x){arbresTaille=null;const r=f(...x);tailleCommuneArbres();return r}});
 arbresDialog.addEventListener('close',()=>{if(arbresDialog.open)return;arbresTaille=null});
 addEventListener('resize',()=>{if(arbresDialog.open&&arbresTaille)tailleCommuneArbres()});
 
@@ -10167,16 +9565,14 @@ function majRedim(){const mj=view==='mj';arbresRedimBtn.hidden=!mj;arbresAutoBtn
  if(!sep){sep=document.createElement('div');sep.className='poignee-blocs';sep.title='Tirer pour régler la largeur du panneau';v2.append(sep);
   sep.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();const x0=e.clientX,d0=(arbresDialog.querySelector('.arbres-detail')||{getBoundingClientRect:()=>({width:360})}).getBoundingClientRect().width;
    if(!tailleArbresMJ()){const r=arbresDialog.getBoundingClientRect();catalog.tailleArbres={w:Math.round(r.width),h:Math.round(r.height),detail:Math.round(d0)};appliqueTailleArbres()}
-   const mv=ev=>{const w=arbresDialog.getBoundingClientRect().width,d=Math.max(240,Math.min(w-360,d0-(ev.clientX-x0)));arbresDialog.style.setProperty('--detail-w',d+'px');
-    if(arbresOnglet==='bonus'){const p=arbresDialog.querySelector('.spherier');if(p)cadreSpherier(p)}};
+   const mv=ev=>{const w=arbresDialog.getBoundingClientRect().width,d=Math.max(240,Math.min(w-360,d0-(ev.clientX-x0)));arbresDialog.style.setProperty('--detail-w',d+'px')};
    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);sauveTailleArbres();renderArbres()};
    addEventListener('pointermove',mv);addEventListener('pointerup',up)})}}
 poigneeFenetre.addEventListener('pointerdown',e=>{if(e.button!==0||view!=='mj')return;e.preventDefault();const r0=arbresDialog.getBoundingClientRect(),x0=e.clientX,y0=e.clientY;
  if(!tailleArbresMJ()){const d=(arbresDialog.querySelector('.arbres-detail')||{getBoundingClientRect:()=>({width:360})}).getBoundingClientRect().width;catalog.tailleArbres={w:Math.round(r0.width),h:Math.round(r0.height),detail:Math.round(d)};appliqueTailleArbres()}
  // La fenêtre est centrée : elle grandit des deux côtés, le coin reste sous le pointeur.
  const mv=ev=>{const w=Math.max(480,Math.min(innerWidth*.98,r0.width+2*(ev.clientX-x0))),h=Math.max(360,Math.min(innerHeight*.98,r0.height+2*(ev.clientY-y0)));
-  arbresDialog.style.width=Math.round(w)+'px';arbresDialog.style.height=Math.round(h)+'px';arbresTaille={w:Math.round(w),h:Math.round(h)};
-  if(arbresOnglet==='bonus'){const p=arbresDialog.querySelector('.spherier');if(p)cadreSpherier(p)}};
+  arbresDialog.style.width=Math.round(w)+'px';arbresDialog.style.height=Math.round(h)+'px';arbresTaille={w:Math.round(w),h:Math.round(h)}};
  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);sauveTailleArbres();renderArbres()};
  addEventListener('pointermove',mv);addEventListener('pointerup',up)});
 arbresRedimBtn.onclick=()=>{arbresRedim=!arbresRedim;majRedim()};
@@ -10187,17 +9583,14 @@ arbresDialog.addEventListener('close',()=>{if(arbresDialog.open)return;arbresRed
  if(!t||typeof t!=='object'||!(Number(t.w)>0)||!(Number(t.h)>0))delete c.tailleArbres;else c.tailleArbres={w:Math.round(Number(t.w)),h:Math.round(Number(t.h)),detail:Math.round(Number(t.detail)||360)}}return r}}
 
 /* ---------- v1.187 — L'aventurier en onglets ----------
-   La fenêtre des arbres est celle de l'aventurier : Stats d'abord (sa fiche), la classe, les Bonus, l'espèce, le métier, et
-   l'Inventaire — le schéma d'équipement à l'échelle, la bourse dessous, le sac à droite. Le MJ la redimensionne comme avant. */
-const INV_LARGEUR=420;
+   La fenêtre des arbres est celle de l'aventurier : Stats d'abord (sa fiche), la classe, le métier, et
+   l'Inventaire — le schéma d'équipement à l'échelle, le sac à droite, la bourse dans le titre. Le MJ la redimensionne comme avant. */
 function openInventaire(a){a=acteurCourant(a);if(!a)return;openArbres(a);if(!arbresDialog.open)return;arbresOnglet='inventaire';renderArbres()}
-// Le schéma à l'échelle : tracé à sa largeur de référence, il grandit ou rapetisse d'un bloc pour remplir la partie gauche.
-function cadreInventaire(){const sch=arbresDialog.querySelector('.inv-schema'),g=arbresDialog.querySelector('.inv-gauche');if(!sch||!g)return;
- sch.style.transform='';const W=INV_LARGEUR,H=sch.offsetHeight,gw=g.clientWidth,gh=g.clientHeight;if(!H||!gw||!gh)return;
- const k=Math.max(.3,Math.min(gw/W,gh/H));sch.style.transformOrigin='0 0';sch.style.transform='translate('+((gw-W*k)/2).toFixed(1)+'px,0px) scale('+k.toFixed(4)+')';
- // v1.238 : l'échelle et la largeur des Richesses, que reprend le bloc Sphères de l'onglet Bonus.
- {const pl=sch.querySelector('.place.p-bourse');if(pl&&pl.offsetWidth)echelleRichesses={k,w:pl.offsetWidth}}}
-let echelleRichesses=null;
+/* Le schéma à l'échelle : tracé à 420 px de large, il grandit ou rapetisse d'un bloc — cases, dés et écus ensemble — jusqu'à remplir son
+   cadre ; ce qui reste de place écarte ses colonnes et ses rangées. */
+function cadreInventaire(){const sch=arbresDialog.querySelector('.inv-schema'),g=sch&&sch.parentElement;if(!sch)return;
+ sch.style.cssText='';const W=420,H=sch.offsetHeight,gw=g.clientWidth,gh=g.clientHeight;if(!H||!gw||!gh)return;
+ const k=Math.max(.3,Math.min(gw/W,gh/H));sch.style.cssText='width:'+gw/k+'px;height:'+gh/k+'px;transform:scale('+k.toFixed(4)+')'}
 // La fiche et l'inventaire, dans la fenêtre, suivent ce qui change sur la page des Aventuriers.
 let enRenduArbres=false;
 function suitFicheOuverte(){if(arbresDialog.open&&arbresActeur&&(arbresOnglet==='classe'||SANS_PANNEAU.includes(arbresOnglet))&&!enRenduArbres){enRenduArbres=true;try{renderArbres()}finally{enRenduArbres=false}}}
@@ -10208,10 +9601,7 @@ function noteTrouve(a,o,n=1){if(a&&o)ajouteVie(a,'rar_'+rareteDe(o),Math.max(0,M
 const STATS_VIE=[['Combat',[['combats','Combats'],['temps_combat','Temps en combat'],['infD','Dégâts infligés'],['infEtat','Dégâts d’états'],['pic','Coup le plus fort'],['coups','Coups portés'],['crit','Critiques'],['abat','Mises à Mort'],['tir','Dégâts à distance'],['etats','États infligés'],['bloc','Dégâts bloqués par la DEF'],['titres','Titres']]],
  ['Survie',[['sub','Dégâts subis'],['soin','PV récupérés'],['donne','PV soignés aux autres'],['chutes','Comas'],['morts','Morts'],['repos','Repos courts'],['objets','Objets utilisés']]],
  ['Exploration',[['dist','Distance parcourue'],['tests','Tests'],['reussis','Tests réussis']]],
- // v1.289 : l'or et les sphères dépensés, et les sphères gagnées couleur par couleur.
- ['Richesses',[['or','Or gagné'],['orDep','Or dépensé'],['gemmes','Sphères gagnées'],['gemmesDep','Sphères dépensées'],
-  ...[['citrine','Citrines gagnées'],['emeraude','Émeraudes gagnées'],['saphir','Saphirs gagnés'],['rubis','Rubis gagnés'],['diamant','Diamants gagnés']].map(([c,l])=>['gemmes_'+c,l]),
-  ['xp','XP'],['marques','Marques gagnées']]]];
+ ['Richesses',[['or','Or gagné'],['orDep','Or dépensé'],['xp','XP'],['marques','Marques gagnées']]]];
 function statsVieEl(a){const s=a.statsVie&&typeof a.statsVie==='object'?a.statsVie:{},n=k=>Math.max(0,Math.floor(Number(s[k])||0));
  const val=k=>k==='xp'?Math.max(0,Math.trunc(Number(a.xp))||0):k==='marques'?marquesGagnees(a):k==='infD'?Math.max(0,n('inf')-n('infEtat')):n(k);
  const el=(tag,cls,texte)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(texte!==undefined)e.textContent=texte;return e};
@@ -10338,6 +9728,9 @@ const textesFicheVus=()=>{try{return localStorage.getItem('aao-fiche-textes')===
 // Au bout du grand titre d'un onglet : ce qui lui est propre.
 function finDeTitre(a){const dit=t=>[Object.assign(document.createElement('small'),{textContent:t})];
  if(arbresOnglet==='classe')return [enteteHeros(a)];
+ // L'Inventaire : qui il est, sa bourse — que le MJ remplit —, et l'ajout d'un objet.
+ if(arbresOnglet==='inventaire'){const n=orDe(a).toLocaleString('fr-FR'),bourse=talEl('span','inv-bourse',talEl('i','piece-or'),talEl('b','',n),view==='mj'&&plusOr(a)),plus=lienFiche('+ Ajouter un objet',()=>openPicker(a,'gear'),'ao-btn inv-plus');
+  bourse.title=n+' or';plus.dataset.aoTon='or';return [talEl('span','inv-tete',fichePosee()&&enteteHeros(a),bourse,view==='mj'&&plus)]}
  if(arbresOnglet==='statistiques')return dit(a.name+' · '+(Number(a.xp)||0).toLocaleString('fr-FR')+' XP');
  if(arbresOnglet==='stats')return [lienFiche(textesFicheVus()?'Masquer les textes':'Afficher les textes',()=>{try{localStorage.setItem('aao-fiche-textes',textesFicheVus()?'0':'1')}catch(e){}renderArbres()},'ao-btn lien-fiche')];
  return []}
@@ -10366,9 +9759,6 @@ function groupeEl(){const v=document.createElement('div'),t=document.createEleme
    r.className='groupe-ligne';r.dataset.heros=a.id;n.textContent=a.name;d.textContent=classeHeros(a)+' · Niveau '+niveauAccueil(a);if(!actif)x.dataset.aoTon='or';r.append(portraitHeros(a,'groupe-portrait'),n,d,x);return r}));
   v.append(titreFilet(titre),b)});
  reglagesTroupe.hidden=false;v.append(titreFilet('Réglages'),reglagesTroupe);return v}
-// v1.195 : l'image d'une sphère, partout où elle paraît (img/ressource_*), suit l'icône que le MJ lui a choisie dans l'onglet Sphères.
-{const pl=poseLogo;poseLogo=function(im,l,...x){const g=/^ressource_([a-z]+)_([a-z]+)$/.exec(String(l||''));
- if(g){const t=(TAILLES_GEMMES.find(([k])=>(FICHIERS_TAILLES[k]||k)===g[1])||[])[0],c=t?logoGemmeChoisi(t,g[2]):'';if(c&&c!==l)l=c}return pl(im,l,...x)}}
 /* v1.197 — Chaque joueur ouvre aussi la fiche des autres aventuriers, depuis la page Aventuriers : il la lit sans rien y changer
    ni rien équiper. Un aventurier en attente ne paraît qu'à son joueur. */
 function herosDeLaPage(a){return !!a&&!!a.hero&&(voitAventurier(a)||(view!=='mj'&&a.enAttente!==true))}
@@ -10385,13 +9775,12 @@ function majIconeOr(){const id=idIconeOr(),r=document.documentElement;if(!id||ty
  urlIcone(id).then(u=>{if(!u||u===urlOrPosee)return;urlOrPosee=u;r.style.setProperty('--icone-or','url("'+u+'")');r.classList.add('icone-or')}).catch(()=>{})}
 ['amertume-content-changed','amertume-partie-chargee'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(majIconeOr,0)));
 [0,1500,5000,15000].forEach(t=>setTimeout(majIconeOr,t));
-/* v1.202 — Les six icônes d'une vignette de la page Aventuriers : Caractéristiques, Inventaire, Talents, Bonus, Espèce, Métier.
+/* v1.202 — Les icônes d'une vignette de la page Aventuriers : Caractéristiques, Inventaire, Talents, Espèce, Métier.
    Chacune ouvre la fiche sur son onglet ; celle d'un onglet que l'aventurier n'a pas est pâle. */
 const ICONES_FICHE=[['profil','Profil','<path d="M12 20.5C5 15.5 3 12 3 8.7A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 9 1.7c0 3.3-2 6.8-9 11.8Z"/>'],
  ['stats','Caractéristiques','<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.6-4 3.4-6.2 7-6.2s6.4 2.2 7 6.2"/>'],
  ['inventaire','Inventaire','<path d="M7 9V7a5 5 0 0 1 10 0v2"/><rect x="4.5" y="9" width="15" height="11.5" rx="2.5"/><path d="M9 13h6"/>'],
  ['classe','Talents','<path d="M12 21v-7M12 14l-5-5M12 14l5-5M12 10V4"/><circle cx="12" cy="4" r="1.8"/><circle cx="6.5" cy="8.5" r="1.8"/><circle cx="17.5" cy="8.5" r="1.8"/>'],
- ['bonus','Bonus','<path d="M12 3 20 9.5 12 21 4 9.5Z"/><path d="M4 9.5h16M9 9.5 12 21l3-11.5M9 9.5 12 3l3 6.5"/>'],
  ['espece','Espèce','<circle cx="7" cy="9" r="1.9"/><circle cx="11" cy="6" r="1.9"/><circle cx="15.5" cy="7" r="1.9"/><circle cx="18.5" cy="11" r="1.9"/><path d="M8.5 18.5c-1.2-3 1.2-6 4.2-6s4.8 2.6 3.6 5.2c-.8 1.8-2.6 1.2-4 1.2s-3.2.9-3.8-.4Z"/>'],
  ['metier','Métier','<path d="m14 6 4 4-9.5 9.5a2.1 2.1 0 0 1-3-3Z"/><path d="m12.5 4.5 2-1.5 6.5 6.5-1.5 2"/>'],
  // v1.210 : le septième, les Statistiques.
@@ -10400,7 +9789,7 @@ const ICONES_FICHE=[['profil','Profil','<path d="M12 20.5C5 15.5 3 12 3 8.7A4.6 
 function iconeOnglet(k){const l=(catalog.iconesFiche||{})[k];if(l&&typeof poseLogo==='function'){const im=document.createElement('img');im.alt='';im.draggable=false;poseLogo(im,l);return im}
  const t=document.createElement('template');t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONES_FICHE.find(([c])=>c===k)||[])[2]+'</svg>';return t.content.firstChild}
 function iconesFiche(a){const g=document.createElement('span');g.className='fiche-icones';const cl=classeDuHeros(a),dispo=new Set(ongletsArbre(a,cl).map(([k])=>k));
- const e=especeDe(a.espece),teintes={stats:actorTint(a),inventaire:'',classe:teinteClasse(cl)||actorTint(a),bonus:'#c99a3c',espece:e&&e.teinte||'',metier:a.metier?teinteMetier(a.metier):'',statistiques:''};
+ const e=especeDe(a.espece),teintes={stats:actorTint(a),inventaire:'',classe:teinteClasse(cl)||actorTint(a),espece:e&&e.teinte||'',metier:a.metier?teinteMetier(a.metier):'',statistiques:''};
  // v1.266 : plus d'icône Espèce — ses talents vivent dans l'onglet Talents.
  ICONES_FICHE.filter(([k])=>k!=='espece'&&k!=='profil').forEach(([k,nom])=>{const b=document.createElement('button');b.type='button';b.className='fiche-icone'+(dispo.has(k)?'':' absente');b.setAttribute('aria-label',nom+' de '+a.name);
   if(teintes[k])b.style.setProperty('--teinte',teintes[k]);
@@ -10423,14 +9812,14 @@ function pastilleCout(t,n,cls){const cle=t.id+'|'+n,prix=coutPalier(t,n);
   const pose=v=>{const c=Array.isArray(t.couts)?[...t.couts]:[];while(c.length<n)c.push(0);c[n-1]=Math.max(0,Math.min(99,v));t.couts=c;arbreChange()};
   const bm=document.createElement('button');bm.type='button';bm.textContent='−';bm.setAttribute('aria-label','Coût : moins');bm.onclick=e=>{e.stopPropagation();pose(prix-1)};
   // v1.213 : la valeur se tape aussi ; Entrée la pose et referme, Échap referme.
-  const val=document.createElement('input');val.type='number';val.min='0';val.max='99';val.step='1';val.className='sphere-val cout-saisie';val.value=String(prix);val.setAttribute('aria-label','Coût en Marques');
+  const val=document.createElement('input');val.type='number';val.min='0';val.max='99';val.step='1';val.className='cout-saisie';val.value=String(prix);val.setAttribute('aria-label','Coût en Marques');
   const lis=()=>Math.max(0,Math.min(99,Math.trunc(Number(val.value))||0));val.onclick=e=>e.stopPropagation();
   val.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();coutEdite='';pose(lis())}else if(e.key==='Escape'){e.preventDefault();coutEdite='';renderArbres()}};
   val.onchange=()=>{if(lis()!==prix)pose(lis())};requestAnimationFrame(()=>{if(val.isConnected){val.focus();val.select()}});
   const bp=document.createElement('button');bp.type='button';bp.textContent='+';bp.setAttribute('aria-label','Coût : plus');bp.onclick=e=>{e.stopPropagation();pose(prix+1)};
   d.append(i,bm,val,bp);d.onclick=e=>e.stopPropagation();d._pose=()=>{coutEdite='';if(lis()!==prix)pose(lis());else renderArbres()};return d}
  const pr=document.createElement('span');pr.className=cls;remplitMarques(pr,prix);
- // v1.222 : le coût s'écrit sur le logo de la Marque, en bas à droite, comme le nombre d'une sphère de l'inventaire.
+ // v1.222 : le coût s'écrit sur le logo de la Marque, en bas à droite.
  {pr.classList.add('cout-marque');const b=document.createElement('b');b.textContent=String(prix);[...pr.childNodes].forEach(x=>{if(x.nodeType===3)x.remove()});pr.append(b)}
  if(view==='mj'){pr.classList.add('cout-editable');pr.setAttribute('role','button');pr.tabIndex=0;pr.setAttribute('aria-label','Coût en Marques : '+prix);
   const ouvre=e=>{e.stopPropagation();e.preventDefault();coutEdite=cle;renderArbres()};pr.onclick=ouvre;pr.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')ouvre(e)}}
@@ -10505,7 +9894,6 @@ function ouvreTextesFiche(){if(view!=='mj')return;
  champ('intro-comps','Compétences — phrase d’en-tête',enBalises(TEXTE_INTRO_COMPS));
  skillNames.forEach(n=>champ(n,n,(TEXTES_PUCES[n]||[]).map(enBalises).join('\n')));
  textesFicheDialog.showModal()}
-// v1.210 : une sphère de plus ou de moins dans les Richesses d'un aventurier, chez le MJ, sans ouvrir de fenêtre.
 /* v1.221 — Richesses, chez le MJ : un « + » après l'or ouvre un champ ; on y tape la somme, Entrée l'ajoute (une somme négative
    retire), Échap referme, un clic ailleurs l'ajoute aussi. */
 function plusOr(a){const b=document.createElement('button');b.type='button';b.className='bourse-ajout bourse-ajout-or';b.textContent='+';b.setAttribute('aria-label','Ajouter de l’or à '+a.name);
@@ -10519,8 +9907,6 @@ function plusOr(a){const b=document.createElement('button');b.type='button';b.cl
   ['click','pointerdown'].forEach(t=>c.addEventListener(t,ev=>ev.stopPropagation()));
   b.replaceWith(c);c.focus();setTimeout(()=>document.addEventListener('pointerdown',dehors,true),0)};
  return b}
-function sphereEnPlus(a,k,pas){if(view!=='mj'||!a)return;a.richesses=normaliseCompte(a.richesses,CLES_RICHESSES);const n=Math.max(0,(Math.trunc(Number(a.richesses[k]))||0)+pas);
- if(n)a.richesses[k]=n;else delete a.richesses[k];a.richesses={...a.richesses};if(typeof renderHeroes==='function')renderHeroes();if(arbresDialog.open&&typeof renderArbres==='function')renderArbres();render();scheduleSave()}
 /* v1.210 — L'onglet MAJ, chez le MJ seul. v1.212 : il s'appelle Versions — une carte par publication, son numéro, sa date ; dessous,
    une ligne par modification (versions.json, que publie.sh tient à jour), chacune avec sa case, que le MJ coche une fois vérifiée.
    Les cases cochées voyagent avec le contenu (catalog.majVerifiees). Le fichier ne se charge qu'à l'ouverture de l'onglet. */
@@ -10553,37 +9939,15 @@ document.addEventListener('keydown',e=>{const k=raccourcis.versions;
  if(e.key==='Escape'&&versionsFen.open){e.preventDefault();e.stopPropagation();versionsFen.close()}},true);
 // v1.214 : un clic hors du réglage du coût l'enregistre et le referme.
 document.addEventListener('pointerdown',e=>{if(!coutEdite)return;const d=document.querySelector('.die-pick.cout-pick');if(!d){coutEdite='';return}if(d.contains(e.target))return;d._pose()},true);
-/* v1.223 — Fiche d'un aventurier : au-dessus de l'arbre de chaque onglet (Talents, Bonus, Espèce, Métier, Statistiques), l'en-tête
+/* v1.223 — Fiche d'un aventurier : au-dessus de l'arbre de chaque onglet (Talents, Métier, Statistiques), l'en-tête
    orné des Caractéristiques. Le bandeau coloré du haut de l'arbre s'efface : les Marques à dépenser passent dans son coin haut
-   gauche, en grand. Dans l'onglet Bonus, en bas du panneau de droite, ses Sphères — le bloc de l'inventaire, sans l'or. */
-const TITRES_ONGLETS_FICHE={classe:'Talents',bonus:'Arbre des Bonus',espece:'Espèce',metier:'Métier',statistiques:'Statistiques'};
+   gauche, en grand. */
+const TITRES_ONGLETS_FICHE={inventaire:'Inventaire',classe:'Talents',espece:'Espèce',metier:'Métier',statistiques:'Statistiques'};
 function richessesDeFiche(){const a=arbresActeur&&acteurCourant(arbresActeur);if(!a||!a.hero)return;
  const zone=arbresDialog.querySelector('.arbres-v2>.arbres-v2-arbre'),titre=(arbresOnglet==='classe'&&pageDeTirage(a)?'Améliorations de Talents':TITRES_ONGLETS_FICHE[arbresOnglet])||(arbresOnglet==='stats'&&fichePosee()?'Caractéristiques':'');
- // v1.234 : dans l'onglet Bonus, l'en-tête se pose dans le bloc du sphérier, au-dessus de lui : le sphérier garde sa place et son échelle.
  // v1.241 : l'en-tête passe au-dessus des deux colonnes, centré : l'arbre et le panneau de droite commencent à la même hauteur.
  const grille=zone&&zone.parentElement;
- if(grille&&titre&&!grille.querySelector(':scope>.fiche-tete-arbre')){const h=document.createElement('h3');h.className='fiche-tete-arbre';h.textContent=titre;grille.prepend(h);if(fichePosee()&&a)h.append(...finDeTitre(a))}
- // v1.227 : la bourse du haut du sphérier quitte la fiche : les Sphères se lisent au bas du panneau de droite.
- if(arbresOnglet==='bonus')arbresDialog.querySelectorAll('.spherier-zone>.sphere-infusion>.sphere-bourse').forEach(e=>e.remove());
- const aside=arbresDialog.querySelector('.arbres-v2>.arbres-detail');
- if(arbresOnglet==='bonus'&&aside&&!aside.parentElement.querySelector(':scope>.spheres-detail')){const inv=corpsEtSac(a,true),pl=inv&&inv.querySelector('.place.p-bourse');
-  if(pl){const lo=pl.querySelector('.bourse-ligne:not(.gemmes-corps)');if(lo)lo.remove();const t=pl.querySelector('.bourse-titre');if(t)t.textContent='Sphères';
-   // v1.268 : hors du panneau de la description, dessous : deux blocs séparés.
-   const w=document.createElement('div');w.className='corps spheres-detail';w.append(pl);aside.after(w);
-   // v1.238 : le bloc Sphères à la taille exacte des Richesses de l'inventaire — même largeur, même échelle (bornée au panneau).
-   const base=(echelleRichesses&&echelleRichesses.w)||INV_LARGEUR,place=Math.max(1,aside.offsetWidth),k=Math.min(echelleRichesses?echelleRichesses.k:9,place/base);
-   pl.style.width=base+'px';pl.style.boxSizing='border-box';w.style.zoom=String(Math.max(.3,k).toFixed(4));
-   /* v1.275 : au-dessus des Sphères, au même dessin, les « Bonus Infusés » : ce que l'aventurier a acheté dans l'arbre, comme sur
-      sa fiche ; une ligne pour les caractéristiques, une pour les compétences. */
-   const l=bonusInfuses(a);if(l.length){const pi=pl.cloneNode(true);pi.classList.add('infuses-place');const c=pi.querySelector('.bourse-corps')||pi;
-    c.querySelectorAll(':scope>.bourse-ligne').forEach(x=>x.remove());const ti=pi.querySelector('.bourse-titre');if(ti)ti.textContent='Bonus Infusés';
-    [l.filter(p=>p.carac!=='comp'),l.filter(p=>p.carac==='comp')].forEach(g=>{if(!g.length)return;const r=document.createElement('div');r.className='bourse-ligne infuses-ligne';g.forEach(p=>r.append(rondBonusFiche(p)));c.append(r)});
-    const wi=document.createElement('div');wi.className='corps infuses-detail';wi.style.zoom=w.style.zoom;wi.append(pi);w.before(wi)}}}
- // v1.230 : « Coûts » quitte le haut du sphérier, où il décalait l'arbre : il passe dans le panneau de droite, au-dessus des Sphères ;
- // la barre vidée disparaît.
- if(arbresOnglet==='bonus'&&aside){arbresDialog.querySelectorAll('.spherier-zone>.sphere-infusion').forEach(bar=>{const bc=bar.querySelector('.couts-sphere');
-  // v1.243 : il se pose en bas à gauche de l'arbre des Bonus.
-  const sz=bar.closest('.spherier-zone');if(bc&&sz){bc.classList.add('couts-dans-arbre');sz.append(bc)}if(!bar.querySelector('*'))bar.remove()})}}
+ if(grille&&titre&&!grille.querySelector(':scope>.fiche-tete-arbre')){const h=document.createElement('h3');h.className='fiche-tete-arbre';h.textContent=titre;grille.prepend(h);if(fichePosee()||arbresOnglet==='inventaire')h.append(...finDeTitre(a))}}
 // v1.242 : sur la fiche, l'arbre de Talents réduit à 88 % par une mise à l'échelle, sa place rendue d'autant en bas.
 // v1.247 : plus de 88 % fixes — l'arbre prend l'échelle qui le fait tenir dans son bloc, en largeur comme en hauteur, avec le même
 // jour en haut et en bas (et jamais plus de 115 %).
@@ -10632,27 +9996,8 @@ function rondBonusFiche(p){const r=document.createElement('span');r.className='c
  surveille(r,()=>{const d=document.createElement('div');d.className='talent-detail large bulle-bonus bonus-'+p.carac;const tete=document.createElement('p');tete.className='talent-bulle-nom';
   const b=document.createElement('b');b.append(libelleBonusEl(p));tete.append(b);d.append(tete);ouvrirBulle(r,d,'bulle-talent')});return r}
 
-/* v1.275 — Les bonus achetés dans l'arbre, comme sur la fiche : les bonus identiques s'additionnent, chacun à son palier ; dans
-   l'ordre de la fiche, caractéristiques puis compétences. */
-function bonusInfuses(a){const m=new Map();(a&&a.talents||[]).map(talent).filter(x=>x&&estBonus(x)).forEach(x=>{const p=paramsTalent(talentAuPalier(x,palierDe(a,x)))||{},carac=p.carac||'pv',k=carac+(carac==='comp'?':'+p.comp:'');
-  const g=m.get(k)||{...p,carac,valeur:0};g.valeur+=Math.max(1,Math.trunc(Number(p.valeur))||1);m.set(k,g)});
- const ORDRE=['vie','endu','pv','def','dmg','rapidite','metres','pa','pm'],rang=p=>p.carac==='comp'?100+(Number(p.comp)||0):(i=>i<0?50:i)(ORDRE.indexOf(p.carac));
- return [...m.values()].sort((x,y)=>rang(x)-rang(y))}
-
 // v1.291 : chez le MJ, chaque dessin de la table encaisse les Marques arrivées dans un sac.
 VEILLE.push(()=>{if(view!=='mj')return;let ch=false;actors.forEach(a=>{if(encaisseMarque(a))ch=true});if(ch)scheduleSave()});
-/* v1.298 — Chez le MJ, sur le plan de l'arbre des Bonus d'une classe : au bas de la colonne de droite, au dessin du bloc Sphères de
-   l'aventurier, ce que coûte l'arbre entier — chaque bonus à tous ses paliers —, pour l'équilibrer. */
-function coutTotalSpherier(classe){const tot={};talentsSphere(classe).forEach(t=>{for(let k=1;k<=Math.max(1,paliersDe(t));k++)prixSpheres(talentAuPalier(t,k)||t).forEach(p=>{tot[p.cle]=(tot[p.cle]||0)+p.n})});return tot}
-function coutDeLArbre(){
- if(view!=='mj'||arbresActeur||arbresOnglet!=='bonus'||!arbresClasse)return;const aside=arbresDialog.querySelector('.arbres-v2>.arbres-detail');
- if(!aside||aside.parentElement.querySelector(':scope>.spheres-detail'))return;
- const inv=corpsEtSac({hero:true,name:'',inventaire:[],richesses:coutTotalSpherier(arbresClasse)},true),src=inv&&inv.querySelector('.place.p-bourse');if(!src)return;
- const pl=src.cloneNode(true);pl.classList.remove('cliquable');pl.classList.add('cout-arbre-place');pl.querySelectorAll('.bourse-ajout').forEach(e=>e.remove());
- const lo=pl.querySelector('.bourse-ligne:not(.gemmes-corps)');if(lo)lo.remove();const t=pl.querySelector('.bourse-titre');if(t)t.textContent='Coût de l’arbre';
- const w=document.createElement('div');w.className='corps spheres-detail cout-arbre-detail';w.append(pl);aside.after(w);
- const base=(echelleRichesses&&echelleRichesses.w)||INV_LARGEUR,k=Math.min(echelleRichesses?echelleRichesses.k:9,Math.max(1,aside.offsetWidth)/base);
- pl.style.width=base+'px';pl.style.boxSizing='border-box';w.style.zoom=String(Math.max(.3,k).toFixed(4))}
 function totalParTranches(){if(view==='mj')arbresTotal.querySelectorAll('.arbres-tranches>span').forEach(e=>{const l=e._racines;if(!l||!l.length)return;
  const vu=id=>!!arbresDialog.querySelector('.arbre-noeud[data-id="'+CSS.escape(id)+'"]:not(.remplissage)');
  // v1.333 : seul ce qui a son rond dans l'arbre s'achète, et compte ; le reste est dit à part, non compté.

@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.645","d":"2026-12-29","t":"Plus de sphères ni d'Éclats ; l'Inventaire en deux panneaux"},
 {"v":"1.644","d":"2026-12-29","t":"Cartes de tirage à la couleur de leur rareté, bonus de stats en cartouche"},
 {"v":"1.643","d":"2026-12-29","t":"Talents par tirages : quatre cartes à chaque niveau, rosace à sept places, améliorations par rareté"},
 {"v":"1.642","d":"2026-12-28","t":"Dégâts de l'arme et des compétences, dés au niveau"},

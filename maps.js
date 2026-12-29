@@ -1126,10 +1126,10 @@ function bulleCoffre(c){const g=document.createElement('div');g.className='gear-
  const n=document.createElement('p');n.className='gear-nom';n.textContent=c.nom||'Coffre';g.append(n);
  // v1.034 : sa description dit ce qu'il contient — la troupe ne la lit qu'une fois le coffre ouvert ; le MJ, toujours.
  if(c.desc&&(c.ouvert||c.groupe===true||(view==='mj'&&!oeilJoueur()))){const p=document.createElement('p');p.className='objet-desc-bulle';p.textContent=c.desc;g.append(p)}
- // Ce qu'il contient, le MJ seul le voit : l'icône de chaque pièce et son nombre, l'or, les gemmes.
+ // Ce qu'il contient, le MJ seul le voit : l'icône de chaque pièce et son nombre, l'or.
  if(view==='mj'){const comptes=new Map();(c.items||[]).forEach(id=>{const o=objetDe(id);if(o)comptes.set(o,(comptes.get(o)||0)+1)});const r=c.richesses||{};
   const l=document.createElement('div');l.className='coffre-contenu-bulle';comptes.forEach((n,o)=>l.append(carreInventaire(o,n)));
-  if(r.or>0)l.append(ligneOr(r.or,null));const gem=ligneGemmes(r,null);if(gem)l.append(gem);const des=ligneBourse(c.bourse);if(des)l.append(des);if(l.childElementCount)g.append(l)}
+  if(r.or>0)l.append(ligneOr(r.or,null));const des=ligneBourse(c.bourse);if(des)l.append(des);if(l.childElementCount)g.append(l)}
  if(view==='mj'){const p=document.createElement('p');p.className='muted objet-cache-bulle';
   p.textContent=[c.cache&&!c.revele?'Caché : Perception '+(c.perception||1):'',coffreVerrouille(c)?'Verrou '+c.verrou+(c.cleId?' ou '+nomCle(c.cleId):'')+(c.code?' ou « '+c.code+' »':''):'',coffreArme(c)?'Piège '+c.piege:''].filter(Boolean).join(' · ');if(p.textContent)g.append(p)}
  return g}
@@ -1252,7 +1252,6 @@ function ouvreCoffreFait(c,h){if(h&&!payeAction(h))return;
  if(h){const parPiece=new Map();pieces.forEach(it=>{if(typeof ajouterInventaire==='function'){if(ajouterInventaire(h,it)!==false&&typeof noteTrouve==='function')noteTrouve(h,it)}else noteInventaire(h,it.name);parPiece.set(it.id,(parPiece.get(it.id)||0)+1)});
   parPiece.forEach((n,id)=>gains.push((n>1?n+' × ':'')+'⟦'+id+'⟧'));
   if(rich.or>0)ajouteOr(h,rich.or);
-  h.richesses={...(h.richesses||{})};CLES_GEMMES.forEach(k=>{const v=Math.trunc(Number(rich[k]))||0;if(v>0)h.richesses[k]=(Math.trunc(Number(h.richesses[k]))||0)+v});
   gains.push(...phraseRichesses(rich))}
  log((h?nomNum(h)+' ouvre '+c.nom:c.nom+' s’ouvre')+(gains.length?' : '+gains.join(', '):', vide')+'.',{ton:'butin'});
  if(h&&enCombat()&&typeof afterAction==='function')afterAction(h);
@@ -1770,12 +1769,12 @@ tabs.innerHTML='<button data-page="accueil">Accueil</button><button data-page="t
  +'<button data-page="heroes">Aventuriers</button><button data-page="talents">Talents</button><button data-page="armory">Armurerie</button><button data-page="bestiary">Bestiaire</button><button data-page="regles">Règles</button>';
 /* v1.611 — Derrière « ••• » : les autres rubriques, puis les outils de l'en-tête (Conversion, Partager, Table en ligne, Joueurs connectés s'y ajoutent). */
 const autresRubriques=$('autres-rubriques');autresRubriques.insertAdjacentHTML('afterbegin','<span>Autres rubriques</span><button data-page="domaine">Domaine</button><button data-page="forge">Forge</button>'
- +'<button data-page="icones">Icônes</button><button data-page="gemmes">Sphères</button><button data-page="settings">Paramètres</button><button data-page="maj">Versions</button><i aria-hidden="true"></i>');
+ +'<button data-page="icones">Icônes</button><button data-page="settings">Paramètres</button><button data-page="maj">Versions</button><i aria-hidden="true"></i>');
 tabs.append(autresRubriques);
 // Un choix fait, le panneau se referme ; ailleurs et Échap, le navigateur s'en charge.
 autresRubriques.addEventListener('click',e=>{if(e.target.closest('button'))autresRubriques.hidePopover()});
 document.querySelector('.view-controls').before(tabs);
-const PAGES=['accueil','table','maps','domaine','heroes','talents','armory','bestiary','forge','icones','gemmes','regles','settings','maj'];
+const PAGES=['accueil','table','maps','domaine','heroes','talents','armory','bestiary','forge','icones','regles','settings','maj'];
 /* Sous l'onglet ouvert, chez le MJ seul et pendant une table en ligne : un petit viseur. Un clic envoie tous les joueurs
    connectés sur cet onglet, s'il leur est ouvert. */
 const envoiOngletBtn=document.createElement('button');envoiOngletBtn.type='button';envoiOngletBtn.className='envoi-onglet';envoiOngletBtn.textContent='⌖';envoiOngletBtn.hidden=true;let envoiOngletPage=null;
@@ -1801,8 +1800,8 @@ function lastPage(){try{const p=localStorage.getItem('aao-page');
  return PAGES.includes(p)?p:'table'}catch(e){return 'table'}}
 /* « retenir » distingue le choix d'un onglet du repli imposé : passer en vue joueur
    ramène à la table, mais cela ne doit pas effacer l'onglet où le MJ travaillait. */
-// Changer d'onglet montre les colonnes cachées ; les pages Mises à jour et Gemmes se dessinent à l'ouverture.
-function showPage(p,retenir){cacheInterfaceTable(false);ouvrePage(p,retenir);if(p==='maj')renderMaj();requestAnimationFrame(placeTablePleine);if(p==='gemmes'&&typeof renderGemmes==='function')renderGemmes()}
+// Changer d'onglet montre les colonnes cachées ; la page Mises à jour se dessine à l'ouverture.
+function showPage(p,retenir){cacheInterfaceTable(false);ouvrePage(p,retenir);if(p==='maj')renderMaj();requestAnimationFrame(placeTablePleine)}
 function ouvrePage(p,retenir=true){if(!ongletsJoueurs().includes(p)&&view!=='mj')return;
  // Une bulle ouverte appartient à la page qu'on quitte : elle s'en va avec elle.
  if(typeof fermerBulle==='function')fermerBulle();
@@ -1841,7 +1840,7 @@ mapsPage.innerHTML=
  +'<div class="divider"></div><h2>Sauvegarde</h2>'
  +'<div class="side-actions"><button id="map-export">⇩ Exporter</button><button id="map-import">⇧ Importer</button><button id="map-elements" title="Ajouter à la carte ouverte les adversaires, objets, coffres, pièges, lumières et Notes de MJ d’un fichier">⇧ Importer sur cette carte</button></div>'
  +'<input type="file" id="map-json" accept="application/json,.json" hidden></aside>'
- +'<section class="maps-main panel"><div class="maps-bar"><label class="grow">Nom de la carte<input id="map-name" maxlength="80"></label><label class="map-code">Code<input id="map-code" maxlength="24"></label><label>Lieu<select id="map-lieu"></select></label><label>Bâtiment<select id="map-batiment"></select></label><label class="field-check map-jcj" title="Les aventuriers s’y affrontent : chacun est neutre, ennemi de tous ; pas d’XP sur cette carte."><input type="checkbox" id="map-jcj">PvP</label><label class="field-check map-sans-brisures" title="Aucune gemme gagnée sur cette carte : combat, tests, fin de combat, titres, boss."><input type="checkbox" id="map-sans-brisures">Pas d’Éclats</label><span class="map-xp" id="map-xp"></span>'
+ +'<section class="maps-main panel"><div class="maps-bar"><label class="grow">Nom de la carte<input id="map-name" maxlength="80"></label><label class="map-code">Code<input id="map-code" maxlength="24"></label><label>Lieu<select id="map-lieu"></select></label><label>Bâtiment<select id="map-batiment"></select></label><label class="field-check map-jcj" title="Les aventuriers s’y affrontent : chacun est neutre, ennemi de tous ; pas d’XP sur cette carte."><input type="checkbox" id="map-jcj">PvP</label><span class="map-xp" id="map-xp"></span>'
  +'<button id="map-image">Image de fond</button><button id="map-image-clear">Retirer l’image</button><button id="map-murs-auto-effacer" hidden>Effacer les murs automatiques</button><button id="map-play" class="primary">Ouvrir la Carte</button><button id="map-progression" hidden>Effacer la progression</button><button id="paysage-play" class="primary">Afficher le paysage</button></div>'
  +'<input type="file" id="map-file" accept="image/png,image/jpeg,image/webp" hidden>'
  +'<div class="tool-bar" id="map-tools"><button data-tool="select">Sélection</button><button data-tool="wall">Zone de blocage</button>'
@@ -1978,8 +1977,6 @@ $('map-lieu').onchange=()=>{const s=$('map-lieu');if(!mapDraft)return;
  if(s.value==='*'){const n=prompt('Nom du nouveau lieu :','');if(n&&n.trim())poseLieuCarte(mapDraft,n);else renderMapList();return}
  poseLieuCarte(mapDraft,s.value)};
 /* v1.108 — Carte PvP : une case de la carte ; les aventuriers s'y affrontent, sans XP à gagner. */
-// v1.369 : une carte où l'on ne gagne pas de gemmes (v1.561 : « Pas d’Éclats »).
-$('map-sans-brisures').onchange=()=>{if(!mapDraft)return;if($('map-sans-brisures').checked)mapDraft.sansBrisures=true;else delete mapDraft.sansBrisures;saveMaps()};
 $('map-jcj').onchange=()=>{if(!mapDraft)return;if($('map-jcj').checked)mapDraft.jcj=true;else delete mapDraft.jcj;jcjMemo.t=0;renderMapList();saveMaps();if(typeof render==='function')render()};
 let jcjMemo={t:0,v:false};
 // La carte sur la table est-elle PvP ? Relue au plus toutes les 300 ms : le camp de chacun se demande à chaque instant.
@@ -2150,7 +2147,6 @@ function renderMapList(){if(mapDraft&&mapDraft.id)try{localStorage.setItem('aao-
  {const c=$('map-code');if(c){c.value=mapDraft&&mapDraft.code||'';c.disabled=!mapDraft;c.placeholder=mapDraft?mapDraft.name.slice(0,24):''}}
  if(typeof majBoutonProgression==='function')majBoutonProgression();
  {const j=$('map-jcj');if(j){j.checked=!!(mapDraft&&mapDraft.jcj===true);j.disabled=!mapDraft}}
- {const j=$('map-sans-brisures');if(j){j.checked=!!(mapDraft&&mapDraft.sansBrisures===true);j.disabled=!mapDraft}}
  remplitModelesAdv()}
 /* v1.070 — La famille Tokens : un outil par Type d'adversaire (Standard, Élite, Solitaire, Boss) et un pour les PNJ. Le menu
    des modèles ne montre que ceux du Type de l'outil choisi, par ordre alphabétique ; celui des PNJ aussi. */
@@ -3079,7 +3075,7 @@ $('door-cle-use').onchange=()=>{const d=mapSel&&mapSel.kind==='door'&&shapeAt(ma
 /* ---------- La fiche d'un coffre ----------
    Son nom et la description que la troupe lit au survol ; caché ou non, et les réussites de Perception
    qui le révèlent ; son verrou et son piège, en réussites de Ruse ou de Technique (0 : sans) ; ce que
-   le piège inflige à qui est au contact ; et ce qu'il contient : des pièces, de l'or, des gemmes. */
+   le piège inflige à qui est au contact ; et ce qu'il contient : des pièces, de l'or. */
 /* Les déclencheurs d'un piège, sur le plan : chaque zone en pointillé, chaque fil d'un trait, et un fin lien de chacun au
    piège. Une zone se tire par ses coins ; un fil, par ses bouts. */
 /* La hitbox sous un point de la carte, la dernière tracée d'abord : celle qu'on voit au-dessus. */
@@ -3204,7 +3200,7 @@ function openCoffre(i){const m=mapDraft,c=m&&m.coffres&&m.coffres[i];if(!c||view
  const montre=()=>{coffreDialog.querySelectorAll('.coffre-si').forEach(b=>{b.hidden=!f[b.dataset.si].checked});
   montreCrans(coffreDialog)};
  ['cache','ferme','piege_on'].forEach(k=>{f[k].onchange=montre});coffreDialog.querySelectorAll('input[name="etat"]').forEach(x=>{x.onchange=montre});montre();
- /* L'or et les gemmes, tirés aux dés à l'ouverture : « x d y » par ligne. Ce qu'un coffre d'avant tenait
+ /* L'or, tiré aux dés à l'ouverture : « x d y ». Ce qu'un coffre d'avant tenait
     en nombres fixes s'y lit en dés à une face, trente pièces valant 30d1. */
  const bourse={bourse:[...normaliseBourse(c.bourse,false),...CLES_RICHESSES.filter(k=>(Math.trunc(Number((c.richesses||{})[k]))||0)>0).map(k=>({k,n:Math.min(9999,Math.trunc(Number(c.richesses[k]))),f:1}))]};
  $('coffre-bourse').append(editeurBourse(bourse,null,false));

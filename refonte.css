@@ -100,10 +100,10 @@ body:not(.ui-refonte) :is(#accueil-page,#heroes-page,.livre) .ao-btn{color:#462D
 #accueil-page .accueil-creer[hidden]{display:none}
 :is(#accueil-page,#heroes-page,.livre) .ao-btn{box-sizing:border-box;min-width:0;min-height:42px;padding:1px .52em;border-width:9px;border-radius:0;font-size:clamp(14px,1.13vw,20px);cursor:pointer}
 #accueil-page #accueil-creer{min-height:52px;padding-inline:1.2em}
-:is(#accueil-page,#heroes-page,.livre) .accueil-titre{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-:is(#accueil-page,#heroes-page,.livre) .accueil-titre :is(h2,h3){margin:0;font:500 1em/1.1 var(--ac-police);letter-spacing:.04em;text-transform:uppercase;color:#FFE7B0}
-:is(#accueil-page,#heroes-page,.livre) .accueil-titre i{position:relative;flex:1;height:1px;background:linear-gradient(90deg,#FBD8949E,#ECDBB645 50%,transparent)}
-:is(#accueil-page,#heroes-page,.livre) .accueil-titre i::before{content:'';position:absolute;left:2px;top:-2px;width:5px;height:5px;transform:rotate(45deg);background:#FFE4A8}
+:is(#accueil-page,#heroes-page,.livre,.inv-fenetre) .accueil-titre{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+:is(#accueil-page,#heroes-page,.livre,.inv-fenetre) .accueil-titre :is(h2,h3){margin:0;font:500 1em/1.1 var(--ac-police);letter-spacing:.04em;text-transform:uppercase;color:#FFE7B0}
+:is(#accueil-page,#heroes-page,.livre,.inv-fenetre) .accueil-titre i{position:relative;flex:1;height:1px;background:linear-gradient(90deg,#FBD8949E,#ECDBB645 50%,transparent)}
+:is(#accueil-page,#heroes-page,.livre,.inv-fenetre) .accueil-titre i::before{content:'';position:absolute;left:2px;top:-2px;width:5px;height:5px;transform:rotate(45deg);background:#FFE4A8}
 #accueil-page .accueil-filtres{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 #accueil-page .accueil-filtres .accueil-titre{flex:1;margin:0}
 #accueil-page .accueil-compte{padding:7px 17px;background:var(--ao-img-ressource) center/100% 100% no-repeat;font:500 16px/1.2 var(--ac-police);color:#FFE4A9}
@@ -293,7 +293,7 @@ body.vue-joueur .troupe-bas{display:none}
 
 /* ---------- Talents et tirages (v1.643, tirages.js) ----------
    --r : la teinte d'une rareté, celle des objets ; --g1 et --g2 : le dedans d'un rond, à la couleur de sa nature, comme à la Table. */
-:is(.tal-page,.tirage-page,.tal-ameliorations,.banque){--ac-police:'Aspre AO',Georgia,serif;font:400 var(--ac-corps)/1.28 var(--ac-police);color:#FFF8E9}
+:is(.tal-page,.tirage-page,.tal-ameliorations,.banque,.inv-fenetre,.inv-tete){--ac-police:'Aspre AO',Georgia,serif;font:400 var(--ac-corps)/1.28 var(--ac-police);color:#FFF8E9}
 /* --r : la rareté en clair, pour un texte ou un filet ; --r-fond : la même, pleine, pour le fond et le bandeau d'une carte. */
 [data-rarete=normal]{--r:#E3E8F2;--r-fond:#6E7789}[data-rarete=peu]{--r:#7BE07F;--r-fond:#2C8F3C}[data-rarete=rare]{--r:#6DB3FF;--r-fond:#1E6FE0}[data-rarete=epique]{--r:#CE8DFF;--r-fond:#8B35DC}
 .tal-rond{--g1:#6f83b8;--g2:#1d2b5e;--t:44px;position:relative;display:grid;place-items:center;box-sizing:border-box;flex:none;width:var(--t);height:var(--t);border-radius:50%;background:url(img/ui/kit-manette.webp) center/100% 100% no-repeat,radial-gradient(circle closest-side at 50% 50%,var(--g1),var(--g2) 84%,transparent 86%);color:#FFF8E9;font-size:calc(var(--t)*.4);line-height:1}
@@ -306,6 +306,48 @@ body.vue-joueur .troupe-bas{display:none}
 .tal-heros em{padding:.45em 1.1em;background:var(--ao-img-ressource) center/100% 100% no-repeat;font-style:normal;font-weight:500;color:#FFE4A9;white-space:nowrap}
 #arbres .arbres-v2:has(>.arbres-v2-arbre>:is(.tal-page,.tirage-page)){grid-template-columns:minmax(0,1fr)!important;min-height:0}
 #arbres .arbres-v2-arbre:has(>:is(.tal-page,.tirage-page)){box-sizing:border-box;height:100%;min-height:0;overflow:auto}
+/* L'Inventaire (v1.645, maquette de Valentin) : l'équipement et le sac, à peu près la moitié chacun ; dans le titre, la bourse et l'ajout d'un objet. */
+#arbres .corps-sac.inv-fenetre{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(12px,1.2vw,22px);box-sizing:border-box;padding:2px 4px 4px}
+#arbres .inv-fenetre>.ao-panneau{display:flex;flex-direction:column;min-width:0;min-height:0;padding:clamp(12px,1.35vw,26px)}
+.inv-fenetre .accueil-titre b{font:500 var(--ac-note)/1.2 var(--ac-police);color:#E3EFFF}
+.inv-cadre{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:4px}
+.inv-cadre.survol{box-shadow:inset 0 0 0 2px var(--green)}
+.inv-schema{position:absolute;left:0;top:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:space-between;gap:9px 6px;box-sizing:border-box;width:420px;padding:3px 3px 8px;transform-origin:0 0}
+.inv-schema .silhouette{position:absolute;grid-area:1/1/4/4;inset:0;width:100%;height:100%;object-fit:contain;opacity:.38;filter:sepia(1) hue-rotate(185deg) saturate(1.7) brightness(.85);pointer-events:none;user-select:none}
+.inv-schema .place{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.inv-schema .nom-place{font:500 11px/1.2 var(--ac-police);color:#FFF8E9;white-space:nowrap}
+.inv-schema .place:has(>.vide)>.nom-place{color:#A9C4EA}
+.inv-schema .p-anneau>.nom-place{display:none}
+.inv-schema .place>:is(.vide,.cat-pill.gear-carre,.cat-pill.gear-carre:not(.talent-carre):not(.best-carre)){box-sizing:border-box;width:70px;min-width:70px;height:70px;min-height:70px}
+.inv-schema .place>.cat-pill.gear-carre .exemplaires{position:absolute;top:2px;left:4px;font:900 15px/1 'Killam',AaoTexte,system-ui;color:#fff;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill}
+.inv-schema .deux-mains{opacity:.45;pointer-events:none}
+.inv-schema .tire{opacity:.35}
+.inv-schema .vide{position:relative;display:grid;place-items:center;border:1px solid #7FA3D880;border-radius:6px;background:#0D1B3B70;color:#8FB1E0}
+.inv-schema .vide svg{width:54%;height:54%;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.inv-schema .vide.equipable{cursor:pointer}
+.inv-schema .vide.equipable::after{content:'+';position:absolute;right:-6px;bottom:-6px;display:grid;place-items:center;box-sizing:border-box;width:17px;height:17px;border:1px solid #7FA3D8;border-radius:50%;background:#0D1D41;color:#FFF8E9;font:500 12px/1 var(--ac-police)}
+.inv-schema .vide.equipable:is(:hover,:focus-visible){border-color:#F6CB73;color:#FFE4A9;outline:none}
+.inv-schema>.anneaux-groupe{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:11px 0}
+#arbres .inv-schema .accueil-titre{flex:0 0 100%;gap:9px;margin:0;font-size:12px}
+#arbres .inv-schema .accueil-titre b{font-size:12px}
+.inv-schema .p-anneau>:is(.vide,.cat-pill.gear-carre,.cat-pill.gear-carre:not(.talent-carre):not(.best-carre)){width:62px;min-width:62px;height:62px;min-height:62px}
+.inv-bilan{display:flex;flex-wrap:wrap;align-items:center;flex:none;margin-top:clamp(6px,.8vw,14px);padding:.5em 0;border:1px solid #89B3E244;border-radius:4px;background:#0D1B3B70;font:400 var(--ac-note)/1.2 var(--ac-police);color:#DCEDFF}
+.inv-bilan>span{display:inline-flex;align-items:center;gap:.7em;padding:0 1.1em}
+.inv-bilan>span+span{border-left:1px solid #91BDE54A}
+.inv-bilan :is(.ecu,.ecu img){display:block;width:auto;height:30px}
+.inv-bilan b{font-weight:500;color:#FFF8E9}.inv-bilan b.avec-bonus{color:#F6CB73}.inv-bilan small{font-size:.88em;color:#BEDAFD}
+#arbres .inv-sac>.tal-outils{margin-bottom:.4em}
+#arbres .inv-sac>.tal-outils select{padding-right:2.4em}
+.inv-sac>.sac{flex:1;flex-wrap:nowrap;min-height:0;overflow:auto;margin:0 -4px;padding:4px}
+.inv-sac>.sac .sac-ligne{flex:none;padding-bottom:4px;border:0}
+#arbres .inv-sac>.sac .accueil-titre{grid-column:1/-1;margin:0 0 3px;font-size:var(--ac-note)}
+.inv-tete{display:inline-flex;align-items:center;gap:clamp(12px,1.6vw,30px)}
+.inv-bourse{display:inline-flex;align-items:center;gap:.7em;box-sizing:border-box;height:42px;padding:0 .9em;border:1px solid #89B3E288;border-radius:4px;background:#0D1D41B8;color:#FFF8E9;font:500 var(--ac-corps)/1 var(--ac-police);text-shadow:none}
+.inv-bourse b{font-weight:500}.inv-bourse .piece-or{width:25px;height:25px}
+#arbres .inv-bourse .bourse-ajout{align-self:center;height:26px;min-height:0;margin:0 -.35em 0 .1em;padding:0 0 0 .7em;border:0;border-left:1px solid #89B3E266;border-radius:0;background:none;box-shadow:none;color:inherit;font:500 1.25em/1 var(--ac-police);cursor:pointer}
+.inv-bourse .bourse-ajout:hover{color:#F6CB73}
+.inv-bourse .bourse-saisie-or{width:5.5em;height:28px;min-height:0;margin:0;padding:2px 6px;font:500 var(--ac-note)/1.2 var(--ac-police)}
+#arbres .inv-tete .inv-plus.ao-btn{min-height:42px;padding:1px 1em;font:500 var(--ac-note,15px)/1.2 var(--ac-police);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
 .tal-page{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:clamp(12px,1.2vw,22px);box-sizing:border-box;height:100%;min-height:470px;padding:2px 4px 4px}
 :is(.tal-gauche,.tal-droite){display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(10px,1vw,18px);min-width:0;min-height:0}
 .tal-droite{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
@@ -676,7 +718,6 @@ body.ui-refonte main.layout .hp-buttons button.soin{border-image:var(--k-bouton-
 body.ui-refonte main.layout .hp-buttons button:hover{filter:brightness(1.08)}
 body.ui-refonte main.layout .hp-buttons button:active{filter:brightness(.92)}
 
-
 /* ---------- Outils de la carte : une bande sombre, des supports sobres, l'outil actif en bronze ---------- */
 body.ui-refonte main.layout .map-panel>.mapbar{border:11px solid transparent;border-image:url(img/ui/kit-mj-barre.webp) 30 fill/15px stretch;border-radius:0;background:none;padding:2px 4px;box-shadow:none;filter:drop-shadow(0 6px 10px #060C2480);color:var(--rf-ivoire)}
 /* v1.434 — Le nom du lieu ne s'y écrit plus (il faisait passer la barre sur deux lignes) ; l'XP et la part de gain restent, les outils se serrent un peu. */
@@ -851,13 +892,11 @@ body.ui-refonte #arbres.fiche-aventurier .arbres-onglets .vit-onglet.actif{backg
  box-shadow:inset 0 1px 0 #ffffff59,0 -1px 3px #060C2433;text-shadow:0 1px 1px #0000004d}
 /* Titres : la page (Killam 24), le panneau (Killam 19), la catégorie (13, capitales espacées), tous en brun, filets fins. */
 body.ui-refonte #arbres.fiche-aventurier :is(.fiche-titre,.fiche-tete-arbre){font-size:24px;color:var(--f-brun);text-shadow:none}
-body.ui-refonte #arbres.fiche-aventurier .inv-titre{font-size:20px;color:var(--f-brun)}
-body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-ligne-titre,.nom-place,.bourse-nom,.vie-groupe h3){font-size:12px;letter-spacing:1.4px;color:var(--f-brun)}
-body.ui-refonte #arbres.fiche-aventurier .inv-schema .nom-place{font-size:11px;letter-spacing:1px}
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.sac-ligne-titre,.nom-place,.vie-groupe h3){font-size:12px;letter-spacing:1.4px;color:var(--f-brun)}
 body.ui-refonte #arbres.fiche-aventurier .vie-groupe h3{font-size:13px}
 /* Panneaux : parchemin, filet sable, rayon 4 — les mêmes dans tous les onglets. */
 body.ui-refonte #arbres.fiche-aventurier .hero-card.fiche-onglet{background:transparent;border:0;box-shadow:none;padding:4px 0 0}
-body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.hero-card.fiche-onglet :is(.cadre-chiffres,.cadre-comps,.talent-grille.a-cases),.inv-gauche,.inv-droite,.arbre-col-groupes,.arbres-detail,.especes-place,.spherier-cadre,.vie-lignes){
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.hero-card.fiche-onglet :is(.cadre-chiffres,.cadre-comps,.talent-grille.a-cases),.inv-droite,.arbre-col-groupes,.arbres-detail,.especes-place,.vie-lignes){
  background:var(--f-parchemin);border:1px solid var(--f-sable);border-radius:4px;box-shadow:inset 0 1px 0 #ffffff66}
 /* Cartes (caractéristiques et compétences, un seul composant) : ivoire, filet sable, le nom en brun. */
 body.ui-refonte #arbres.fiche-aventurier .fiche-onglet .vignette{border:1px solid var(--f-sable);border-radius:4px;background:var(--f-ivoire);box-shadow:0 1px 0 #060C2414}
@@ -870,8 +909,6 @@ body.ui-refonte #arbres.fiche-aventurier .place.survol>.vide{background:#3FD9A02
 body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe,.vitrine.f-herboristerie) :is(.sac-carte,.place)>.gear-carre{border-radius:4px;box-shadow:0 1px 0 #060C241f}
 body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) .sac-carte>.gear-carre:hover{outline:1px solid var(--f-bronze);outline-offset:1px}
 body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) .sac-ligne+.sac-ligne{border-top-color:var(--f-sable)}
-body.ui-refonte #arbres.fiche-aventurier .bourse-corps{background:var(--f-ivoire);border:1px solid var(--f-sable);border-radius:4px}
-body.ui-refonte #arbres.fiche-aventurier .bourse-ajout{border-color:var(--f-bronze);background:var(--f-ivoire)}
 body.ui-refonte #arbres.fiche-aventurier .inv-plus{border-radius:var(--rf-rayon)}
 /* Métier : l'état vide en carte. */
 body.ui-refonte #arbres.fiche-aventurier .arbres-sans-metier{padding:28px 32px;color:var(--f-brun);line-height:1.45}
@@ -883,7 +920,7 @@ body.ui-refonte #arbres.fiche-aventurier .vie-lignes>.vie-ligne b{font-variant-n
 body.ui-refonte #arbres.fiche-aventurier .arbres-fleche{border-color:transparent;border-image:var(--k-bouton);background:none;border-radius:10px;box-shadow:0 2px 6px #060C2440}
 /* v1.423 — Les supports dessinés des planches d'interface (img/ui/fiche-*.webp), en neuf zones. Le bord dessiné déborde sur la marge
    intérieure (border-image-width plus large que la bordure) : aucune boîte ne change de taille, rien ne bouge. */
-body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.hero-card.fiche-onglet :is(.cadre-chiffres,.cadre-comps,.talent-grille.a-cases),.inv-gauche,.inv-droite,.arbre-col-groupes,.arbres-detail,.especes-place,.spherier-cadre,.vie-lignes,.bourse-corps,.arbres-sans-metier){
+body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe) :is(.hero-card.fiche-onglet :is(.cadre-chiffres,.cadre-comps,.talent-grille.a-cases),.inv-droite,.arbre-col-groupes,.arbres-detail,.especes-place,.vie-lignes,.arbres-sans-metier){
  border:1px solid transparent;border-image:var(--k-carte);border-radius:10px;background:none;box-shadow:none}
 /* Le centre du panneau n'est pas étiré (il faisait des traînées sur les grands panneaux) : sa couleur moyenne, unie. */
 body.ui-refonte #arbres.fiche-aventurier .vie-lignes{padding:5px}
@@ -899,10 +936,10 @@ body.ui-refonte #arbres.fiche-aventurier .place:hover>.vide{background:none;filt
 body.ui-refonte #arbres.fiche-aventurier .place.survol>.vide{border-image:none;background:#3FD9A02e;border:2px solid var(--f-vert)}
 body.ui-refonte :is(#arbres.fiche-aventurier,#coffre-groupe,.vitrine.f-herboristerie) :is(.sac-carte,.place)>.gear-carre{border-color:transparent;border-image:var(--k-cadre);border-radius:9px;box-shadow:none}
 /* Titres : le filet doré à losange de part et d'autre. */
-body.ui-refonte #arbres.fiche-aventurier :is(.fiche-titre,.fiche-tete-arbre,.inv-titre,.bourse-titre)::before,
-body.ui-refonte #arbres.fiche-aventurier :is(.fiche-titre,.fiche-tete-arbre,.inv-titre,.bourse-titre)::after{background:url(img/ui/kit-losange.webp) right center/10px no-repeat,linear-gradient(90deg,transparent,var(--k-filet)) left center/calc(100% - 14px) 1.5px no-repeat}
-body.ui-refonte #arbres.fiche-aventurier :is(.fiche-titre,.fiche-tete-arbre,.inv-titre,.bourse-titre)::after{transform:scaleX(-1)}
-body.ui-refonte #arbres.fiche-aventurier :is(.arbre-roue,.spherier){background:transparent}
+body.ui-refonte #arbres.fiche-aventurier :is(.fiche-titre,.fiche-tete-arbre)::before,
+body.ui-refonte #arbres.fiche-aventurier :is(.fiche-titre,.fiche-tete-arbre)::after{background:url(img/ui/kit-losange.webp) right center/10px no-repeat,linear-gradient(90deg,transparent,var(--k-filet)) left center/calc(100% - 14px) 1.5px no-repeat}
+body.ui-refonte #arbres.fiche-aventurier :is(.fiche-titre,.fiche-tete-arbre)::after{transform:scaleX(-1)}
+body.ui-refonte #arbres.fiche-aventurier :is(.arbre-roue){background:transparent}
 
 /* v1.427 — Le reste des boîtes au kit : pastilles (classe, niveau, compte, version), gros token. */
 body.ui-refonte :is(.sheet-class,.chip){border:1px solid transparent;border-image:var(--k-pilule);background:none;box-shadow:none}
@@ -1002,7 +1039,6 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ti
 body.ui-refonte #arbres.fiche-aventurier .dialog-head .sheet-class.avec-extension{overflow:visible}
 /* v1.456 : Analyser, au bleu de la compétence Savoir (kit-btn-savoir). */
 
-
 /* v1.458 : la bulle d'Analyser au bleu de Savoir, comme son bouton ; plus de jetons des cibles au bout des bulles. */
 body.ui-refonte .bulle[data-genre=savoir]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=savoir]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-savoir.webp)!important}
 body.ui-refonte .bulle[data-genre=savoir]::after{background-image:url(img/ui/kit-bulle-pointe-savoir.webp)}
@@ -1080,7 +1116,6 @@ body.ui-refonte .talent-detail.grisee :is(img,svg,.die-sq,.glyphe,i){filter:gray
 
 /* v1.500 — La fin du journal ne passe plus sous le cadre : de la marge sous la dernière ligne, une fois défilé jusqu'en bas. */
 body.ui-refonte main.layout #journal::after{content:'';flex:none;display:block;height:14px}
-
 
 /* v1.507 — Le bouton des soins (Repos court) sur son support vert soin (img/ui/kit-btn-soin.webp, le support turquoise passé au vert). */
 /* v1.529 : la Vie et l'Endurance s'écartent des Dégâts vers le médaillon : un jour plus large, et égal, entre les trois icônes. */
@@ -1161,7 +1196,7 @@ body.ui-refonte :is(.talent-boite>.sous-titre,.paliers-sep th){color:var(--accen
 body.ui-refonte :is(.dom-tresor,.marque-glyphe){color:var(--accent)}
 body.ui-refonte .talent-bulle-nom b{color:color-mix(in srgb,var(--teinte,#FFF8E9) 45%,#fff)}
 /* Sur l'or, le turquoise et le vert, l'encre est sombre. */
-body.ui-refonte :is(.famille-outil.ouverte,#map-aimant.on,#armory-masse.on,.gemmes-neuf,.marque-porte,.arbres-outils button.on,#open-joueurs .compte,.coche-modele,.vit-agir){color:var(--on-accent)!important}
+body.ui-refonte :is(.famille-outil.ouverte,#map-aimant.on,#armory-masse.on,.marque-porte,.arbres-outils button.on,#open-joueurs .compte,.coche-modele,.vit-agir){color:var(--on-accent)!important}
 body.ui-refonte #map-tools .outils-famille button{color:var(--ink)}
 body.ui-refonte main.layout .hp-buttons button.soin{color:#0C3A1C}
 /* L'onglet ouvert d'une fiche, d'un étal : la plaque d'or des onglets de la page. */
@@ -1173,14 +1208,11 @@ body.ui-refonte :is(.sas-message,.interface-message){background:linear-gradient(
 /* Champs : un filet uni (le navigateur, en sombre, dessinait un biseau). */
 :where(body.ui-refonte) :is(select,textarea,input):where(:not([type=checkbox],[type=radio],[type=range],[type=color])){border-style:solid;border-width:1px}
 /* La silhouette de l'inventaire, au clair de lune. */
-body.ui-refonte .corps .silhouette{filter:sepia(1) hue-rotate(185deg) saturate(1.7) brightness(.85)}
-body.ui-refonte .corps .silhouette{opacity:.38}
 body.ui-refonte :is(dialog h2,.verrou-carte h2,.bulle-comp-nom,.best-bulle-nom,.bulle-inconnu b,.creation-fiche-classe h3){font-family:'Killam',Georgia,serif;font-weight:700}
 body.ui-refonte .annonce-flottante:not(.annonce-tour,.annonce-victoire){background:linear-gradient(90deg,#0F1A40F2,#24489CF2 50%,#0F1A40F2);color:#FFF8E9;border:1px solid #F6CB73;border-radius:4px;box-shadow:0 0 0 3px #0F1A40CC,0 0 22px #F6CB7366,0 10px 30px #0008}
 body.ui-refonte .annonce-flottante.annonce-carte{background:#0F1A40F2;border:2px solid #F6CB73;box-shadow:0 0 0 4px #0F1A40F2,0 0 0 5px #F6CB7366,0 10px 30px #0006}
 body.ui-refonte .reglage{padding-left:16px;padding-right:16px;margin-bottom:6px}
-body.ui-refonte .gemmes-seuil{color:#FFF8E9}
-body.ui-refonte .gemmes-seuil.seuil-2{background:#26476B}body.ui-refonte .gemmes-seuil.seuil-3{background:#2A5434}body.ui-refonte .gemmes-seuil.seuil-4{background:#5C4C14}body.ui-refonte .gemmes-seuil.seuil-5{background:#6A421B}body.ui-refonte .gemmes-seuil.seuil-6{background:#6B2B30}
+
 body.ui-refonte .vit-onglet.actif :is(.marque-glyphe,.marque-ico){color:var(--on-accent)}
 body.ui-refonte :is(.sheet-class,.arbres-classe,#arbres .arbres-fleche)[class]{color:color-mix(in srgb,var(--encre,var(--accent)) 50%,#fff)!important}
 body.ui-refonte #arbres .arbres-onglets .vit-onglet:not(.actif){color:var(--ink)!important}
@@ -1332,7 +1364,7 @@ body.ui-refonte dialog>.dialog-head:has(>h2:first-child+[data-close]:last-child)
  background:var(--ao-img-separateur-or) 50% 100%/min(92%,370px) 19px no-repeat,linear-gradient(90deg,transparent,#E0EAFEA6 33%,#FCE2ACB0 50%,#E0EAFEA6 67%,transparent) 50% calc(100% - 9px)/100% 1px no-repeat}
 body.ui-refonte dialog>.dialog-head>h2:first-child+[data-close]:last-child{position:absolute;right:-4px;top:-4px;width:44px;height:44px;min-width:0;padding:0;border:0;border-image:none;background:var(--ao-img-losange-or) center/contain no-repeat;color:var(--on-accent);font-size:16px}
 /* Boutons à classe que le site dessinait à plat. */
-body.ui-refonte :is(.dom-ajout,.dom-plus,.dom-moins,.gemmes-rafraichir,#map-tools .famille-outil){border:1px solid transparent;border-image:var(--k-bouton);background:none}
+body.ui-refonte :is(.dom-ajout,.dom-plus,.dom-moins,#map-tools .famille-outil){border:1px solid transparent;border-image:var(--k-bouton);background:none}
 body.ui-refonte .bouton-noms:not(.ao-btn){border:1px solid transparent;border-image:var(--k-bouton);background:none}
 body.ui-refonte #campagne-creer{height:auto}
 body.ui-refonte :is(.bouton-noms.on:not(.ao-btn),#map-tools .famille-outil.ouverte){border-image:var(--k-bouton-or);color:var(--on-accent)}
@@ -1357,7 +1389,6 @@ body.ui-refonte #dom-journal-quetes-corps .dom-quete-recompense{grid-area:1/3/sp
 body.ui-refonte #dom-journal-quetes-corps .dom-quete-recompense>b{flex:0 0 100%;text-align:center;font-weight:500}
 body.ui-refonte #dom-journal-quetes-corps .dom-quete-actions{grid-area:1/4/span 9;justify-content:flex-end;width:max-content;max-width:300px;margin:0}
 body.ui-refonte #dom-journal-quetes-corps .dom-quete-actions button{min-height:40px;font-size:15px}
-body.ui-refonte #gemmes-page>.panel{overflow-x:auto}
 /* v1.618 — Le combat en temps réel (temps-reel.js) : le bloc du tour change ses boutons, les points se remplissent au fil du tour. */
 body.temps-reel :is(#next,#reset-round,#tour-ennemi,#debuter-combat,#ia-adversaires,#ia-aventuriers){display:none!important}
 body:not(.temps-reel) #tr-commandes{display:none}

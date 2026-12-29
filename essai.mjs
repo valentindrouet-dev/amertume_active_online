@@ -690,13 +690,15 @@ try{
     [...document.querySelectorAll('#journal li')].forEach(x=>{if(/Essai des dés/.test(x.textContent))x.remove()});return o});
    dit(r.eteint&&r.allume&&r.pendant.join()==='false,false,true'&&r.faces==='66,55'&&r.apres.join()==='true,true,false'&&r.touche.join()==='true,true,false'&&r.off,
     'Dés en relief : rien ne dit le résultat avant l’arrêt des dés ; une touche les arrête ; éteints, tout paraît aussitôt',JSON.stringify(r))}
-  // v1.561 : il ne reste que les Éclats : une bourse d'avant se convertit (1 Brisure = 1, 1 Brôme = 5) et un prix du sphérier une seule fois (×1, ×10, ×100).
-  {const r=await p.evaluate(()=>{const a=structuredClone(actors.find(x=>x.hero));a.id=crypto.randomUUID();a.richesses={or:3,'brisure-rubis':2,'eclat-rubis':1,'brome-rubis':1};normalizeActor(a);
-    const c={items:[],monsters:[],talents:[{id:'t-ecl',name:'Essai éclats',spherier:true,effet:'bonus',type:'pass',params:{carac:'pa',valeur:1},prixGemmes:{taille:'eclat',n:3,plus:[{taille:'brome',variete:'saphir',n:2},{variete:'rubis',n:4}]}}]};
-    normalizeCatalog(c);const un=JSON.stringify(c.talents[0].prixGemmes);normalizeCatalog(c);
-    return {rich:a.richesses,un,deux:JSON.stringify(c.talents[0].prixGemmes),cles:CLES_GEMMES.join(',')}});
-   dit(JSON.stringify(r.rich)==='{"or":3,"eclat-rubis":8}'&&r.un==='{"n":30,"plus":[{"variete":"saphir","n":200},{"variete":"rubis","n":4}]}'&&r.un===r.deux&&!/brisure|brome/.test(r.cles),
-    'Éclats seuls : la bourse se convertit, le prix du sphérier une seule fois',JSON.stringify(r))}
+  // v1.645 : plus de sphères ni d'Éclats : une fiche, un catalogue et une sauvegarde d'avant se relisent sans elles ; l'Inventaire en deux panneaux, sa recherche filtre.
+  {const r=await p.evaluate(()=>{const o={},a=structuredClone(actors.find(x=>x.hero));a.id=crypto.randomUUID();a.richesses={or:3,'brisure-rubis':2,'eclat-rubis':1};a.talents=[...(a.talents||[]),'t-ecl'];normalizeActor(a);
+    const c={items:[],monsters:[],gemmesBonus:{pv:'rubis'},gemmesRegles:{},iconesGemmes:{},talents:[{id:'t-ecl',name:'Essai',spherier:true,sphere:{x:1,y:1},effet:'bonus',type:'pass',params:{carac:'def',valeur:9}}]};normalizeCatalog(c);
+    o.bourse=JSON.stringify(a.richesses);o.catalogue=!c.talents.some(t=>t.id==='t-ecl')&&!['gemmesBonus','gemmesRegles','iconesGemmes'].some(k=>k in c);o.onglet=!document.querySelector('[data-page="gemmes"]');
+    const h=actors.find(x=>x.hero&&!x.horsCarte),g=h.inventaire;h.inventaire=[...new Set([...(h.inventaire||[]),...catalog.items.slice(0,12).map(x=>x.id)])];openArbres(h);arbresOnglet='inventaire';renderArbres();const D=arbresDialog;
+    o.onglets=![...D.querySelectorAll('.arbres-onglets button')].some(b=>/Bonus|Sphères/.test(b.textContent));o.places=D.querySelectorAll('.inv-equipement .place').length;o.piles=D.querySelectorAll('.inv-sac .sac-carte').length;
+    const q=D.querySelector('.sac-cherche');q.value='zzzz';q.oninput();o.rien=[...D.querySelectorAll('.inv-sac .sac-ligne')].every(l=>l.hidden);q.value='';q.oninput();o.tout=[...D.querySelectorAll('.inv-sac .sac-ligne')].every(l=>!l.hidden);
+    h.inventaire=g;D.close();return o});
+   dit(r.bourse==='{"or":3}'&&r.catalogue&&r.onglet&&r.onglets&&r.places===12&&r.piles>0&&r.rien&&r.tout,'Plus de sphères ni d’Éclats, même venus d’avant ; l’Inventaire : douze places, un sac qui se cherche',JSON.stringify(r))}
   // v1.562 : l'Arcaniste (d'abord « Magicien ») — seuls les sorts inscrits au Grimoire dans la barre ; un dé Bleu qui double vaut 1 Arcane ; Faille Permanente ; Trait amélioré en Rouge.
   {const r=await p.evaluate(()=>{const T=catalog.talents.filter(t=>t.famille==='Arcaniste');if(T.length<6||typeof grimoireDe!=='function')return {absent:true};
     const a=structuredClone(actors.find(x=>x.hero));a.id=crypto.randomUUID();a.role='Arcaniste';a.talents=T.filter(t=>t.effet!=='traitarcaniquerouge').map(t=>t.id);a.grimoire=['talent-magicien-trame','x','talent-magicien-trame'];a.arcanes=5000;a.arcanesPrets=9999;
@@ -924,12 +926,6 @@ try{
     const j=document.getElementById('journal'),n0=j.children.length,rd=b&&[...b.querySelectorAll('.comp-rond')].find(x=>!x.classList.contains('sans-pa'));if(rd)rd.onclick();o.test=!rd||j.children.length>n0;o.ferme=!document.querySelector('.bulle .bulle-tests');
     selected=sel;render();return o});
    dit(r.absent||(r.visible&&r.ronds===8&&r.test&&r.ferme),'Bouton Tests : les huit compétences, un clic lance le test',JSON.stringify(r))}
-  // v1.520 : chez un joueur, les déclencheurs de sphères de son aventurier comptent ; ceux d'un autre aventurier, non.
-  {const r=await p.evaluate(()=>{if(typeof deGemme!=='function')return {absent:true};const hs=actors.filter(x=>x&&x.hero);if(hs.length<2)return {absent:true};const cle=Object.keys(reglesGemmes().declencheurs)[0];
-    const sp=spectateur,am=aMoi,g=hs.map(h=>({r:structuredClone(h.richesses||{}),s:structuredClone(h.gemmesSuivi||{})})),o={};
-    try{spectateur=()=>true;aMoi=x=>x===hs[0];o.mien=!!deGemme(hs[0],cle,{manuel:true});o.autre=deGemme(hs[1],cle,{manuel:true})===null}
-    finally{spectateur=sp;aMoi=am;hs.slice(0,2).forEach((h,k)=>{h.richesses=g[k].r;h.gemmesSuivi=g[k].s});render()}return o});
-   dit(r.absent||(r.mien&&r.autre),'Sphères : chez un joueur, son aventurier compte, pas celui d’un autre',JSON.stringify(r))}
   // v1.519 : hors combat, un aventurier n'est plus « Actif » : son arbre se modifie ; en combat, il l'est.
   {const r=await p.evaluate(()=>{const a=actors.find(x=>x.hero&&!x.horsCarte);if(!a||typeof figeEnCombat!=='function')return {absent:true};const g={m:mode,v:view,act:a.actif},o={};
     try{mode='exploration';a.actif=true;render();o.leve=a.actif!==true;view='player';o.libre=!figeEnCombat(a)}finally{mode=g.m;view=g.v;if(g.act===undefined)delete a.actif;else a.actif=g.act;render()}return o});
@@ -1286,13 +1282,12 @@ try{
   dit(r.r1[0]>r.r2[1]&&r.bas>=5,'manette : les ronds des talents à droite des petits ronds du bas, sans se toucher',JSON.stringify(r));
   dit(r.gauche&&r.droite,'journal : plus de vignette ni de flèche, d’un camp comme de l’autre',JSON.stringify(r));
   dit(r.vfx.join()===(/[ÉE]p[ée]e/.test(r.vfxArme)?'taillade':r.vfx[0])+',estoc,contondant,contondant,griffes'&&r.vfxPose,'au contact, la planche VFX de l’arme sur la cible (taillade, estoc, choc, griffes)',JSON.stringify(r));
-  // v1.444 : les VFX passent au-dessus des socles ; les chiffres des raccourcis, cachés sauf réglage ; la sphère gagnée sans « +1 ».
+  // v1.444 : les VFX passent au-dessus des socles ; les chiffres des raccourcis, cachés sauf réglage.
   {const r=await p.evaluate(()=>{const o={},b=document.querySelector('section.attack-card .choix-attaques button.btn-action[data-touche]'),chiffre=()=>b?getComputedStyle(b,'::after').display:'?';
     o.dessus=+getComputedStyle(document.getElementById('floaters')).zIndex>6;o.cache=chiffre()==='none';document.getElementById('raccourcis-chiffres-switch').click();o.montre=chiffre()!=='none';
     document.getElementById('raccourcis-chiffres-switch').click();o.recache=chiffre()==='none'&&!document.body.classList.contains('raccourcis-visibles');
-    const h=actors.find(a=>a.hero&&!a.horsCarte),av=document.querySelector('#actors .actor[data-index="'+actors.indexOf(h)+'"] .avatar');flotteGemme(h,'eclat','rubis',1);const g=[...document.querySelectorAll('body>.flotte-sphere')].pop();
-    o.gemme=!!g&&!!g.querySelector('img')&&!g.querySelector('b')&&!!av&&Math.abs(parseFloat(g.style.left)-(av.getBoundingClientRect().left+av.getBoundingClientRect().width/2))<1&&!document.querySelector('#couche-spheres .flotte-sphere');if(g)g.remove();o.touche=!!b;return o});
-   dit(r.dessus&&r.touche&&r.cache&&r.montre&&r.recache&&r.gemme,'VFX au-dessus des socles ; « Afficher les raccourcis claviers » montre ou cache les chiffres ; la sphère gagnée sur le token de la liste, sans « +1 »',JSON.stringify(r))}
+        o.touche=!!b;return o});
+   dit(r.dessus&&r.touche&&r.cache&&r.montre&&r.recache,'VFX au-dessus des socles ; « Afficher les raccourcis claviers » montre ou cache les chiffres',JSON.stringify(r))}
   dit(r.titre&&r.haut===260&&r.rendu!==260,'barre de carte sans le nom du lieu ; hauteur du journal réglable',JSON.stringify(r))}
  // v1.435 : barre grise d'un adversaire standard, jetons et taille du texte du journal, boîtes et barre d'action redimensionnables et déplaçables.
  {const r=await p.evaluate(()=>{showPage('table');const h=actors.find(x=>x.hero),e=actors.find(x=>!x.hero&&alive(x)&&(x.type||'standard')==='standard'),B=document.querySelector('.map-panel>.barre-actions'),L=document.querySelector('main.layout'),v={};
