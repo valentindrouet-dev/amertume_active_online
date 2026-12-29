@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.649","d":"2026-12-29","t":"Éditeur de talent sans attente, fiche d'un talent refaite"},
 {"v":"1.648","d":"2026-12-29","t":"Garde, améliorations génériques, fiche des talents"},
 {"v":"1.647","d":"2026-12-29","t":"La page des talents remplit toujours toute la place"},
 {"v":"1.646","d":"2026-12-29","t":"Plus de PA ni de PM : chaque talent a son temps de recharge"},

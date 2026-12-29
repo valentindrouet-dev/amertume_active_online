@@ -3049,9 +3049,13 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  const ctxD={};vm.createContext(ctxD);vm.runInContext(fs.readFileSync('planches.js','utf8').match(/const estIconePlanche=[^\n]*/)[0]+'\n'+src.match(/const estLogoDossier=[^\n]*/)[0]+';this.e=estLogoDossier;',ctxD);
  assert.deepEqual(['equipement/hache_runes.png','objets/potion.webp','attaques/morsure.png','talents/x.png','autre/x.png','equipement/a/b.png'].map(ctxD.e),[true,false,false,true,false,false],'v0.311 : les deux dossiers, talents et équipement, rien d’autre');
  assert.ok(!fs.existsSync('img/objets')&&!fs.existsSync('img/attaques'),'ni dossier objets, ni dossier attaques');
- assert.ok(src.includes("const familles=[...famillesPlanches(),...FAMILLES_LOGOS],garde=value&&!familles.some(([,l])=>l.includes(value));")&&src.includes("return o&&estLogoDossier(o.logo)&&!l.includes(o.logo)?[o.logo,...l]:l}")
+ assert.ok(src.includes("familles=[...famillesPlanches(),...FAMILLES_LOGOS],garde=value&&!familles.some(([,l])=>l.includes(value));")&&src.includes("return o&&estLogoDossier(o.logo)&&!l.includes(o.logo)?[o.logo,...l]:l}")
   &&src.includes("function logosItem(o){const c=o&&o.category,d=[...iconesPlanches('equipement'),...iconesPlanches('divers'),...iconesPlanches('artisanat'),...iconesPlanches(''),...iconesPlanches('talents'),...iconesPlanches('ombrelame'),...iconesPlanches('herboristerie'),...LOGOS_DOSSIERS.equipement];")
-  &&src.includes(".filter(f=>f&&f.type==='blob'&&String(f.path).startsWith('img/'));")&&src.includes("const liste=arbre.map(f=>String(f.path).slice(4))"),'chaque menu prend son dossier, et garde le logo en place');}
+  &&src.includes(".filter(f=>f&&f.type==='blob'&&String(f.path).startsWith('img/'));")&&src.includes("const liste=arbre.map(f=>String(f.path).slice(4))"),'chaque menu prend son dossier, et garde le logo en place');
+ // v1.649 : un menu de logos naît avec son seul choix ; sa liste vient à l'usage, sinon chaque ouverture de l'éditeur crée des dizaines de milliers d'options.
+ const menu=new Function('esc','nomLogo','BOUTON_GRILLE','return '+src.match(/function selLogos[\s\S]*?<\/label>'\}/)[0])(x=>x,x=>x,'');
+ assert.equal((menu('Logo','logo','a.png').match(/<option/g)||[]).length,2,'menu de logos : le choix seul');
+ assert.ok(src.includes("matches('select[data-logos]'))remplitLogos(x.target)")&&fs.readFileSync('planches.js','utf8').includes('if(select)remplitLogos(select);'),'menu de logos : rempli à l’usage et par la grille');}
 /* v0.312 — L'aperçu du logo dans le formulaire de l'Armurerie ajoutait « .png » au nom : une
    icône de img/equipement, qui porte déjà son extension, devenait « x.png.png », introuvable.
    Aucune adresse d'image de logo ne se bâtit plus en ajoutant « .png » à la main. */

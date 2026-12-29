@@ -183,7 +183,7 @@ function ajouteDeLaBanque(t,m){const k=structuredClone(m);k.id=crypto.randomUUID
 function poseBanque(cartes,cachee){let b=talentsPage.querySelector('.banque');if(!b){b=talEl('div','banque');talentsPage.querySelector('.livre-corps').after(b)}
  b.hidden=cachee||view!=='mj';if(b.hidden)return;
  const neuve=rarete=>openTalent(null,null,{name:'Amélioration',type:'ame',rarete,famille:GENERIQUES,banque:true,effet:'ajuste'});
- b.replaceChildren(titreFilet('Améliorations génériques',talEl('span','tal-aide','Glissez-en une sur un talent pour la lui ajouter.'),talBouton('+ Amélioration',()=>neuve('normal'),true)),talEl('div','banque-raretes',...RARETES_TALENT.map(([k,nom])=>{const plus=talEl('button','livre-plus','+');plus.type='button';plus.title='Ajouter : '+nom;plus.setAttribute('aria-label',plus.title);
+ b.replaceChildren(titreFilet('Améliorations génériques',talEl('span','tal-aide','À glisser sur un talent.'),talBouton('+ Amélioration',()=>neuve('normal'),true)),talEl('div','banque-raretes',...RARETES_TALENT.map(([k,nom])=>{const plus=talEl('button','livre-plus','+');plus.type='button';plus.title='Ajouter : '+nom;plus.setAttribute('aria-label',plus.title);
   plus.onclick=()=>neuve(k);
   const c=talEl('section','',talEl('p','',nom,plus),...catalog.talents.filter(x=>x&&x.banque===true&&rareteTalent(x)===k).map(x=>{const e=talEl('button','',nomEnClair(x.name));e.type='button';e.draggable=true;
    surveille(e,()=>bulleTalentSur(e,x,{}));e.onclick=()=>openTalent(catalog.talents.indexOf(x));

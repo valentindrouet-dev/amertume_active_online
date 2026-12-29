@@ -1525,10 +1525,10 @@ function sectionLivre(classe,titre,n){const bloc=document.createElement('div');b
 function choisitLivre(id,cartes,fiche){const boite=$(id+'-fiche'),montre=(o,carte)=>{livreVu[id]=o.id;cartes.forEach(([,c])=>c.classList.toggle('choisi',c===carte));boite.replaceChildren(...fiche(o))};
  boite.closest('.livre-cols').classList.toggle('sans-fiche',!cartes.length);boite.replaceChildren();if(!cartes.length)return;
  cartes.forEach(([o,carte])=>{carte.firstChild.addEventListener('click',()=>montre(o,carte))});montre(...(cartes.find(([o])=>o.id===livreVu[id])||cartes[0]))}
-function ficheLivre(rubrique,image,nom,lignes,corps,boutons){const el=(tag,cls,...x)=>{const e=document.createElement(tag);e.className=cls;e.append(...x);return e};
- return [el('p','livre-rubrique',rubrique),el('div','livre-image',image),el('h2','',nom),el('i','ao-separateur'),
+function ficheLivre(rubrique,image,nom,lignes,corps,boutons,sous){const el=(tag,cls,...x)=>{const e=document.createElement(tag);e.className=cls;e.append(...x);return e};
+ return [rubrique&&el('p','livre-rubrique',rubrique),el('div','livre-image',image),el('h2','',nom),sous,el('i','ao-separateur'),
   el('div','livre-lignes',...lignes.filter(Boolean).map(([k,v])=>el('p','',el('span','',k),el('b','',v)))),...corps,
-  el('div','livre-boutons',...boutons.map(([texte,fn,ton])=>{const b=el('button','ao-btn',texte);b.type='button';if(ton)b.dataset.aoTon=ton;b.onclick=fn;return b}))]}
+  el('div','livre-boutons',...boutons.map(([texte,fn,ton])=>{const b=el('button','ao-btn',texte);b.type='button';if(ton)b.dataset.aoTon=ton;b.onclick=fn;return b}))].filter(Boolean)}
 /* ---------- L'Accueil ----------
    Le seuil de la campagne : créer un aventurier, les dernières actualités de la table, les aventuriers présents au domaine, les
    hauts faits. */
@@ -4212,14 +4212,14 @@ function renderTalents(){const cols=$('talent-cols');if(!cols)return;cols.replac
   const bloc=section(f,lot,{reglages:classeDe(catalog.classes,f)&&(()=>openReglagesClasse(f)),creation:classeDe(catalog.classes,f)&&['classes',f],neuf:{famille:f}});
   if(bloc)cols.append(bloc)}
  poseBanque(cartes,effets);choisitLivre('talent',cartes,ficheTalent);bulleOrpheline()}
-/* La fiche d'un talent : son bouton en grand, sa classe, sa nature, ce qu'il coûte ; puis sa bulle, sans son nom, avec ses améliorations. */
-function ficheTalent(t){const f=talentFamily(t),metier=estFamilleMetier(f)?f.slice(PREFIXE_METIER.length):'',espece=especeDe(t.espece),sous=elementMontre(t),vu=x=>sous?talentPourElement(x,sous):x;
- const d=bulleTalent(t,{vu,cout:true}),marques=coutPalier(t,1),ou=metier||(espece?espece.nom:f),nature=d.querySelector('.talent-sous');
+/* La fiche d'un talent : son bouton en grand, son nom, sa nature à sa couleur, son niveau ; puis sa bulle, sans son nom, avec ses améliorations. */
+function ficheTalent(t){const f=talentFamily(t),metier=estFamilleMetier(f)?f.slice(PREFIXE_METIER.length):'',sous=elementMontre(t),vu=x=>sous?talentPourElement(x,sous):x;
+ const d=bulleTalent(t,{vu,cout:true}),marques=coutPalier(t,1),dit=d.querySelector('.talent-sous'),nature=document.createElement('p');
+ nature.className='livre-nature t-'+talentType(t)[0];nature.textContent=dit?dit.textContent.replace(/\.$/,'').replace(/ · Recharge [^·]*?(?= ·|$)/,''):talentType(t)[2];
  d.querySelectorAll('.talent-tete,.talent-trait').forEach(x=>x.remove());
- const arbre=metier?()=>openArbresMetier(metier):null;
- return ficheLivre(ou,talentRond(t,logoTalent({...vu(t),logo:remplaceElement(vu(t).logo||'',sous||ELEMENTS[0])})),nomEnClair(vu(t).name),
-  [[metier?'Métier':espece?'Espèce':'Classe',ou],['Nature',nature?nature.textContent.replace(/\.$/,'').replace(/ · Recharge [^·]*?(?= ·|$)/,''):talentType(t)[2]],talentSeJoue(t)&&['Recharge',texteSecondes(rechargeTalent(t))],marques&&['Prix',marques+(marques>1?' Marques':' Marque')],talentTire(t)&&['Tirages',t.flottant===true||estTalentDepart(t)?'Offert':t.horsArbre?'Écarté':'Dès le niveau '+niveauTirage(t,catalog.talents)]],[d],
-  view==='mj'?[arbre&&['Ouvrir l’arbre',arbre,'or'],prendAmeliorations(t)&&['Améliorations',()=>ouvreAmeliorations(t),'or'],['Modifier',()=>openTalent(catalog.talents.indexOf(t))]].filter(Boolean):[])}
+ return ficheLivre('',talentRond(t,logoTalent({...vu(t),logo:remplaceElement(vu(t).logo||'',sous||ELEMENTS[0])})),nomEnClair(vu(t).name),
+  [talentSeJoue(t)&&['Recharge',texteSecondes(rechargeTalent(t))],marques&&['Prix',marques+(marques>1?' Marques':' Marque')],talentTire(t)&&(t.horsArbre?['Tirages','Écarté']:['Niveau',t.flottant===true||estTalentDepart(t)?1:niveauTirage(t,catalog.talents)])],[d],
+  view==='mj'?[metier&&['Ouvrir l’arbre',()=>openArbresMetier(metier),'or'],prendAmeliorations(t)&&['Améliorations',()=>ouvreAmeliorations(t),'or'],['Modifier',()=>openTalent(catalog.talents.indexOf(t))]].filter(Boolean):[],nature)}
 $('talent-search').oninput=()=>livreChoix.talent==='effets'?filtreBiblio():renderTalents();
 $('talent-sort').onchange=renderTalents;
 $('talent-add').onclick=()=>openTalent(null);
@@ -4566,7 +4566,7 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
  const poseLogosElements=()=>{const oui=!!(champs.elementaire&&champs.elementaire.checked);
   $('logos-elements').hidden=!oui;menuLogo.closest('label').hidden=oui;
   if(oui)ELEMENTS.forEach((e,k)=>{const m=champs['logo_'+e.cle];if(m.value)return;
-   const vu=talentPourElement({name:'',logo:menuLogo.value,elementaire:true},e).logo;if(logoValide(vu))m.value=vu;apercus[k]()});
+   const vu=talentPourElement({name:'',logo:menuLogo.value,elementaire:true},e).logo;if(logoValide(vu)){m.value=vu;if(m.value!==vu)m.add(new Option(nomLogo(vu),vu,true,true))}apercus[k]()});
   apercus.forEach(v=>v())};
  poseLogosElements();
  dessineReglagesTalent();poseTirageEditeur(t,i!==null);
@@ -8368,14 +8368,21 @@ const nomLogo=l=>{if(NOMS_LOGOS[l])return NOMS_LOGOS[l];
  if(n===n.toUpperCase()&&!/^DEF\b/.test(n))n=n.toLowerCase();return n?n[0].toUpperCase()+n.slice(1):''};
 // Un menu de logos en familles : un groupe par famille, « — aucun — » en tête.
 // Les icônes de planches en tête, par catégorie : ce sont les nouvelles qu'on cherche.
-function selLogos(label,key,value,sansElementaires,enTete){const familles=[...famillesPlanches(),...FAMILLES_LOGOS],garde=value&&!familles.some(([,l])=>l.includes(value));
+/* v1.649 : des milliers d'icônes par menu, et sept menus dans l'éditeur d'un talent. Un menu naît avec son seul logo choisi ;
+   la liste entière vient au premier clic, à la première touche ou à l'ouverture de la grille. */
+function selLogos(label,key,value,sansElementaires,enTete){
+ return '<label>'+label+'<span class="logo-ligne"><select name="'+key+'" data-logos="'+(sansElementaires?'sans':enTete||'')+'"><option value="">— aucun —</option>'
+ +(value?'<option value="'+esc(value)+'" selected>'+esc(nomLogo(value))+'</option>':'')+'</select>'+BOUTON_GRILLE+'</span></label>'}
+function remplitLogos(s){const mode=s.dataset.logos;if(mode===undefined)return;delete s.dataset.logos;
+ const value=s.value,sansElementaires=mode==='sans',enTete=sansElementaires?'':mode,familles=[...famillesPlanches(),...FAMILLES_LOGOS],garde=value&&!familles.some(([,l])=>l.includes(value));
  // v1.012 : une catégorie d'icônes passe en tête — Herboristerie pour une Ressource de la carte.
  if(enTete){const t='Icônes · '+((CATS_ICONES.find(([k])=>k===enTete)||[])[1]||'');familles.sort((x,y)=>(y[0]===t)-(x[0]===t))}
- return '<label>'+label+'<span class="logo-ligne"><select name="'+key+'"><option value="">— aucun —</option>'
+ s.innerHTML='<option value="">— aucun —</option>'
  // Un logo choisi que les menus ne proposent pas (liste pas encore venue) reste en tête : l'enregistrer ne l'efface pas.
  +(garde?'<option value="'+esc(value)+'" selected>'+esc(nomLogo(value))+'</option>':'')
- +familles.filter(([,l])=>l.length&&!(sansElementaires&&l===LOGOS_ELEMENTAIRES)).map(([f,l])=>'<optgroup label="'+esc(f)+'">'+l.map(v=>'<option value="'+esc(v)+'"'+(v===value?' selected':'')+'>'+esc(nomLogo(v))+'</option>').join('')+'</optgroup>').join('')
- +'</select>'+BOUTON_GRILLE+'</span></label>'}
+ +familles.filter(([,l])=>l.length&&!(sansElementaires&&l===LOGOS_ELEMENTAIRES)).map(([f,l])=>'<optgroup label="'+esc(f)+'">'+l.map(v=>'<option value="'+esc(v)+'"'+(v===value?' selected':'')+'>'+esc(nomLogo(v))+'</option>').join('')+'</optgroup>').join('');
+ if(s._famille!==undefined)iconesClasseEnTete(s,s._famille)}
+['mousedown','focusin','keydown'].forEach(e=>document.addEventListener(e,x=>{if(x.target.matches&&x.target.matches('select[data-logos]'))remplitLogos(x.target)},true));
 // Le menu de logos d'un objet dépend de sa catégorie : une arme ou une armure choisit parmi
 // les weapon_*, une munition parmi les deux (le carquois de flèches est un weapon_*), tout
 // le reste parmi les item_*.

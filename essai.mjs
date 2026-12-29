@@ -1066,6 +1066,16 @@ try{
     o.cree=neuf.banque===true&&neuf.rarete==='rare'&&neuf.name==='+3 Dégâts. +Bleu Dégâts'&&!!document.querySelector('.banque [data-rarete=rare]').textContent.includes(neuf.name);
     catalog.talents.length=n;[a,b,e].forEach((x,i)=>{Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,av[i])});livreChoix.talent='';talentVu='';tirageRemis='';showPage('table');render();return o});
    dit(Object.values(r).every(Boolean),'v1.648 : Garde, améliorations génériques, fiche d’un talent, « + » d’une classe, bulle sous le bandeau',JSON.stringify(r))}
+  // v1.649 : l'éditeur s'ouvre léger, ses menus de logos se remplissent à l'usage sans perdre leur choix ; la fiche d'un talent.
+  {const r=await p.evaluate(()=>{const o={},n=catalog.talents.length,fam=catalog.classes[0].name,logo=LOGOS_TALENT[0];
+    catalog.talents.push({id:'l-p',name:'Essai',type:'pass',famille:fam,logo,flottant:true,effects:'Texte.',couts:[0,0,0],paliers:{}});openTalent(n);const s=$('talent-form').elements.logo;
+    o.leger=talentDialog.querySelectorAll('select[data-logos] option').length<20&&s.value===logo;s.dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));o.plein=s.options.length>50&&s.value===logo&&s.dataset.logos===undefined;
+    $('talent-form').requestSubmit();o.garde=catalog.talents[n].logo===logo;
+    livreVu.talent='l-p';livreChoix.talent=fam;showPage('talents');renderTalents();const f=$('talent-fiche'),t=f.textContent;
+    o.fiche=!f.querySelector('.livre-rubrique')&&f.querySelector('.livre-nature.t-pass').textContent==='Passif'&&f.querySelector('.livre-lignes').textContent==='Niveau1'&&!/Offert|Classe/.test(t);
+    const y=[...f.querySelectorAll('.livre-boutons button')].map(x=>Math.round(x.getBoundingClientRect().top));o.ligne=y.length===2&&y[0]===y[1];
+    catalog.talents.length=n;livreChoix.talent='';livreVu.talent=null;showPage('table');render();return o});
+   dit(Object.values(r).every(Boolean),'v1.649 : éditeur de talent léger, menus de logos à la demande, fiche d’un talent',JSON.stringify(r))}
   // v1.480 : le cercle de l'adversaire ciblé, dans la barre d'action, à la couleur de son type.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x));if(!h||!e)return {absent:true};const t0=e.type,v0=e.vu,c0=h.cibles,o={};showPage('table');e.vu=true;
     ['solitaire','boss','alpha','standard'].forEach(t=>{e.type=t;h.cibles=[e.id];pick(actors.indexOf(h));render();const f=document.querySelector('.map-panel>.barre-actions .pa-focus');o[t]=f?getComputedStyle(f).backgroundImage.replace(/.*kit-focus-?/,'').replace(/\.webp.*/,''):'absent'});
