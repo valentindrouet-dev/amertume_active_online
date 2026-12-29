@@ -29,10 +29,11 @@ const enteteHeros=a=>talEl('span','tal-heros',talEl('b','',a.name),talEl('i'),cl
 /* ---------- La page de tirage ---------- */
 // Le bonus de stats d'une carte, dans un cartouche à la couleur de sa caractéristique.
 function bonusCarte(p){const e=talEl('span','',logoBonus(p),libelleBonusEl(p)),pose=t=>e.style.setProperty('--tint',t);if(p.carac==='comp')teinteCompetence(p.comp|0,pose);else pose(STAT_TINTS[p.carac]);return e}
+const natureTirage=(t,a)=>talentType(t)[2]+(talentSeJoue(t)?' · Recharge '+texteSecondes(rechargeDe(a,t)):'');
 function carteTirage(c,k,niveau,a,choix,choisit){const t=talent(c.id);if(!t)return null;
- const ame=estAmelioration(t),r=rareteTalent(t),p=ame&&parentDe(t),nom=nomEnClair(talVu(t,a).name),[cls,,genre]=talentType(t),on=choix.has(k),b=talEl('button','tirage-carte'+(on?' choisie':''));
+ const ame=estAmelioration(t),r=rareteTalent(t),p=ame&&parentDe(t),nom=nomEnClair(talVu(t,a).name),[cls]=talentType(t),on=choix.has(k),b=talEl('button','tirage-carte'+(on?' choisie':''));
  b.type='button';b.dataset.rarete=r;b.setAttribute('role','checkbox');b.setAttribute('aria-checked',String(on));
- b.append(talEl('span','tirage-rarete',ame?infoRarete(r)[3]:'Nouveau talent'),talRond(t,a),talEl('strong','',p?nomEnClair(talVu(p,a).name):nom),p?talEl('span','tirage-quoi',nom):talEl('span','tirage-quoi t-'+cls,genre),talEl('i','tirage-filet'),talTexte(t,a));
+ b.append(talEl('span','tirage-rarete',ame?infoRarete(r)[3]:'Nouveau talent'),talRond(t,a),talEl('strong','',p?nomEnClair(talVu(p,a).name):nom),p?talEl('span','tirage-quoi',nom):talEl('span','tirage-quoi t-'+cls,natureTirage(t,a)),talEl('i','tirage-filet'),talTexte(t,a));
  if(c.bonus&&c.bonus.length)b.append(talEl('span','tirage-bonus',...c.bonus.map(bonusCarte)));
  b.append(talEl('span','tirage-coche',on?'✓':''));b.onclick=()=>choisit(k);return b}
 function pageCartes(a,{titre,sous,cartes,niveau,n,valide,outils=[],pied=true}){const cle=a.id+':'+niveau;if(tirageCle!==cle){tirageCle=cle;tiragePris=new Set(tirageVu?(faitsTirages(a)[tirageVu.k]||{}).pris:[])}
@@ -103,7 +104,7 @@ function pageTalents(a){const libre=peutTirer(a)&&Array.isArray(a.rosace),tenus=
 // Le talent choisi : ce qu'il fait, et ce que ses tirages lui ont ajouté.
 function ficheTalentAcquis(a,t,bouton){const s=talEl('section','ao-panneau tal-fiche');if(!t)return s;const ams=ameliorationsAcquises(a,t);let b=null;
  if(bouton){b=talBouton(bouton.on?'Déséquiper':'Équiper',bouton.fait);b.disabled=!bouton.on&&bouton.plein}
- s.append(talEl('div','tal-fiche-tete',talRond(t,a),talEl('div','',talEl('h4','',nomEnClair(talVu(t,a).name)),talEl('small','t-'+talentType(t)[0],'● '+talentType(t)[2],pointsDeCout(coutTalent(t)))),b),talTexte(t,a));
+ s.append(talEl('div','tal-fiche-tete',talRond(t,a),talEl('div','',talEl('h4','',nomEnClair(talVu(t,a).name)),talEl('small','t-'+talentType(t)[0],'● '+natureTirage(t,a))),b),talTexte(t,a));
  if(ams.length){s.append(titreFilet('Améliorations acquises',talEl('b','',ams.length)));
   ams.forEach(x=>{const c=talEl('div','tal-amelioration',talEl('p','',talEl('i','','✓'),talEl('b','',nomEnClair(talVu(x,a).name)),talEl('small','',infoRarete(rareteTalent(x))[1])),talTexte(x,a));c.dataset.rarete=rareteTalent(x);s.append(c)})}
  return s}

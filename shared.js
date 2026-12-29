@@ -15,13 +15,13 @@ function publicMaps(){return structuredClone(maps).map(m=>{if(m.id!==currentMapI
    portes ouvertes, mémoire du brouillard, carte ouverte), que la table transporte déjà.
    Sans cela, chaque coup porté republiait tout, images comprises, deux secondes plus
    tard, et chaque joueur retéléchargeait tout : c'était la latence des parties à quatre. */
-const CHAMPS_VOLATILS=['x','y','hp','states','bleed','cumuls','checks','target','targets','activeAttack','orbes','orbesGardes','mursElem','talentsJoues','garde','garde2','plasma','plasmaPose','plasmaTour','inventions','armesAvantInventions','revealed','vu','numero','pool','weapons','armures','shieldId','munitionId','auraPv','reposPris','reposCourts','horsCarte','contactsDepart','comaVie','etatsPassifs','defBrisee','sortiCombat','ajuste'];
+const CHAMPS_VOLATILS=['x','y','hp','states','bleed','cumuls','target','targets','activeAttack','orbes','orbesGardes','mursElem','garde','garde2','plasma','plasmaPose','plasmaTour','inventions','armesAvantInventions','revealed','vu','numero','pool','weapons','armures','shieldId','munitionId','auraPv','reposPris','reposCourts','horsCarte','contactsDepart','comaVie','etatsPassifs','defBrisee','sortiCombat','ajuste'];
 function texteStable(value){const v={...value,round:1,mode:'exploration',locked:false,currentMapId:null,mapImage:null,
   actors:(value.actors||[]).map(a=>{const c={...a};CHAMPS_VOLATILS.forEach(k=>delete c[k]);return c}),
   maps:(value.maps||[]).map(m=>{const c={...m};delete c.fog;delete c.seen;c.doors=(m.doors||[]).map(d=>{const p={...d};delete p.open;delete p.decouvert;delete p.crochetee;return p});
    c.coffres=(m.coffres||[]).map(x=>{const p={...x};['revele','deverrouille','desamorce','ouvert','tente'].forEach(k=>delete p[k]);return p});return c})};
  return JSON.stringify(v)}
-function publicContent(){saveChecks();savePool();return {schema:1,title:sceneTitle(),round,mode,mapImage,maps:publicMaps(),currentMapId,locked:tokensLocked,domaine:typeof domaine!=='undefined'?structuredClone(domaine):null,catalog:(c=>{c.items=(c.items||[]).filter(o=>!(o&&o.forge));(c.monsters||[]).forEach(m=>{if(m&&m.notes)m.notes=''});return c})(structuredClone(catalog)),actors:actors.map(a=>ficheBornee({...structuredClone(a),target:null,checks:[false,false,false]}))}}
+function publicContent(){savePool();return {schema:1,title:sceneTitle(),round,mode,mapImage,maps:publicMaps(),currentMapId,locked:tokensLocked,domaine:typeof domaine!=='undefined'?structuredClone(domaine):null,catalog:(c=>{c.items=(c.items||[]).filter(o=>!(o&&o.forge));(c.monsters||[]).forEach(m=>{if(m&&m.notes)m.notes=''});return c})(structuredClone(catalog)),actors:actors.map(a=>ficheBornee({...structuredClone(a),target:null}))}}
 /* v1.360 — La fiche publiée reste dans les bornes que la publication exige (shared-data.js, validate) : un compte de 0 à 12 par couleur de dé, 8 compétences
    de 0 à 30, au plus 40 états de 40 lettres, des PV et des chiffres positifs. Un dé de trop — une arme forgée, un effet du moment —
    suspendait toute la publication ; la copie publiée est bornée, la partie locale n'est pas touchée. */

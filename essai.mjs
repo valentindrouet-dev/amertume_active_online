@@ -22,6 +22,8 @@ const dit=(ok,quoi,detail)=>{console.log((ok?'  ✓ ':'  ✗ ')+quoi+(detail?' �
 const profil=fs.mkdtempSync(path.join(os.tmpdir(),'amertume-essai-'));
 // Un profil gardé d'une page à l'autre : c'est lui qui porte la partie enregistrée, comme le navigateur du MJ.
 const ctx=await chromium.launchPersistentContext(profil,{viewport:{width:1500,height:900}});
+// Le moteur de combat reste arrêté jusqu'à l'étape « Temps réel » : une scène posée à la main ne bouge pas toute seule.
+await ctx.addInitScript(()=>addEventListener('DOMContentLoaded',()=>{window.__trDemarre=trDemarre;trDemarre=()=>{}}));
 const erreurs=[];
 const ouvre=async()=>{const p=await ctx.newPage();p.on('pageerror',e=>erreurs.push(etape+' : '+String(e.message).slice(0,200)));p.on('dialog',d=>d.accept().catch(()=>{}));
  await p.goto(URL_PAGE);await p.waitForFunction(()=>{const c=document.getElementById('busy-cover');return !c||c.hidden},{timeout:20000});await p.waitForTimeout(600);return p};
@@ -39,7 +41,7 @@ const ecris=(p,f)=>p.evaluate(f);
 try{
  /* ---------- 1. Une page neuve, appareil du MJ ---------- */
  etape='Chargement';console.log(etape);
- let p=await ouvre();await p.evaluate(()=>{localStorage.setItem('aao-mj-appareil','1');localStorage.setItem('aao-temps-reel','0')});await p.close();p=await ouvre();
+ let p=await ouvre();await p.evaluate(()=>{localStorage.setItem('aao-mj-appareil','1')});await p.close();p=await ouvre();
  dit(await p.evaluate(()=>typeof render==='function'&&typeof snapshot==='function'&&actors.length>0),'la page se charge et la scène par défaut est là');
 
  /* ---------- 2. Une scène : une carte à image, quatre aventuriers, trois adversaires ---------- */
@@ -93,7 +95,7 @@ try{
 
  /* ---------- 3. Un combat : il commence, un socle se glisse, le tour passe, il finit ---------- */
  etape='Combat';console.log(etape);
- await p.evaluate(()=>{basculerMode('combat');const b=document.getElementById('debuter-combat');if(b&&!b.hidden)b.click();selected=actors.findIndex(a=>a.hero);marked=new Set([selected]);render()});
+ await p.evaluate(()=>{basculerMode('combat');selected=actors.findIndex(a=>a.hero);marked=new Set([selected]);render()});
  dit(await p.evaluate(()=>enCombat()&&round===1),'le combat commence au tour 1');
  const avant=await p.evaluate(()=>{const h=actors[selected],t=document.querySelector('#map-view .token[data-id="'+h.id+'"]').getBoundingClientRect();return {x:t.left+t.width/2,y:t.top+t.height/2,ax:h.x,ay:h.y}});
  await p.mouse.move(avant.x,avant.y);await p.mouse.down();for(let i=1;i<=12;i++){await p.mouse.move(avant.x-i*3,avant.y+i*2);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(250);
@@ -154,11 +156,11 @@ try{
     const ap=[b.textContent,document.body.classList.contains('journal-translucide'),localStorage.getItem('aao-journal-translucide')];showPage('table');
     const fond=getComputedStyle(document.querySelector('.journal-panel')).backgroundColor;b.click();return {av,ap,fond,apres:document.body.classList.contains('journal-translucide')}});
    dit(t.av[0]==='Activer'&&!t.av[1]&&t.ap[0]==='Désactiver'&&t.ap[1]&&t.ap[2]==='1'&&/rgba\(12, 10, 8, 0\.6/.test(t.fond)&&!t.apres,'Paramètres : le journal en transparence s’active et se désactive',JSON.stringify(t))}
- {await p.evaluate(()=>{basculerMode('combat');const b=document.getElementById('debuter-combat');if(b&&!b.hidden)b.click();selected=actors.findIndex(a=>a.hero);marked=new Set([selected]);
+ {await p.evaluate(()=>{basculerMode('combat');selected=actors.findIndex(a=>a.hero);marked=new Set([selected]);
    // Un adversaire au contact : l'attaque du premier rond a une cible, le rond n'est pas grisé.
    {const h=actors[selected],adv=actors.find(a=>!a.hero&&a.hp>0);window.__place=[adv.x,adv.y,adv.vu];
-    // Collés, socle contre socle : au contact quelle que soit la taille des socles. Les points du tour reviennent.
-    window.__placeH=[h.x,h.y];h.x=30;h.y=40;adv.x=h.x+(tokenOf(h)+tokenOf(adv))/2*.9/mapSize().width*100;adv.y=h.y;adv.horsCarte=false;adv.hp=adv.max;adv.states=[];adv.vu=true;adv.hidden=false;[h,adv].forEach(a=>{if(Array.isArray(a.checks))a.checks=a.checks.map(()=>0)})}render();if(document.activeElement)document.activeElement.blur();
+    // Collés, socle contre socle : au contact quelle que soit la taille des socles. 
+    window.__placeH=[h.x,h.y];h.x=30;h.y=40;adv.x=h.x+(tokenOf(h)+tokenOf(adv))/2*.9/mapSize().width*100;adv.y=h.y;adv.horsCarte=false;adv.hp=adv.max;adv.states=[];adv.vu=true;adv.hidden=false;}render();if(document.activeElement)document.activeElement.blur();
    window.__clics=[];document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('section.attack-card button');if(b)window.__clics.push(b.dataset.touche)},true)});
   const barre=await p.evaluate(()=>rondsDeLaBarre().map(b=>b.dataset.touche).join('')+'|'+document.querySelectorAll('section.attack-card .attack-row button[data-touche]').length);
   const avantTouche=await p.evaluate(()=>{const b=rondsDeLaBarre()[0];return {pourquoi:rondsDeLaBarre().map(b=>(b.getAttribute('aria-label')||'')+' / '+(b.dataset.dit||'')).join(' | ').slice(0,300),mode,round,cible:actors[selected]&&ciblesDe(actors[selected]).length,dialogue:[...document.querySelectorAll('dialog[open]')].map(d=>d.id).join(','),grise:!!b&&(b.disabled||b.classList.contains('inerte')),focus:document.activeElement&&(document.activeElement.id||document.activeElement.tagName),page:[...document.body.classList].filter(c=>c.startsWith('page-')).join(',')}});
@@ -177,7 +179,7 @@ try{
    dit(r.avec&&r.emoji==='📜'&&r.sans,'l’icône choisie remplace l’emoji d’un filtre, et l’emoji revient sans choix',JSON.stringify(r))}
   dit(/^1\d*\|0$/.test(barre),'seuls les ronds de la ligne du haut portent leur chiffre',barre);
   dit(rang>=0&&clics===String(rang+1),'la touche d’un rond du haut le joue, et rien ne part quand on écrit',(clics||'aucun clic')+' '+JSON.stringify({...avantTouche,rang}));
-  await p.evaluate(()=>{const adv=actors.find(a=>!a.hero&&a.hp>0);[adv.x,adv.y,adv.vu]=window.__place;[actors[selected].x,actors[selected].y]=window.__placeH;actors.forEach(a=>{if(Array.isArray(a.checks))a.checks=a.checks.map(()=>0);a.hp=a.max});basculerMode('exploration');actors.forEach(a=>{if(!a.hero)a.vu=false});render()})}
+  await p.evaluate(()=>{const adv=actors.find(a=>!a.hero&&a.hp>0);[adv.x,adv.y,adv.vu]=window.__place;[actors[selected].x,actors[selected].y]=window.__placeH;actors.forEach(a=>{a.hp=a.max});basculerMode('exploration');actors.forEach(a=>{if(!a.hero)a.vu=false});render()})}
  {const r=await p.evaluate(async()=>{const h=actors[selected],porte=objetDe((h.weapons||[])[0]),autre=catalog.items.find(o=>o.category==='weapon'&&o!==porte&&!(h.weapons||[]).includes(o.id));
    if(!porte||!autre)return {saute:true};
    const ancre=document.getElementById('journal-texte'),d=gearDetail(autre,null,false);d.hidden=false;d.classList.add('large');ouvrirBulle(ancre,d,'bulle-gear');
@@ -425,8 +427,8 @@ try{
   dit(await p.evaluate(s=>{const m=maps.find(x=>x.name==='Essai bicolore'),c=l=>JSON.stringify(l.map(d=>[d.x,d.y,d.w,d.h,d.a||0]));return !!m&&c(m.doors)===c(JSON.parse(s))},__portesBic),'rechargée, la carte bicolore a ses 7 portes');
   await p.evaluate(()=>{for(const n of ['Essai masque','Essai bicolore']){const i=maps.findIndex(x=>x.name===n);if(i>=0)maps.splice(i,1)}mapDraft=maps[0]||null;renderMapList();showPage('table')})}
 
- /* ---------- v1.413 — L'IA au tour par tour : les aventuriers d'abord, puis les adversaires seuls, puis le tour suivant ---------- */
- etape='IA au tour par tour';console.log(etape);
+ /* ---------- Les tirages, puis la suite des essais en combat ---------- */
+ etape='Tirages et suite de combat';console.log(etape);
  {await p.evaluate(()=>{window.__avantIA=structuredClone(actors);showPage('table')});
   // La fiche : Focus et Priorité d'action, avec leurs valeurs de base.
   {const r=await p.evaluate(async()=>{const k=catalog.monsters.findIndex(m=>!m.pnj),m=catalog.monsters[k];openActor(null,false,k);await new Promise(ok=>setTimeout(ok,250));
@@ -435,33 +437,10 @@ try{
     return {champs,base,propre:[c.menace,c.priorite],acteur:[a.menace,a.priorite],defaut:prioriteDe(fromMonster(m))}});
    dit(r.champs&&r.base[0]==='closest'&&(r.base[1]==='contact'||r.base[1]==='distance')&&r.defaut===r.base[1],'la fiche d’un adversaire propose Focus et Priorité d’action, déjà réglés par défaut',JSON.stringify(r));
    dit(r.propre.join()==='pvLow,distance'&&r.acteur.join()==='pvLow,distance','ces réglages se gardent au Bestiaire et suivent l’adversaire posé',JSON.stringify(r))}
-  // La scène : un seul adversaire révélé, loin des aventuriers.
-  const scene=()=>p.evaluate(()=>{actors.filter(a=>a.hero&&!a.horsCarte).forEach(a=>{a.hp=a.max;if(hasState(a,'Coma'))setState(a,'Coma',false)});const h=actors.filter(a=>a.hero&&!a.horsCarte&&alive(a)),e=actors.filter(a=>!a.hero&&!a.pnj&&alive(a));
-    actors.forEach(a=>{if(!a.hero&&a!==e[0])a.horsCarte=true});e[0].max=e[0].hp=60;e[0].vu=true;e[0].hidden=false;e[0].checks=[0,0,0];e[0].horsCarte=false;e[0].x=Math.min(92,h[0].x+30);e[0].y=h[0].y;
-    h.forEach(a=>{a.checks=[0,0,0];delete a.mvtReste;delete a.mvtTour});selected=actors.indexOf(h[0]);marked=new Set([selected]);render();return {heros:h.length,adv:e.length}});
-  const vu=()=>p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.pnj&&!a.horsCarte&&alive(a))||{x:0,y:0};return {tour:round,x:Math.round(e.x*10),y:Math.round(e.y*10),adv:(e.checks||[]).join(''),heros:actors.filter(a=>a.hero&&!a.horsCarte&&alive(a)).map(a=>pointsRestants(a,'action')).join(''),tourne:triaTourne(),on:iaTour}});
-  const epuise=()=>p.evaluate(()=>{actors.filter(a=>a.hero&&!a.horsCarte&&alive(a)).forEach(a=>epuisePoints(a,'action'));render()});
-  // Éteinte : le tour par tour de toujours — rien ne joue seul, le tour ne passe pas.
-  await p.evaluate(()=>{basculerMode('exploration');document.getElementById('start-combat').click()});const g=await scene();await epuise();
-  {const a0=await vu();await p.waitForTimeout(2200);const a1=await vu(),b=await p.evaluate(()=>[!document.getElementById('ia-adversaires').hidden,document.getElementById('ia-aventuriers').hidden,false,regleMouvement(actors.find(a=>a.hero)).max>=0]);
-   dit(g.adv>0&&!a1.on&&!a1.tourne&&a0.x===a1.x&&a1.tour===a0.tour,'option éteinte : les aventuriers sans PA, aucun adversaire ne joue seul, le tour ne passe pas',JSON.stringify([a0,a1]));
-   dit(b[0]&&b[1]&&!b[2]&&b[3],'le bouton 🤖 est dans la barre du MJ ; le déplacement garde sa distance',JSON.stringify(b))}
-  // v1.456 : allumée, combat parti tout seul (adversaires révélés) : plus d'attente du MJ — les aventuriers sans PA, l'adversaire joue, le tour passe.
-  await p.evaluate(()=>{basculerMode('exploration');basculerMode('combat')});await scene();await p.click('#ia-adversaires');
-  {const a0=await vu();await epuise();let a1=a0,bouge=false;for(let n=0;n<50&&a1.tour===a0.tour;n++){await p.waitForTimeout(300);a1=await vu();if(a1.x!==a0.x||a1.y!==a0.y||a1.adv!=='000')bouge=true}
-   dit(a1.on&&bouge&&a1.tour===a0.tour+1,'option allumée, combat parti tout seul : les aventuriers sans PA, l’adversaire joue et le tour passe, sans « Débuter le combat »',JSON.stringify([a0,a1]))}
-  // Combat lancé à la main : tant qu'un aventurier garde son PA, les adversaires attendent ; le dernier PA dépensé, ils jouent, puis le tour suivant part seul.
-  await p.evaluate(()=>{basculerMode('exploration');document.getElementById('start-combat').click()});await scene();
-  {const a0=await vu();await p.waitForTimeout(2000);const a1=await vu();
-   dit(a1.tourne&&a0.x===a1.x&&a1.tour===a0.tour,'combat lancé à la main, les aventuriers ont leurs PA : les adversaires attendent',JSON.stringify([a0,a1]));
-   {const bulle=await p.evaluate(()=>{const h=actors.find(a=>a.hero&&!a.horsCarte&&alive(a));return [BOUTONS_CARTE['ia-adversaires']()[1],h.name]});dit(/Elle attend que/.test(bulle[0])&&bulle[0].includes(bulle[1])&&/Tour suivant/.test(bulle[0]),'la bulle nomme les aventuriers qui ont encore leur PA',bulle[0])}
-   await epuise();let a2=a1,bouge=false;for(let n=0;n<50&&a2.tour===a0.tour;n++){await p.waitForTimeout(300);a2=await vu();if(a2.x!==a0.x||a2.y!==a0.y||a2.adv!=='000')bouge=true}
-   dit(bouge,'le dernier PA des aventuriers dépensé, l’adversaire joue seul : il avance vers sa cible',JSON.stringify(a2));
-   dit(a2.tour===a0.tour+1&&!/0/.test(a2.heros),'puis le tour suivant part de lui-même : les aventuriers retrouvent leurs PA',JSON.stringify(a2))}
-  // « Tour suivant », cliqué par le MJ alors qu'un aventurier garde son PA : les adversaires jouent d'abord.
-  {await p.evaluate(async()=>{for(let n=0;n<60&&triaOccupe;n++)await new Promise(ok=>setTimeout(ok,100))});const a0=await vu();await p.click('#next');
-   let a1=a0,joue=false;for(let n=0;n<50&&a1.tour===a0.tour;n++){await p.waitForTimeout(300);a1=await vu();if(a1.x!==a0.x||a1.y!==a0.y||a1.adv!=='000')joue=true}
-   dit(joue&&a1.tour===a0.tour+1,'« Tour suivant » cliqué par le MJ : les adversaires jouent, puis le tour passe',JSON.stringify([a0,a1]))}
+  // La scène des essais suivants : un combat lancé, un seul adversaire révélé, loin des aventuriers.
+  await p.evaluate(()=>{basculerMode('exploration');document.getElementById('start-combat').click();actors.filter(a=>a.hero&&!a.horsCarte).forEach(a=>{a.hp=a.max;if(hasState(a,'Coma'))setState(a,'Coma',false)});
+    const h=actors.filter(a=>a.hero&&!a.horsCarte&&alive(a)),e=actors.find(a=>!a.hero&&!a.pnj&&alive(a));actors.forEach(a=>{if(!a.hero&&a!==e)a.horsCarte=true});
+    Object.assign(e,{max:60,hp:60,vu:true,hidden:false,horsCarte:false,x:Math.min(92,h[0].x+30),y:h[0].y});selected=actors.indexOf(h[0]);marked=new Set([selected]);render()});
   // v1.643 : les tirages — un ancien aventurier regagne ses talents, un tirage par niveau ; quatre cartes, deux gardées ; la rosace ; le MJ revoit, relance et compose.
   {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const g=structuredClone(a),n0=catalog.talents.length,o={},att=()=>new Promise(ok=>setTimeout(ok,60)),q=s=>document.querySelector('#arbres '+s),qq=s=>[...document.querySelectorAll('#arbres '+s)],bt=t=>qq('button').find(b=>b.textContent.trim()===t);
     const b={famille:'Destructeur',voie:'',effet:'',params:{},effects:'Essai.',couts:[1],paliers:{},prerequis:'',liens:[]},autres=catalog.talents.filter(t=>t&&cleClasse(t.famille||'')==='destructeur'&&!t.horsArbre);autres.forEach(t=>{t.horsArbre=true});
@@ -473,7 +452,7 @@ try{
     if(!q('.tirage-page')&&q('.tal-page')){const t=qq('.tal-page button').find(x=>/tirage/i.test(x.textContent));if(t)t.click();await att()}
     const cartes=qq('.tirage-carte');o.quatre=cartes.length===4&&a.tirages.cours.length===4;o.bonus=cartes.every(c=>!!c.querySelector('.tirage-bonus>span').style.getPropertyValue('--tint'));
     // v1.644 : le bandeau dit la sorte ; une amélioration montre d'abord son talent de base, un nouveau talent sa nature.
-    o.cartes=cartes.every((c,k)=>{const t=talent(a.tirages.cours[k].id),ame=estAmelioration(t),[b,n,s]=['.tirage-rarete','strong','.tirage-quoi'].map(x=>c.querySelector(x).textContent);return ame?b.startsWith('Amélioration ')&&n===parentDe(t).name&&s===t.name:b==='Nouveau talent'&&n===t.name&&s===talentType(t)[2]});o.tard=!a.tirages.cours.some(c=>c.id==='et-n10');
+    o.cartes=cartes.every((c,k)=>{const t=talent(a.tirages.cours[k].id),ame=estAmelioration(t),[b,n,s]=['.tirage-rarete','strong','.tirage-quoi'].map(x=>c.querySelector(x).textContent);return ame?b.startsWith('Amélioration ')&&n===parentDe(t).name&&s===t.name:b==='Nouveau talent'&&n===t.name&&s===talentType(t)[2]+(talentSeJoue(t)?' · Recharge 2 s':'')});o.tard=!a.tirages.cours.some(c=>c.id==='et-n10');
     o.attend=bt('Valider mes choix').disabled;o.mj=!!bt('Relancer Tirage')&&!!bt('Choisir Tirage');const c0=JSON.stringify(a.tirages.cours);renderArbres();o.garde=JSON.stringify(a.tirages.cours)===c0;
     qq('.tirage-carte')[0].click();await att();qq('.tirage-carte')[1].click();await att();qq('.tirage-carte')[2].click();await att();o.deux=qq('.tirage-carte.choisie').length===2;const pris=[1,2].map(i=>a.tirages.cours[i].id);bt('Valider mes choix').click();await att();
     o.pris=pris.every(id=>a.talents.includes(id))&&faitsTirages(a).length===1&&tiragesDus(a)===1;arbresDialog.close();
@@ -658,10 +637,9 @@ try{
      o.xp=!!b&&!b.hidden&&Math.abs(parseFloat(b.style.getPropertyValue('--xp'))-x.dans/x.pour*100)<.1&&b.querySelector('.xp-texte').textContent.replace(/\s/g,'')===x.dans+'/'+x.pour&&!!document.querySelector('.map-panel>.barre-actions>.barre-xp-marque:not([hidden])');
      const s=document.querySelector('.pa-def strong'),im=document.querySelector('.pa-def .stat-ico');if(s&&im&&im.offsetWidth){const c=document.createElement('canvas');c.width=457;c.height=553;c._boite=[.05,.1,.65,.7];c.dataset.id='x';
       const ff=fondEcu;try{fondEcu=()=>c;im.dataset.fondEcu='3';centreDefBarre(document.querySelector('.map-panel>.barre-actions'))}finally{fondEcu=ff}const [dx,dy]=s.style.translate.split(' ').map(parseFloat);o.def=dx<-3&&dy<-2}else o.def=true;
-     {const m=mode,c0=structuredClone(h.checks);try{mode='combat';h.checks=[1,1,1];render();o.tests=!$('tests-comp')||$('tests-comp').hidden||$('tests-comp').classList.contains('inerte')||$('tests-comp').getAttribute('aria-disabled')==='true'}finally{mode=m;h.checks=c0;render()}}
      const sep=document.querySelector('.pa-pv .pv-sep'),pv=document.querySelector('.pa-pv .lifebar');if(sep&&pv&&pv.offsetHeight){const a=sep.getBoundingClientRect(),q=pv.getBoundingClientRect();o.sep=a.top>q.top+1&&a.bottom<q.bottom-1}else o.sep=true}
     finally{h.xp=xp0;selected=sel;render()}return o});
-   dit(r.absent||(r.xp&&r.def&&r.sep&&r.tests),'Barre d’XP remplie au niveau en cours ; DEF centrée sur l’écu ; « / » des PV dans la jauge ; Tests grisé sans PA',JSON.stringify(r))}
+   dit(r.absent||(r.xp&&r.def&&r.sep),'Barre d’XP remplie au niveau en cours ; DEF centrée sur l’écu ; « / » des PV dans la jauge',JSON.stringify(r))}
   // v1.559 : l'icône de la Marque au bout de la jauge d'XP remplace l'étoile de secours dès que sa planche est là.
   {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x&&x.hero&&!x.horsCarte),P=typeof planchesDuCatalogue==='function'?planchesDuCatalogue():[];if(i<0||!P.length||typeof idIconeMarque!=='function')return {absent:true};
     const f=idIconeMarque,sel=selected,o={};try{idIconeMarque=()=>'';selected=i;render();o.avant=!!document.querySelector('.barre-xp-marque>.marque-glyphe');
@@ -709,14 +687,14 @@ try{
     o.faille=etatsTalentsCoup(a,actors.find(x=>!x.hero),res).includes('Faille');o.arbre=nbArbres('Arcaniste')===1&&(talentsFlottants('Arcaniste')[0]||{}).effet==='grimoirearcanique'&&T.every(t=>t.effects);{const c=structuredClone(catalog);c.classes.forEach(k=>{if(k.name==='Arcaniste')k.name='Magicien'});c.talents.forEach(t=>{if(t.famille==='Arcaniste')t.famille='Magicien'});c.nbArbres={...c.nbArbres,Magicien:1};delete c.nbArbres.Arcaniste;normalizeCatalog(c);const h=normalizeActor({...structuredClone(a),role:'Magicien'});o.renomme=c.classes.some(k=>k.name==='Arcaniste')&&!c.classes.some(k=>k.name==='Magicien')&&c.talents.filter(t=>t.famille==='Arcaniste').length>=6&&c.nbArbres.Arcaniste===1&&h.role==='Arcaniste'}o.blanc=JSON.stringify(desTrait(a));a.talents.push('talent-magicien-trait-rouge');o.rouge=JSON.stringify(desTrait(a));return o});
    dit(r.absent||(r.g==='talent-magicien-trame'&&r.arc===999&&r.prets===999&&r.barre&&!r.sans&&r.doubles===1&&r.gain===1&&r.v2===2&&r.faille&&r.blanc==='{"blue":1,"white":1}'&&r.rouge==='{"blue":1,"red":1}'&&r.arbre&&r.renomme),
     'Arcaniste (ex-Magicien, converti) : un arbre, le Grimoire en maîtrise ; Arcanes des dés Bleus doublés, Faille Permanente, Trait Arcanique',JSON.stringify(r))}
-  // v1.567 : Provocation (Mouvement) avec son attaque : le PM se paie — le coup relisait la case décochée et le rendait.
+  // v1.567 : Provocation avec son attaque : sa recharge part.
   {const r=await p.evaluate(async()=>{const i=actors.findIndex(x=>x.hero),j=actors.findIndex(x=>!x.hero);if(i<0||j<0||typeof provocation!=='function')return {absent:true};
-    const sauve=JSON.stringify(actors),n=catalog.talents.length,mo=mode,se=selected,ma=new Set(marked),a=actors[i],e=actors[j],o={};
+    const sauve=JSON.stringify(actors),n=catalog.talents.length,mo=mode,se=selected,ma=new Set(marked),a=actors[i],e=actors[j],lr=lanceRecharge,o={part:[]};
     catalog.talents.push({id:'essai-provoc',name:'Provocation',type:'mvt',famille:'Zz',effet:'provocation',effects:'x'},{id:'essai-provoc-att',name:'Provocation att',type:'ame',famille:'Zz',effet:'provocattaque',effects:'x',chemin:{de:'essai-provoc',dir:'b',rang:1}});
-    try{a.talents=['essai-provoc','essai-provoc-att'];a.checks=[0,0,0];a.x=50;a.y=50;e.x=53;e.y=50;e.hp=e.max=999;e.revealed=true;e.hidden=false;mode='combat';selected=i;marked=new Set([i]);render();
-     const bt=()=>boutonsTalents(a).find(x=>x.code.cle==='provocation');o.avant=pointsRestants(a,'mouvement');bt().agir();await new Promise(r=>setTimeout(r,900));o.apres=pointsRestants(a,'mouvement');o.encore=bt().peut}
-    finally{catalog.talents.length=n;actors.splice(0,actors.length,...JSON.parse(sauve));mode=mo;selected=se;marked=ma;render()}return o});
-   dit(r.absent||(r.avant===1&&r.apres===0&&r.encore===false),'Provocation avec attaque : le point de Mouvement se dépense, pas de seconde Provocation',JSON.stringify(r))}
+    try{a.talents=['essai-provoc','essai-provoc-att'];a.x=50;a.y=50;e.x=53;e.y=50;e.hp=e.max=999;e.revealed=true;e.hidden=false;mode='combat';selected=i;marked=new Set([i]);render();
+     lanceRecharge=(x,k,s)=>{o.part.push([k,s].join())};boutonsTalents(a).find(x=>x.code.cle==='provocation').agir();await new Promise(r=>setTimeout(r,900))}
+    finally{lanceRecharge=lr;catalog.talents.length=n;actors.splice(0,actors.length,...JSON.parse(sauve));mode=mo;selected=se;marked=ma;render()}return o});
+   dit(r.absent||[...new Set(r.part)].join('|')==='essai-provoc,5','Provocation avec attaque : ses 5 s de recharge partent',JSON.stringify(r))}
   // v1.569 : deux onglets d'états (subis en rouge clair, qui servent en vert clair) ; la bulle d'un état porte son icône en grand ; la Marque s'ouvre toujours sur l'arbre.
   {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero);if(i<0||!document.body.classList.contains('ui-refonte'))return {absent:true};const a=actors[i],sauve=JSON.stringify(a.states||null),se=selected,ma=new Set(marked),o={};
     try{setState(a,'Nécrose',true);setState(a,'Gardé',true);selected=i;marked=new Set([i]);render();const fond=c=>getComputedStyle(document.querySelector('.o-etats .cibles-groupe.'+c)).backgroundImage;
@@ -793,12 +771,12 @@ try{
      const c=m[1];c.x=50;c.y=50;h[1].x=48;h[1].y=50;donne(c,'spores');h[1].hp=h[0].hp=60;c.def=0;c.dmg=0;
      o.coup=frappe(h[0],c,actors.indexOf(c),[2,0,0,0,0,0,0],0)===true;await pause();o.spores=necroseDe(h[0])>0;c.hp=60;
      Object.assign(h[0],{devoreur:true,maitriseTPrete:true,ingenieuxPret:true,ascension:round});frappe(h[0],c,actors.indexOf(c),[2,0,0,0,0,0,0],0);o.garde=!!h[0].devoreur;await pause();
-     o.consomme=['devoreur','maitriseTPrete','ingenieuxPret','ascension'].every(k=>!(k in h[0]));c.hp=60;c.states=[];h[0].checks=[0,0,0];h[0].points={};
-     h[1].paBonus=1;setState(h[0],'Surpris',true);h[1].murailleImmo=numeroCombat;setState(h[1],'Immobilisé',true);const t=round;tourSuivant();await pause();
-     o.tour=round===t+1&&!hasState(h[0],'Surpris')&&!hasState(h[1],'Immobilisé')&&h[1].murailleImmo===undefined&&h[1].paBonus===1&&actors.every(a=>a.bonusGardes===undefined);
-     // Un joueur ne passe ni le tour ni le combat ; le MJ, si : la bascule rend les points Bonus et ce qui ne tient qu'en combat.
+     o.consomme=['devoreur','maitriseTPrete','ingenieuxPret','ascension'].every(k=>!(k in h[0]));c.hp=60;c.states=[];
+     setState(h[0],'Surpris',true);h[1].murailleImmo=numeroCombat;setState(h[1],'Immobilisé',true);const t=round;tourSuivant();await pause();
+     o.tour=round===t+1&&!hasState(h[0],'Surpris')&&!hasState(h[1],'Immobilisé')&&h[1].murailleImmo===undefined&&actors.every(a=>a.bonusGardes===undefined);
+     // Un joueur ne passe ni le tour ni le combat ; le MJ, si : la bascule rend ce qui ne tient qu'en combat.
      const ad=admin,li=enLigne;admin=false;enLigne=true;const t2=round;try{tourSuivant();basculerMode('exploration')}finally{admin=ad;enLigne=li}o.suit=round===t2&&mode==='combat';
-     h[1].paBonus=1;h[1].pmPotion=1;h[1].fumee={};const n0=numeroCombat;basculerMode('exploration');o.fin=mode==='exploration'&&h[1].paBonus===0&&!('pmPotion' in h[1])&&!h[1].fumee&&!h[1].actif;
+     h[1].fumee={};const n0=numeroCombat;basculerMode('exploration');o.fin=mode==='exploration'&&!h[1].fumee&&!h[1].actif;
      basculerMode('combat');o.debut=mode==='combat'&&numeroCombat===n0+1&&h[1].actif===true}
     finally{[...J.children].forEach(l=>{if(!lignes.has(l))l.remove()});spectateur=sp;mode=gm;numeroCombat=gn;round=gr;catalog.talents.length=nt;actors.splice(0,actors.length,...g.map(x=>JSON.parse(x)));selected=se;$('round').textContent=String(round).padStart(2,'0');render()}return o});
    dit(r.avant&&r.mj,'la mi-vie d’un adversaire déclenche ses talents une seule fois, aussi souvent que la table se redessine',JSON.stringify(r));
@@ -806,7 +784,7 @@ try{
    dit(r.devore,'un cadavre dévoré quitte la carte');
    dit(r.coup&&r.garde&&r.consomme&&r.spores,'une frappe consomme ce qui l’attendait, et les Spores répondent',JSON.stringify(r));
    dit(r.suit&&r.fin&&r.debut,'un joueur ne change ni le tour ni le combat ; la fin et le début du combat rendent et posent ce qu’il faut',JSON.stringify(r));
-   dit(r.tour,'le tour suivant lève Surpris et la Muraille, et garde les points Bonus',JSON.stringify(r))}
+   dit(r.tour,'le tour suivant lève Surpris et la Muraille',JSON.stringify(r))}
   // v1.545 : Maj + clic sur le décor : un ping ; Cmd + clic au MJ : le combattant sélectionné y va ; un ping reçu se montre une fois.
   {const r=await p.evaluate(async()=>{if(typeof lancePing!=='function')return {absent:true};const i=actors.findIndex(x=>x.hero&&!x.horsCarte),h=actors[i],sel=selected,g={x:h.x,y:h.y},o={};
     const n=()=>document.querySelectorAll('#floaters .ping-carte').length;try{selected=i;const n0=n();lancePing({x:50,y:50});o.ping=n()===n0+1;
@@ -912,14 +890,14 @@ try{
   {const r=await p.evaluate(()=>{const e=actors.find(x=>campDe(x)==='adverse'&&!estMort(x)&&x.max>1);if(!e||view!=='mj')return {absent:true};
     const hp=e.hp,c=window.confirm;let vu=0;try{e.hp=0;window.confirm=()=>(vu++,false);remettreCamp(false);return {demande:vu===1,reste:e.hp===0}}finally{window.confirm=c;e.hp=hp;render()}});
    dit(r.absent||(r.demande&&r.reste),'Soin des adversaires : confirmation demandée, refus respecté',JSON.stringify(r))}
-  // v1.522 : un faux départ — tiré puis lâché près de sa place — ne coûte rien et remet le socle à sa place exacte, en combat comme hors combat.
+  // v1.522 : un faux départ — tiré puis lâché près de sa place — remet le socle à sa place exacte, en combat comme hors combat.
   {const prep=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0)return null;window.__fd={sel:selected,v:view,m:mode,i};selected=i;view='player';render();const a=actors[i],t=document.querySelector('#map-view .token[data-id="'+CSS.escape(a.id)+'"]').getBoundingClientRect();return {x:t.x+t.width/2,y:t.y+t.height/2}});
    const o={};if(prep){for(const m of ['exploration','combat']){
-     const avant=await p.evaluate(m=>{mode=m;gelCombatJusqua=0;/* le combat parti tout seul interromprait le geste */actors.forEach(x=>{if(!x.hero)toleresHorsCombat.add(x.id)});const a=actors[window.__fd.i];a.points={...(a.points||{})};render();return {x:a.x,y:a.y,pm:pointsRestants(a,'mouvement')}},m);
+     const avant=await p.evaluate(m=>{mode=m;gelCombatJusqua=0;/* le combat parti tout seul interromprait le geste */actors.forEach(x=>{if(!x.hero)toleresHorsCombat.add(x.id)});const a=actors[window.__fd.i];render();return {x:a.x,y:a.y}},m);
      await p.mouse.move(prep.x,prep.y);await p.mouse.down();for(let k=1;k<=6;k++){await p.mouse.move(prep.x+k*6,prep.y);await p.waitForTimeout(16)}for(let k=5;k>=0;k--){await p.mouse.move(prep.x+k*6+5,prep.y);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(250);
-     o[m]=await p.evaluate(av=>{const a=actors[window.__fd.i];return {place:a.x===av.x&&a.y===av.y,pm:pointsRestants(a,'mouvement')===av.pm}},avant)}}
+     o[m]=await p.evaluate(av=>{const a=actors[window.__fd.i];return a.x===av.x&&a.y===av.y},avant)}}
    await p.evaluate(()=>{if(!window.__fd)return;selected=window.__fd.sel;view=window.__fd.v;mode=window.__fd.m;toleresHorsCombat.clear();render()});
-   dit(!prep||(o.exploration.place&&o.exploration.pm&&o.combat.place&&o.combat.pm),'Faux départ : ni point de Mouvement, ni déplacement',JSON.stringify(o))}
+   dit(!prep||(o.exploration&&o.combat),'Faux départ : aucun déplacement',JSON.stringify(o))}
   // v1.521 : le bouton « Tests » de la barre d'actions ouvre les huit compétences ; un clic lance le test et referme la bulle.
   {const r=await p.evaluate(()=>{const t=document.getElementById('tests-comp'),i=actors.findIndex(x=>x.hero&&!x.horsCarte);if(!t||i<0)return {absent:true};const sel=selected;selected=i;render();const o={visible:!t.hidden};
     if(typeof fermerBulle==='function')fermerBulle();t.onclick();const b=document.querySelector('.bulle .bulle-tests');o.ronds=b?b.querySelectorAll('.comp-rond').length:0;
@@ -981,16 +959,16 @@ try{
     caches.forEach(x=>x.horsCarte=true);basculerMode('exploration',true);tokensLocked=false;caches.forEach(x=>delete x.horsCarte);basculerMode('combat',true);const o={locked:tokensLocked,mode};
     tokensLocked=g.l;render();return o});
    dit(r.absent||(r.mode==='combat'&&!r.locked),'Début de combat : les socles ne sont pas figés',JSON.stringify(r))}
-  // v1.510 : l'Attaque gratuite de Charge (cible imposée, « tourbillon ») frappe tous les adversaires au contact quand l'Attaque porte Tourbillon.
+  // v1.510 : l'Attaque de Charge (cible imposée, « tourbillon ») frappe tous les adversaires au contact quand l'Attaque porte Tourbillon.
   {const r=await p.evaluate(async()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),en=actors.filter(x=>!x.hero&&alive(x)&&!x.pnj).slice(0,2);if(!h||en.length<2)return {absent:true,n:en.length};
-    const g={pos:en.map(e=>[e.x,e.y,e.hp,e.horsCarte,e.vu,e.hidden]),h:[h.x,h.y,h.talents,h.points&&{...h.points}],mode,sel:selected},s=mapSize(),d=tokenOf(h)*.98;
+    const g={pos:en.map(e=>[e.x,e.y,e.hp,e.horsCarte,e.vu,e.hidden]),h:[h.x,h.y,h.talents],mode,sel:selected},s=mapSize(),d=tokenOf(h)*.98;
     catalog.talents.push({id:'essai-tb',name:'Tourbillon essai',famille:'',type:'pass',effet:'doubleattaquetourbillon',effects:'',couts:[0]});h.talents=[...(h.talents||[]),'essai-tb'];
     en.forEach(e=>{delete e.horsCarte;e.vu=true;e.hidden=false});en[0].x=h.x+d/s.width*100;en[0].y=h.y;en[1].x=h.x-d/s.width*100;en[1].y=h.y;render();
     const vus=new Set(),la=logAttaque;logAttaque=function(a,b,...x){if(a===h&&b)vus.add(b.id);return la.call(this,a,b,...x)};
-    try{selected=actors.indexOf(h);attack({vises:[actors.indexOf(en[0])],sansAction:true,tourbillon:true});await new Promise(ok=>setTimeout(ok,1500))}finally{logAttaque=la}
+    try{selected=actors.indexOf(h);attack({vises:[actors.indexOf(en[0])],horsCadence:true,tourbillon:true});await new Promise(ok=>setTimeout(ok,1500))}finally{logAttaque=la}
     const o={touches:vus.size,contact:contactsDe(h).filter(x=>en.includes(x)).length};
-    en.forEach((e,k)=>{[e.x,e.y,e.hp]=g.pos[k];if(g.pos[k][3])e.horsCarte=g.pos[k][3];e.vu=g.pos[k][4];e.hidden=g.pos[k][5]});[h.x,h.y,h.talents]=g.h;if(g.h[3])h.points=g.h[3];catalog.talents=catalog.talents.filter(t=>t.id!=='essai-tb');selected=g.sel;render();return o});
-   dit(r.absent||r.contact<2||r.touches===2,'Charge : son Attaque gratuite profite du Tourbillon de l’Attaque',JSON.stringify(r))}
+    en.forEach((e,k)=>{[e.x,e.y,e.hp]=g.pos[k];if(g.pos[k][3])e.horsCarte=g.pos[k][3];e.vu=g.pos[k][4];e.hidden=g.pos[k][5]});[h.x,h.y,h.talents]=g.h;catalog.talents=catalog.talents.filter(t=>t.id!=='essai-tb');selected=g.sel;render();return o});
+   dit(r.absent||r.contact<2||r.touches===2,'Charge : son Attaque profite du Tourbillon de l’Attaque',JSON.stringify(r))}
   // v1.509 : l'XP se lit en entier sur la fiche ; seul le MJ passe d'un aventurier à l'autre depuis la fiche.
   {const r=await p.evaluate(async()=>{const hs=actors.filter(x=>x&&x.hero);const a=hs[0];if(!a)return {absent:true};const xp0=a.xp,v0=view,o={};a.xp=1250;render();
     const t=[...document.querySelectorAll('.stat-tile.t-xp strong')].map(x=>x.textContent.replace(/\D/g,''));o.xp=t.length?t.some(x=>x==='1250'):true;o.tuiles=t.join(',');
@@ -1024,13 +1002,12 @@ try{
     joueVfx('critique',e,e);o.critique=vu('critique');joueVfx('critique',e,e);o.une=vu('critique');joueVfx('inconnue',e,e);o.inconnue=vu('inconnue');
     document.querySelectorAll('#floaters .vfx-planche').forEach(x=>x.remove());e.hp=hp0;e.armure=arm0;e.states=st0;render();return o});
    dit(r.absent||(r.soin===1&&r.bouclier===1&&r.brulure===1&&r.critique===1&&r.une===1&&r.inconnue===0),'soin, Armure, Feu qui brûle, critique : leur planche sur le socle, une fois',JSON.stringify(r))}
-  // v1.454 : flèche de visée au genre du bouton ; bulle d'une pièce à sa rareté, sans filet ; PV en symbole ; un PA dépensé s'évanouit.
+  // v1.454 : flèche de visée au genre du bouton ; bulle d'une pièce à sa rareté, sans filet ; PV en symbole.
   {const r=await p.evaluate(()=>{const o={},m=document.getElementById('map-view'),t=document.querySelector('#map-view .token:not(.lumiere):not(.objet)');m.dataset.genreVise='reaction';t.classList.add('vise-survol');
     o.fleche=getComputedStyle(t,'::after').backgroundImage.includes('kit-vise-reaction');t.classList.remove('vise-survol');delete m.dataset.genreVise;
     const d=document.createElement('div');d.className='gear-detail r-rare';d.textContent='Essai';ouvrirBulle(t,d,'');const B=document.querySelector('.bulle');o.rarete=!!B&&B.dataset.genre==='rare'&&(!document.body.classList.contains('ui-refonte')||getComputedStyle(B.firstElementChild).borderImageSource.includes('kit-bulle-rare'));o.dbg=B?B.dataset.genre+'|'+document.body.className.slice(0,80):'pas de bulle';fermerBulle();
-    const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();o.pv=!!document.querySelector('.map-panel>.barre-actions .pa-pv .lifebar-text .pv-ico');
-    const v=pointsRestants(h,'action');render();if(v>0&&enCombat()){depensePoint(h,'action');render();o.fantome=document.querySelectorAll('.pt-fantome').length>0}else o.fantome=true;return o});
-   dit(r.fleche&&r.rarete&&r.pv&&r.fantome,'flèche de visée au genre du bouton ; bulle d’une pièce à sa rareté ; PV en symbole ; un PA dépensé s’évanouit',JSON.stringify(r))}
+    const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();o.pv=!!document.querySelector('.map-panel>.barre-actions .pa-pv .lifebar-text .pv-ico');return o});
+   dit(r.fleche&&r.rarete&&r.pv,'flèche de visée au genre du bouton ; bulle d’une pièce à sa rareté ; PV en symbole',JSON.stringify(r))}
   // v1.455 : chez un joueur (Vue Joueur), son aventurier reste l'actif — rien ne le lâche, un clic sur un autre socle le vise.
   {const r=await p.evaluate(()=>{const o={},v0=view,ow=owner,s0=selected,h=actors.findIndex(a=>a&&a.hero&&!a.horsCarte&&alive(a)),e=actors.findIndex(a=>a&&!a.hero&&!a.horsCarte&&alive(a)&&a.vu);
     if(h<0||e<0)return {absent:true};view='player';owner=h;selected=null;render();o.repris=selected===h;o.garde=!leverSelection()&&selected===h;choose(e,false,false);o.toujours=selected===h;
@@ -1091,15 +1068,7 @@ try{
     catalog.planches=g.pl;a.image='img/kit-focus-boss.webp';recoitIcones({});render();const t0=performance.now();while(im&&!im.getAttribute('src')&&performance.now()-t0<5000)await new Promise(r=>setTimeout(r,100));
     o.logo=!!(im&&im.getAttribute('src'));o.jeton=!li.querySelector('.j-name').classList.contains('sans-image');admin=g.admin;view=g.view;if(g.im)a.image=g.im;else delete a.image;li.remove();render();return o});
    dit(r.absent||(r.attente&&r.logo&&r.jeton),'Journal joueur : logo et jeton reposés quand le contenu du MJ arrive après la ligne',JSON.stringify(r))}
-  // v1.489 : un tireur de l'IA préfère son arme à distance et, la cible en vue, s'éloigne de ses proies au lieu d'approcher.
-  {const r=await p.evaluate(async()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&alive(x)&&!x.horsCarte);if(!h||!e||typeof triaEloigne!=='function')return {absent:true};
-    const g={x:e.x,y:e.y,att:e.attacks,ch:e.checks,w:e.weapons,pr:e.priorite},size=mapSize(),o={};
-    e.weapons=[];e.attacks=[{name:'Arc d’essai',range:'distance',dice:{white:1}},{name:'Griffes d’essai',range:'contact',dice:{white:1}}];delete e.priorite;e.checks=[1,0,0];e.x=h.x+(tokenOf(e)*3/size.width*100);e.y=h.y;render();
-    const j=actors.indexOf(h),d0=Math.hypot(e.x-h.x,e.y-h.y);o.arc=(triaAttaque(e,j)||{}).name;o.vue=triaVue(e,j);
-    if(o.vue){await triaEloigne(e,j);o.loin=Math.hypot(e.x-h.x,e.y-h.y)>d0}else o.loin=true;
-    Object.assign(e,{x:g.x,y:g.y,attacks:g.att,checks:g.ch,weapons:g.w});if(g.pr===undefined)delete e.priorite;else e.priorite=g.pr;render();return o});
-   dit(r.absent||(r.arc==='Arc d’essai'&&r.loin),'IA : un tireur prend son arc et s’éloigne de sa cible en gardant la vue',JSON.stringify(r))}
-  // v1.488 : Analyse ne pose plus de cible ; l'espace relâche les cibles en vue joueur ; journal sans filet ni bande ; i/s chez les joueurs ; un adversaire de l'IA glisse 1,5 fois plus lentement.
+  // v1.488 : Analyse ne pose plus de cible ; l'espace relâche les cibles en vue joueur ; journal sans filet ni bande ; i/s chez les joueurs.
   {const r=await p.evaluate(async()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&alive(x)&&!x.horsCarte);if(!h||!e)return {absent:true};const o={},v0=view;showPage('table');
     const src=String(document.getElementById('reveal').onclick);o.analyse=!/poseCibles/.test(src);
     pick(actors.indexOf(h));poseCibles(h,[actors.indexOf(e)]);view='player';render();const ctl=controlled;controlled=i=>i===actors.indexOf(h);
@@ -1111,7 +1080,7 @@ try{
     {const b=document.querySelector('nav.tabs .envoi-onglet');if(b){b.hidden=false;o.envoi=getComputedStyle(b).visibility==='hidden';b.hidden=true}else o.envoi=true}
     {const P=document.getElementById('pv-panel'),bt=P&&P.querySelector('.hp-buttons');if(P&&!P.hidden&&bt){const pr=P.getBoundingClientRect(),br=bt.getBoundingClientRect();o.pv=pr.bottom-br.bottom<30}else o.pv=true;o.sortir=getComputedStyle(document.getElementById('sortir-combat')).display==='none'}
     return o});
-   dit(r.absent||(r.analyse&&r.espace&&r.ips&&r.journal&&r.ia&&r.envoi&&r.pv&&r.sortir),'Analyse sans cible, espace en vue joueur, journal sans filet, i/s chez les joueurs, IA plus lente',JSON.stringify(r))}
+   dit(r.absent||(r.analyse&&r.espace&&r.ips&&r.journal&&r.ia&&r.envoi&&r.pv&&r.sortir),'Analyse sans cible, espace en vue joueur, journal sans filet, i/s chez les joueurs, glissade plus lente des adversaires',JSON.stringify(r))}
   // v1.491 : le bouton d'envoi des joueurs reste là quand la souris descend de l'onglet jusqu'à lui, se clique, puis s'efface.
   {const r=await p.evaluate(()=>{showPage('table');const b=document.querySelector('nav.tabs .envoi-onglet'),t=document.querySelector('header nav.tabs button.on[data-page]');if(!b||!t)return {absent:true};
     b.hidden=false;b.style.left=(t.offsetLeft+t.offsetWidth/2)+'px';const q=t.getBoundingClientRect(),e=b.getBoundingClientRect();return {x:(e.left+e.right)/2,y0:(q.top+q.bottom)/2,y1:(e.top+e.bottom)/2}});
@@ -1160,18 +1129,16 @@ try{
     const s=t.querySelector('.pv-sep'),l=t.closest('.lifebar').getBoundingClientRect(),b=s&&s.getBoundingClientRect();
     return {sep:!!s&&s.textContent==='/',dedans:!!b&&b.top>=l.top&&b.bottom<=l.bottom,visible:getComputedStyle(t).overflow==='visible',texte:t.textContent}});
    dit(r.absent||(r.sep&&r.dedans&&r.visible),'compteur de PV : la barre « / » entière dans la jauge, rien de rogné',JSON.stringify(r))}
-  // v1.472 : inventaire aux boutons de rareté ; plus de titres Tour de combat / Combattants / Points de vie ; « Tour ennemi » lance l'IA, même éteinte ; appui long = éditeur de l'objet.
+  // v1.472 : inventaire aux boutons de rareté ; plus de titres Tour de combat / Combattants / Points de vie ; appui long = éditeur de l'objet.
   {const r=await p.evaluate(async()=>{const o={},h=actors.find(x=>x.hero);showPage('table');if(!enCombat())document.getElementById('start-combat').click();render();
     o.titres=['#titre-tour','main.layout>.stack>.panel:has(>#actors)>h2','#pv-panel>.eyebrow'].every(q=>{const x=document.querySelector(q);return !x||getComputedStyle(x).display==='none'});
-    const te=document.getElementById('tour-ennemi');o.bouton=!!te&&!te.hidden;const ia0=iaTour;iaTour=false;const cle=triaCleTour(),f0=triaFait;triaFait=null;
-    if(te&&triaAdversaires().length){te.click();await new Promise(ok=>setTimeout(ok,50));o.lance=triaFait===cle}else o.lance=true;iaTour=ia0;
     const it=items().find(x=>x.category==='weapon');it.rarete='rare';h.inventaire=[...(h.inventaire||[]),it.id];arbresOnglet='inventaire';openArbres(h);await new Promise(ok=>setTimeout(ok,200));
     [...document.querySelectorAll('#arbres button')].find(b=>b.textContent.trim()==='Inventaire').click();await new Promise(ok=>setTimeout(ok,200));
     const g=[...document.querySelectorAll('#arbres .sac-carte>.gear-carre.r-rare')][0];o.plaque=!!g&&getComputedStyle(g).backgroundImage.includes('kit-objet-bleu')&&getComputedStyle(g).borderImageSource==='none';
     if(g){g.scrollIntoView({block:'center'});const b=g.getBoundingClientRect();o.xy=[b.left+b.width/2,b.top+b.height/2]}o.id=it.id;return o});
    let ed=null;if(r.xy){await p.mouse.move(r.xy[0],r.xy[1]);await p.mouse.down();await p.waitForTimeout(800);await p.mouse.up();await p.waitForTimeout(200);
     ed=await p.evaluate(id=>{const ok=itemDialog.open&&itemIndex===catalog.items.findIndex(x=>x.id===id);itemDialog.close();arbresDialog.close();return ok},r.id)}
-   dit(r.titres&&r.bouton&&r.lance&&r.plaque&&ed===true,'inventaire aux boutons de rareté ; fenêtres sans titres ; « Tour ennemi » lance l’IA ; appui long sur un objet : son éditeur',JSON.stringify({...r,ed}))}
+   dit(r.titres&&r.plaque&&ed===true,'inventaire aux boutons de rareté ; fenêtres sans titres ; appui long sur un objet : son éditeur',JSON.stringify({...r,ed}))}
   // v1.471 : dégâts identiques coup sur coup sur un même combattant cumulés ; pas de titre au journal ; PV à la police et au contour des Dégâts.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero),J=document.getElementById('journal');while(J.children.length>50)J.firstChild.remove(); // plafond : 60 lignes
     const n0=J.children.length,o={};
@@ -1185,13 +1152,13 @@ try{
   {const r=await p.evaluate(()=>{showPage('table');return [...document.querySelectorAll('main.layout>.stack:is(.left,.right)>.panel')].filter(x=>x.offsetWidth&&!document.body.classList.contains('journal-translucide'))
     .map(x=>({cadre:getComputedStyle(x).borderImageSource.includes('kit-fenetre')}))});
    dit(r.length>=3&&r.every(x=>x.cadre),'Table : fenêtres au cadre du kit',JSON.stringify(r))}
-  // v1.468 : onglets de la barre d'action — Plasma à gauche, états au milieu, mouvement à droite ; un PA/PM dépensé laisse un vide noir ; vue des joueurs sans Tour de combat ni Combattants.
+  // v1.468 : onglets de la barre d'action — Plasma à gauche, états à droite ; vue des joueurs sans Tour de combat ni Combattants.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const og=document.querySelector('.map-panel>.barre-actions>.barre-onglets');if(!og)return {absent:true};
-    const k=['ressource','etats','mvt'].map(c=>og.querySelector(':scope>.o-'+c));k.forEach(o=>o.style.display='flex');const x=k.map(o=>o.getBoundingClientRect().left);k.forEach(o=>o.style.display='');
-    const o={ordre:x[0]<x[1]&&x[1]<x[2]},b=document.querySelector('#groupe-actif .pt.vide');o.vide=!b||/rgb\(0, 0, 0\)/.test(getComputedStyle(b).backgroundImage);
+    const k=['ressource','etats'].map(c=>og.querySelector(':scope>.o-'+c));k.forEach(o=>o.style.display='flex');const x=k.map(o=>o.getBoundingClientRect().left);k.forEach(o=>o.style.display='');
+    const o={ordre:x[0]<x[1]};
     const v0=view;view='player';render();{const m=document.querySelector('.map-panel>.mapbar').getBoundingClientRect(),n=document.querySelector('header>nav.tabs'),rn=n.getBoundingClientRect(),ip=document.getElementById('indice-perf');
      o.barre=(m.top>=rn.bottom||m.left>rn.right)&&m.bottom<rn.bottom+60&&(m.top>=rn.bottom||!ip||!ip.getClientRects().length||m.right<=ip.getBoundingClientRect().left)}const vis=q=>{const e=document.querySelector(q);const pn=e&&e.closest('.panel');return !!pn&&getComputedStyle(pn).display!=='none'};o.joueur=[vis('#round'),vis('#actors'),vis('#journal')];view=v0;render();o.mj=[vis('#round'),vis('#actors')];return o});
-   dit(r.absent||(r.ordre&&r.vide&&r.barre&&r.joueur.join()==='false,false,true'&&r.mj.join()==='true,true'),'barre d’action : onglets Plasma, états, mouvement de gauche à droite ; PA/PM dépensé en vide noir ; vue des joueurs : journal seul, outils de la carte dans la barre des menus',JSON.stringify(r))}
+   dit(r.absent||(r.ordre&&r.barre&&r.joueur.join()==='false,false,true'&&r.mj.join()==='true,true'),'barre d’action : onglets Plasma puis états ; vue des joueurs : journal seul, outils de la carte dans la barre des menus',JSON.stringify(r))}
   // v1.467 : Dégâts, DEF et PV centrés sur l'intérieur dessiné du bandeau (milieu à 71 px des 192 de la barre ; v1.558, sous la jauge d'XP d'un aventurier : 78 px) ; Soin et camp à 100 % lèvent Armure et Nécrose.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();const B=document.querySelector('.map-panel>.barre-actions'),P=B&&B.querySelector('.portrait-actif');if(!P||!P.querySelector('.pa-chiffres'))return {absent:true};
     const q=s=>P.querySelector(s).getBoundingClientRect(),o={ligne:Math.abs(q('.t-dmg').top-q('.t-def').top),dessus:q('.t-dmg').bottom<=q('.pa-pv').top+4,cote:q('.pa-token').right<=q('.pa-pv').left+8};h.armure=3;h.necrose=0;appliqueNecrose(h,2);h.hp=1;
@@ -1210,18 +1177,7 @@ try{
   // v1.446 : l'onglet Talents en boutons carrés, sur le support du genre.
   {const r=await p.evaluate(()=>{showPage('talents');const c=document.querySelector('#talents-page .talent-carre.t-act'),q=c&&getComputedStyle(c);const o={act:!!q&&q.backgroundImage.includes('kit-btn-action')&&q.borderRadius==='11%'&&q.borderTopWidth==='0px'};showPage('table');return o});
    dit(r.act,'onglet Talents : les talents en boutons carrés, support du genre',JSON.stringify(r))}
-  // Les aventuriers menés par l'IA : sauf celui que le MJ a sélectionné.
-  {const r=await p.evaluate(async()=>{for(let n=0;n<60&&triaOccupe;n++)await new Promise(ok=>setTimeout(ok,100));triaCombat=null;
-    const b=document.getElementById('ia-aventuriers'),h=actors.filter(a=>a.hero&&!a.horsCarte&&alive(a)),out={visible:!b.hidden};
-    selected=actors.indexOf(h[0]);marked=new Set([selected]);render();out.sans=triaAventuriers().length;b.click();out.avec=triaAventuriers().map(a=>a.id);out.enMain=!out.avec.includes(h[0].id)&&out.avec.length===h.length-1;
-    selected=null;marked=new Set();render();out.tous=triaAventuriers().length===h.length;
-    const a=h[1],adv=actors.find(o=>!o.hero&&!o.pnj&&!o.horsCarte&&alive(o));adv.vu=true;adv.x=a.x;adv.y=a.y-5;settleActor(adv);a.checks=[0,0,0];render();
-    const j=triaCible(a);out.cible=j!==null&&actors[j]===adv;out.fait=await triaFrappe(a,j);out.pa=pointsRestants(a,'action');
-    b.click();out.off=triaAventuriers().length===0;document.getElementById('ia-adversaires').click();out.cache=b.hidden;
-    try{localStorage.removeItem('aao-ia-adversaires');localStorage.removeItem('aao-ia-aventuriers')}catch(e){}return out});
-   dit(r.visible&&r.sans===0&&r.enMain&&r.tous&&r.off&&r.cache,'👥 : l’IA mène les aventuriers sauf celui que le MJ a sélectionné ; aucun sélectionné, tous',JSON.stringify(r));
-   dit(r.cible&&r.fait&&r.pa===0,'un aventurier mené par l’IA frappe l’adversaire révélé à son contact',JSON.stringify(r))}
-  await p.evaluate(async()=>{for(let n=0;n<60&&triaOccupe;n++)await new Promise(ok=>setTimeout(ok,100));
+  await p.evaluate(()=>{
    basculerMode('exploration');actors.splice(0,actors.length,...window.__avantIA);delete window.__avantIA;selected=actors.findIndex(a=>a.hero);marked=new Set();actors.forEach(a=>{if(!a.hero)a.vu=false});render()});await p.waitForTimeout(300)}
 
  /* ---------- v1.415 — Un même objet employé coup sur coup se cumule sur une ligne ---------- */
@@ -1324,18 +1280,17 @@ try{
    const t=document.createElement('div');t.className='talent-detail large t-mvt';t.textContent='Essai';ouvrirBulle(document.getElementById('round'),t,'bulle-talent');v.type=document.querySelector('.bulle').dataset.genre;fermerBulle();
    const f=B.querySelector('.pa-focus');v.focus=f?Math.round(parseFloat(getComputedStyle(f).width)):'—';return v});
   dit(!!r&&r.rea.g==='reaction'&&r.rea.cadre.includes('kit-bulle-reaction')&&r.rea.pointe.includes('kit-bulle-pointe-reaction')&&r.rea.filet==='none'&&r.type==='mouvement','infobulles teintées : la couleur du bouton survolé, sinon celle du type du talent',JSON.stringify(r))}
- // v1.441 : combattants quatre par ligne, une bille par PA restant, adversaires dans l'ordre de leurs numéros, cachés en grille sans pointillés.
+ // v1.441 : combattants quatre par ligne, adversaires dans l'ordre de leurs numéros, cachés en grille sans pointillés.
  {const r=await p.evaluate(()=>{showPage('table');const m=actors.find(a=>!a.hero&&!a.pnj&&alive(a)),ids=[],v={};if(!m)return null;const n0=m.numero;m.numero=3;
    [2,1].forEach(n=>{const c=structuredClone(m);c.id=crypto.randomUUID();c.numero=n;c.vu=true;actors.push(c);ids.push(c.id)});
    const c=structuredClone(m);c.id=crypto.randomUUID();c.vu=false;c.hidden=false;c.hp=Math.max(1,Number(c.max)||1);c.name='Caché d’essai';actors.push(c);ids.push(c.id);render();
    const A=document.getElementById('actors'),nums=[...A.querySelectorAll('.actor.enemy')].filter(b=>(actors[+b.dataset.index]||{}).name===m.name).map(b=>+(b.querySelector('.num')||{}).textContent||0);
    v.ordre=nums.join(',');v.titre=[...A.querySelectorAll('.groupe-combattants')].some(g=>/^Adversaires\b/.test(g.textContent.trim())&&!/révélés/i.test(g.textContent));
-   const h=actors.find(a=>a.hero),bh=A.querySelector('.actor[data-index="'+actors.indexOf(h)+'"]');v.billes=bh.querySelectorAll('.pastilles .pt.action').length===pointsRestants(h,'action');
    // Un caché qui entre dans la vue de la troupe se révèle aussitôt : le style des cachés se lit sur un jeton qu'on habille comme tel.
    {const bc=A.querySelector('.actor.enemy');bc.classList.add('veiled','inconnu');v.cache=getComputedStyle(bc).outlineStyle==='none'&&getComputedStyle(bc.querySelector('.avatar')).filter.includes('grayscale');bc.classList.remove('veiled','inconnu')}
    v.quatre=getComputedStyle(A).gridTemplateColumns.split(' ').length===4;
    for(let k=actors.length-1;k>=0;k--)if(ids.includes(actors[k].id))actors.splice(k,1);m.numero=n0;render();return v});
-  dit(!!r&&r.ordre==='1,2,3'&&r.titre&&r.billes&&r.cache&&r.quatre,'combattants : quatre par ligne, une bille par PA restant, adversaires dans l’ordre, cachés grisés',JSON.stringify(r))}
+  dit(!!r&&r.ordre==='1,2,3'&&r.titre&&r.cache&&r.quatre,'combattants : quatre par ligne, adversaires dans l’ordre, cachés grisés',JSON.stringify(r))}
  // v1.427 : une seule famille de boîtes — toute image de l'habillage vient du kit (ou est le casque), et chaque fichier cité existe.
  {const r=await p.evaluate(async()=>{const lis=async f=>[...new Set([...(await (await fetch(f)).text()).matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]))],urls=await lis('./refonte.css'),ao=await lis('./habillage.css');
    const hors=urls.filter(u=>!/img\/ui\/(kit-[a-z-]+|casque)\.webp$/.test(u)),manque=[];for(const u of [...urls,...ao]){const q=await fetch('./'+u,{method:'HEAD'});if(!q.ok)manque.push(u)}
@@ -1346,18 +1301,16 @@ try{
   dit(r.n>10&&!r.hors.length&&!r.manque.length&&r.img&&r.decor&&r.onglet,'kit unique : toutes les boîtes de l’habillage sortent du kit, cases comprises',JSON.stringify(r))}
  {const r=await p.evaluate(()=>{showPage('table');const h=actors.find(x=>x.hero),k=actors.indexOf(h),avant=h.hp;h.hp=Math.max(1,Math.round(h.max/2));pick(k);render();
    const ligne=document.querySelector('#actors .actor[data-index="'+k+'"]'),pa=document.querySelector('.map-panel>.barre-actions>.portrait-actif');
-   const av=ligne&&ligne.querySelector('.avatar'),v={pv:1,attendu:1,jeton:!!av&&getComputedStyle(av).borderTopColor==='rgb(159, 200, 177)'&&[...ligne.querySelectorAll('.pastilles .pt')].every(x=>x.classList.contains('mvt')?getComputedStyle(x).display==='none':getComputedStyle(x).display!=='none')&&!ligne.querySelector('.vie-ligne:not([style])')?.offsetParent,caches:getComputedStyle(document.getElementById('piste-des')).display==='none'&&getComputedStyle(document.getElementById('sheet')).display==='none',token:!!(pa&&pa.querySelector('.pa-token')),barre:!!(pa&&pa.querySelector('.lifebar')),
-    pilules:pa?pa.parentElement.querySelectorAll('.barre-onglets .pa-pilule').length:0,billes:pa?pa.parentElement.querySelectorAll('.barre-onglets .pa-pilule .pt:not(.vide)').length:-1,places:pa?pa.parentElement.querySelectorAll('.barre-onglets .pa-pilule.pa-action .pt').length:-1,
-    anneau:!!pa&&getComputedStyle(pa.parentElement.querySelector('.barre-onglets>.o-pa')).display==='none',
-    onglets:(()=>{const og=pa.parentElement.querySelector(':scope>.barre-onglets');return og.getBoundingClientRect().bottom<=pa.querySelector('.pa-token').getBoundingClientRect().top+1&&document.getElementById('targets').parentElement.classList.contains('o-etats')&&!pa.querySelector('.pa-pilule')})(),placesMax:pointsMax(h,'action'),
+   const av=ligne&&ligne.querySelector('.avatar'),v={pv:1,attendu:1,jeton:!!av&&getComputedStyle(av).borderTopColor==='rgb(159, 200, 177)'&&!ligne.querySelector('.vie-ligne:not([style])')?.offsetParent,caches:getComputedStyle(document.getElementById('piste-des')).display==='none'&&getComputedStyle(document.getElementById('sheet')).display==='none',token:!!(pa&&pa.querySelector('.pa-token')),barre:!!(pa&&pa.querySelector('.lifebar')),
+    onglets:(()=>{const og=pa.parentElement.querySelector(':scope>.barre-onglets');return og.getBoundingClientRect().bottom<=pa.querySelector('.pa-token').getBoundingClientRect().top+1&&document.getElementById('targets').parentElement.classList.contains('o-etats')})(),
     libres:(()=>{const B=pa.parentElement;tailleRondsBarre(B);const r1=[...B.querySelectorAll('#attack-choices>button')].filter(x=>x.offsetParent&&x.dataset.genre!=='bonus').length;return B.querySelectorAll(':scope>.emplacement.r1').length+r1>=7&&B.querySelectorAll(':scope>.emplacement.r2').length>0})(),...(()=>{const B=pa.parentElement,R=n=>B.querySelector('[data-rang="'+n+'"]'),q=x=>x.getBoundingClientRect(),c=x=>{const y=q(x);return [y.left+y.width/2,y.top+y.height/2]},l=[0,1,2,3,4].map(R);
      const J=document.querySelector('main.layout>.stack.right>.panel'),bas=l.every(Boolean)?Math.min(...l.map(x=>q(x).top)):0;
      return {coins:l.every(x=>x&&getComputedStyle(x).borderTopLeftRadius==='50%'),gros5:l.every(Boolean)&&!l[0].dataset.talent&&l.slice(1).every(x=>q(x).width<q(l[0]).width),
       ecart:l.every((x,i)=>x&&l.every((y,j)=>{if(i>=j)return true;const a=c(x),b=c(y);return Math.hypot(a[0]-b[0],a[1]-b[1])>=(q(x).width+q(y).width)/2-2})),
       colonne:!J||q(J).bottom<=bas+1,
-      carte:(()=>{const m=document.getElementById('map').getBoundingClientRect(),z=document.elementFromPoint(m.left+m.width/2,m.top+m.height/2);return !!z&&!z.closest('.barre-actions')})(),support:/kit-manette/.test(getComputedStyle(l[0]||B).backgroundImage)}})(),gros:pa.parentElement.querySelectorAll('.gros-boutons>*').length,talents:!!pa.parentElement.querySelector('.gros-boutons>button'),attendues:(pastillesPoints(h).match(/class="pt /g)||[]).length,dedans:(()=>{const B=pa.parentElement.getBoundingClientRect();return [...pa.parentElement.querySelectorAll('button.btn-action')].filter(x=>x.offsetParent).every(x=>{const q=x.getBoundingClientRect();return q.left>=B.left&&q.right<=B.right&&q.top>=B.top&&q.bottom<=B.bottom})})(),
+      carte:(()=>{const m=document.getElementById('map').getBoundingClientRect(),z=document.elementFromPoint(m.left+m.width/2,m.top+m.height/2);return !!z&&!z.closest('.barre-actions')})(),support:/kit-manette/.test(getComputedStyle(l[0]||B).backgroundImage)}})(),gros:pa.parentElement.querySelectorAll('.gros-boutons>*').length,talents:!!pa.parentElement.querySelector('.gros-boutons>button'),dedans:(()=>{const B=pa.parentElement.getBoundingClientRect();return [...pa.parentElement.querySelectorAll('button.btn-action')].filter(x=>x.offsetParent).every(x=>{const q=x.getBoundingClientRect();return q.left>=B.left&&q.right<=B.right&&q.top>=B.top&&q.bottom<=B.bottom})})(),
     cachee:(()=>{document.body.classList.add('actions-autrui');const c=getComputedStyle(pa.parentElement).display==='none';document.body.classList.remove('actions-autrui');return c})()};h.hp=avant;render();return v});
-  dit(r.pilules===2&&r.billes===r.attendues&&r.places===r.placesMax&&r.gros5&&r.ecart&&r.carte&&r.dedans&&r.cachee&&r.gros===2&&r.talents&&r.support&&r.libres&&r.coins&&r.colonne&&r.onglets&&r.anneau,'manette : l’Attaque sur le gros rond, quatre ronds autour sans se toucher, la carte prise dessous, états au-dessus, Inventaire et Talents, le journal au-dessus d’elle ; cachée pour les actions d’un autre',JSON.stringify(r));
+  dit(r.gros5&&r.ecart&&r.carte&&r.dedans&&r.cachee&&r.gros===2&&r.talents&&r.support&&r.libres&&r.coins&&r.colonne&&r.onglets,'manette : l’Attaque sur le gros rond, quatre ronds autour sans se toucher, la carte prise dessous, états au-dessus, Inventaire et Talents, le journal au-dessus d’elle ; cachée pour les actions d’un autre',JSON.stringify(r));
   dit(r.jeton&&r.caches&&r.token&&r.barre,'Table : combattants en simples jetons de la carte, piste de dés et fiche cachées, le sélectionné dans la barre d’action',JSON.stringify(r))}
  {const r=await p.evaluate(()=>{showPage('accueil');const B=document.getElementById('accueil-actifs'),n=()=>B.querySelectorAll('.accueil-carte').length,v={tous:n()},t=document.getElementById('accueil-tri'),c=document.getElementById('accueil-cherche'),cherche=x=>{c.value=x;c.dispatchEvent(new Event('input'));return n()};
    t.value='nom';t.dispatchEvent(new Event('change'));const noms=[...B.querySelectorAll('strong')].map(x=>x.textContent);v.nom=noms.join()===[...noms].sort((a,b)=>a.localeCompare(b,'fr')).join();t.value='classe';t.dispatchEvent(new Event('change'));const cl=[...B.querySelectorAll('.accueil-classe')].map(x=>x.textContent);v.classe=cl.join()===[...cl].sort((a,b)=>a.localeCompare(b,'fr')).join();
@@ -1542,33 +1495,37 @@ try{
  dit(await p.evaluate(()=>maps.length>0&&maps.every(m=>!m.image||m.image.startsWith('data:image/'))&&erreursVues.some(e=>e.m==='Erreur d’essai')),'après réouverture : images et journal des erreurs sont là');
  /* v1.618 — Le combat en temps réel, horloge accélérée quatre fois. */
  etape='Temps réel';console.log(etape);
- await p.evaluate(()=>{trOn=true;showPage('table');if(enCombat())basculerMode('exploration',false);
+ await p.evaluate(()=>{trDemarre=__trDemarre;showPage('table');if(enCombat())basculerMode('exploration',false);
   actors.forEach(a=>{if(a.hero){a.endu=60;a.states=[]}else{a.vu=true;a.hidden=false;a.pvFiche=a.max;a.pvAvant=a.max*=20;a.max*=3;a.pvTR=3}});render();actors.forEach(a=>{a.hp=a.max});
-  const cr=MoteurTR.creer;MoteurTR.creer=(q,r)=>{const m=cr(q,{...r,vitesse:4});window.__coups=[];m.sur('attaque',e=>__coups.push([m.temps,e.id,e.genre,m.lire(e.id).pa]));return m};
+  const cr=MoteurTR.creer;MoteurTR.creer=(q,r)=>{const m=cr(q,{...r,vitesse:4});window.__coups=[];m.sur('attaque',e=>__coups.push([m.temps,e.id,e.genre]));return m};
   window.__chev=0;setInterval(()=>{if(!trM)return;const l=actors.filter(a=>trIds.has(a.id)&&alive(a)),z=mapSize();l.forEach((a,i)=>l.slice(i+1).forEach(b=>{if(tokenDistance(a,b,z)<(tokenOf(a)+tokenOf(b))/2-1)__chev++}))},50);
   basculerMode('combat',true)});
  await p.waitForFunction(()=>!!trM&&__coups.length>12,null,{timeout:15000});
  {const r=await p.evaluate(()=>{const par={};__coups.filter(c=>c[2]==='continue').forEach(([t,id])=>(par[id]??=[]).push(t));
    const ecart=Object.entries(par).flatMap(([id,l])=>l.slice(1).map((t,i)=>(t-l[i])/trCadence(actors.find(a=>a.id===id))));return {ecart:Math.min(...ecart),pv:actors.every(a=>a.hero||!a.pvTR&&a.max===a.pvAvant),chev:__chev}});
   dit(r.ecart>.84,'l’attaque continue suit la vitesse de l’arme, à 15 % près',r.ecart.toFixed(3));dit(r.pv,'les adversaires se battent avec les PV de leur fiche, même ceux d’une ancienne partie');dit(!r.chev,'aucun socle ne chevauche un autre',r.chev+'')}
- // v1.620 : ni la sélection ni la vue ne bougent la carte ; la flèche pointe vers la cible ; sans bonus, 1 PA et 1 PM.
+ // v1.620 : ni la sélection ni la vue ne bougent la carte ; la flèche pointe vers la cible.
  {const r=await p.evaluate(async()=>{const sel=selected,vus=new Set(),note=async()=>{await new Promise(o=>setTimeout(o,120));const q=$('map-view').getBoundingClientRect();vus.add([q.left,q.top,q.width].map(Math.round).join())};
    for(const i of [null,actors.findIndex(a=>a.hero&&alive(a)),actors.findIndex(a=>!a.hero&&trIds.has(a.id))]){selected=i;render();await note()}
    const v=$('view');for(const x of [[...v.options].map(o=>o.value).find(o=>o!=='mj'),'mj']){v.value=x;v.dispatchEvent(new Event('change'));await note()}
    selected=actors.findIndex(a=>a.hero&&alive(a)&&trM.lire(a.id)?.cible);render();const e=$('fleche-cible'),fleche=selected<0||!!e&&!e.hidden&&!!e.style.rotate;selected=sel;render();
-   return {vus:[...vus],fleche,pts:[...trIds].every(id=>{const a=trActeur(id),l=trM.lire(id);return l.paMax===trP.pointsMax(a,'action')+(trPlus.get(id+'pa')||0)})}});
-  dit(r.vus.length===1,'choisir un combattant ou changer de vue ne bouge pas la carte',r.vus.join(' | '));dit(r.fleche,'la flèche du token sélectionné pointe vers sa cible');dit(r.pts,'la réserve de PA est celle de la fiche')}
+   return {vus:[...vus],fleche}});
+  dit(r.vus.length===1,'choisir un combattant ou changer de vue ne bouge pas la carte',r.vus.join(' | '));dit(r.fleche,'la flèche du token sélectionné pointe vers sa cible');}
  // Le Feu brûle et perd un cran toutes les 6 s ; les coups sont suspendus le temps de la mesure, pour que le combat ne finisse pas.
  {const r=await p.evaluate(async()=>{const o=actors.find(a=>a.hero&&trIds.has(a.id)&&alive(a)),sd=subitDegatsEtat,{attaque,joueTalent}=trPont,t=[];o.hp=Math.max(o.hp,o.max,60);trPont.attaque=trPont.joueTalent=()=>{};subitDegatsEtat=(x,e,n)=>{if(x===o&&e==='Feu')t.push([trM.temps,compteEtat(o,'Feu')]);return sd(x,e,n)};
    setState(o,'Feu',false);ajouteEtat(o,'Feu',2);const fin=performance.now()+5000;while(trM&&hasState(o,'Feu')&&performance.now()<fin)await new Promise(k=>setTimeout(k,50));
    subitDegatsEtat=sd;Object.assign(trPont,{attaque,joueTalent});return {crans:t.map(x=>x[1]).join(),pas:t.length===2?t[1][0]-t[0][0]:0,reste:compteEtat(o,'Feu')}});
   dit(r.crans==='2,1'&&Math.abs(r.pas-6)<.3&&!r.reste,'le Feu brûle toutes les 6 s et perd un cran à chaque fois',JSON.stringify(r))}
- // Le Poison : n dégâts à chaque attaque continue, et un cran de moins ; un talent à PM ou à PA + PM, une seule fois ; un talent gratuit, jamais.
+ // Le Poison : n dégâts à chaque attaque continue, et un cran de moins ; une Action ou un Mouvement, une fois ; une Action bonus, jamais.
  {const r=await p.evaluate(()=>{const o=actors.find(a=>a.hero&&trIds.has(a.id)&&alive(a)&&trArme(a)),b=actors.find(a=>!a.hero&&trIds.has(a.id)&&alive(a)),sd=subitDegatsEtat,t=[],etats=o.states;o.states=[];subitDegatsEtat=(x,e,n)=>{if(x===o&&e==='Poison')t.push(n);return {perdu:n,soin:0,dit:''}};
-   const joue=(crans,f)=>{setState(o,'Poison',false);ajouteEtat(o,'Poison',crans);t.length=0;f();return t.join()+'>'+compteEtat(o,'Poison')},paye=(pa,pm)=>()=>trAvec(o,()=>payeTalent({a:o,pa,pm}));
-   const coup=()=>trAvec(o,()=>{const f=frappe;frappe=()=>true;try{attack({vises:[actors.indexOf(b)],sansAction:true,libre:true})}finally{frappe=f}}),ct=ciblesAtteignables;ciblesAtteignables=(a,l)=>l;
-   const res=[joue(3,()=>{coup();coup()}),joue(3,paye(0,1)),joue(3,paye(1,1)),joue(3,paye(0,0)),joue(1,paye(1,0))].join(' ');ciblesAtteignables=ct;subitDegatsEtat=sd;setState(o,'Poison',false);o.states=etats;return res});
-  dit(r==='3,2>1 3>2 3>2 >3 1>0','le Poison joue à chaque attaque et talent payé, et perd un cran',r)}
+   const joue=(crans,f)=>{setState(o,'Poison',false);ajouteEtat(o,'Poison',crans);t.length=0;f();return t.join()+'>'+compteEtat(o,'Poison')},paye=type=>()=>trAvec(o,()=>payeTalent({a:o,talent:{id:'essai-'+type,type}}));
+   const coup=()=>trAvec(o,()=>{const f=frappe;frappe=()=>true;try{attack({vises:[actors.indexOf(b)],horsCadence:true,libre:true})}finally{frappe=f}}),ct=ciblesAtteignables;ciblesAtteignables=(a,l)=>l;
+   const res=[joue(3,()=>{coup();coup()}),joue(3,paye('mvt')),joue(3,paye('act')),joue(3,paye('abon')),joue(1,paye('act'))].join(' ');ciblesAtteignables=ct;subitDegatsEtat=sd;setState(o,'Poison',false);o.states=etats;return res});
+  dit(r==='3,2>1 3>2 3>2 >3 1>0','le Poison joue à chaque attaque, Action et Mouvement, et perd un cran',r)}
+ // v1.646 : chaque talent a son compteur, qui descend seul ; un gain de recharge les avance tous ; un talent en recharge ne se rejoue pas.
+ {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero&&trIds.has(x.id)&&alive(x)),l=()=>['essai-a','essai-b'].map(k=>resteRecharge(a,k));lanceRecharge(a,'essai-a',60);lanceRecharge(a,'essai-b',40);const d=l();
+   await new Promise(ok=>setTimeout(ok,400));const m=l();gagneRecharge(a,5,true);const g=l(),joue=dejaJoue(a,{id:'essai-a',type:'act'});lanceRecharge(a,'essai-a',0);return {d,m,g,joue,libre:!dejaJoue(a,{id:'essai-a',type:'act'})}});
+  dit(r.d.join()==='60,40'&&r.m[0]<59.5&&Math.abs(r.m[0]-r.m[1]-20)<.01&&Math.abs(r.m[0]-r.g[0]-5)<.01&&Math.abs(r.m[1]-r.g[1]-5)<.01&&r.joue&&r.libre,'chaque talent attend sa propre recharge',JSON.stringify(r))}
  await p.keyboard.press('Space');await p.waitForTimeout(150);
  {const t=await p.evaluate(()=>trM.temps);await p.waitForTimeout(300);dit(await p.evaluate(t=>trM.temps===t&&!$('tr-bandeau').hidden,t),'espace met en pause : tout se fige')}
  await p.evaluate(()=>{const i=document.createElement('input');i.id='essai-champ';document.querySelector('.map-panel').append(i);i.focus()});await p.keyboard.type('a b');
@@ -1589,9 +1546,6 @@ try{
    v.colonne=selected===h;const a=actors[h],x=a.x,y=a.y,m=$('map'),q=$('map-view').getBoundingClientRect(),pas=x>50?-6:6,e=n=>new PointerEvent(n,{bubbles:true,button:0,pointerId:1,clientX:q.left+(x+pas)/100*q.width,clientY:q.top+y/100*q.height}),cap=m.setPointerCapture;
    m.setPointerCapture=()=>{};m.dispatchEvent(e('pointerdown'));m.dispatchEvent(e('pointerup'));m.setPointerCapture=cap;v.fleche=document.querySelectorAll('.but-marche').length===1;for(let k=0;k<60&&document.querySelector('.but-marche');k++)await new Promise(ok=>setTimeout(ok,100));v.partie=!document.querySelector('.but-marche');v.marche=Math.hypot(a.x-x,a.y-y)>.5&&selected===h;v.ou=[x,y,a.x,a.y];return v});
   dit(r.absent||r.carte&&r.colonne&&r.cible,'la sélection se fait dans les colonnes ; un token de la carte devient la cible',JSON.stringify(r));dit(r.absent||r.marche,'un clic sur le sol fait marcher le combattant sélectionné',JSON.stringify(r));dit(r.absent||r.fleche&&r.partie,'v1.622 : une flèche marque le point, et s’en va à l’arrivée',JSON.stringify(r))}
- // v1.622 : la rosace d'un talent attend ses points ; l'onglet caché ne laisse pas le combat en pause.
- {const r=await p.evaluate(()=>{const M=trM;try{trM={reglages:{rechargeBonus:6,rechargeReaction:6}};const l={pa:0,paProgres:.5,pm:1,pmProgres:0,bonusReste:3,reactionReste:0};return [trPret(l,{pa:1,pm:0},'action'),trPret(l,{pa:2,pm:1},'action'),trPret(l,{pa:0,pm:1},'mouvement'),trPret(l,{pa:0,pm:0},'bonus')].join()}finally{trM=M}});
-  dit(r==='0.5,0.25,1,0.5','la rosace compte les PA, les PM et la recharge',r)}
  await p.close();
 }catch(e){soucis.push(etape+' : l’essai s’est arrêté — '+String(e.message).split('\n')[0])}
 finally{await ctx.close().catch(()=>{});serveur.close();try{fs.rmSync(profil,{recursive:true,force:true})}catch(e){}}

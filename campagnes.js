@@ -29,7 +29,7 @@ function poseEtatCartes(liste,etat){if(!etat||typeof etat!=='object')return list
   if(typeof e.seen==='string')m.seen=e.seen;else delete m.seen;
   m.fogOff=e.fogOff===true;
   (m.doors||[]).forEach((d,i)=>{if(d&&Array.isArray(e.portes)&&typeof e.portes[i]==='boolean')d.open=e.portes[i]})});return liste}
-function partieCourante(){if(typeof saveChecks==='function')saveChecks();if(typeof savePool==='function')savePool();const s=snapshot();
+function partieCourante(){if(typeof savePool==='function')savePool();const s=snapshot();
  return {actors:structuredClone(s.actors),round:s.round,mode:s.mode,owner:s.owner,selected:s.selected,mapImage:s.mapImage||null,currentMapId:s.currentMapId||null,title:s.title||'',
   locked:typeof tokensLocked!=='undefined'&&tokensLocked===true,domaine:structuredClone(s.domaine||null),cartes:etatCartes(s.maps)}}
 function resumePartie(p){const l=Array.isArray(p&&p.actors)?p.actors:[];const av=l.filter(a=>a&&a.hero).length,adv=l.length-av;
@@ -231,7 +231,7 @@ function gardeAvantRetrait(){
  return new Promise((ok,refus)=>{
   if(typeof db==='undefined'||!db||loading||!sessionLue||ongletPerime||sessionDeCote)
    throw Error('La sauvegarde locale de cette fenêtre est indisponible.');
-  saveChecks();savePool();
+  savePool();
   const copie=sauvegardeGlobale(),erreur=verifieSauvegarde(copie);
   if(erreur)throw Error(erreur);
   copie.enregistreLe=Date.now();

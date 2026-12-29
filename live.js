@@ -19,8 +19,8 @@
 /* Ce qui vit et se synchronise. Les images n'y sont pas : elles voyagent avec le contenu
    publié, une fois pour toutes, et pèsent mille fois plus. */
 const CHAMPS_VIVANTS=['name','hero','template','role','type','socle','x','y','hp','max','def','dmg',
- 'pool','attacks','weapons','armures','shieldId','munitionId','inventaire','talents','states','bleed','cumuls','checks','points','ignition','immunites','usages','cibles','activeAttack','auraPv','mursElem','talentsJoues','orbeStatique','nyctalope','mouvement','mvtReste','mvtTour','opportunitesSubies',
- 'revealed','hidden','vu','numero','orbes','orbesGardes','garde','garde2','plasma','plasmaPose','plasmaTour','inventions','armesAvantInventions','notes','reposPris','vie','comaVie','etatsPassifs','richesses','lieuDomaine','paliersTalents','defBrisee','element','depots','reposCourts','horsCarte','retire','butin','quantites','lameventPret','fouilles','revanche','traction','bondissement','decoupe','vengeance','insaisisQuittes','paBonus','impulsion','coupureFatale','adieu','quetesPrises','quetesDebloquees','forges','accelM','pointsCreation','espece','enAventure','imageJeton','joueur','joueurNom','poussiere','savoirAnterieur','nature','gages','deguise','deguisements','malefice','rancunes','necrose','radiance','armure','pvBase','formeGeant','mvtBonus','pnj','alignement','bourse','alignementJeu','enrage','bilan',
+ 'pool','attacks','weapons','armures','shieldId','munitionId','inventaire','talents','states','bleed','cumuls','ignition','immunites','usages','cibles','activeAttack','auraPv','mursElem','orbeStatique','nyctalope','mouvement','opportunitesSubies',
+ 'revealed','hidden','vu','numero','orbes','orbesGardes','garde','garde2','plasma','plasmaPose','plasmaTour','inventions','armesAvantInventions','notes','reposPris','vie','comaVie','etatsPassifs','richesses','lieuDomaine','paliersTalents','defBrisee','element','depots','reposCourts','horsCarte','retire','butin','quantites','lameventPret','fouilles','revanche','traction','bondissement','decoupe','vengeance','insaisisQuittes','impulsion','coupureFatale','adieu','quetesPrises','quetesDebloquees','forges','pointsCreation','espece','enAventure','imageJeton','joueur','joueurNom','poussiere','savoirAnterieur','nature','gages','deguise','deguisements','malefice','rancunes','necrose','radiance','armure','pvBase','formeGeant','pnj','alignement','bourse','alignementJeu','enrage','bilan',
  'xp','level','skills','endu','vieMax','pvBonus','sexe','race','malusPieges','enjambe','franchis','etatsPieges','tenuPar','entendu','discret','crie','ecoutes','connu','analysesFaites','debutTour','avantPiege','muraille','murailleImmo','carapaceRecue','inspiration','metier'];
 let verrouConnu=false;
 const CHAMPS_MJ=['round','mapId','locked','title','mode','fogOff','fogReset'];
@@ -63,19 +63,18 @@ CHAMPS_VIVANTS.push('ascension','toucheATout');
 // L'aventurier que le MJ a sorti du combat de la table : à lui seul de l'y faire rentrer.
 CHAMPS_ACTEUR_MJ.push('sortiCombat');CHAMPS_VIVANTS.push('sortiCombat');
 // La position d'où un socle au mouvement épuisé s'ajuste.
-CHAMPS_VIVANTS.push('ajuste');
 // Où chaque test de compétence a été fait : le même ne se refait pas sans être sorti de sa zone de contact.
 CHAMPS_VIVANTS.push('testsLieux');
 // v1.013 : les recettes d'herboristerie apprises, et ce que les potions laissent sur le buveur.
-CHAMPS_VIVANTS.push('recettes','pmPotion','visionPotion','lumierePotion','enduit','repulsif');
+CHAMPS_VIVANTS.push('recettes','visionPotion','lumierePotion','enduit','repulsif');
 // v1.014 : un Sommeil d'un tour, posé par la Berceuse concentrée.
 CHAMPS_VIVANTS.push('sommeilBref');
 // v1.018 : l'Onguent de lest, l'Élixir de seuil — ce qu'ils percent des Intangibles, jusqu'à la fin du prochain combat.
 CHAMPS_VIVANTS.push('perceIntangible');
-/* L'état du tour d'un aventurier : ce qu'il a dépensé, joué, parcouru. Un joueur l'écrit daté du tour qu'il voit (« tourVu »,
+/* L'état du tour d'un aventurier : ses orbes, sa garde, son Plasma. Un joueur l'écrit daté du tour qu'il voit (« tourVu »,
    cleTour) ; le MJ écarte ce qui arrive daté d'un tour révolu. Au début, à la fin d'un combat et à chaque tour, le joueur reprend
    ces champs tels que le MJ les a remis, sans garder ce qu'il avait encore en route. */
-const CHAMPS_TOUR=['checks','mvtReste','mvtTour','talentsJoues','orbes','orbesGardes','garde','garde2','plasma','plasmaPose','plasmaTour','lameventPret','opportunitesSubies'];
+const CHAMPS_TOUR=['orbes','orbesGardes','garde','garde2','plasma','plasmaPose','plasmaTour','lameventPret','opportunitesSubies'];
 const TABLE_CLE='aao-table';
 let tableId=null,salleRef=null,siegesRef=null,enLigne=false,appliquantDistant=false;
 let dernierPousse=null,poussePret=false,pousseTimer=null,docPrecedent=null,renduDiffere=null,dernierRefus='';
@@ -196,7 +195,7 @@ function etatVivant(){const out={actors:{}};
   ...(envoiOnglet?{page:envoiOnglet.page,pn:envoiOnglet.pn}:{}),...(m&&m.obscuriteOff?{noirOff:true}:{}),...(typeof bruitCoupe!=='undefined'&&bruitCoupe?{bruitOff:true}:{}),...(typeof numeroCombat!=='undefined'?{cb:numeroCombat}:{})};
  if(envoiDonjon)out.fogReset.dn=envoiDonjon;
  /* v1.518 — Une table MJ ouverte deux fois (deux onglets, deux appareils) : chacune gardait son mode et l'envoyait, les joueurs
-    voyaient « Début / Fin du combat » en boucle, chaque début changeait le numéro de combat (pas refusés, PM remis). Chaque onglet
+    voyaient « Début / Fin du combat » en boucle, chaque début changeait le numéro de combat (pas refusés). Chaque onglet
     du MJ signe ce qu'il écrit (« dev »), avec l'état du combat (« ec ») : une autre table MJ l'adopte au lieu de le contredire. */
  if(estMJ()){out.fogReset.dev=APPAREIL_MJ;out.fogReset.ec=mode+'|'+round+'|'+(typeof numeroCombat!=='undefined'?numeroCombat:0)}
  // v1.545 : le dernier ping du MJ, pour toute la table.
@@ -1155,8 +1154,6 @@ CHAMPS_VIVANTS.push('talentsLibres');CHAMPS_ACTEUR_MJ.push('talentsLibres');
 CHAMPS_VIVANTS.push('barre');
 // v1.545 : le ping d'un joueur, posé sur son aventurier.
 CHAMPS_VIVANTS.push('ping');
-// v1.388 : la zone gratuite du départ voyage avec le combattant : une page rechargée ne la rend pas.
-CHAMPS_VIVANTS.push('origineTour');
 // v1.479 : « baremeMarques » voyage avec l'aventurier — sans lui, chaque poste le rembourserait de nouveau.
 CHAMPS_VIVANTS.push('baremeMarques');
 // Le repos venu, chez qui commande l'aventurier : son arbre se rouvre, et il le lit.
@@ -1236,7 +1233,7 @@ setInterval(()=>{try{realigneCombat()}catch(e){if(typeof signaleErreur==='functi
   const m=typeof currentMap==='function'?currentMap():null,fog=m&&typeof m.fog==='string'?m.fog.length:0,ko=n=>Math.round(n/1024)+' Ko';
   b.title=enLigne?'Table en ligne, dernière minute : '+garde(env)+' envois, '+garde(rec)+' réceptions. Document de la table : '+ko(poids)+' (il repart en entier à chaque changement). Brouillard de la carte : '+ko(fog)+'.':''},2000)}
 /* v1.398 — Chaque rendu de la table est chronométré, tel qu'il se joue : les cinquante derniers, et leur nombre à la minute. Le
-   Diagnostic des Paramètres les rien d'autre ne change. La mesure couvre tout l'affichage, sauf la main du MJ (ia-tour.js). */
+   Diagnostic des Paramètres les rien d'autre ne change. La mesure couvre tout l'affichage. */
 const rendusMesures={durees:[],instants:[]};
 function noteDureeRendu(t){const d=performance.now()-t,m=rendusMesures;
   m.durees.push(d);if(m.durees.length>50)m.durees.shift();m.instants.push(Date.now());if(m.instants.length>600)m.instants.shift()}

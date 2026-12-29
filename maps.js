@@ -1053,10 +1053,9 @@ function coffreEnVue(c){const m=currentMap();if(!m||m.fogOff||!fogVis)return tru
 // L'aventurier choisi a-t-il cette clé dans son inventaire ?
 const aLaCle=(a,id)=>!!a&&!!id&&(a.inventaire||[]).includes(id);
 const nomCle=id=>((catalog.items||[]).find(o=>o&&o.id===id)||{}).name||'la clé';
-/* En combat, ouvrir un coffre ou tenter un test coûte l'Action ; sans elle, rien ne se fait. */
-function payeAction(a){if(!enCombat()||!a)return true;
- if(pointsRestants(a,'action')<=0){floatNumber(a,'Action déjà dépensée','nul',true);log(nomNum(a)+' a déjà dépensé son Action ce tour.',{local:true});return false}
- depensePoint(a,'action');return true}
+// En combat, un coffre, un piège, un objet lancé : un geste, qui se recharge avant le suivant (RECHARGE_GESTE). Le refus se dit.
+function payeGeste(a){if(!a||gestePret(a,'objet')){if(a)noteGeste(a,'objet');return true}
+ floatNumber(a,'En recharge','nul',true);return false}
 // Au contact : le coffre touche la zone de contact de l'aventurier.
 function coffreAPortee(a,c){const size=mapSize();return !!a&&!!size.width&&polyInReach(a,polyCoffre(c),size,tokenOf(a))}
 // Le piège frappe qui est dans la zone de contact du coffre : celle d'un socle moyen, autour de sa forme.
@@ -1172,7 +1171,7 @@ function crocheter(a){const l=serruresAPortee(a);if(!a||!l.length)return;
 /* Déverrouiller ou chercher un piège : un test de Ruse ou de Technique, assez de réussites. Quand le
    verrou et le piège demandent autant de réussites, réussir l'un vient à bout de l'autre ; sinon,
    chacun le sien. Un piège trouvé est désamorcé. */
-function testCoffre(a,c,quoi,k){if(!a||!c||c.ouvert||!payeAction(a))return;
+function testCoffre(a,c,quoi,k){if(!a||!c||c.ouvert||!payeGeste(a))return;
  const jet=skillRoll(valeurCompetence(a,k)-1,d6),n=jet.reussites+(typeof bonusReussites==='function'?bonusReussites(a,k):0)+(typeof bonusBricoleur==='function'?bonusBricoleur(a):0);rollOnBoard(jet.des.slice(0,40).map(v=>[v,0]),a,null);
  let dit;
  if(quoi==='verrou'){if(coffreVerrouille(c)&&n>=c.verrou){c.deverrouille=true;dit='déverrouille '+c.nom;
@@ -1213,13 +1212,13 @@ function ouvreCoffreJoueur(c){const a=heroActif();
  if(c.groupe===true&&typeof ouvrirCoffreGroupe==='function'){ouvrirCoffreGroupe(a,c);return}
  if(coffreVerrouille(c)&&!aLaCle(a,c.cleId)&&c.code){saisieCode(a,c);return}
  if(coffreVerrouille(c)&&!aLaCle(a,c.cleId)){c.tente=true;log(nomNum(a)+' tente d’ouvrir '+c.nom+' : verrouillé.',{ton:'carte'});render();saveMaps();scheduleSave();return}
- if(enCombat()&&pointsRestants(a,'action')<=0){payeAction(a);return}
+ if(!gestePret(a,'objet')){payeGeste(a);return}
  if(coffreVerrouille(c)){c.deverrouille=true;log(nomNum(a)+' déverrouille '+c.nom+' avec '+nomCle(c.cleId)+'.',{ton:'carte'})}
  ouvrirCoffre(c,a,false)}
-/* En combat, ouvrir coûte l'Action de qui ouvre, que le geste vienne de lui ou du MJ. */
+// En combat, ouvrir est un geste de qui ouvre, qu'il vienne de lui ou du MJ.
 function ouvrirCoffre(c,h,parMJ){if(!c||c.ouvert||(coffreVerrouille(c)&&!parMJ))return;
- // Sans Action en combat, le refus se dit, et rien ne se réserve.
- if(h&&enCombat()&&pointsRestants(h,'action')<=0){payeAction(h);return}
+ // En recharge, le refus se dit, et rien ne se réserve.
+ if(h&&!gestePret(h,'objet')){payeGeste(h);return}
  const m=currentMap(),k=m?(m.coffres||[]).indexOf(c):-1;
  prisSurTable(k<0?null:arr=>{const i=rangsSol(m).n2+k,v=Number(arr[i])||0;if(v&8)return null;arr[i]=v|8|2;return arr},()=>ouvreCoffreFait(c,h))}
 // v1.011 : « Ouvrir pour… » sur un Coffre de Groupe : la fenêtre commune, jamais le coffre ordinaire.
@@ -1234,7 +1233,7 @@ function lisCrans(boite,o){const cr={};boite.querySelectorAll('.etat-crans').for
 function tireCrans(o){const crans={};(o.etats||[]).forEach(e=>{if(cumulable(e)&&o.crans&&o.crans[e])crans[e]=Math.max(1,tireDegats(o.crans[e]).total)});return crans}
 // Pose l'état et ses crans en plus ; rend « Poison 4 », ou rien s'il n'a pas pris.
 function infligeCrans(a,e,crans){if(infligeEtat(a,e)!==true)return '';const k=(crans&&crans[e])||1;if(k>1)ajouteEtat(a,e,k-1);return e+(k>1?' '+k:'')}
-function ouvreCoffreFait(c,h){if(h&&!payeAction(h))return;
+function ouvreCoffreFait(c,h){if(h&&!payeGeste(h))return;
  if(coffreArme(c)){c.desamorce=true;
   // Le piège part : une gerbe de feu sur le coffre, ici et sur chaque table.
   if(typeof explosionPiege==='function'){explosionPiege(centreForme(c));const m=currentMap();if(m&&typeof diffuserEffet==='function')diffuserEffet('piege',h,null,String((m.coffres||[]).indexOf(c)))}
@@ -1456,7 +1455,7 @@ function tenuParPiege(o){if(!o||!o.tenuPar)return null;const m=currentMap(),p=m&
 function piegeAPortee(a,p){const size=mapSize();return !!a&&!!p&&!!size.width&&(polyInReach(a,polyPiege(p),size,tokenOf(a))||(p.declencheurs||[]).some(d=>d.type==='bloc'&&polyInReach(a,rectHitbox(d),size,tokenOf(a))))}
 /* Désamorcer ou enjamber : le test que le MJ a préparé, l'Action en combat. Désamorcé, le piège se grise ; manqué, il reste en
    l'état. Enjambé, l'aventurier le franchit sans le faire partir, et ne le fera plus jamais partir ; manqué, il le déclenche. */
-function testPiege(a,p,quoi){const t=p&&p[quoi],dedans=quoi==='enjambement'&&!!p&&tenuParPiege(a)===p;if(!a||!t||(!piegeArme(p)&&!dedans)||!payeAction(a))return;
+function testPiege(a,p,quoi){const t=p&&p[quoi],dedans=quoi==='enjambement'&&!!p&&tenuParPiege(a)===p;if(!a||!t||(!piegeArme(p)&&!dedans)||!payeGeste(a))return;
  const jet=skillRoll(valeurCompetence(a,t.comp)-1,d6),n=jet.reussites+(typeof bonusReussites==='function'?bonusReussites(a,t.comp,quoi==='enjambement'):0)+(quoi!=='enjambement'&&typeof bonusBricoleur==='function'?bonusBricoleur(a):0),ok=n>=t.reussites;rollOnBoard(jet.des.slice(0,40).map(v=>[v,0]),a,null);
  const tete=nomNum(a)+' · '+skillNames[t.comp]+' : '+n+' réussite'+(n>1?'s':'')+' ⦃'+jet.des.join(',')+'⦄ — ';
  if(quoi==='desamorcage'){if(ok)p.desamorce=true;log(tete+(ok?'désamorce '+p.nom:'ne parvient pas à désamorcer '+p.nom)+'.',{dice:true,ton:'competence'})}
@@ -1472,7 +1471,7 @@ function testPiege(a,p,quoi){const t=p&&p[quoi],dedans=quoi==='enjambement'&&!!p
  if(quoi==='enjambement'&&!ok){declenchePiege(p,a,true);return}
  render();saveMaps();scheduleSave()}
 // Réamorcer : le porteur du talent Réamorceur rend son mordant à un piège réamorçable et grisé, à son contact.
-function reamorcePiege(a,p){if(!a||!p||piegeArme(p)||!p.reamorcable||!payeAction(a))return;
+function reamorcePiege(a,p){if(!a||!p||piegeArme(p)||!p.reamorcable||!payeGeste(a))return;
  delete p.declenche;delete p.desamorce;log(nomNum(a)+' réamorce '+p.nom+'.',{ton:'carte'});
  if(enCombat()&&typeof afterAction==='function')afterAction(a);render();saveMaps();scheduleSave()}
 /* Au clic : l'aventurier choisi, au contact, désamorce ou enjambe un piège armé, ou en réamorce un grisé s'il en a le talent.
@@ -1531,7 +1530,7 @@ function renderEnjamber(){let calque=$('piege-boutons');if(!calque){calque=docum
  const m=currentMap(),a=heroActif();
  const montres=!m||!a||a.horsCarte?[]:(m.pieges||[]).filter(p=>{const dedans=!!p&&tenuParPiege(a)===p;
   return !!p&&!!p.enjambement&&(dedans||(piegeArme(p)&&piegeConnu(p)&&coffreEnVue(p)&&!(Array.isArray(a.franchis)&&a.franchis.includes(p.id))&&piegeAPortee(a,p)))});
- const gris=!!a&&enCombat()&&(pointsRestants(a,'action')<=0||(typeof gelDebut==='function'&&gelDebut(a)));
+ const gris=!!a&&enCombat()&&(!gestePret(a,'objet')||(typeof gelDebut==='function'&&gelDebut(a)));
  const cle=(a?a.id:'')+'|'+gris+'|'+echelleInteraction()+'|'+montres.map(p=>p.id+':'+p.x+':'+p.y+':'+p.w+':'+p.h).join(',');
  // Le même rond, dans la barre d'actions, au bout des petits boutons, cerné de sa couleur.
  let barre=$('actions-contexte');if(!barre){const row=$('attack-row');if(row){barre=document.createElement('span');barre.id='actions-contexte';row.append(barre);enjamberCle=''}}
@@ -1589,7 +1588,6 @@ function calqueFenetres(){let f=$('map-fenetres');if(!f){const doors=$('map-door
   fog.before(f)}return f}
 /* v0.976 : ce qui manœuvre chaque porte dessinée, pour le rond qui l'ouvre (renderBoutonsPortes). */
 const manoeuvresPorte=new Map();
-const porteManoeuvree=a=>!!a&&Array.isArray(a.talentsJoues)&&a.talentsJoues.includes('__porte');
 function renderPortes(){manoeuvresPorte.clear();const portes=$('map-doors'),fenetres=calqueFenetres(),m=currentMap();portes.replaceChildren();if(fenetres&&fenetres!==portes)fenetres.replaceChildren();if(!m)return;
  (m.doors||[]).forEach((d,i)=>{
   const mj=view==='mj';
@@ -1611,12 +1609,6 @@ function renderPortes(){manoeuvresPorte.clear();const portes=$('map-doors'),fene
     ?'Rien ici qu’un mur : ce passage n’existe pas pour la troupe.'
     :d.fenetre?'Cette fenêtre est verrouillée : seul le MJ peut l’ouvrir.':'Cette porte est verrouillée : seul le MJ peut l’ouvrir.');return}
    if(!doorInReach(d)){log(d.fenetre?'Trop loin de la fenêtre : approche ton aventurier pour manœuvrer ses volets.':'Trop loin de la porte : approche ton aventurier pour la manœuvrer.',{local:true});return}
-   /* v1.072 — En combat, ouvrir ou fermer est une Action bonus : sans coût, une fois par tour pour qui manœuvre (noté dans
-      « talentsJoues », que chaque nouveau tour vide). En exploration, c'est libre. */
-   const qui=typeof enCombat==='function'&&enCombat()?porteurDePorte(d):null;
-   if(qui){if(porteManoeuvree(qui)){log(nomNum(qui)+' a déjà manœuvré une porte ce tour.',{local:true});
-     if(typeof floatNumber==='function')floatNumber(qui,'Déjà fait ce tour','nul',true);return}
-    qui.talentsJoues=[...(Array.isArray(qui.talentsJoues)?qui.talentsJoues:[]),'__porte']}
    /* v1.350 : la clé déverrouille la porte pour de bon, jusqu'à ce que la carte soit rouverte ; consommée, elle quitte l'inventaire. */
    if(parCle&&doorLockedFor(d,false)){d.crochetee=true;const h=heroActif(),o=d.cleConsommee===true?(catalog.items||[]).find(x=>x&&x.id===d.cleId):null;
     if(o&&h&&typeof retirerInventaire==='function'){retirerInventaire(h,o);if(typeof renderHeroes==='function')renderHeroes()}}
@@ -1627,7 +1619,7 @@ function renderPortes(){manoeuvresPorte.clear();const portes=$('map-doors'),fene
   (fenetres||portes).append(el);
   if(!d.open&&!d.fenetre&&!d.secret){el.classList.add('pleine');el.after(fondPorte(d,m.ratio))}});(fenetres||portes).append(grainPortes(m));portesBoutonsCle='';if($('map-view'))renderBoutonsPortes()}
 /* v0.976 : sur la porte que l'aventurier du joueur touche et peut manœuvrer, un rond aux couleurs d'un Mouvement, comme le rond
-   Enjamber d'un piège : un clic l'ouvre ou la ferme. Grisé en combat sans point de Mouvement. */
+   Enjamber d'un piège : un clic l'ouvre ou la ferme. */
 let portesBoutonsCle='';
 // L'échelle des Boutons d'Interaction : dessinés à 58 px, ils font 45 % du socle de la carte.
 function echelleInteraction(){return (tokenPx()*.45/58).toFixed(3)}
@@ -1636,8 +1628,7 @@ function renderBoutonsPortes(){let calque=$('porte-boutons');if(!calque){calque=
  const m=currentMap(),a=view==='mj'?heroActif():actors[owner];
  const montres=!m||!a||!a.hero||!alive(a)||a.horsCarte?[]:(m.doors||[]).filter(d=>{if(!d||doorHiddenFrom(d,false)||!doorSeen(d)||!porteAtteinte(a,d)||!manoeuvresPorte.has(d))return false;
   const parCle=d.keyLocked&&!!d.cleId&&aLaCle(a,d.cleId)&&(!d.secret||d.open||d.decouvert);return !doorLockedFor(d,false)||parCle});
- const gris=typeof enCombat==='function'&&enCombat()&&porteManoeuvree(a);
- const cle=(a?a.id:'')+'|'+gris+'|'+Math.round(tokenPx())+'|'+montres.map(d=>[d.x,d.y,d.w,d.h,d.open?1:0].join(':')).join(',')+'|'+verrouilleesAPortee(m,a).map(d=>[d.x,d.y].join(':')).join(',');
+ const cle=(a?a.id:'')+'|'+Math.round(tokenPx())+'|'+montres.map(d=>[d.x,d.y,d.w,d.h,d.open?1:0].join(':')).join(',')+'|'+verrouilleesAPortee(m,a).map(d=>[d.x,d.y].join(':')).join(',');
  if(cle===portesBoutonsCle&&calque.isConnected)return;portesBoutonsCle=cle;calque.replaceChildren();
  montres.forEach(d=>{const b=document.createElement('button');b.type='button';b.className='btn-action rond btn-porte bouton-interaction'+(d.open?' ouverte':'');
   b.style.left=(d.x+d.w/2)+'%';b.style.top=(d.y+d.h/2)+'%';
@@ -1647,7 +1638,6 @@ function renderBoutonsPortes(){let calque=$('porte-boutons');if(!calque){calque=
   {const ic=typeof centreAction==='function'?centreAction('porte',null):null;if(ic&&typeof ic==='object')b.append(ic);else b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4.5L13 3v18M13 4h5v17M3 21h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="10.5" cy="12.5" r="1.2" fill="currentColor"/></svg>';}
   const nom=d.fenetre?(d.open?'Fermer les volets':'Ouvrir les volets'):(d.open?'Fermer la porte':'Ouvrir la porte');b.setAttribute('aria-label',nom);
   if(typeof surveille==='function'&&typeof bulleAction==='function')surveille(b,()=>bulleAction(b,{nom}));
-  if(typeof inerte==='function')inerte(b,gris);
   b.onpointerdown=e=>e.stopPropagation();b.onmousedown=e=>{e.preventDefault();e.stopPropagation()};
   b.onclick=e=>{e.stopPropagation();if(typeof estInerte==='function'&&estInerte(b))return;const f=manoeuvresPorte.get(d);if(f)f()};calque.append(b)})
  /* v1.022 : une porte ou une fenêtre verrouillée, à portée, porte un cadenas à la place du rond : sa bulle le dit, il n'agit pas. */
@@ -3563,7 +3553,7 @@ $('map').addEventListener('pointerdown',e=>{if(!e.altKey||e.button!==0||e.target
 
 /* ---------- v1.013 — Les effets des potions d'herboristerie ----------
    Ce que l'emploi d'une potion laisse sur le buveur : une vision dans le noir jusqu'au prochain repos long (« visionPotion » :
-   les mètres), une lumière jusqu'à la fin de la carte (« lumierePotion » : la carte, les mètres), des PM jusqu'à la fin du combat (« pmPotion »), un enduit sur
+   les mètres), une lumière jusqu'à la fin de la carte (« lumierePotion » : la carte, les mètres), un enduit sur
    ses prochaines attaques (« enduit » : les états, le nombre d'attaques), et, pour toute la troupe, le répulsif des bêtes
    (« repulsif » : la carte). Le reste agit sur l'instant : relever un aventurier tombé, une couleur de dés choisie, une purge,
    un objet lancé, une recette apprise, les passages secrets de la pièce. */
@@ -3608,8 +3598,8 @@ function lancerPotion(a,o,p){if(!mapSize().width){log(o.name+' se lance sur la c
   const crans=Math.max(1,p.crans|0),autres=(p.zone==='tous'?actors.filter(x=>x&&alive(x)&&!x.horsCarte&&hostiles(x,a)&&(x.revealed||x.hero)):p.zone==='voisins'?[vise,...voisinsDuLancer(vise,a)]:[]).filter(x=>cibleAdmise(x,p));
   const pose=x=>{const ok=poseEtatPotion(x,p.etat,crans,a);if(ok&&(p.duree==='1'||p.duree==='2')&&enCombat())ajouteEtatBref(x,p.etat,round+(p.duree==='2'?1:0));return ok};
   const poseAutres=()=>p.etat?autres.filter(x=>(p.de&&p.zone==='voisins'&&x===vise)?false:alive(x)&&pose(x)):[];
-  if(p.de){if(enCombat()&&pointsRestants(a,'action')<1){log(nomNum(a)+' a déjà dépensé son Action ce tour.',{local:true});return}
-   finPotion(a,o,'lancé sur '+nomNum(vise));selected=actors.indexOf(a);
+  if(!payeGeste(a))return;
+  if(p.de){finPotion(a,o,'lancé sur '+nomNum(vise));selected=actors.indexOf(a);
    // v1.018 : un jet qui rend Tangible (le Sel bleu) blesse aussi l'Intangible qu'il vise.
    jetPerceSur=p.etat==='Tangible'?{b:vise,t:Date.now(),sel:p.seuil==='oui'}:null;
    // v1.020 : Hantise du sel — un Sel bleu lui vaut 2 dés rouges ; il coupe la Source.
@@ -3618,7 +3608,6 @@ function lancerPotion(a,o,p){if(!mapSize().width){log(o.name+' se lance sur la c
    attack({vises:[j],desSeuls:DICE_KEYS.map(c=>c===deJet?nbJet:0),sansArme:true,portee,sansDegats:true,potion:true,
     etatsEnPlus:{etats:p.etat&&p.zone!=='tous'?Array(crans).fill(p.etat):[],touches:[]},
     apres:()=>{jetPerceSur=null;const t=poseAutres();if(t.length)log(o.name+' : '+p.etat+(crans>1?' '+crans:'')+' sur '+t.map(nomNum).join(', ')+'.',{ton:'talent'});render();scheduleSave()}});return}
-  if(!payeAction(a))return;
   const cibles=p.zone==='cible'?[vise]:autres,t=p.etat?cibles.filter(pose):[];
   finPotion(a,o,'lancé sur '+nomNum(vise)+(t.length?', '+p.etat+(crans>1?' '+crans:'')+' sur '+t.map(nomNum).join(', '):', sans effet'))},o.name+' : geste annulé.')}
 function releverAvecPotion(a,o,h){if(estMort(h)){if(h.poussiere===true)return;h.vie+=1-vieAffichee(h)}
@@ -3635,7 +3624,7 @@ function revelePassages(a){const m=currentMap(),zones=m&&zonesDe(m),z=zoneDe(a);
  switch(code.cle){
   case 'vision':a.visionPotion={m:Math.max(1,p.portee|0)};finPotion(a,o,'voit dans le noir à '+a.visionPotion.m+' m');return;
   case 'lumiere':a.lumierePotion={carte,m:Math.max(1,p.m|0)};finPotion(a,o,'éclaire à '+a.lumierePotion.m+' m');return;
-  case 'mouvement':a.pmPotion=Math.min(3,(Math.trunc(Number(a.pmPotion))||0)+Math.max(1,p.n|0));finPotion(a,o,'+'+Math.max(1,p.n|0)+' PM jusqu’à la fin du combat');return;
+  case 'mouvement':{const s=Math.max(1,Number(p.s)||5);gagneRecharge(a,s);finPotion(a,o,'gagne '+texteSecondes(s)+' de recharge')}return;
   case 'enduit':{const etats=[p.etat,p.etat2].filter((e,i,l)=>e&&l.indexOf(e)===i),n=Math.max(1,p.n|0);a.enduit={etats,n};
    finPotion(a,o,(n>1?'ses '+n+' prochaines attaques posent ':'sa prochaine attaque pose ')+etats.join(' et '));return}
   case 'repulsif':actors.filter(h=>h&&h.hero).forEach(h=>{h.repulsif=carte});finPotion(a,o,'les bêtes ne surprennent plus la troupe');return;
@@ -3663,8 +3652,6 @@ function revelePassages(a){const m=currentMap(),zones=m&&zonesDe(m),z=zoneDe(a);
    if(o.category==='recette'&&typeof refusHerbo==='function'&&r.herbo){const refus=refusHerbo(a,r,null);if(refus){log(nomNum(a)+' ne peut pas apprendre '+r.name+' : '+refus.charAt(0).toLowerCase()+refus.slice(1),{local:true});return}}
    a.recettes=[...(a.recettes||[]),r.id];finPotion(a,o,'apprend la recette : '+r.name);return}
   case 'revelesecrets':{const n=revelePassages(a);finPotion(a,o,n?n+' passage'+(n>1?'s secrets révélés':' secret révélé'):'aucun passage secret');return}}}}
-// Les PM de la potion, jusqu'à la fin du combat.
-{const pt=pointsDeTalents;pointsDeTalents=function(a,quoi){return pt(a,quoi)+(quoi==='mouvement'&&a&&a.pmPotion>0?Math.min(3,Math.trunc(a.pmPotion)):0)}}
 // La lumière de la potion, sur la carte où elle a été bue ; sa vision dans le noir, jusqu'au prochain repos long (v1.060).
 {const vn=visionNoirDe;visionNoirDe=function(a){const v=vn(a),p=a&&a.visionPotion;return p&&(!p.carte||p.carte===carteDuMoment())?Math.max(v,Number(p.m)||0):v}}
 {const lp=lumierePortee;lumierePortee=function(a,items){const v=lp(a,items),p=a&&a.lumierePotion;return p&&p.carte===carteDuMoment()?Math.max(v,Number(p.m)||0):v}}
@@ -3774,7 +3761,7 @@ function renderBoutonsObjets(){let calque=$('objet-boutons');if(!calque){calque=
  const m=currentMap(),a=view==='mj'?heroActif():actors[owner],ok=!!m&&!!a&&a.hero&&alive(a)&&!a.horsCarte&&controlled(actors.indexOf(a));
  const coffres=ok?(m.coffres||[]).filter(c=>c&&coffreVisible(c)&&coffreEnVue(c)&&(!c.ouvert||c.groupe===true)&&coffreAPortee(a,c)):[];
  const objets=ok&&!enCombat()?(m.objets||[]).filter(o=>o&&!o.pris&&!o.indice&&(o.groupe===true||o.ressource===true)&&objetVu(o)&&objetAPortee(a,o)&&centreVuTroupe(o.x,o.y)):[];
- const gris=enCombat()&&!!a&&pointsRestants(a,'action')<=0;
+ const gris=!!a&&!gestePret(a,'objet');
  const cle=(a?a.id:'')+'|'+gris+'|'+Math.round(tokenPx())+'|'+coffres.map(c=>[c.x,c.y,c.w,c.h,c.ouvert?1:0].join(':')).join(',')+'|'+objets.map(o=>[o.x,o.y,o.id].join(':')).join(',');
  if(cle===objetsBoutonsCle&&calque.isConnected)return;objetsBoutonsCle=cle;calque.replaceChildren();
  coffres.forEach(c=>poseBoutonCarte(calque,c.x+c.w/2,c.y+c.h/2,'Ouvrir','ouvrircoffre',ICONE_COFFRE,gris,()=>ouvreCoffreJoueur(c)));
@@ -3905,7 +3892,7 @@ function tracerSeuil(a,o){const size=mapSize();if(!size.width){log(o.name+' se t
  const proche=q=>!!q&&metres(a,q,mapSize(),tokenPx())<=PORTEE_SEUIL,loin=()=>log(o.name+' : trace le seuil à '+PORTEE_SEUIL+' m au plus de '+nomNum(a)+'.',{local:true});
  viserCible('◈ '+o.name+' — clique un bout du seuil',(v1,q1)=>{if(!proche(q1)){loin();return}
   setTimeout(()=>viserCible('◈ '+o.name+' — clique l’autre bout du seuil',(v2,q2)=>{if(!proche(q2)){loin();return}
-   const m=currentMap();if(!m)return;if(enCombat()&&!payeAction(a))return;
+   const m=currentMap();if(!m)return;if(!payeGeste(a))return;
    m.seuilsSel=[...(m.seuilsSel||[]),{a:{x:q1.x,y:q1.y},b:{x:q2.x,y:q2.y}}].slice(-20);renderDangers();finPotion(a,o,'seuil tracé')},o.name+' : geste annulé.'))},o.name+' : geste annulé.')}
 {const rd=renderDangers;renderDangers=function(...x){const r=rd(...x),m=currentMap();
  // v1.025 : les seuils ont leur calque à eux — celui des terrains dangereux est flouté sur ses bords.
@@ -4254,10 +4241,9 @@ function gommeTerrainSel(pts){const m=currentMap();if(!m||pts.length<3)return []
 let zoneLancerIds=null;
 {const ca=ciblesAtteignables;ciblesAtteignables=function(a,l,portee){if(zoneLancerIds&&Array.isArray(l)&&l.length&&l.every(j=>zoneLancerIds.has(j)))return l.slice();return ca(a,l,portee)}}
 function lancerEnZone(a,o,p){if(!mapSize().width){log(o.name+' se lance sur la carte.',{local:true});return}
- if(p.de&&enCombat()&&pointsRestants(a,'action')<1){log(nomNum(a)+' a déjà dépensé son Action ce tour.',{local:true});return}
  viserCible('◈ '+o.name+' — clique où le lancer',(vise,q)=>{if(!q)return;
   if(!zoneAtteinte(a,q,p)){log(o.name+' se lance jusqu’à '+PORTEE_LANCER_ZONE+' m, sans mur entre '+nomNum(a)+' et la zone.',{local:true});return}
-  const pts=zoneLancer(q,aireLancer(p));if(pts.length<3)return;
+  const pts=zoneLancer(q,aireLancer(p));if(pts.length<3||!payeGeste(a))return;
   const portee=auContactDuLanceur(a,q,aireLancer(p))?'contact':'distance';
   const touches=touchesDeZone(a,pts,p),crans=Math.max(1,p.crans|0);
   const pose=x=>{const ok=poseEtatPotion(x,p.etat,crans,a);if(ok&&(p.duree==='1'||p.duree==='2')&&enCombat())ajouteEtatBref(x,p.etat,round+(p.duree==='2'?1:0));return ok};
@@ -4266,7 +4252,6 @@ function lancerEnZone(a,o,p){if(!mapSize().width){log(o.name+' se lance sur la c
    zoneLancerIds=new Set(touches.map(x=>actors.indexOf(x)));
    try{attack({vises:[...zoneLancerIds],desSeuls:DICE_KEYS.map(c=>c===p.de?Math.max(1,p.nb|0):0),sansArme:true,portee,sansDegats:true,potion:true,
     etatsEnPlus:{etats:p.etat?Array(crans).fill(p.etat):[],touches:[]},apres:()=>{render();scheduleSave()}})}finally{zoneLancerIds=null}return}
-  if(!payeAction(a))return;
   const gomme=p.detruit==='oui'?gommeTerrainSel(pts):[],t=!p.de&&p.etat?touches.filter(pose):[];
   finPotion(a,o,'lancé'+(gomme.length?', '+gomme.join(', ')+' gommé':'')+(t.length?', '+p.etat+(crans>1?' '+crans:'')+' sur '+t.map(nomNum).join(', '):'')+(!gomme.length&&!t.length?', sans effet':''))},o.name+' : geste annulé.');
  montreApercuZone(a,p)}
@@ -4566,24 +4551,6 @@ function notePlacesLibres(){if(!mapSize().width)return;
  const miens=actors.filter(a=>a&&a.hero&&!a.horsCarte&&(view==='mj'||(typeof aMoi==='function'&&aMoi(a))));const cle=(currentMapId||'')+'|'+miens.map(a=>a.id+':'+a.x+','+a.y).join(';');
  if(cle!==dernierRelevé){dernierRelevé=cle;const size=mapSize(),murs=obstaclesDuPas((u,v)=>[u/100*size.width,v/100*size.height]);miens.forEach(a=>noteLibre(a,murs))}}
 
-/* v1.387 — Au début d'un combat, personne ne bouge avant que le MJ ne le dise. Le combat qui commence chez le MJ verrouille les socles
-   (le verrou de la barre, que les joueurs suivent) : un aventurier qui vient de révéler une salle ne dépense plus son mouvement sans
-   le vouloir. Dans le cadre du tour, le bouton « Débuter le combat » rend la main à tous ; rouvrir le verrou de la barre fait de même.
-   Le MJ, lui, place les socles comme il veut pendant ce temps. */
-let verrouDebutCombat=false;
-{const nx=$('next'),ta=nx&&nx.closest('.turn-actions');if(nx){const b=document.createElement('button');b.type='button';b.id='debuter-combat';b.className='full primary';b.textContent='⚔ Débuter le combat';b.hidden=true;(ta||nx).before(b);
- b.onclick=()=>{if(view!=='mj')return;verrouDebutCombat=false;tokensLocked=false;refreshGmBar();render();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))}}}
-// v1.511 : plus de verrou au début du combat (demandé) : les aventuriers bougent dès que le combat commence. Celui qui resterait posé se lève à la fin.
-function leveVerrouDebut(){if(view!=='mj'||(!estMJ()&&enLigne)||mode==='combat'||!verrouDebutCombat)return;
- verrouDebutCombat=false;tokensLocked=false;refreshGmBar();render();scheduleSave()}
-{const lo=lockBtn.onclick;lockBtn.onclick=(...x)=>{const r=lo(...x);if(!tokensLocked&&verrouDebutCombat){verrouDebutCombat=false;render()}return r}}
-/* v1.393 — Le combat lancé sans le bouton se débute de lui-même : dès qu'un combattant dépense une Action, ou au tour 2, le verrou
-   du début tombe et le bouton s'en va. */
-const combatEntame=()=>round>1||actors.some(a=>!a.horsCarte&&pointsUses(a,'action')>0);
-function majDebuterCombat(){const b=$('debuter-combat');
- if(verrouDebutCombat&&view==='mj'&&enCombat()&&combatEntame()){verrouDebutCombat=false;if(tokensLocked){tokensLocked=false;setTimeout(()=>{refreshGmBar();render();scheduleSave()},0)}}
- if(b)b.hidden=!(view==='mj'&&enCombat()&&tokensLocked&&(verrouDebutCombat||!combatEntame()));}
-
 /* ---------- v1.406-v1.407, retirés en v1.408 — Les murs automatiques ----------
    La détection des murs sur l'image est retirée (v1.408) : elle ne lisait pas assez bien les vraies cartes. Il ne reste que de
    quoi effacer d'un coup les murs qu'elle a pu poser (marqués « auto ») : le bouton ne paraît que sur une carte qui en porte.
@@ -4730,7 +4697,7 @@ masqueFichier.onchange=()=>{const f=masqueFichier.files[0];masqueFichier.value='
 /* ---------- v1.545 — Deux raccourcis sur la carte de la table ----------
    Maj + clic sur le décor : un ping scintillant, vu de toute la table, à la couleur de la classe de l'aventurier du joueur (le MJ : or).
    Celui d'un joueur voyage sur son aventurier (« ping »), celui du MJ dans le document de la table (fogReset.pg, live.js).
-   Cmd + clic sur le décor, au MJ : le combattant sélectionné va là, sur-le-champ — sans PM, sans talent, sans piège ni opportunité ;
+   Cmd + clic sur le décor, au MJ : le combattant sélectionné va là, sur-le-champ — sans talent, sans piège ni opportunité ;
    un adversaire qui paraît ainsi sous les yeux de la troupe se révèle, et le combat peut commencer. Sur un socle, les gestes restent. */
 const COULEUR_PING_MJ='#c79a3b';
 function pingSur(x,y,couleur){const couche=$('floaters');if(!couche||!Number.isFinite(x)||!Number.isFinite(y))return;

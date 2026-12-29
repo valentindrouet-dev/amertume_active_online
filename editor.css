@@ -224,8 +224,7 @@ body.page-maps .intro,body.page-maps .mj-tools,body.page-maps main.layout,body.p
 .map-panel>.barre-actions:not(:has(button:not([hidden]))){display:none}
 .barre-actions>.attack-info,.barre-actions>.targets{flex-basis:100%;justify-content:center;text-align:center;color:#f0d9b5;margin:0;min-height:0}
 .barre-actions>.attack-info:empty,.barre-actions>.targets:empty{display:none}
-/* Les états du combattant ne sont plus dans la barre d'actions : leur cartouche flotte au-dessus, centré, et au-dessus encore de
-   la barre de mouvement quand elle paraît. */
+/* Les états du combattant ne sont plus dans la barre d'actions : leur cartouche flotte au-dessus, centré. */
 .map-panel>.attack-card.barre-actions>.targets{position:absolute;left:50%;bottom:calc(100% + 8px + var(--sur-barre,0px));transform:translateX(-50%);flex-basis:auto;width:max-content;max-width:90vw;pointer-events:auto}
 .map-panel>.attack-card.barre-actions>.targets .cibles-groupe{box-shadow:0 2px 8px #0000004d}.map-panel>.attack-card.barre-actions>.targets .cibles-groupe.adverses{background:light-dark(#f8e6e1,#4d342d)}.map-panel>.attack-card.barre-actions>.targets .cibles-groupe.allies{background:light-dark(#e5f0e8,#2e4134)}
 .barre-actions>.choix-attaques,.barre-actions>.attack-row{margin:0;flex-wrap:nowrap;align-items:center;gap:10px}
@@ -493,7 +492,7 @@ button.btn-action.inerte,button.btn-action.inerte:hover{--fond:var(--disabled)!i
 button.btn-talent{--fond:#3f7d5e}
 /* Une Réaction ne coûte pas l'Action du tour : elle porte le violet, comme l'Analyse. */
 button.btn-reaction{--fond:#9b7ad4}
-/* Analyser dépense le point de Mouvement : il en porte exactement la couleur, en lettres blanches.
+/* Analyser porte la couleur du Mouvement, en lettres blanches.
    Le reflet blanc des autres boutons l'éclaircissait en orange : ici, un relief discret seulement.
    Analysé ou inerte, il garde cette teinte — jamais une autre. */
 button.btn-analyse,button.btn-analyse.on,button.btn-mvt{--fond:#cf9152;color:#fff;background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.07))}
@@ -1136,9 +1135,7 @@ button.choix-attaque .logo-equip{width:30px;height:30px;margin:0;filter:drop-sha
 #map-canvas .shape.piege:not(.image-seule) .piege-image,.piege-table.jeton .piege-image{object-fit:cover}
 #map-canvas .shape.declencheur.zone{border:2px dashed #e0703a;background:#e0703a24;border-radius:3px}
 /* La hitbox d'un piège : son corps de blocage, en rouge, à part de son icône. */
-/* « +1 PA » en bleu, « +1 PM » en brun, et leur point à droite du mot. */
-.floater .pt{display:inline-block;width:.42em;height:.42em;margin-left:.22em;border-radius:50%;vertical-align:.12em;box-shadow:inset 0 -1px 0 rgba(0,0,0,.22),0 0 0 min(1.5px,.09em) rgba(255,255,255,.7)}
-.floater .pt.action{background:#3f8fe0}.floater .pt.mvt{background:#cf9152}
+
 /* Un bouton contextuel de la carte, repris juste après les petits boutons de la barre d'actions, cerné d'une aura à sa couleur. */
 #actions-contexte{display:flex;gap:inherit}#actions-contexte:empty{display:none}
 .attack-row .btn-action.rond.contexte{animation:auraContexte 1.1s ease-in-out infinite alternate}
@@ -1962,7 +1959,7 @@ button.btn-action.rond:disabled img,button.btn-action.rond.inerte img{filter:gra
 #fouilles-layer svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #fouilles-layer .fouille{fill:#e8b64a2e;stroke:#d9a13b;stroke-width:2;stroke-dasharray:7 5;vector-effect:non-scaling-stroke}
 /* La Perception dans une zone déjà fouillée : son rond se grise. */
-#skills .fouillee,#skills .sans-pa{filter:grayscale(1);opacity:.45;cursor:not-allowed}
+#skills .fouillee{filter:grayscale(1);opacity:.45;cursor:not-allowed}
 
 /* Un objet de la carte qui contient une pièce prend le fond du carré de cette pièce : la couleur de sa rareté. */
 .token.objet.piece,.shape.objet.piece{color:#2a2118}
@@ -2125,11 +2122,7 @@ button.btn-action.rond:disabled img,button.btn-action.rond.inerte img{filter:gra
 .arbre-plan>.arbre-noeud.petit>.arbre-cout{font-size:9px;padding:0 5px}
 .talent-bulle-nom .cout-xp{position:absolute;top:0;right:12px;transform:translateY(-50%);margin:0;padding:1px 7px;border-radius:9px;border:1px solid #00000033;background:light-dark(#fffaf0,#243359);font:700 11px/1.3 AaoTexte,system-ui;color:light-dark(#5a4a36,#cebaa3);white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .talent-detail:has(>.talent-bulle-nom .cout-xp){position:relative}
-/* Le coût à la table : des points bleus pour les PA, ocre pour les PM, juste à gauche du nom du talent. */
-.talent-bulle-nom .cout-points{margin:0 -2px 0 0;display:inline-flex;gap:3px;align-self:center;flex:none;position:relative;top:-2px}
-.talent-bulle-nom.avec-des .cout-points{margin-right:-8px}
-.talent-bulle-nom .cout-points .pt{display:block;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 -1px 0 rgba(0,0,0,.22),0 0 0 1.5px rgba(255,255,255,.7)}
-.talent-bulle-nom .cout-points .pt.action{background:#3f8fe0}.talent-bulle-nom .cout-points .pt.mvt{background:#cf9152}
+
 /* Les jetons des cibles d’un geste : à droite de sa bulle, centrés sur sa hauteur, derrière une petite flèche plate qui les
    désigne. Essai ; la v2 les posait au-dessus du coin haut droit : top:0;right:10px;transform:translateY(calc(-100% + 8px)). */
 .talent-detail:has(>.bulle-cibles){position:relative}
@@ -2551,10 +2544,7 @@ button.j-stats{padding:0;border:0;background:none;font:inherit;font-weight:800;c
 .hero-card .talent-grille .talent-ameliorations.rang-bonus{border-top:1px dashed #cfae5e;padding-top:8px}
 /* Le carré de blocage ou d'impraticable : l'aperçu n'en montre que le contour. */
 .shape.cadre{background:transparent!important;border-style:solid}
-/* Les bonus de Point d'Action et de Point de Mouvement : le bleu des PA, le brun des PM. */
-.arbre-noeud.bonus-pa{--teinte:#3f8fe0}.arbre-noeud.bonus-pm{--teinte:#cf9152}
-.talent-detail.bulle-bonus.bonus-pa{--teinte:#3f8fe0}.talent-detail.bulle-bonus.bonus-pm{--teinte:#cf9152}
-.hero-card .talent-ameliorations .bonus-rond.bonus-pa{--teinte:#3f8fe0}.hero-card .talent-ameliorations .bonus-rond.bonus-pm{--teinte:#cf9152}
+
 #accueil-page{display:none}body.page-accueil #accueil-page{display:block}
 body.page-accueil .intro,body.page-accueil .mj-tools,body.page-accueil main.layout,body.page-accueil #save-status,body.page-accueil footer{display:none!important}
 /* Un joueur qui a déjà son aventurier n'en crée pas d'autre : le bloc s'efface. */
@@ -2758,7 +2748,6 @@ body.sombre .arbres-v2 .arbres-detail{background:var(--panel);border-color:var(-
 .arbres-v2 .arbres-detail .detail-tete.cliquable.fermee .detail-rond{filter:grayscale(.5)}
 .arbres-v2 .arbres-detail .detail-nom-ligne{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .arbres-v2 .arbres-detail .detail-nom-ligne h3{display:flex;align-items:center;gap:8px}
-.arbres-v2 .arbres-detail .detail-nom-ligne h3 .cout-points{flex:none;display:inline-flex;gap:3px}
 .arbres-v2 .arbres-detail .detail-amelioration.rendable{cursor:pointer}
 /* Les bonus : deux par ligne, deux fois plus petits que les améliorations. */
 .arbres-v2 .arbres-detail .detail-bonus-grille{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -2783,8 +2772,7 @@ body.sombre .arbres-v2 .arbres-detail{background:var(--panel);border-color:var(-
 .arbres-v2 .arbres-detail .detail-amelioration:not(.detail-bonus).achetable:is(:hover,:focus-visible){border-color:var(--teinte);box-shadow:0 0 0 2px color-mix(in srgb,var(--teinte) 35%,transparent)}
 .arbres-v2 .arbres-detail .detail-amelioration:not(.detail-bonus).acquise{opacity:1;background:color-mix(in srgb,var(--teinte) 20%,light-dark(#fbf6ea,#233258));border-color:color-mix(in srgb,var(--teinte) 55%,#e2d4b8)}
 .arbres-v2 .arbres-detail .detail-amelioration:not(.detail-bonus) .detail-am-nom b{color:color-mix(in srgb,var(--teinte) 55%,var(--ink))}
-.arbres-v2 .arbres-detail .detail-nom-ligne h3 .cout-points .pt{display:block;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 -1px 0 rgba(0,0,0,.22),0 0 0 1.5px rgba(255,255,255,.7)}
-.arbres-v2 .arbres-detail .detail-nom-ligne h3 .cout-points .pt.action{background:#3f8fe0}.arbres-v2 .arbres-detail .detail-nom-ligne h3 .cout-points .pt.mvt{background:#cf9152}
+
 .arbres-v2 .arbre-plan>.arbre-noeud:not(.petit):is(.dispo,.verrou) .arbre-rond{filter:grayscale(1);opacity:.75}
 .arbres-v2 .arbre-plan>.arbre-noeud:not(.petit).choisi:is(.dispo,.verrou) .arbre-rond{opacity:.9}
 #arbres .dialog-head #arbres-reset{margin-left:auto}
@@ -3088,10 +3076,6 @@ button.danger:not(.ico):hover:not(:disabled){background:color-mix(in srgb,var(--
 :is(.lifebar,#pv-layer .pv) .pv-armure{background:linear-gradient(90deg,#4fd8ff,#b8f2ff 50%,#4fd8ff);background-size:200% 100%;box-shadow:0 0 6px #4fd8ff,inset 0 1px 0 color-mix(in srgb,#fff 70%,transparent);animation:pv-brille 1.8s linear infinite}
 @keyframes pv-brille{from{background-position:200% 0}to{background-position:0 0}}
 .lifebar>.lifebar-text{z-index:1}
-/* v0.904 — Sous Gel, les points de Mouvement au bleu du Gel. */
-#barre-mouvement.gele{border-color:#8fd3f7}
-#barre-mouvement.gele i:not(.pris)::before{background:light-dark(#8fd3f7,#00384f);box-shadow:inset 0 -2px 0 color-mix(in srgb,#000 18%,transparent),0 0 0 1px #2f8fae}
-.pastilles .mvt.gele{background:light-dark(#8fd3f7,#00384f)}
 /* v0.906 — Gages et rancunes sous le bloc du talent, en ronds de bonus ; la valeur de rancune en pastille. */
 .arbres-v2 .arbres-detail .detail-gage .rond-bonus{position:relative;overflow:visible}
 .arbres-v2 .arbres-detail .detail-gage .rond-bonus>img{width:100%;height:100%;border-radius:50%;object-fit:cover}
@@ -3106,25 +3090,7 @@ button.danger:not(.ico):hover:not(:disabled){background:color-mix(in srgb,var(--
 .barre-actions>.attack-row{justify-content:center}
 .barre-actions>.attack-row:not(:has(button:not([hidden]))){display:none}
 .barre-actions .barre-sep{flex:none;align-self:stretch;width:1px;margin:4px 2px;background:color-mix(in srgb,#fff 15%,transparent)}
-/* v0.911 — Les Points d'Action et de Mouvement prennent leur icône partout : pastilles des combattants, coûts des talents
-   (bulles, arbre), barre de mouvement, floaters. Dépensé : grisé ; sous Gel : le PM vire au bleu du Gel. */
-:is(.pastilles,.floater,.talent-bulle-nom .cout-points,.arbres-detail .cout-points,.cout-points) .pt.action,.pastilles .pt.action{background:url(img/points/pa.webp) center/contain no-repeat;box-shadow:none}
-:is(.pastilles,.floater,.talent-bulle-nom .cout-points,.arbres-detail .cout-points,.cout-points) .pt.mvt,.pastilles .pt.mvt{background:url(img/points/pm.webp) center/contain no-repeat;box-shadow:none}
-.pastilles .pt{width:12px;height:12px}
-.talent-bulle-nom .cout-points .pt{width:12px;height:12px}
-.arbres-v2 .arbres-detail .detail-nom-ligne h3 .cout-points .pt{width:16px;height:16px}
-.pastilles .pt.mvt.gele,#barre-mouvement.gele i:not(.pris)::before{filter:hue-rotate(170deg) saturate(.7) brightness(1.25)}
-#barre-mouvement i::before,#barre-mouvement.gele i:not(.pris)::before{background:url(img/points/pm.webp) center/contain no-repeat;box-shadow:none;border-radius:50%}
-#barre-mouvement i.pris::before{width:13px;height:13px;background:url(img/points/pm.webp) center/contain no-repeat;filter:grayscale(1) brightness(1.1);opacity:.45}
-.pt.pris,.pt.inerte,.pt.off-gris{filter:grayscale(1);opacity:.5}
-/* v0.912 — Le coût d'un talent de la barre d'actions, en icônes de PA et de PM à cheval sur le bas du rond. */
 .barre-actions button.btn-action.rond{position:relative;overflow:visible}
-.barre-actions .cout-bas{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);display:flex;gap:1px;pointer-events:none;z-index:2}
-.barre-actions .cout-bas.a-cote{left:auto;right:-6px;transform:none}
-.barre-actions .cout-bas .pt{display:block;width:16px;height:16px;border-radius:50%;filter:drop-shadow(0 1px 1px color-mix(in srgb,#000 50%,transparent))}
-.barre-actions .cout-bas .pt.action{background:url(img/points/pa.webp) center/contain no-repeat}
-.barre-actions .cout-bas .pt.mvt{background:url(img/points/pm.webp) center/contain no-repeat}
-.barre-actions button.btn-action.rond:is(:disabled,.inerte) .cout-bas .pt{filter:grayscale(1)}
 /* v0.924 — L'onglet Règles : un sommaire collant à gauche, des sections teintées, des cartes au liseré de leur teinte. */
 #regles-page{display:none}body.page-regles #regles-page{display:block}
 body.page-regles .intro,body.page-regles .mj-tools,body.page-regles main.layout,body.page-regles #save-status,body.page-regles footer{display:none!important}
@@ -3174,12 +3140,6 @@ button.btn-talent.t-abon{--fond:#2a9d8f}
 .lifebar.big .pv-necrose .pv-nec-val{font:700 15px/1 AaoTexte,system-ui}
 :is(.bulle-comb-vie,.hero-card .hero-pv) .lifebar .pv-necrose .pv-nec-val{font:700 12px/1 AaoTexte,system-ui}
 #pv-layer .pv .pv-nec-val{display:none}
-/* v0.962 : {PA} et {PM} dans un texte, leurs billes. */
-i.pt.pt-texte{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.18em;margin:0 1px}
-i.pt.pt-texte.action{background:url(img/points/pa.webp) center/contain no-repeat}
-i.pt.pt-texte.mvt{background:url(img/points/pm.webp) center/contain no-repeat}
-/* v1.071 : les PA et PM d'un adversaire, dans sa fiche : l'icône pour titre. */
-#actor-form label>i.pt.pt-texte{width:22px;height:22px;vertical-align:-6px;margin:0}
 /* v0.968 : {3×Niveau} — le résultat, en chiffre ; Maj tenue, le calcul. */
 .calcul-talent .calcul-formule{display:none}
 body.maj-calcul .calcul-talent .calcul-resultat{display:none}
@@ -3721,7 +3681,6 @@ body:not(.carte-pleine) .interface-message{display:none}
 .ouvre-inventaire{margin:0;padding:7px 14px;border:1px solid var(--line-strong);border-radius:9px;background:var(--panel-2);font:600 13px AaoTexte,system-ui;color:var(--ink);cursor:pointer}.ouvre-inventaire:hover{background:var(--hover)}
 .or-fiche{display:inline-flex;align-items:center;gap:5px}.or-fiche b{font:700 15px/1 'Killam',Georgia,serif;color:light-dark(#a0761a,#e3b661)}.or-fiche.zero b{opacity:.55}
 
-
 /* v1.190 — L'onglet Statistiques de l'aventurier. */
 .arbres-v2-arbre.arbres-statistiques{grid-column:1 / -1;display:block;min-height:0;overflow:hidden}
 .vie-stats{display:flex;flex-direction:column;gap:10px;padding:4px 2px}
@@ -3972,8 +3931,6 @@ body.page-maj .intro,body.page-maj .mj-tools,body.page-maj main.layout,body.page
 #arbres .arbres-detail .detail-tete{position:relative}
 #arbres .arbres-detail .detail-tete>.detail-prix.cout-marque.cout-coin{position:absolute;top:14px;right:26px;margin:0;z-index:2}
 #arbres .arbres-detail .detail-tete:has(>.cout-coin) .detail-nom-ligne{padding-right:46px}
-/* v1.237 — Fiche : PA et PM, leurs bulles bleue et brune, sur la ligne sous les Dégâts et le Mouvement. */
-.stat-row.en-icones .stat-tile:is(.t-pa,.t-pm) .stat-ico{width:44px;height:44px;object-fit:contain}
 /* v1.239 — Le Mouvement s'écrit « 10m » sur une ligne ; une compétence améliorée prend le même doré qu'une caractéristique en hausse. */
 .stat-row.en-icones .stat-tile.t-metres strong{transform:none}
 .stat-row.en-icones .stat-tile.t-metres strong::after{display:inline;margin:0 0 0 1px;font-size:16px;line-height:1;-webkit-text-stroke:3.5px #1d1a16}
@@ -4084,13 +4041,10 @@ li>span.puce-ico.marque-glyphe{width:auto;height:auto;vertical-align:baseline}
 #pv-layer .debut-bouton{width:calc(var(--token)*.335);height:calc(var(--token)*.335);min-width:16px;min-height:16px;max-width:27px;max-height:27px;font-size:10px}
 /* v1.305 : au MJ, le coût total du talent à cheval sur le bas de son grand rond, sans agrandir le bloc. */
 .arbres-v2 .arbres-detail .detail-gauche>.detail-total{position:relative;z-index:1;margin-top:-30px}
-/* v1.307 : un point Bonus (PA ou PM gagné) se garde jusqu'à être dépensé : un léger halo vert dans la colonne des combattants. */
-.pastilles .pt.bonus:is(.action,.mvt){border-radius:50%;box-shadow:0 0 3px 2px #a9eb90}
-/* v1.309 : Bouclier de Feu — le nombre d'orbes se règle d'un compteur, − n +, avant Activer ; le PM Bonus gagné flotte en bille seule. */
+/* v1.309 : Bouclier de Feu — le nombre d'orbes se règle d'un compteur, − n +, avant Activer. */
 .choix-intervention .choix-nombre{display:inline-flex;align-items:center;gap:6px}
 .choix-intervention .choix-nombre-val{min-width:1.4em;text-align:center;font-size:18px}
 .choix-intervention .choix-nombre img{width:22px;height:22px;object-fit:contain}
-.floater.floater-bille .pt{width:1em;height:1em;margin:0;vertical-align:middle}
 /* v1.310 : la bulle d'un talent s'élargit — son texte et ses améliorations ne passent plus à la ligne tous les trois mots. */
 .bulle .talent-detail:has(>.talent-tete){min-width:min(360px,92vw)}
 .bulle .talent-detail.large:has(>.talent-tete){min-width:min(400px,92vw)}
@@ -4238,7 +4192,7 @@ button.btn-inventaire{--fond:#8a6440;color:#fff}
 #inventaire-table svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #inventaire-table img{width:66%;height:66%;object-fit:contain}
 /* v1.387 — « Débuter le combat », sur sa propre ligne au-dessus des boutons du tour. */
-#debuter-combat{display:block;width:100%;margin:0 0 10px;font-size:15px;padding:11px 12px}#debuter-combat[hidden]{display:none}
+
 /* v1.400, v1.401 — Le journal se filtre : quatre puces à icône, au style de « Vider » ; celle qui est choisie prend l'encre. */
 .journal-filtres{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;margin:0 0 8px}.stack.right.calee .journal-filtres{flex:none}
 .journal-filtres .journal-filtre{margin-left:0;font-size:14px;line-height:1;letter-spacing:0;padding:4px 10px}.journal-filtre img{width:18px;height:18px;object-fit:contain;display:block}
@@ -4291,7 +4245,7 @@ body.journal-translucide #journal .j-num.j-tresor{color:#e0c060}body.journal-tra
 body.journal-translucide #journal .j-num.j-ok,body.journal-translucide #journal .j-comp .j-reussite.j-ok{color:#7fd38c}
 body.journal-translucide .journal-panel .journal-chat input{background:var(--field);color:var(--ink);border-color:var(--line)}
 /* v1.429, v1.441 — Combattants : rien que de petits jetons, ceux de la carte (même fond, même liseré, même halo pour la sélection), quatre par ligne. Ni anneau de PV,
-   ni DEF ; sous chaque jeton, une bille bleue par point d'Action qui lui reste (elles s'en vont quand il les dépense). Le nom et les PV au survol, le numéro des doublons
+   ni DEF. Le nom et les PV au survol, le numéro des doublons
    sur le bord. Hors de vue de la troupe, ou pas encore révélé : le jeton grisé, sans pointillés. */
 #actors,#actors .replie-corps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 4px;align-content:start}
 #actors>:is(.groupe-combattants,details.groupe-replie){grid-column:1/-1}
@@ -4306,9 +4260,6 @@ body.journal-translucide .journal-panel .journal-chat input{background:var(--fie
 #actors .actor .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 #actors .actor :is(.actor-body,.actor-nom){display:contents}
 #actors .actor :is(.actor-nom strong,.vie-ligne,.voile-note){display:none}
-#actors .actor .pastilles{position:static;display:flex;justify-content:center;gap:2px;min-height:9px}
-#actors .actor .pastilles .pt{width:9px;height:9px;box-shadow:none}
-#actors .actor .pastilles .pt.mvt{display:none}
 #actors .actor .num{position:absolute;left:0;top:26px}
 #actors .actor:is(.veiled,.horsvue,.inconnu,.cachemj){opacity:.55;outline:0}
 #actors .actor:is(.veiled,.horsvue,.inconnu,.cachemj) .avatar{filter:grayscale(1)}
@@ -4327,12 +4278,6 @@ body.journal-translucide .journal-panel .journal-chat input{background:var(--fie
 .portrait-actif .pa-token.enemy{border-color:var(--red-mat);color:var(--red-mat)}
 .portrait-actif .pa-token img{width:100%;height:100%;object-fit:cover}
 @media(max-width:700px){.portrait-actif .pa-token{position:static;width:56px;height:56px;font-size:26px;border-width:3px}}
-/* v1.428 — Dans le bandeau de la barre d'action : les points d'Action et de Mouvement restants, en pastilles, entre les PV et les états. */
-.barre-onglets .pa-pilule{position:static;display:flex;align-items:center;gap:4px;pointer-events:auto}
-.barre-onglets .pa-pilule:empty{display:none}
-.barre-onglets .pa-pilule .pt{width:11px;height:11px;box-shadow:none}
-/* v1.431 — Une place vide dans une pastille de points : le point dépensé, en bille sombre. Les trois grands boutons ne se montrent qu'avec l'habillage. */
-.barre-onglets .pa-pilule .pt.vide{border-radius:50%;background:color-mix(in srgb,var(--ink) 55%,transparent)}
 .barre-actions>:is(.gros-boutons,.emplacement){display:none}
 /* v1.434 — La hauteur du journal se règle à la poignée (mode « ⇔ Redimensionner les panneaux »), au bas de son panneau ; double clic : il remplit de nouveau sa colonne. */
 body.redim .poignee-j{left:25%;right:25%;bottom:2px;height:12px;cursor:row-resize}
@@ -4354,10 +4299,10 @@ body.carte-pleine main.layout>.stack>.panel.flottante:not(.panneau-journal){over
 .journal-taille{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .journal-taille button{flex:1;margin:0}
 body:not(.ui-refonte) .barre-actions>.poignee-coin{display:none}
-/* v1.436 — Les onglets de la barre d'action. Sans l'habillage : une simple ligne, les points d'Action et de Mouvement, en tête de la barre sombre. */
+/* v1.436 — Les onglets de la barre d'action. Sans l'habillage : une simple ligne en tête de la barre sombre. */
 .barre-actions>.barre-onglets{display:flex;justify-content:center;align-items:center;gap:10px;width:100%}
 .barre-onglets>.onglet{display:none;align-items:center;gap:6px}
-.barre-onglets>.onglet:has(.pa-pilule>.pt,.etat-tete,.cellule-plasma:not([hidden]),#barre-mouvement:not([hidden]),#barre-mvt-bonus:not([hidden])){display:flex}
+.barre-onglets>.onglet:has(.etat-tete,.cellule-plasma:not([hidden])){display:flex}
 .portrait-actif .pa-focus{display:none}
 body.ui-refonte .portrait-actif .pa-focus{display:block}
 /* v1.449 — L'arbre en frise (editor.js, ARBRE_FRISE) : la ligne des paliers, sa flèche, les accolades, les séparations, et la rangée de
@@ -4408,7 +4353,6 @@ body:not(.ui-refonte) .portrait-actif>.pa-chiffres{display:none}
 :is(.lifebar,#pv-layer .pv) .pv-armure{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 70%,transparent)!important}
 .lifebar:has(>:is(.pv-necrose,.pv-armure)){position:relative;overflow:hidden}
 :is(.lifebar,#pv-layer .pv) .pv-necrose{border-radius:0}
-.pastilles>.pt.pt-fantome{pointer-events:none}
 .portrait-actif .pa-pv .lifebar-text .pv-ico{width:16px;height:16px;object-fit:contain;vertical-align:middle}
 /* v1.455 : la pastille de l'Extension d'une classe, sur la fiche, n'est plus rognée par son cartouche. */
 #arbres .dialog-head .sheet-class.avec-extension,.hero-identite .sheet-class.avec-extension{overflow:visible}
@@ -4436,7 +4380,7 @@ body:not(.ui-refonte) .portrait-actif>.pa-chiffres{display:none}
 /* v1.468 — Vue des joueurs : les fenêtres Tour de combat et Combattants sont au MJ ; les joueurs gardent le journal. */
 body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){display:none!important}
 /* v1.468 — Onglets au-dessus de la barre d'action : la ressource de classe (Plasma) toujours à gauche, les états au milieu, le mouvement à droite. */
-.barre-onglets>.o-ressource{order:-1}.barre-onglets>.o-etats{order:0}.barre-onglets>.o-mvt{order:1}
+.barre-onglets>.o-ressource{order:-1}.barre-onglets>.o-etats{order:0}
 /* v1.471 — Plus de titre « Journal de combat » au-dessus du journal. */
 .journal-panel>.journal-title{display:none}
 /* v1.472 — Plus de titres aux fenêtres Tour de combat, Combattants et Points de vie (le numéro du tour reste). */
@@ -4505,7 +4449,6 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
 .arbre-roue.arbre-frise>.arbre-noeud>.frise-cout{position:absolute;right:calc(var(--rd-r,0px) + (var(--marque-dedans,4px) - var(--marque-prix,30px) / 2) / var(--ech-frise,1));top:calc(var(--rd-t,0px) + (var(--marque-dedans,4px) - var(--marque-prix,30px) / 2) / var(--ech-frise,1));z-index:3;display:flex;flex-direction:row-reverse;gap:calc(2px / var(--ech-frise,1));pointer-events:none}
 #arbres .detail-prix.cout-pieces.ferme,#arbres .frise-cout.ferme{filter:grayscale(1);opacity:.55}
 /* v1.488 — Un adversaire mené par l'IA court 1,5 fois moins vite. */
-#map-view .token.glisse.glisse-ia{transition:left .27s linear,top .27s linear}
 /* v1.488 — Au rechargement, la carte reste voilée tant que la partie enregistrée n'est pas posée (voir index.html, finish). */
 body.partie-attendue #map-view{visibility:hidden}
 /* v1.489 — La fenêtre des PV épouse ses boutons (plus de vide dessous ni à droite, même déplacée ou agrandie à la main) ; plus de bouton
@@ -4560,12 +4503,6 @@ body>header>nav.tabs:has(button.on[data-page]:hover) .envoi-onglet,body>header>n
 .bulle .bulle-tests{--teinte:#3f7bc0}
 /* v1.526 : les deux lignes espacées, la pastille de valeur ne mord plus sur le rond d'en dessous. */
 .bulle .bulle-tests .tests-ronds{display:grid;grid-template-columns:repeat(4,auto);gap:18px 10px;justify-content:center;margin-top:6px;padding-bottom:8px}
-
-/* v1.531 : dans la bulle d'un talent (et d'une action), son coût en PA ou PM sur le coin supérieur gauche de la bulle, à cheval sur le bord,
-   comme la Marque d'une amélioration sur le coin opposé : l'icône centrée 4 px en dedans du coin ; plusieurs points vont vers la droite. */
-.bulle .talent-detail:has(.talent-bulle-nom>.cout-points){position:relative;overflow:visible}
-.bulle .talent-detail .talent-bulle-nom>.cout-points{position:absolute;top:calc(4px - 12px);left:calc(4px - 12px);margin:0;gap:2px;z-index:3;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
-.bulle .talent-detail .talent-bulle-nom>.cout-points .pt{width:24px;height:24px}
 /* v1.527 : un bouton retiré de la barre ; le rond qu'on glisse vers elle suit le pointeur. */
 .barre-actions button.btn-action.hors-barre{display:none!important}
 .fantome-barre{position:fixed;z-index:10000;pointer-events:none;opacity:.92;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));margin:0;padding:0;border:0;inset:auto;

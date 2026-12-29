@@ -412,9 +412,6 @@ function cleanRect(r,porte){if(!r)return null;
  return o}
 function cleanRects(list,porte){return (Array.isArray(list)?list:[]).map(r=>cleanRect(r,porte)).filter(Boolean).slice(0,2000)}
 function texte(v,n=200){return String(v==null?'':v).slice(0,n)}
-/* v1.071 — Les PA et PM d'un modèle d'adversaire, de 1 au plafond ; 1 ne s'écrit pas. */
-function pointsDuModele(t){const n=(v,max)=>Math.max(1,Math.min(max,Math.trunc(Number(v))||1)),pa=n(t&&t.pa,POINTS_MAX.action),pm=n(t&&t.pm,POINTS_MAX.mouvement);
- return {...(pa>1?{pa}:{}),...(pm>1?{pm}:{})}}
 function cleanMonster(t){const dés={};
  for(const k of DICE_KEYS)dés[k]=Math.max(0,Math.min(12,Math.round(borne(t&&t.dice&&t.dice[k],0,12))));
  const attaques=(Array.isArray(t&&t.attacks)?t.attacks:[]).slice(0,6).map(a=>{const d={};
@@ -439,7 +436,7 @@ function cleanMonster(t){const dés={};
      un monstre qui ne frappe pas est un monstre comme un autre. Un modèle d'avant, qui
      portait ses dés à la racine sans liste d'attaques, garde pourtant les siens —
      sinon il les perdrait sans rien dire. */
-  ...pointsDuModele(t),notes:texte(t&&t.notes,2000),
+  notes:texte(t&&t.notes,2000),
   attacks:attaques.length||Array.isArray(t&&t.attacks)||!DICE_KEYS.some(k=>dés[k]>0)?attaques
    :[{name:'Attaque',dice:dés,range:'contact',targets:'one',useOwnDamage:true}]}}
 function cleanAnneau(r){return (Array.isArray(r)?r:[]).slice(0,4000).map(p=>[borne(p&&p[0]),borne(p&&p[1])])}
@@ -611,7 +608,7 @@ function cleanMap(m){const img=typeof (m&&m.image)==='string'&&IMAGE_RE.test(m.i
    t:Math.max(.6,Math.min(40,Number(m&&m.echelle&&m.echelle.t)||100*46/810))}}}
 /* v1.173 : le modèle d'un adversaire posé voyage entier — son identifiant, qui le relie au bestiaire, ses talents, son portrait —,
    ses chiffres repassés au crible ; un portrait qui n'est pas une image reste à la porte. */
-const CLES_MODELE_CRIBLE=['name','type','socle','family','pv','def','damage','xp','menace','esquive','rapide','rapidite','nyctalope','mouvement','pnj','alignement','unique','bourse','notes','attacks','dice','pa','pm'];
+const CLES_MODELE_CRIBLE=['name','type','socle','family','pv','def','damage','xp','menace','esquive','rapide','rapidite','nyctalope','mouvement','pnj','alignement','unique','bourse','notes','attacks','dice'];
 function modelePose(t){let brut={};try{brut=t&&typeof t==='object'?JSON.parse(JSON.stringify(t)):{}}catch(e){}
  if(!brut||typeof brut!=='object'||Array.isArray(brut))brut={};CLES_MODELE_CRIBLE.forEach(k=>delete brut[k]);if('image' in brut&&!(typeof brut.image==='string'&&IMAGE_RE.test(brut.image)))delete brut.image;
  return {...brut,...(typeof brut.id==='string'&&brut.id?{id:texte(brut.id,60)}:{}),...cleanMonster(t)}}
@@ -1443,7 +1440,7 @@ function degatsPeril(n,a,p){if(!a||!(Number(a.max)>0))return n;const s=Math.max(
 /* Les dés qu'un orbe peut lancer : ceux de l'attaque, moins le dé de Soin, qui ne frappe pas. */
 const DES_ORBE=[['white','Simple'],['bone','Léger'],['red','Lourd'],['blue','Mystique'],['black','Mortel'],['yellow','Phase'],['purple','Poison']];
 const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent','Ombrelame'],type:'mait',bouton:'⚡ Coupure',
- aide:'Automatique, une fois par tour : un mouvement (PM) qui s’arrête au contact d’un adversaire rejoint ce tour lui inflige ton bonus de dégâts.',
+ aide:'Automatique, une fois par tour : un mouvement qui s’arrête au contact d’un adversaire rejoint ce tour lui inflige ton bonus de dégâts.',
  params:[{cle:'bonus',nom:'Dégâts en plus du bonus',type:'nombre',defaut:0,min:0,max:99},
   {cle:'etat',nom:'État infligé',type:'choix',defaut:'',options:CHOIX_ETAT},
   {cle:'mode',nom:'Cet état vient',type:'choix',defaut:'plus',
@@ -1455,15 +1452,15 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
    +', <b>sans dégâts</b>.';
   return 'En terminant un mouvement, le porteur inflige son <b>bonus de dégâts'
    +(b?' + '+b:'')+'</b>'+(e?' et <b>'+e+'</b>':'')+' à '+qui+'.'}},
- /* Rebond : une action. Le porteur attaque ; s'il tue la cible, il gagne 1 point de Mouvement. */
+ /* Rebond : une action. Le porteur attaque ; s'il tue la cible, il gagne 5 s de recharge. */
  rebond:{cle:'rebond',nom:'Rebond',type:'act',bouton:'⚔ Rebond',attaque:true,
-  aide:'Action : le porteur effectue une attaque ; s’il tue la cible, il gagne 1 point de Mouvement.',
-  params:[],phrase(){return 'Le porteur effectue <b>une attaque</b>. S’il <b>tue la cible</b>, il gagne <b>1 point de Mouvement</b>.'}},
+  aide:'Action : le porteur effectue une attaque ; s’il tue la cible, il gagne 5 s de recharge.',
+  params:[],phrase(){return 'Le porteur effectue <b>une attaque</b>. S’il <b>tue la cible</b>, il gagne <b>5 s de recharge</b>.'}},
  /* Revanche : une réaction, gratuite. Après l'échec d'un adversaire, le porteur le rejoint au contact
     d'un Mouvement qui ne coûte rien. */
- revanche:{cle:'revanche',nom:'Revanche',type:'reac',bouton:'↯ Revanche',gratuit:true,
-  aide:'Réaction : après l’échec d’un adversaire, le porteur effectue un Mouvement gratuit jusqu’à son contact.',
-  params:[],phrase(){return 'Après qu’un adversaire réalise <b>un échec</b>, le porteur effectue <b>un Mouvement gratuit</b> jusqu’à son contact.'}},
+ revanche:{cle:'revanche',nom:'Revanche',type:'reac',bouton:'↯ Revanche',
+  aide:'Réaction : après l’échec d’un adversaire, le porteur effectue un Mouvement jusqu’à son contact.',
+  params:[],phrase(){return 'Après qu’un adversaire réalise <b>un échec</b>, le porteur effectue <b>un Mouvement</b> jusqu’à son contact.'}},
  /* v0.851 — Le Mécaniste. La Cellule à Plasma : 2 dés de Plasma, rechargés à chaque tour ; ses améliorations. */
  cellule:{cle:'cellule',nom:'Cellule à Plasma',type:'mait',
   aide:'Maîtrise : le porteur dispose de 2 dés de Plasma pour alimenter ses Inventions. Un dé de Plasma qui fait 1 provoque un Incident.',
@@ -1517,9 +1514,9 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  clemolette:{cle:'clemolette',nom:'Clé à Molette',type:'act',bouton:'Clé à Molette',attaque:true,
   aide:'Action : le porteur effectue une Attaque au contact, puis recharge 1 Plasma.',
   params:[],phrase(){return 'Vous effectuez <b>1 Attaque</b> au contact. Vous rechargez <b>1 Plasma</b>.'}},
- // v1.340 : Clé à Molette devient une Action bonus.
- clemolettebonus:{cle:'clemolettebonus',nom:'Clé à Molette — Action bonus',court:'Action bonus',type:'ame',
-  aide:'Amélioration de Clé à Molette : elle devient une Action bonus, une fois par tour.',params:[],phrase(){return '<b>Clé à Molette</b> devient une <b>Action bonus</b>.'}},
+ // v1.646 : Clé à Molette se recharge deux fois plus vite.
+ clemolettebonus:{cle:'clemolettebonus',nom:'Clé à Molette — Recharge ÷ 2',court:'Recharge ÷ 2',type:'ame',
+  aide:'Amélioration de Clé à Molette : sa recharge est divisée par deux.',params:[],phrase(){return 'La recharge de <b>Clé à Molette</b> est divisée par deux.'}},
  clemolettetout:{cle:'clemolettetout',nom:'Clé à Molette — Recharge complète',court:'Recharge complète',type:'ame',
   aide:'Amélioration de Clé à Molette : le porteur recharge tous ses Plasma.',params:[],phrase(){return 'Vous rechargez <b>tous les Plasma</b>.'}},
  clemolettereparer:{cle:'clemolettereparer',nom:'Clé à Molette — Réparation',court:'Réparation',type:'ame',
@@ -1535,34 +1532,28 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   aide:'Amélioration de Stimulant : l’allié soigné reçoit Onde.',params:[],phrase(){return 'L’allié ciblé reçoit <b>Onde</b>.'}},
  stimulantplasma:{cle:'stimulantplasma',nom:'Stimulant — Recharge',court:'Recharge',type:'ame',
   aide:'Amélioration de Stimulant : avec des dés de Plasma et sans Incident, le porteur récupère 1 Plasma.',params:[],phrase(){return 'Vous récupérez <b>1 Plasma</b> si tout se passe sans <b>Incident</b>.'}},
- /* v0.844 — Vengeance : une réaction du Destructeur, gratuite. Blessé par un adversaire au contact, le porteur lui rend une Attaque gratuite. */
- vengeance:{cle:'vengeance',nom:'Vengeance',type:'reac',bouton:'⚔ Vengeance',gratuit:true,
-  aide:'Réaction : après qu’un adversaire au contact inflige des dégâts au porteur, celui-ci effectue une Attaque gratuite contre lui.',
-  params:[],phrase(){return 'Après qu’un <b>adversaire au contact</b> vous inflige des <b>dégâts</b>, vous effectuez une <b>Attaque gratuite</b> contre ce dernier.'}},
+ /* v0.844 — Vengeance : une réaction du Destructeur, gratuite. Blessé par un adversaire au contact, le porteur lui rend une Attaque. */
+ vengeance:{cle:'vengeance',nom:'Vengeance',type:'reac',bouton:'⚔ Vengeance',
+  aide:'Réaction : après qu’un adversaire au contact inflige des dégâts au porteur, celui-ci effectue une Attaque contre lui.',
+  params:[],phrase(){return 'Après qu’un <b>adversaire au contact</b> vous inflige des <b>dégâts</b>, vous effectuez une <b>Attaque</b> contre ce dernier.'}},
  /* Traction : une réaction, gratuite. Blessé par une attaque à distance, le porteur rejoint le tireur. */
- /* v1.332 — Repli : une réaction. Après les dégâts d'une attaque au contact, le porteur gagne 1 PM Bonus. Améliorations : contre les
+ /* v1.332 — Repli : une réaction. Après les dégâts d'une attaque au contact, le porteur gagne 5 s de recharge. Améliorations : contre les
     attaques à distance aussi ; un allié au contact de l'adversaire l'attaque gratuitement ; 1 dé violet de dégâts à l'adversaire. */
- repli:{cle:'repli',nom:'Repli',type:'reac',bouton:'↶ Repli',gratuit:true,
-  aide:'Réaction : après avoir subi les dégâts d’une attaque au contact, le porteur gagne 1 PM.',
-  params:[],phrase(){return 'Après avoir subi les dégâts d’une <b>attaque au contact</b>, le porteur gagne <b>1 PM</b>.'}},
+ repli:{cle:'repli',nom:'Repli',type:'reac',bouton:'↶ Repli',
+  aide:'Réaction : après avoir subi les dégâts d’une attaque au contact, le porteur gagne 5 s de recharge.',
+  params:[],phrase(){return 'Après avoir subi les dégâts d’une <b>attaque au contact</b>, vous gagnez <b>5 s de recharge</b>.'}},
  repliadistance:{cle:'repliadistance',nom:'Repli — à distance',court:'à distance',type:'ame',
   aide:'Amélioration de Repli : il s’ouvre aussi après les dégâts d’une attaque à distance.',
   params:[],phrase(){return 'Le porteur effectue <b>Repli</b> contre les <b>attaques à distance</b> également.'}},
  repliallie:{cle:'repliallie',nom:'Repli — allié',court:'allié',type:'ame',
-  aide:'Amélioration de Repli : un allié au contact de l’adversaire l’attaque aussitôt, gratuitement.',
-  params:[],phrase(){return 'Un <b>allié au contact</b> de l’adversaire effectue une <b>attaque gratuite</b> contre lui.'}},
+  aide:'Amélioration de Repli : un allié au contact de l’adversaire l’attaque aussitôt.',
+  params:[],phrase(){return 'Un <b>allié au contact</b> de l’adversaire effectue une <b>attaque</b> contre lui.'}},
  repliviolet:{cle:'repliviolet',nom:'Repli — dé violet',court:'dé violet',type:'ame',
   aide:'Amélioration de Repli : le porteur inflige 1 dé violet de dégâts à l’adversaire.',
   params:[],phrase(){return 'Le porteur inflige <b>1 dé violet</b> de dégâts à l’adversaire.'}},
- traction:{cle:'traction',nom:'Traction',type:'reac',bouton:'⇢ Traction',gratuit:true,
-  aide:'Réaction : après avoir subi les dégâts d’une attaque à distance, le porteur effectue un Mouvement gratuit jusqu’au contact du tireur.',
-  params:[],phrase(){return 'Après avoir subi les dégâts d’une <b>attaque à distance</b>, le porteur effectue <b>un Mouvement gratuit</b> jusqu’au contact de l’adversaire.'}},
- /* Rapide : un passif. Un point de Mouvement en plus, au premier tour du combat ou à chaque tour. Désactivé : retiré de la
-    bibliothèque, il ne donne plus rien à la table. */
- rapide:{cle:'rapide',nom:'Rapide',type:'pass',retire:true,
-  aide:'Passif : le porteur gagne 1 point de Mouvement supplémentaire au premier tour de combat, ou au début de chaque tour.',
-  params:[{cle:'quand',nom:'Quand',type:'choix',defaut:'premier',options:[['premier','au premier tour de combat'],['chaque','au début de chaque tour']]}],
-  phrase(p){return 'Le porteur gagne <b>1 point de Mouvement</b> supplémentaire '+((p&&p.quand)==='chaque'?'<b>au début de chaque tour</b>':'<b>au premier tour de combat</b>')+'.'}},
+ traction:{cle:'traction',nom:'Traction',type:'reac',bouton:'⇢ Traction',
+  aide:'Réaction : après avoir subi les dégâts d’une attaque à distance, le porteur effectue un Mouvement jusqu’au contact du tireur.',
+  params:[],phrase(){return 'Après avoir subi les dégâts d’une <b>attaque à distance</b>, le porteur effectue <b>un Mouvement</b> jusqu’au contact de l’adversaire.'}},
  /* Larcin : une action. Le porteur attaque, puis un test de Ruse dérobe à la cible ce que ses
     réussites atteignent — le plus précieux : arme, armure, objet, ressource, ou de l'or. */
  /* v1.007 — Larcin : une action bonus, au contact. Un test de Ruse contre l'adversaire — 1 réussite contre un sbire, 2 contre
@@ -1595,11 +1586,11 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
    return m==='double'?'Le porteur <b>double ses dégâts</b> '+e:m==='plus'?'Le porteur augmente ses dégâts de <b>+'+d.x+'</b> '+e
     :m==='des'?'Le porteur augmente ses dégâts de <b>+'+d.nb+'d'+d.faces+'</b> '+e:'Le porteur <b>n’effectue pas d’échec</b> '+e}},
  /* Déception : un passif. Un critique adverse contre le porteur devient un échec — ou lui vaut une
-    attaque gratuite en retour. */
+    attaque en retour. */
  deception:{cle:'deception',nom:'Déception',type:'pass',
-  aide:'Passif : les critiques adverses contre le porteur deviennent des échecs, ou lui valent une attaque gratuite en retour.',
-  params:[{cle:'mode',nom:'Un critique adverse contre le porteur',type:'choix',defaut:'echec',options:[['echec','devient un échec'],['riposte','lui vaut une attaque gratuite en retour']]}],
-  phrase(p){return (p&&p.mode)==='riposte'?'Le porteur effectue <b>une attaque gratuite</b> contre l’adversaire qui réalise <b>un critique</b> contre lui.':'Les <b>attaques critiques</b> adverses contre le porteur deviennent des <b>échecs</b>.'}},
+  aide:'Passif : les critiques adverses contre le porteur deviennent des échecs, ou lui valent une attaque en retour.',
+  params:[{cle:'mode',nom:'Un critique adverse contre le porteur',type:'choix',defaut:'echec',options:[['echec','devient un échec'],['riposte','lui vaut une attaque en retour']]}],
+  phrase(p){return (p&&p.mode)==='riposte'?'Le porteur effectue <b>une attaque</b> contre l’adversaire qui réalise <b>un critique</b> contre lui.':'Les <b>attaques critiques</b> adverses contre le porteur deviennent des <b>échecs</b>.'}},
  /* Ombrelame élémentaire : une amélioration d’Ombrelame. Ses dégâts infligent aussi l'état réglé. */
  /* v1.308 — Corps de Feu : un passif. Le porteur ne subit jamais Feu, et les adversaires qui arrivent à son contact le subissent ;
     ses améliorations le donnent aussi à qui l'attaque au contact, et lui font ignorer la DEF des adversaires qui le portent. */
@@ -1625,7 +1616,7 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   aide:'Amélioration de Coupure : elle frappe deux adversaires au contact, ou tous.',
   params:[{cle:'cibles',nom:'Adversaires frappés',type:'choix',defaut:'2',options:[['2','Deux'],['tous','Tous ceux au contact']]}],
   phrase(p){return '<b>Coupure</b> frappe '+((p&&p.cibles)==='tous'?'<b>tous les adversaires</b> au contact':'<b>deux</b> adversaires au contact')+'.'}},
- /* Course mortelle : une action. Le porteur attaque ; s'il tue la cible, il rejoint d'un mouvement gratuit l'adversaire en vue
+ /* Course mortelle : une action. Le porteur attaque ; s'il tue la cible, il rejoint d'un mouvement l'adversaire en vue
     le plus proche. Améliorations : il choisit qui il rejoint ; il y inflige Ombrelame. */
  coursemortelle:{cle:'coursemortelle',nom:'Course mortelle',type:'act',bouton:'☠ Course mortelle',attaque:true,
   aide:'Action : le porteur effectue une attaque ; s’il tue la cible, il se déplace aussitôt au contact de l’adversaire le plus proche.',
@@ -1636,11 +1627,11 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  courseombrelame:{cle:'courseombrelame',nom:'Course mortelle — Coupure',anciens:['Course mortelle — Ombrelame'],court:'Coupure',type:'ame',
   aide:'Amélioration de Course mortelle : arrivé au contact du nouvel adversaire, le porteur lui inflige Coupure.',
   params:[],phrase(){return 'Arrivé au contact du nouvel adversaire, le porteur lui inflige <b>Coupure</b>, avec ses améliorations.'}},
- /* Bondissement : une réaction, gratuite. Visé par une attaque à distance, le porteur rejoint le tireur d'un mouvement gratuit,
+ /* Bondissement : une réaction, gratuite. Visé par une attaque à distance, le porteur rejoint le tireur d'un mouvement,
     s'il est à sa portée de mouvement. Améliorations : quelle que soit la distance ; puis il l'attaque. */
- bondissement:{cle:'bondissement',nom:'Bondissement',type:'reac',bouton:'⤴ Bondissement',gratuit:true,
-  aide:'Réaction : après avoir reçu une attaque à distance, le porteur effectue un déplacement gratuit au contact du tireur, s’il est à sa portée de mouvement.',
-  params:[],phrase(){return 'Après avoir reçu <b>une attaque à distance</b>, le porteur effectue <b>un déplacement gratuit</b> au contact de l’adversaire qui l’a attaqué, s’il est à sa <b>portée de mouvement</b>.'}},
+ bondissement:{cle:'bondissement',nom:'Bondissement',type:'reac',bouton:'⤴ Bondissement',
+  aide:'Réaction : après avoir reçu une attaque à distance, le porteur effectue un déplacement au contact du tireur, s’il est à sa portée de mouvement.',
+  params:[],phrase(){return 'Après avoir reçu <b>une attaque à distance</b>, le porteur effectue <b>un déplacement</b> au contact de l’adversaire qui l’a attaqué, s’il est à sa <b>portée de mouvement</b>.'}},
  bondissementlibre:{cle:'bondissementlibre',nom:'Bondissement — sans limite',court:'sans limite',type:'ame',
   aide:'Amélioration de Bondissement : quelle que soit sa portée de mouvement.',
   params:[],phrase(){return '<b>Bondissement</b> rejoint le tireur <b>quelle que soit sa portée de mouvement</b>.'}},
@@ -1681,21 +1672,21 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   aide:'Amélioration de Coupure : ses dégâts infligent aussi l’état réglé.',
   params:[{cle:'etat',nom:'État infligé',type:'choix',defaut:'Feu',options:ETATS_JEU.map(e=>[e,e])}],
   phrase(p){return 'Le porteur inflige <b>'+((p&&p.etat)||'Feu')+'</b> lorsqu’il inflige les dégâts de <b>Coupure</b>.'}},
- /* Impulsion : un passif. La première fois que le porteur tue un adversaire dans un combat, il gagne 1 PA. Améliorations : la
-    première fois à chaque tour, puis les deux premières au palier 2 ; un allié au contact gagne aussi 1 PA, tous au palier 2. */
+ /* Impulsion : un passif. La première fois que le porteur tue un adversaire dans un combat, il gagne 2 s de recharge. Améliorations : la
+    première fois à chaque tour, puis les deux premières au palier 2 ; un allié au contact les gagne aussi, tous au palier 2. */
  impulsion:{cle:'impulsion',nom:'Impulsion',type:'pass',
-  aide:'Passif : la première fois que le porteur tue un adversaire pendant un combat, il gagne 1 PA.',
-  params:[],phrase(){return 'La première fois que le porteur <b>tue un adversaire</b> pendant un combat, il gagne <b>1 PA</b>.'}},
+  aide:'Passif : la première fois que le porteur tue un adversaire pendant un combat, il gagne 2 s de recharge.',
+  params:[],phrase(){return 'La première fois que le porteur <b>tue un adversaire</b> pendant un combat, il gagne <b>2 s de recharge</b>.'}},
  impulsiontour:{cle:'impulsiontour',nom:'Impulsion — à chaque tour',court:'à chaque tour',type:'ame',
-  aide:'Amélioration d’Impulsion : 1 PA la première fois que le porteur tue un adversaire à chaque tour ; les deux premières fois au palier 2.',
+  aide:'Amélioration d’Impulsion : 2 s de recharge la première fois que le porteur tue un adversaire à chaque tour ; les deux premières fois au palier 2.',
   params:[],volets:[{cle:'deux',nom:'Les deux premières fois',palier:2}],
   phrase(p,palier,v){const k=(v||{deux:2}).deux,deux=k>0&&Math.max(1,Math.trunc(Number(palier))||1)>=k;
-   return 'Le porteur gagne <b>1 PA</b> '+(deux?'les <b>deux premières fois</b>':'la <b>première fois</b>')+' qu’il tue un adversaire, <b>à chaque tour</b>.'}},
+   return 'Le porteur gagne <b>2 s de recharge</b> '+(deux?'les <b>deux premières fois</b>':'la <b>première fois</b>')+' qu’il tue un adversaire, <b>à chaque tour</b>.'}},
  impulsionallie:{cle:'impulsionallie',nom:'Impulsion — alliés',court:'alliés',type:'ame',
-  aide:'Amélioration d’Impulsion : un allié au contact gagne aussi 1 PA ; tous les alliés au contact au palier 2.',
+  aide:'Amélioration d’Impulsion : un allié au contact gagne aussi 2 s de recharge ; tous les alliés au contact au palier 2.',
   params:[],volets:[{cle:'tous',nom:'Tous les alliés au contact',palier:2}],
   phrase(p,palier,v){const k=(v||{tous:2}).tous,tous=k>0&&Math.max(1,Math.trunc(Number(palier))||1)>=k;
-   return (tous?'<b>Tous les alliés</b> au contact du porteur gagnent':'<b>Un allié</b> au contact du porteur gagne')+' aussi <b>1 PA</b>.'}},
+   return (tous?'<b>Tous les alliés</b> au contact du porteur gagnent':'<b>Un allié</b> au contact du porteur gagne')+' aussi <b>2 s de recharge</b>.'}},
 /* Boutoir : une action. Le porteur attaque un adversaire au contact, puis le repousse hors de sa zone de contact.
     Améliorations : tous les adversaires au contact, deux fois plus loin au palier 2 ; heurtant un obstacle, ils subissent encore
     le bonus de dégâts du porteur, et l'adversaire heurté aussi au palier 2. */
@@ -1743,9 +1734,9 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   params:[],phrase(){return 'Le <b>Poison</b> des dés qui passent est aussi infligé à <b>un adversaire au contact</b>.'}},
  /* v1.007 — Pas de Côté : une réaction. Avant une attaque au contact, le porteur quitte le contact de l'attaquant d'un mouvement
     gratuit ; le coup se reporte sur un autre aventurier au contact de l'attaquant, s'il y en a un, sinon il est perdu. */
- pasdecote:{cle:'pasdecote',nom:'Pas de Côté',type:'reac',bouton:'↷ Pas de Côté',gratuit:true,
-  aide:'Réaction : avant une attaque au contact, le porteur quitte le contact de l’attaquant d’un mouvement gratuit ; le coup se reporte sur un autre aventurier au contact de l’attaquant, sinon il est perdu.',
-  params:[],phrase(){return 'Avant <b>une attaque au contact</b>, le porteur fait un <b>mouvement gratuit</b> pour quitter le contact de l’attaquant. L’attaque se reporte sur <b>un autre aventurier au contact</b>, s’il y en a un.'}},
+ pasdecote:{cle:'pasdecote',nom:'Pas de Côté',type:'reac',bouton:'↷ Pas de Côté',
+  aide:'Réaction : avant une attaque au contact, le porteur quitte le contact de l’attaquant d’un mouvement ; le coup se reporte sur un autre aventurier au contact de l’attaquant, sinon il est perdu.',
+  params:[],phrase(){return 'Avant <b>une attaque au contact</b>, le porteur fait un <b>mouvement</b> pour quitter le contact de l’attaquant. L’attaque se reporte sur <b>un autre aventurier au contact</b>, s’il y en a un.'}},
  /* v1.007 — Lancer de Dagues : une action bonus. Le porteur lance une Dague de Lancer de son inventaire sur un adversaire visible
     et lui inflige les dés de cette arme, sans son bonus de dégâts ; la dague est perdue. Au contact, les dégâts d'opportunité
     s'appliquent. Améliorations : deux dagues sur deux adversaires ; le bonus de dégâts du porteur s'ajoute. */
@@ -1787,7 +1778,7 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   aide:'Amélioration de Souffle Mortel : le Poison est infligé à tous les adversaires au contact.',
   params:[],phrase(){return '<b>Souffle Mortel</b> inflige son Poison à <b>tous les adversaires au contact</b>.'}},
  /* Coupure — Empoisonnée : Poison à l'adversaire touché le plus proche ; à tous au palier 2. Profonde : le double du bonus de
-    dégâts, le triple au palier 2. Fatale : un adversaire tué par Coupure donne 1 PM, 1 PA et 1 PM au palier 2, une fois par tour. */
+    dégâts, le triple au palier 2. Fatale : un adversaire tué par Coupure donne 5 s de recharge, 7 s au palier 2, une fois par tour. */
  lameventpoison:{cle:'lameventpoison',nom:'Coupure — Empoisonnée',court:'Empoisonnée',type:'ame',
   aide:'Amélioration de Coupure : elle inflige aussi Poison à l’adversaire touché le plus proche ; à tous les adversaires touchés au palier 2.',
   params:[],volets:[{cle:'tous',nom:'Tous les adversaires touchés',palier:2}],
@@ -1799,10 +1790,10 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   phrase(p,palier,v){const k=(v||{triple:2}).triple,deux=k>0&&Math.max(1,Math.trunc(Number(palier))||1)>=k;
    return '<b>Coupure</b> inflige <b>le '+(deux?'triple':'double')+'</b> du bonus de dégâts du porteur.'}},
  lameventfatale:{cle:'lameventfatale',nom:'Coupure — Fatale',court:'Fatale',type:'ame',
-  aide:'Amélioration de Coupure : un adversaire tué par Coupure rapporte 1 PM ; 1 PA et 1 PM au palier 2. Une fois par tour.',
-  params:[],volets:[{cle:'pa',nom:'1 PA en plus',palier:2}],
+  aide:'Amélioration de Coupure : un adversaire tué par Coupure rapporte 5 s de recharge ; 7 s au palier 2. Une fois par tour.',
+  params:[],volets:[{cle:'pa',nom:'2 s de plus',palier:2}],
   phrase(p,palier,v){const k=(v||{pa:2}).pa,deux=k>0&&Math.max(1,Math.trunc(Number(palier))||1)>=k;
-   return 'Si le porteur <b>tue un adversaire</b> avec <b>Coupure</b>, il gagne <b>'+(deux?'1 PA et 1 PM':'1 PM')+'</b>, une fois par tour.'}},
+   return 'Si le porteur <b>tue un adversaire</b> avec <b>Coupure</b>, il gagne <b>'+(deux?'7 s de recharge':'5 s de recharge')+'</b>, une fois par tour.'}},
  /* Coupure — dégâts doublés : une amélioration. Contre un adversaire au contact d'un de ses alliés, Coupure frappe double. */
  lameventdouble:{cle:'lameventdouble',nom:'Coupure — dégâts doublés',court:'dégâts doublés',type:'ame',
   aide:'Amélioration de Coupure : le double des dégâts contre un adversaire au contact d’un de ses alliés.',
@@ -1850,8 +1841,8 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  /* Orbes mystiques : une maîtrise. À chaque activation, le porteur lance quelques orbes
     qui ne lui coûtent rien — ni Action ni Mouvement, seul le compte du tour — sur un
     adversaire en vue. Les dégâts d'un orbe sont ceux d'un effet : ni DEF, ni blindage. */
- orbes:{cle:'orbes',nom:'Orbes mystiques',type:'mait',bouton:'✦ Orbe',teinte:'#9b7ad4',gratuit:true,
-  aide:'Maîtrise : à chaque activation, le porteur lance gratuitement des orbes sur un adversaire en vue, sans dépenser d’Action.',
+ orbes:{cle:'orbes',nom:'Orbes mystiques',type:'mait',bouton:'✦ Orbe',teinte:'#9b7ad4',
+  aide:'Maîtrise : à chaque activation, le porteur lance des orbes sur un adversaire en vue.',
   params:[{cle:'orbes',nom:'Orbes par activation',type:'nombre',defaut:1,min:1,max:9},
    {cle:'des',nom:'Dés par orbe',type:'nombre',defaut:1,min:1,max:6},
    {cle:'couleur',nom:'Couleur des dés',type:'choix',defaut:'blue',options:DES_ORBE}],
@@ -1914,10 +1905,10 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
     La maîtrise Rage le dit ; c'est l'état qui compte. Il tombe, comme les autres, à la fin du combat. */
  /* v0.831 — Améliorations du Destructeur : Tourbillon, pour Double attaque, frappe tous les adversaires au contact ; Mortelle,
     pour Frappe Furieuse, ajoute un dé Mortel aux dégâts. */
- // v1.643 — L'amélioration mineure qui va à tout talent : des dégâts en plus, un coût ou une recharge en moins.
- ajuste:{cle:'ajuste',nom:'Ajustement',type:'ame',aide:'Amélioration d’un talent, quel qu’il soit : les dégâts de son attaque, son coût en PA ou en PM, sa recharge (Actions bonus et Réactions).',
-  params:[{cle:'degats',nom:'Dégâts en plus',type:'nombre',defaut:0,min:0,max:20},{cle:'pa',nom:'PA en moins',type:'nombre',defaut:0,min:0,max:9},{cle:'pm',nom:'PM en moins',type:'nombre',defaut:0,min:0,max:9},{cle:'recharge',nom:'Secondes de recharge en moins',type:'nombre',defaut:0,min:0,max:5}],
-  phrase(p){return [p.degats&&'<b>+'+p.degats+' Dégâts</b>',p.pa&&'<b>−'+p.pa+' PA</b>',p.pm&&'<b>−'+p.pm+' PM</b>',p.recharge&&'Recharge <b>−'+p.recharge+' s</b>'].filter(Boolean).join('. ')+(p.degats||p.pa||p.pm||p.recharge?'.':'')}},
+ // v1.643 — L'amélioration mineure qui va à tout talent : des dégâts en plus, une recharge plus courte.
+ ajuste:{cle:'ajuste',nom:'Ajustement',type:'ame',aide:'Amélioration d’un talent, quel qu’il soit : les dégâts de son attaque, son temps de recharge.',
+  params:[{cle:'degats',nom:'Dégâts en plus',type:'nombre',defaut:0,min:0,max:20},{cle:'recharge',nom:'Secondes de recharge en moins',type:'nombre',defaut:0,min:0,max:60}],
+  phrase(p){return [p.degats&&'<b>+'+p.degats+' Dégâts</b>',p.recharge&&'Recharge <b>−'+p.recharge+' s</b>'].filter(Boolean).join('. ')+(p.degats||p.recharge?'.':'')}},
  doubleattaquetourbillon:{cle:'doubleattaquetourbillon',nom:'Double attaque — Tourbillon',court:'Tourbillon',type:'ame',
   aide:'Amélioration de Double attaque : l’Attaque au contact du porteur inflige ses dégâts à tous les adversaires de sa zone de contact.',
   params:[],phrase(){return 'Vous infligez les dégâts de votre <b>Attaque</b> à <b>tous les adversaires au contact</b>.'}},
@@ -1976,20 +1967,6 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   aide:'Maîtrise : avec une arme au contact, le porteur réussit un critique sur tous ses doubles, pas seulement les 6.',
   params:[],
   phrase(){return 'Le porteur réalise des <b>critiques sur tous ses doubles</b> avec une <b>arme au contact</b> ; un triple 1 reste un échec.'}},
- /* Point supplémentaire : une maîtrise. Le porteur a un point d'Action, ou de Mouvement, de plus à chaque tour,
-    au-delà du plafond ordinaire ; deux de ces maîtrises en donnent deux. */
- pointsupp:{cle:'pointsupp',nom:'Point supplémentaire',type:'mait',retire:true,
-  aide:'Maîtrise : le porteur dispose d’un point d’Action, ou d’un point de Mouvement, de plus à chaque tour.',
-  params:[{cle:'quoi',nom:'Point',type:'choix',defaut:'action',options:[['action','Action'],['mouvement','Mouvement']]}],
-  phrase(p){return 'Le porteur dispose de <b>+1 point '+((p&&p.quoi)==='mouvement'?'de Mouvement':'d’Action')+'</b> à chaque tour.'}},
- /* Points d'Action, Points de Mouvement : le porteur dispose de x points de plus à chaque tour. Les améliorations qui en
-    donnent restent à part. */
- pointsaction:{cle:'pointsaction',nom:'Points d’Action',type:'pass',aide:'Le porteur dispose de x points d’Action de plus à chaque tour.',
-  params:[{cle:'x',nom:'x',type:'nombre',defaut:1,min:1,max:9}],
-  phrase(p){const x=Math.max(1,Math.min(9,Math.trunc(Number(p&&p.x))||1));return 'Le porteur dispose de <b>+'+x+' point'+(x>1?'s':'')+' d’Action</b> à chaque tour.'}},
- pointsmouvement:{cle:'pointsmouvement',nom:'Points de Mouvement',type:'pass',aide:'Le porteur dispose de x points de Mouvement de plus à chaque tour.',
-  params:[{cle:'x',nom:'x',type:'nombre',defaut:1,min:1,max:9}],
-  phrase(p){const x=Math.max(1,Math.min(9,Math.trunc(Number(p&&p.x))||1));return 'Le porteur dispose de <b>+'+x+' point'+(x>1?'s':'')+' de Mouvement</b> à chaque tour.'}},
  /* Enragement : chaque critique du porteur ajoute à ses dégâts, jusqu'à la fin du combat ; +1, +2 avec son
     amélioration. Le compte repart de zéro quand le combat finit. */
  enragement:{cle:'enragement',nom:'Enragement',type:'pass',
@@ -2016,12 +1993,12 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
     MJ clique. Le modèle se choisit à la création du talent ; son nom se lit par la page,
     qui seule connaît le bestiaire. */
  /* v0.970 — Talents d'adversaires du roncier (Ronceur, Moisi, Pot-Gueule, Brindille, Ysembrin…). */
- agrippe:{cle:'agrippe',nom:'Agripper',type:'act',bouton:'Agripper',monstre:true,attaque:true,aide:'Action : 1 Attaque au contact ; touchée, la cible est Entravée. Se libérer : 1 PM et un test de Force.',
+ agrippe:{cle:'agrippe',nom:'Agripper',type:'act',bouton:'Agripper',monstre:true,attaque:true,aide:'Action : 1 Attaque au contact ; touchée, la cible est Entravée. Se libérer : un test de Force.',
   params:[{cle:'rouges',nom:'Dés rouges',type:'nombre',defaut:1,min:0,max:6},{cle:'bonus',nom:'Bonus de dégâts',type:'nombre',defaut:0,min:0,max:30},
    {cle:'degats',nom:'Ses Dégâts',type:'choix',defaut:'oui',options:[['oui','s’ajoutent'],['non','ne comptent pas']]},
    {cle:'reussites',nom:'Réussites de Force pour se libérer',type:'nombre',defaut:2,min:1,max:6}],
   phrase(p){const n=p&&Number.isFinite(Number(p.rouges))?Number(p.rouges):1,b=Math.max(0,Math.trunc(Number(p&&p.bonus))||0),d=!(p&&p.degats==='non');
-   return 'Au contact, vous infligez <b>Entravé</b> et <b>'+n+' dé'+(n>1?'s':'')+' rouge'+(n>1?'s':'')+'</b>'+(d?' + Dégâts':'')+(b?' + '+b:'')+'. Se libérer : <b>1 PM</b>, test de <b>Force '+((p&&p.reussites)||2)+'</b>.'}},
+   return 'Au contact, vous infligez <b>Entravé</b> et <b>'+n+' dé'+(n>1?'s':'')+' rouge'+(n>1?'s':'')+'</b>'+(d?' + Dégâts':'')+(b?' + '+b:'')+'. Se libérer : test de <b>Force '+((p&&p.reussites)||2)+'</b>.'}},
  vulnerablefeu:{cle:'vulnerablefeu',nom:'Vulnérable au Feu',type:'pass',monstre:true,aide:'Passif : sous Feu, 1 dé rouge de dégâts en plus à chaque tour.',
   params:[],phrase(){return 'Sous <b>Feu</b>, subit <b>1 dé rouge</b> de dégâts en plus à chaque tour.'}},
  pique:{cle:'pique',nom:'Pique',type:'pass',monstre:true,aide:'Passif : ses attaques visent l’aventurier qui vient de soigner.',
@@ -2089,8 +2066,8 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   params:[],phrase(p){return 'Une fois par tour, prend un coup à la place d’un <b>spectre</b> allié.'}},
  replique:{cle:'replique',nom:'Réplique',type:'reac',monstre:true,aide:'Réaction : après avoir réussi une Esquive, effectue son Attaque ou Attaque spéciale (la première de la liste) contre l’adversaire qui vient de l’attaquer.',
   params:[],phrase(p){return 'Après une <b>Esquive</b> réussie, frappe celui qui l’attaquait de sa <b>première attaque</b>.'}},
- mannequin:{cle:'mannequin',nom:'Mannequin',type:'pass',monstre:true,aide:'Passif : mannequin d’entraînement — neutre ; l’attaquer ne déclenche pas de combat ; ses attaques ne coûtent pas de PA.',
-  params:[],phrase(p){return 'Vous êtes un mannequin d’entraînement : <b>neutre</b>, vous attaquer ne déclenche pas de combat ; vous attaquez sans dépenser de <b>PA</b>.'}},
+ mannequin:{cle:'mannequin',nom:'Mannequin',type:'pass',monstre:true,aide:'Passif : mannequin d’entraînement — neutre ; l’attaquer ne déclenche pas de combat.',
+  params:[],phrase(p){return 'Vous êtes un mannequin d’entraînement : <b>neutre</b>, vous attaquer ne déclenche pas de combat.'}},
  seuilgardien:{cle:'seuilgardien',nom:'Seuil',type:'reac',monstre:true,aide:'Réaction, une fois par tour : un aventurier qui entre dans sa zone de contact subit ses Dégâts d’opportunité.',
   params:[],phrase(p){return 'Qui entre à son contact subit une <b>attaque d’opportunité</b>.'}},
  statue:{cle:'statue',nom:'Statue',type:'pass',monstre:true,aide:'Passif : caché, il ne s’éveille que si un aventurier passe en vue d’elle avec une lumière, ou en courant (plus de 9 m d’un seul déplacement).',
@@ -2099,19 +2076,19 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
     que son agresseur ne le perce (Onguent de lest, Élixir de seuil). */
  intangible:{cle:'intangible',nom:'Intangible',type:'pass',monstre:true,aide:'Passif : les coups ne lui font aucun dégât, à moins qu’il ne soit Tangible ou que l’arme ou le sort ne le perce.',
   params:[],phrase(){return 'Les coups ne lui font <b>aucun dégât</b>, sauf s’il est <b>Tangible</b>.'}},
- enlacer:{cle:'enlacer',nom:'Enlacer',type:'pass',monstre:true,aide:'Passif : sur un critique, tous ses adversaires au combat subissent ses Dégâts en Nécrose et sont Entravés. Se libérer : 1 PM et un test de Force.',
+ enlacer:{cle:'enlacer',nom:'Enlacer',type:'pass',monstre:true,aide:'Passif : sur un critique, tous ses adversaires au combat subissent ses Dégâts en Nécrose et sont Entravés. Se libérer : un test de Force.',
   params:[{cle:'reussites',nom:'Réussites de Force pour se libérer',type:'nombre',defaut:2,min:1,max:6}],
-  phrase(p){return 'Sur un <b>critique</b>, tous ses adversaires au combat subissent ses <b>Dégâts</b> en <b>Nécrose</b> et sont <b>Entravés</b>. Se libérer : <b>1 PM</b>, test de <b>Force '+((p&&p.reussites)||2)+'</b>.'}},
- rosesfanees:{cle:'rosesfanees',nom:'Roses fanées',type:'act',monstre:true,bouton:'Roses fanées',aide:'Action, une fois par tour : soigne de 2 dés verts l’allié blessé le plus bas du modèle choisi (pas le porteur).',
+  phrase(p){return 'Sur un <b>critique</b>, tous ses adversaires au combat subissent ses <b>Dégâts</b> en <b>Nécrose</b> et sont <b>Entravés</b>. Se libérer : test de <b>Force '+((p&&p.reussites)||2)+'</b>.'}},
+ rosesfanees:{cle:'rosesfanees',nom:'Roses fanées',type:'act',monstre:true,bouton:'Roses fanées',aide:'Action : soigne de 2 dés verts l’allié blessé le plus bas du modèle choisi (pas le porteur).',
   params:[{cle:'modele',nom:'Allié soigné',type:'modele',defaut:''}],phrase(){return 'Soigne un allié de <b>2 dés verts</b>.'}},
  enracinee:{cle:'enracinee',nom:'Enracinée',type:'pass',monstre:true,aide:'Passif, une fois par combat : sous la moitié de ses PV, devient Immobilisée, gagne Armure 10 ; en fin de tour, 1 dé blanc à chaque aventurier au contact.',
   params:[],phrase(){return 'À la moitié de ses PV : devient <b>Immobilisée</b>, gagne <b>Armure 10</b>, et chaque aventurier au contact subit <b>1 dé blanc</b> en fin de tour.'}},
- service:{cle:'service',nom:'Service',type:'act',monstre:true,gratuit:true,bouton:'Service',aide:'Action gratuite, une fois par combat : réveille des alliés du modèle choisi, à son contact.',
+ service:{cle:'service',nom:'Service',type:'act',monstre:true,bouton:'Service',aide:'Action, une fois par combat : réveille des alliés du modèle choisi, à son contact.',
   params:[{cle:'modele',nom:'Allié réveillé',type:'modele',defaut:''},{cle:'nombre',nom:'Nombre',type:'nombre',defaut:2,min:1,max:6}],
   phrase(p){return 'Une fois par combat : réveille <b>'+((p&&p.nombre)||2)+'</b> alliés à son contact.'}},
- semis:{cle:'semis',nom:'Semis',type:'abon',monstre:true,gratuit:true,bouton:'Semis',aide:'Action bonus, une fois par tour : invoque 1d6 alliés du modèle choisi (Ronceurs), autour du porteur.',
+ semis:{cle:'semis',nom:'Semis',type:'abon',monstre:true,bouton:'Semis',aide:'Action bonus : invoque 1d6 alliés du modèle choisi (Ronceurs), autour du porteur.',
   params:[{cle:'modele',nom:'Allié invoqué',type:'modele',defaut:''}],
-  phrase(p){return 'Action bonus, une fois par tour : invoque <b>1d6</b> Ronceurs.'}},
+  phrase(p){return 'Action bonus : invoque <b>1d6</b> Ronceurs.'}},
  racinedevie:{cle:'racinedevie',nom:'Racine de vie',type:'pass',monstre:true,aide:'Passif : à la fin de chaque tour, le porteur et chacun de ses alliés dans sa zone de contact reçoivent Onde et 2 dés verts de soin.',
   params:[],phrase(){return 'À la fin de chaque tour, vous et chacun de vos alliés dans votre zone de contact recevez <b>Onde</b> et <b>2 dés verts</b> de soin.'}},
  grenier:{cle:'grenier',nom:'Le grenier est son corps',type:'pass',monstre:true,aide:'Passif : phase 2, ne se déplace plus ; en fin de tour, une ronce frappe un aventurier au hasard pour 1 dé rouge, sans DEF.',
@@ -2203,17 +2180,17 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
    return 'Le porteur effectue <b>une attaque</b>. '+(c==='survit'?'Si <b>la cible n’est pas tuée</b>':'S’il <b>tue la cible</b>')
     +', il gagne <b>'+(e||'un état à régler')+'</b>.'}},
  /* Les améliorations d'une Attaque d'état, réglées sur son état — Blindage pour l'Attaque Blindée. Automatique : l'état se
-    gagne quoi qu'il arrive, et Onde avec lui au palier 2. Relance : déjà porteur de l'état, 1 PA, 2 au palier 2. */
+    gagne quoi qu'il arrive, et Onde avec lui au palier 2. Relance : déjà porteur de l'état, 2 s de recharge, 4 au palier 2. */
  attaqueetatauto:{cle:'attaqueetatauto',nom:'Attaque d’état — automatique',court:'automatique',type:'ame',
   aide:'Amélioration d’Attaque d’état : le porteur gagne l’état automatiquement ; au palier 2, il gagne aussi Onde.',
   params:[{cle:'etat',nom:'État de l’attaque',type:'choix',defaut:'Blindage',options:ETATS_JEU.map(e=>[e,e])}],volets:[{cle:'onde',nom:'Gagne aussi Onde',palier:2}],
   phrase(p,palier,v){const e=(p&&p.etat)||'Blindage',k=(v||{onde:2}).onde,onde=k>0&&Math.max(1,Math.trunc(Number(palier))||1)>=k;
    return onde?'Vous gagnez <b>'+e+'</b> et <b>Onde</b>.':'Vous gagnez <b>'+e+'</b> automatiquement.'}},
  attaqueetatpa:{cle:'attaqueetatpa',nom:'Attaque d’état — relance',court:'relance',type:'ame',
-  aide:'Amélioration d’Attaque d’état : si le porteur a déjà l’état, il gagne 1 PA ; 2 PA au palier 2.',
-  params:[{cle:'etat',nom:'État de l’attaque',type:'choix',defaut:'Blindage',options:ETATS_JEU.map(e=>[e,e])}],volets:[{cle:'deux',nom:'2 PA',palier:2}],
+  aide:'Amélioration d’Attaque d’état : si le porteur a déjà l’état, il gagne 2 s de recharge ; 4 s au palier 2.',
+  params:[{cle:'etat',nom:'État de l’attaque',type:'choix',defaut:'Blindage',options:ETATS_JEU.map(e=>[e,e])}],volets:[{cle:'deux',nom:'4 s de recharge',palier:2}],
   phrase(p,palier,v){const e=(p&&p.etat)||'Blindage',k=(v||{deux:2}).deux,deux=k>0&&Math.max(1,Math.trunc(Number(palier))||1)>=k;
-   return 'Si vous avez déjà <b>'+e+'</b>, vous gagnez <b>'+(deux?'2 PA':'1 PA')+'</b>.'}},
+   return 'Si vous avez déjà <b>'+e+'</b>, vous gagnez <b>'+(deux?'4 s de recharge':'2 s de recharge')+'</b>.'}},
  /* Meneur : un passif. Le porteur augmente les dégâts, la DEF ou — temporairement — les
     PV max d'un, deux ou tous ses alliés au contact ou dans sa ligne de vue : les plus
     proches d'abord. C'est la table qui sait qui est où ; le moteur ne fait que choisir. */
@@ -2236,9 +2213,9 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
     à la fiche : des PV max, de l'Endurance, de la Vie, des dégâts, ou un point à une
     compétence. La fiche garde ses valeurs propres ; le bonus s'ajoute à la lecture. */
  bonus:{cle:'bonus',nom:'Bonus de caractéristique',type:'pass',
-  aide:'Un nœud d’arbre qui n’est pas un talent : +x PV max, Endurance, Vie, DEF, Dégâts, Orbes mystiques, PA, PM, mètres de mouvement, Armure ou un état au début du combat, ou un point à une compétence.',
+  aide:'Un nœud d’arbre qui n’est pas un talent : +x PV max, Endurance, Vie, DEF, Dégâts, Orbes mystiques, mètres de mouvement, Armure ou un état au début du combat, ou un point à une compétence.',
   // v1.137 : DEF, mètres de mouvement, Armure au début du combat, un état au début du combat.
-  params:[{cle:'carac',nom:'Caractéristique',type:'choix',defaut:'pv',options:[['pv','PV max'],['endu','Endurance'],['vie','Vie'],['def','DEF'],['dmg','Dégâts'],['rapidite','Rapidité'],['orbe','Orbe mystique'],['pa','Point d’Action'],['pm','Point de Mouvement'],['metres','Mètres de mouvement'],['armure','Armure au début du combat'],['etat','État au début du combat'],['etatadv','État infligé à un adversaire au début du combat'],['comp','Compétence']]},
+  params:[{cle:'carac',nom:'Caractéristique',type:'choix',defaut:'pv',options:[['pv','PV max'],['endu','Endurance'],['vie','Vie'],['def','DEF'],['dmg','Dégâts'],['rapidite','Rapidité'],['orbe','Orbe mystique'],['metres','Mètres de mouvement'],['armure','Armure au début du combat'],['etat','État au début du combat'],['etatadv','État infligé à un adversaire au début du combat'],['comp','Compétence']]},
    {cle:'valeur',nom:'Bonus',type:'nombre',defaut:1,min:1,max:20},
    {cle:'comp',nom:'Compétence',type:'choix',defaut:'0',options:COMPETENCES.map((n,i)=>[String(i),n])},
    {cle:'etat',nom:'État',type:'choix',defaut:'Rage',options:ETATS_JEU.map(e=>[e,e])}],
@@ -2289,8 +2266,8 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   phrase(){return 'Un <b>critique</b> de vos orbes vous <b>rend un orbe</b>.'}},
  orbescrittous:{cle:'orbescrittous',nom:'Critique : tous les orbes rendus',court:'critique : tous les orbes rendus',type:'ame',aide:'Amélioration : un critique d’orbe rend tous les orbes du tour.',params:[],
   phrase(){return 'Un <b>critique</b> de vos orbes vous <b>rend tous vos orbes</b>.'}},
- delugegratuit:{cle:'delugegratuit',nom:'Déluge gratuit',court:'Action bonus',type:'ame',aide:'Amélioration de Déluge : il devient une Action bonus.',params:[],
-  phrase(){return '<b>Déluge</b> devient une <b>Action bonus</b>.'}},
+ delugegratuit:{cle:'delugegratuit',nom:'Déluge — Recharge ÷ 2',court:'Recharge ÷ 2',type:'ame',aide:'Amélioration de Déluge : sa recharge est divisée par deux.',params:[],
+  phrase(){return 'La recharge de <b>Déluge</b> est divisée par deux.'}},
  /* v1.302 — Déluge : ses améliorations ajoutent le bonus de Dégâts, ou portent ses dégâts à tous les adversaires au contact de la cible. */
  delugedegats:{cle:'delugedegats',nom:'Déluge — Dégâts',court:'bonus de Dégâts',type:'ame',aide:'Amélioration de Déluge : le porteur ajoute son bonus de Dégâts (Mysticisme) au jet.',params:[],
   phrase(){return 'Vous ajoutez votre <b>bonus de Dégâts</b> (Mysticisme).'}},
@@ -2308,16 +2285,16 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  /* v1.302 — Bouclier de Feu : une réaction, avant qu'un adversaire ne frappe le porteur. Un orbe consommé — ou un de moins au
     tour suivant, s'il n'en reste plus — et ses dés bleus retranchent les dégâts du coup ; l'attaquant au contact subit Feu 1. */
  bouclierfeu:{cle:'bouclierfeu',nom:'Bouclier de Feu',type:'reac',bouton:'Bouclier de Feu',
-  aide:'Réaction, une fois par tour : avant que l’Attaque ou l’orbe d’un adversaire ne blesse le porteur, il consomme 1 orbe et réduit ces dégâts des dés bleus de cet orbe ; l’adversaire au contact subit Feu 1.',params:[],
+  aide:'Réaction : avant que l’Attaque ou l’orbe d’un adversaire ne blesse le porteur, il consomme 1 orbe et réduit ces dégâts des dés bleus de cet orbe ; l’adversaire au contact subit Feu 1.',params:[],
   phrase(){return 'Avant qu’un adversaire ne vous inflige les dégâts d’une <b>Attaque</b> ou d’un <b>orbe</b>, vous consommez <b>1 Orbe</b> (s’il ne vous en reste plus, vous commencerez le tour suivant avec <b>−1 Orbe</b>) et vous réduisez les dégâts subis d’autant (les <b>dés bleus</b> d’un orbe). Si l’adversaire est au contact, il subit <b>FEU 1</b>.'}},
  bouclierfeunombre:{cle:'bouclierfeunombre',nom:'Bouclier de Feu — Nombre',court:'nombre d’orbes au choix',type:'ame',aide:'Amélioration de Bouclier de Feu : le porteur choisit combien d’orbes il dépense.',params:[],
   phrase(){return 'Vous choisissez le <b>nombre d’Orbes</b> dépensés.'}},
  bouclierfeudegats:{cle:'bouclierfeudegats',nom:'Bouclier de Feu — Riposte',court:'dégâts des orbes',type:'ame',aide:'Amélioration de Bouclier de Feu : l’attaquant subit aussi les dégâts des orbes dépensés.',params:[],
   phrase(){return 'L’adversaire subit également les <b>dégâts des Orbes</b> dépensés.'}},
- bouclierfeupm:{cle:'bouclierfeupm',nom:'Bouclier de Feu — Élan',court:'1 PM Bonus',type:'ame',aide:'Amélioration de Bouclier de Feu : le porteur gagne 1 PM Bonus, qui reste jusqu’à ce qu’il le dépense.',params:[],
-  phrase(){return 'Vous gagnez ensuite <b>1 PM Bonus</b>.'}},
- implosionmouvement:{cle:'implosionmouvement',nom:'Implosion de mouvement',court:'point de Mouvement',type:'ame',aide:'Amélioration d’Implosion : un critique rend aussi 1 point de Mouvement.',params:[],
-  phrase(){return 'Après un <b>critique</b>, le porteur gagne aussi <b>1 point de Mouvement</b>.'}},
+ bouclierfeupm:{cle:'bouclierfeupm',nom:'Bouclier de Feu — Élan',court:'5 s de recharge',type:'ame',aide:'Amélioration de Bouclier de Feu : le porteur gagne 5 s de recharge.',params:[],
+  phrase(){return 'Vous gagnez ensuite <b>5 s de recharge</b>.'}},
+ implosionmouvement:{cle:'implosionmouvement',nom:'Implosion de mouvement',court:'recharge',type:'ame',aide:'Amélioration d’Implosion : un critique fait gagner 5 s de recharge de plus.',params:[],
+  phrase(){return 'Après un <b>critique</b>, le porteur gagne <b>5 s</b> de recharge de plus.'}},
  implosionorbe:{cle:'implosionorbe',nom:'Implosion d’orbe',court:'orbe rendu',type:'ame',aide:'Amélioration d’Implosion : un critique rend aussi un orbe pour le tour.',params:[],
   phrase(){return 'Après un <b>critique</b>, le porteur récupère aussi <b>un orbe</b>.'}},
  /* Mitraille : un passif. Chaque orbe lancé en fait partir un autre, sans le compter, sur l'autre adversaire
@@ -2434,8 +2411,8 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  poigne:{cle:'poigne',nom:'Poigne',type:'act',bouton:'Poigne',espece:true,attaque:true,
   aide:'Action : une Attaque au contact à mains nues, 1 dé rouge + Dégâts, qui met Au sol ; contre plus petit que soi seulement.',
   params:[],phrase(){return 'Une attaque au contact à mains nues : <b>1 dé rouge</b> + Dégâts, et <b>Au sol</b>, contre une créature plus petite que vous.'}},
- formegeant:{cle:'formegeant',nom:'Forme de Géant',type:'act',bouton:'Forme de Géant',espece:true,gratuit:true,
-  aide:'Gratuit, une fois entre deux repos courts : le porteur passe en taille G jusqu’à la fin du tour, +3 m de Vitesse et 1 dé rouge de plus au contact.',
+ formegeant:{cle:'formegeant',nom:'Forme de Géant',type:'abon',bouton:'Forme de Géant',espece:true,
+  aide:'Une fois entre deux repos courts : le porteur passe en taille G jusqu’à la fin du tour, +3 m de Vitesse et 1 dé rouge de plus au contact.',
   params:[],phrase(){return 'Vous passez de la taille <b>M</b> à <b>G</b> jusqu’à la fin du tour : <b>+3 m</b> de Vitesse et <b>1 dé rouge</b> de plus à vos attaques au contact.'}},
  /* v0.899 — Talents d'Espèce du Nain. */
  visionprofondeurs:{cle:'visionprofondeurs',nom:'Vision des profondeurs',type:'pass',espece:true,
@@ -2445,14 +2422,14 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   aide:'Passif : insensible au Poison ; une potion de soin soigne aussi de 1 dé vert.',
   params:[],phrase(){return 'Vous êtes insensible au <b>Poison</b>, et les potions de soin vous soignent de <b>+1 dé vert</b>.'}},
  ancresol:{cle:'ancresol',nom:'Ancré dans le Sol',type:'reac',espece:true,
-  aide:'Réaction, une fois par tour : quand un adversaire devrait repousser le porteur ou le mettre Au sol, il peut l’ignorer.',
+  aide:'Réaction : quand un adversaire devrait repousser le porteur ou le mettre Au sol, il peut l’ignorer.',
   params:[],phrase(){return 'Quand un talent ou une attaque adverse devrait vous <b>repousser</b> ou vous mettre <b>Au sol</b>, vous pouvez l’ignorer.'}},
  rancune:{cle:'rancune',nom:'Rancune',type:'pass',espece:true,
   aide:'Passif : chaque critique qu’un adversaire inflige au porteur lui vaut, pour toujours, +1 dégât contre les adversaires de ce modèle.',
   params:[],phrase(){return 'Chaque <b>critique</b> qu’un adversaire vous inflige vous donne, pour toujours, <b>+1 dégât</b> contre les adversaires identiques.'}},
  /* v0.935 — Talents d'Espèce du Gnome. */
  chanceux:{cle:'chanceux',nom:'Chanceux',type:'reac',espece:true,
-  aide:'Réaction, une fois par tour : sur un triple 1 à une attaque, le porteur peut relancer un des trois dés, et garde le nouveau résultat.',
+  aide:'Réaction : sur un triple 1 à une attaque, le porteur peut relancer un des trois dés, et garde le nouveau résultat.',
   params:[],phrase(){return 'Quand vous obtenez un <b>triple 1</b>, vous pouvez relancer un des trois dés, et devez garder le nouveau résultat.'}},
  petitetvif:{cle:'petitetvif',nom:'Petit et Vif',type:'pass',espece:true,
   aide:'Passif : aucune opportunité des adversaires plus grands que le porteur, et il traverse leurs socles.',
@@ -2461,8 +2438,8 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   aide:'Passif : +1 réussite pour crocheter, déverrouiller, désamorcer ou fabriquer.',
   params:[],phrase(){return '<b>+1 réussite</b> à tous les tests de crochetage, de désamorçage ou de fabrication d’objet.'}},
  illusionniste:{cle:'illusionniste',nom:'Illusionniste',type:'mvt',bouton:'Illusionniste',espece:true,
-  aide:'Mouvement : sans adversaire au contact, le porteur devient Invisible et perd ses PA et PM restants.',
-  params:[],phrase(){return 'Si aucun adversaire n’est à votre contact, vous devenez <b>Invisible</b>. Vous perdez tous vos PA et PM restants.'}},
+  aide:'Mouvement : sans adversaire au contact, le porteur devient Invisible.',
+  params:[],phrase(){return 'Si aucun adversaire n’est à votre contact, vous devenez <b>Invisible</b>.'}},
  /* v0.934 — Talents d'Espèce de l'Hephosien. */
  ascension:{cle:'ascension',nom:'Ascension',type:'mvt',bouton:'Ascension',espece:true,
   aide:'Mouvement : un saut jusqu’à sa distance de mouvement, par-dessus le terrain et les tokens (les murs l’arrêtent), sans opportunité ; sa prochaine Attaque au contact ce tour lance 1 dé blanc de plus.',
@@ -2480,14 +2457,14 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  passagetellurique:{cle:'passagetellurique',nom:'Passage Tellurique',type:'mvt',bouton:'Passage Tellurique',espece:true,
   aide:'Mouvement : le porteur réapparaît au contact d’un token qu’il voit, sans opportunité ; test de Mysticisme 2 réussi, il se soigne de 1d6 + Vie.',
   params:[],phrase(){return 'Vous plongez dans le flux et réapparaissez au contact d’un token que vous voyez, sans opportunité. Test de <b>Mysticisme 2</b> réussi : vous vous soignez de <b>1d6 + Vie</b>.'}},
- maitrisetellurique:{cle:'maitrisetellurique',nom:'Maîtrise Tellurique',type:'act',bouton:'Maîtrise Tellurique',espece:true,gratuit:true,
-  aide:'Gratuit, une fois par combat : 1 dé Mystique de plus à la prochaine Attaque ou au prochain orbe. Les tests de Mysticisme lancent toujours 1 dé de plus.',
+ maitrisetellurique:{cle:'maitrisetellurique',nom:'Maîtrise Tellurique',type:'abon',bouton:'Maîtrise Tellurique',espece:true,
+  aide:'Une fois par combat : 1 dé Mystique de plus à la prochaine Attaque ou au prochain orbe. Les tests de Mysticisme lancent toujours 1 dé de plus.',
   params:[],phrase(){return 'Une fois par combat, <b>+1 dé Mystique</b> à une Attaque ou à un sort. Vos tests de <b>Mysticisme</b> lancent toujours <b>1 dé</b> de plus.'}},
  peaucristal:{cle:'peaucristal',nom:'Peau de Cristal',type:'reac',espece:true,
   aide:'Réaction : après un coup qui le blesse, le porteur gagne son Endurance en Armure, et l’attaquant au contact subit Aveugle.',
   params:[],phrase(){return 'Après avoir subi des dégâts, vous gagnez votre <b>Endurance</b> en Armure ; l’attaquant au contact subit <b>Aveugle</b>.'}},
- eclatvivant:{cle:'eclatvivant',nom:'Éclat Vivant',type:'act',bouton:'Éclat Vivant',espece:true,gratuit:true,
-  aide:'Gratuit : le porteur émet une lumière vive, comme une torche, ou l’éteint.',
+ eclatvivant:{cle:'eclatvivant',nom:'Éclat Vivant',type:'abon',bouton:'Éclat Vivant',espece:true,
+  aide:'Le porteur émet une lumière vive, comme une torche, ou l’éteint.',
   params:[],phrase(){return 'Vous émettez une <b>lumière vive</b> qui éclaire comme une torche, ou vous l’éteignez.'}},
  /* v0.930 — Talents d'Espèce de l'Allsteiner. */
  bouffeevapeur:{cle:'bouffeevapeur',nom:'Bouffée de Vapeur',type:'act',bouton:'Bouffée de Vapeur',espece:true,
@@ -2504,8 +2481,8 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   params:[],phrase(){return 'À chaque <b>repos court</b>, vous préparez <b>1 sérum instable</b> : <b>2 dés verts</b> de PV et <b>2</b> crans de <b>Corruption</b>.'}},
  /* v0.929 — Talents d'Espèce du Charognard. */
  remodelage:{cle:'remodelage',nom:'Remodelage',type:'act',bouton:'Remodelage',espece:true,
-  aide:'Action : le porteur prend une forme, jusqu’au prochain Remodelage. Charognard (M) : +2 Dégâts par allié ou charognard au contact. Chasseur (M) : +1 PM par tour, ses mouvements ignorent l’opportunité. Glouton (G) : ses Attaques au contact ignorent la DEF, −1 DEF.',
-  params:[],phrase(){return 'Votre chair se recompose. <b>Charognard</b> (M) : <b>+2</b> Dégâts par allié ou charognard au contact. <b>Chasseur</b> (M) : <b>+1 PM</b> par tour, vos mouvements ignorent l’opportunité. <b>Glouton</b> (G) : vos Attaques au contact ignorent la <b>DEF</b>, <b>−1</b> DEF.'}},
+  aide:'Action : le porteur prend une forme, jusqu’au prochain Remodelage. Charognard (M) : +2 Dégâts par allié ou charognard au contact. Chasseur (M) : +10 % de Rapidité, ses mouvements ignorent l’opportunité. Glouton (G) : ses Attaques au contact ignorent la DEF, −1 DEF.',
+  params:[],phrase(){return 'Votre chair se recompose. <b>Charognard</b> (M) : <b>+2</b> Dégâts par allié ou charognard au contact. <b>Chasseur</b> (M) : <b>+10 % de Rapidité</b>, vos mouvements ignorent l’opportunité. <b>Glouton</b> (G) : vos Attaques au contact ignorent la <b>DEF</b>, <b>−1</b> DEF.'}},
  devoreur:{cle:'devoreur',nom:'Dévoreur',type:'act',bouton:'Dévoreur',espece:true,
   aide:'Action : le porteur dévore un adversaire vivant tombé à son contact ; il regagne 2 dés verts de PV et sa prochaine Attaque lance 1 dé rouge de plus.',
   params:[],phrase(){return 'Vous dévorez un <b>cadavre</b> organique à votre contact : <b>2 dés verts</b> de PV, et <b>+1 dé rouge</b> à votre prochaine Attaque.'}},
@@ -2529,9 +2506,9 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   aide:'Réaction : quand un adversaire réussit un critique contre le porteur, il subit 2 dés bleus, contre sa DEF, et l’état de l’Héritage.',
   params:[],phrase(){return 'Quand un adversaire vous inflige un <b>critique</b>, vous lui infligez <b>2 dés bleus</b> et l’état de votre <b>Héritage</b>.'}},
  /* v0.922 — Talents d'Espèce de l'Orc. */
- adrenaline:{cle:'adrenaline',nom:'Poussée d’Adrénaline',type:'act',bouton:'Poussée d’Adrénaline',espece:true,gratuit:true,
-  aide:'Gratuit, une fois par combat : le porteur gagne 1 PM Bonus, et son Endurance en Armure.',
-  params:[],phrase(){return 'Vous gagnez <b>1 PM</b> et votre <b>Endurance</b> en Armure. Une fois par combat.'}},
+ adrenaline:{cle:'adrenaline',nom:'Poussée d’Adrénaline',type:'abon',bouton:'Poussée d’Adrénaline',espece:true,
+  aide:'Une fois par combat : le porteur gagne 5 s de recharge, et son Endurance en Armure.',
+  params:[],phrase(){return 'Vous gagnez <b>5 s de recharge</b> et votre <b>Endurance</b> en Armure. Une fois par combat.'}},
  assautsauvage:{cle:'assautsauvage',nom:'Assaut Sauvage',type:'pass',espece:true,
   aide:'Passif : les critiques au contact du porteur infligent 1 dé rouge de dégâts de plus.',
   params:[],phrase(){return 'Vos <b>critiques au contact</b> infligent <b>+1 dé rouge</b> de dégâts.'}},
@@ -2549,13 +2526,13 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   aide:'Mouvement, une fois entre deux repos courts : un vol de 10 m + son mouvement, au-dessus du terrain impraticable ou difficile et des adversaires ; à l’atterrissage, chaque combattant au contact subit l’état de l’Ascendance.',
   params:[],phrase(){return 'Vous volez jusqu’à <b>10 m + votre mouvement</b>, par-dessus le terrain et les adversaires. À l’atterrissage, tous les combattants à votre contact subissent l’état de votre <b>Ascendance</b>.'}},
  /* v0.916 — Talents d'Espèce de l'Humain. */
- secondsouffle:{cle:'secondsouffle',nom:'Second Souffle',type:'act',bouton:'Second Souffle',espece:true,gratuit:true,
-  aide:'Gratuit, une fois entre deux repos courts : le porteur récupère 1 dé vert de PV.',
+ secondsouffle:{cle:'secondsouffle',nom:'Second Souffle',type:'abon',bouton:'Second Souffle',espece:true,
+  aide:'Une fois entre deux repos courts : le porteur récupère 1 dé vert de PV.',
   params:[],phrase(){return 'Vous récupérez <b>1 dé vert</b> de PV. Une fois entre deux repos courts.'}},
  debrouillard:{cle:'debrouillard',nom:'Débrouillard',type:'reac',espece:true,
-  aide:'Réaction, une fois par tour : sur un échec (triple 1) à une attaque, le porteur peut relancer un des 1 et garder le nouveau résultat.',
+  aide:'Réaction : sur un échec (triple 1) à une attaque, le porteur peut relancer un des 1 et garder le nouveau résultat.',
   params:[],phrase(){return 'Quand vous réalisez un <b>échec</b> sur une attaque, vous pouvez relancer un des dés ayant produit un <b>1</b> et garder le nouveau résultat.'}},
- ingenieux:{cle:'ingenieux',nom:'Ingénieux',type:'abon',bouton:'Ingénieux',espece:true,gratuit:true,
+ ingenieux:{cle:'ingenieux',nom:'Ingénieux',type:'abon',bouton:'Ingénieux',espece:true,
   aide:'Action bonus, une fois entre deux repos courts : 1 dé noir de plus à la prochaine Attaque ou au prochain test de compétence.',
   params:[],phrase(){return 'Avant d’effectuer une Attaque ou un test de compétence, vous ajoutez <b>1 dé noir</b> au jet. Une fois entre deux repos courts.'}},
  competent:{cle:'competent',nom:'Compétent',type:'pass',espece:true,
@@ -2577,18 +2554,18 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  transe:{cle:'transe',nom:'Transe',type:'pass',espece:true,
   aide:'Passif : chaque repos court rend au porteur 1 dé vert de PV de plus.',
   params:[],phrase(){return 'Vos <b>repos courts</b> vous rendent <b>1 dé vert</b> de PV en plus.'}},
- /* v0.897 — Talents d'Espèce du Fielsang. Mimétisme et Maléfice, gratuits, une fois par tour. */
+ /* v0.897 — Talents d'Espèce du Fielsang. Mimétisme et Maléfice. */
  gageur:{cle:'gageur',nom:'Gageur',type:'act',bouton:'Gageur',espece:true,
   aide:'Action : au contact, le porteur prélève un Gage d’un adversaire et lui inflige 1 dé noir de dégâts. Contre ce modèle d’adversaire, ses dégâts augmentent de son Savoir, et il le voit toujours à 10 m. Jusqu’au prochain repos long.',
   params:[],phrase(){return 'Au contact, vous prélevez un <b>Gage</b> d’un adversaire et lui infligez <b>1 dé noir</b> de dégâts. Contre ce type d’adversaire, vos dégâts augmentent de votre <b>Savoir</b>, et il reste visible et en ligne de vue à <b>10 m</b>. Vous prélevez aussi son <b>apparence</b>, pour vos déguisements.'}},
  deguisement:{cle:'deguisement',nom:'Déguisement',type:'act',bouton:'Déguisement',espece:true,
   aide:'Action : le porteur prend une apparence de sa collection, et la taille de la créature imitée, jusqu’à son prochain repos court. Il peut l’abandonner à tout moment.',
   params:[],phrase(){return 'Vous prenez l’<b>apparence</b> d’une créature de votre collection, et sa <b>taille</b>, jusqu’à votre prochain repos court. Vous pouvez y renoncer à tout moment.'}},
- mimetisme:{cle:'mimetisme',nom:'Mimétisme',type:'act',bouton:'Mimétisme',espece:true,gratuit:true,
-  aide:'Gratuit, une fois par tour : le porteur copie l’apparence d’un token visible, qui rejoint sa collection de déguisements.',
+ mimetisme:{cle:'mimetisme',nom:'Mimétisme',type:'abon',bouton:'Mimétisme',espece:true,
+  aide:'Action : le porteur copie l’apparence d’un token visible, qui rejoint sa collection de déguisements.',
   params:[],phrase(){return 'Vous copiez l’<b>apparence</b> d’un token visible : elle rejoint votre collection de <b>déguisements</b>.'}},
- malefice:{cle:'malefice',nom:'Maléfice',type:'act',bouton:'Maléfice',espece:true,gratuit:true,
-  aide:'Gratuit, une fois par tour : le porteur désigne un adversaire visible et subit 1 dé noir de dégâts. Jusqu’à la fin du round, chaque allié qui le touche ajoute 1d6 aux dégâts, hors du jet.',
+ malefice:{cle:'malefice',nom:'Maléfice',type:'abon',bouton:'Maléfice',espece:true,
+  aide:'Action : le porteur désigne un adversaire visible et subit 1 dé noir de dégâts. Jusqu’à la fin du round, chaque allié qui le touche ajoute 1d6 aux dégâts, hors du jet.',
   params:[],phrase(){return 'Vous désignez un adversaire visible et subissez <b>1 dé noir</b> de dégâts. Jusqu’à la fin du round, tous les alliés lui infligent <b>+1d6</b> dégâts.'}},
  /* v0.896 — Talents d'Espèce du Dhampire. */
  morsure:{cle:'morsure',nom:'Morsure Vampirique',type:'act',bouton:'Morsure Vampirique',espece:true,attaque:true,
@@ -2602,7 +2579,7 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   params:[],phrase(){return 'Vous ne subissez que la <b>moitié</b> des dégâts infligés par les adversaires morts-vivants.'}},
  /* v0.889 — Talents d'Espèce du Ressuscité. */
  enduranceinattendue:{cle:'enduranceinattendue',nom:'Endurance Inattendue',type:'reac',espece:true,
-  aide:'Réaction, une fois par tour : quand le porteur subit des dégâts supérieurs à 33 % de ses PV max, il peut les diviser par 2.',
+  aide:'Réaction : quand le porteur subit des dégâts supérieurs à 33 % de ses PV max, il peut les diviser par 2.',
   params:[],phrase(){return 'Quand vous subissez des dégâts supérieurs à <b>33 %</b> de vos PV max, vous pouvez diviser les dégâts subis par <b>2</b>.'}},
  etreintemort:{cle:'etreintemort',nom:'Étreinte de la mort',type:'pass',espece:true,retire:true,
   aide:'Sans effet : plus aucun aventurier ne meurt, à 0 PV il est dans le coma jusqu’à la fin du combat.',
@@ -2647,17 +2624,17 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   params:[{cle:'etat',nom:'État de l’orbe',type:'choix',defaut:'Feu',options:ETATS_JEU.map(e=>[e,e])}],
   phrase(p){const e=(p&&p.etat)||'Feu';return 'Le porteur pose un de ses <b>orbes</b> sur un point de la carte qu’il voit : <b>1 PV, DEF 0</b>. Au <b>début de chaque tour</b>, il inflige <b>'+e+'</b> à tous les adversaires de sa zone de contact. <b>Un seul à la fois</b>.'}},
  orbestatiquelance:{cle:'orbestatiquelance',nom:'Orbe statique — lance des orbes',court:'lance des orbes',type:'ame',
-  aide:'Amélioration de l’Orbe statique : au début du tour, il lance gratuitement des orbes du porteur sur l’adversaire le plus proche qu’il voit ; au palier 2, autant que le porteur en possède.',
+  aide:'Amélioration de l’Orbe statique : au début du tour, il lance des orbes du porteur sur l’adversaire le plus proche qu’il voit ; au palier 2, autant que le porteur en possède.',
   params:[{cle:'n',nom:'Orbes lancés',type:'nombre',defaut:1,min:1,max:6}],
   volets:[{cle:'tous',nom:'Autant d’orbes que le porteur en possède',palier:2}],
   phrase(p,palier,v){const n=Math.max(1,Math.trunc(Number(p&&p.n))||1),k=(v||{tous:2}).tous,tous=k>0&&Math.max(1,Math.trunc(Number(palier))||1)>=k;
-   return 'Au <b>début du tour</b>, l’<b>Orbe statique</b> lance gratuitement '+(tous?'<b>autant d’orbes que le porteur en possède</b>':'<b>'+(n>1?n+' orbes':'un orbe')+'</b>')+' sur l’adversaire le plus proche qu’il voit.'}},
+   return 'Au <b>début du tour</b>, l’<b>Orbe statique</b> lance '+(tous?'<b>autant d’orbes que le porteur en possède</b>':'<b>'+(n>1?n+' orbes':'un orbe')+'</b>')+' sur l’adversaire le plus proche qu’il voit.'}},
  orbestatiquerampant:{cle:'orbestatiquerampant',nom:'Orbe statique — rampant',court:'rampant',type:'ame',
   aide:'Amélioration de l’Orbe statique : au début du tour, avant ses effets, il avance du niveau du porteur en mètres vers l’adversaire le plus proche ; au palier 2, il laisse un doublon de lui-même à sa place d’avant.',
   params:[],volets:[{cle:'doublon',nom:'Laisse un doublon à sa place d’avant',palier:2}],
   phrase(p,palier,v){const k=(v||{doublon:2}).doublon,double=k>0&&Math.max(1,Math.trunc(Number(palier))||1)>=k;
    return 'Au <b>début du tour</b>, avant ses effets, l’<b>Orbe statique</b> avance du <b>niveau du porteur en mètres</b> vers l’adversaire le plus proche'+(double?', et laisse un <b>doublon</b> de lui-même à sa place d’avant.':'.')}},
- /* Implosion : un passif. Un critique rend au porteur le point d'Action qu'il vient de dépenser. */
+ /* Implosion : un passif. Un critique fait gagner au porteur 2 s de recharge. */
  implosion:{cle:'implosion',nom:'Implosion',type:'pass',
   aide:'Passif : après un critique, le porteur gagne 1 point d’Action.',
   params:[],
@@ -2702,9 +2679,9 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  inspiration:{cle:'inspiration',nom:'Inspiration',type:'act',bouton:'Inspiration',
   aide:'Action, en combat : le porteur fait un test de Mysticisme et gagne, pour ce tour, autant d’Orbes que de réussites.',params:[],
   phrase(){return 'Vous effectuez un test de <b>Mysticisme</b>. Vous obtenez autant d’<b>Orbes de Feu</b> que de <b>réussites</b> au test.'}},
- inspirationbonus:{cle:'inspirationbonus',nom:'Inspiration — Action bonus',court:'Action bonus',type:'ame',
-  aide:'Amélioration d’Inspiration : elle devient une Action bonus.',params:[],
-  phrase(){return 'Inspiration devient une <b>Action bonus</b>.'}},
+ inspirationbonus:{cle:'inspirationbonus',nom:'Inspiration — Recharge ÷ 2',court:'Recharge ÷ 2',type:'ame',
+  aide:'Amélioration d’Inspiration : sa recharge est divisée par deux.',params:[],
+  phrase(){return 'La recharge d’<b>Inspiration</b> est divisée par deux.'}},
  inspirationreussite:{cle:'inspirationreussite',nom:'Inspiration — Réussite',court:'+1 réussite',type:'ame',
   aide:'Amélioration d’Inspiration : +1 réussite automatique au test.',params:[],
   phrase(){return '<b>+1 réussite</b> automatique au test d’Inspiration.'}},
@@ -2713,8 +2690,8 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   phrase(){return 'Vous obtenez <b>Rage 1</b> par réussite au test d’Inspiration.'}},
  // v1.106 : Main Secourable — une Action bonus ; l'allié au contact, menacé, passe derrière le porteur sans dégâts d'opportunité.
  mainsecourable:{cle:'mainsecourable',nom:'Main Secourable',type:'abon',bouton:'Main Secourable',
-  aide:'Action bonus : un allié au contact du porteur, au contact d’un adversaire, fait un mouvement gratuit pour passer derrière le porteur, sans subir de dégâts d’opportunité.',params:[],
-  phrase(){return 'Un <b>allié</b> au contact fait un mouvement gratuit pour se retrouver <b>derrière vous</b> et quitter la zone de contact d’un adversaire, sans subir de <b>dégâts d’opportunité</b>.'}},
+  aide:'Action bonus : un allié au contact du porteur, au contact d’un adversaire, fait un mouvement pour passer derrière le porteur, sans subir de dégâts d’opportunité.',params:[],
+  phrase(){return 'Un <b>allié</b> au contact fait un mouvement pour se retrouver <b>derrière vous</b> et quitter la zone de contact d’un adversaire, sans subir de <b>dégâts d’opportunité</b>.'}},
  mainsecourablesoin:{cle:'mainsecourablesoin',nom:'Main Secourable — Soin',court:'Soin',type:'ame',
   aide:'Amélioration de Main Secourable : l’allié secouru regagne 1 dé vert de PV.',params:[],
   phrase(){return 'Vous soignez l’allié secouru de <b>1 dé vert</b>.'}},
@@ -2752,15 +2729,15 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
   phrase(){return 'L’adversaire provoqué par une <b>Provocation</b> tombe <b>Au sol</b>.'}},
  // v1.105 : l'allié Gardé au contact du provoqué l'attaque aussi.
  provocgarde:{cle:'provocgarde',nom:'Provocation — Allié Gardé',court:'Allié Gardé',type:'ame',
-  aide:'Amélioration de Provocation : si l’allié Gardé du porteur est au contact de l’adversaire provoqué, il l’attaque aussi, sans dépenser son Action.',params:[],
+  aide:'Amélioration de Provocation : si l’allié Gardé du porteur est au contact de l’adversaire provoqué, il l’attaque aussi.',params:[],
   phrase(){return 'Si votre allié <b>Gardé</b> est au contact, il effectue aussi une <b>Attaque</b> contre l’adversaire ciblé.'}},
  /* Charge : une action du Destructeur. Le porteur fait un mouvement jusqu'au contact de sa cible, puis l'attaque au
-    contact ; le tout ne coûte qu'un point de Mouvement, pas l'Action. Trois améliorations : la distance parcourue,
+    contact. Trois améliorations : la distance parcourue,
     en mètres, s'ajoute au bonus de dégâts ; la cible est repoussée hors de la zone de contact ; puis, amélioration
     de celle-ci, de la distance parcourue. */
- charge:{cle:'charge',nom:'Charge',type:'act',bouton:'🐂 Charge',attaque:true,gratuit:true,
-  aide:'Action : le porteur fait un mouvement jusqu’au contact de sa cible, puis l’attaque au contact ; le tout ne coûte qu’un point de Mouvement. Une cible hors de vue se charge aussi, si son mouvement l’y mène en contournant murs et socles.',params:[],
-  phrase(){return 'Vous effectuez <b>un mouvement</b> jusqu’au contact de votre cible, puis <b>une attaque au contact</b> ; le tout ne coûte qu’<b>un point de Mouvement</b>.'}},
+ charge:{cle:'charge',nom:'Charge',type:'act',bouton:'🐂 Charge',attaque:true,
+  aide:'Action : le porteur fait un mouvement jusqu’au contact de sa cible, puis l’attaque au contact. Une cible hors de vue se charge aussi, si son mouvement l’y mène en contournant murs et socles.',params:[],
+  phrase(){return 'Vous effectuez <b>un mouvement</b> jusqu’au contact de votre cible, puis <b>une attaque au contact</b>.'}},
  chargeelan:{cle:'chargeelan',nom:'Charge — élan',court:'élan',type:'ame',
   aide:'Amélioration de Charge : le bonus de dégâts de l’attaque augmente de la moitié de la distance parcourue, ou de toute la distance, en mètres.',
   params:[{cle:'part',nom:'Distance ajoutée',type:'choix',defaut:'moitie',options:[['moitie','la moitié de la distance parcourue'],['tout','toute la distance parcourue']]}],
@@ -2774,12 +2751,12 @@ const TALENTS_CODES={lamevent:{cle:'lamevent',nom:'Coupure',anciens:['Lamevent',
  chargerepoussedist:{cle:'chargerepoussedist',nom:'Charge — repousse de la distance',court:'repousse loin',type:'ame',
   aide:'Amélioration de « Charge — repousse » : la cible est repoussée de la distance parcourue pendant le mouvement.',params:[],
   phrase(){return 'La cible de la <b>Charge</b> est repoussée de la <b>distance parcourue</b> pendant le mouvement, au moins hors de votre zone de contact.'}},
- /* Charge — regain : la cible tuée par l'attaque de Charge rend 1 PM au porteur ; au palier 2, la Charge le rend toujours. */
+ /* Charge — regain : la cible tuée par l'attaque de Charge donne 5 s de recharge au porteur ; au palier 2, chaque Charge les donne. */
  chargeregain:{cle:'chargeregain',nom:'Charge — regain',court:'regain',type:'ame',
-  aide:'Amélioration de Charge : si l’attaque de Charge tue la cible, le porteur gagne 1 PM ; au palier 2, il gagne 1 PM après chaque Charge.',
-  params:[],volets:[{cle:'toujours',nom:'1 PM après chaque Charge',palier:2}],
+  aide:'Amélioration de Charge : si l’attaque de Charge tue la cible, le porteur gagne 5 s de recharge ; au palier 2, après chaque Charge.',
+  params:[],volets:[{cle:'toujours',nom:'Après chaque Charge',palier:2}],
   phrase(p,palier,v){const k=(v||{toujours:2}).toujours,toujours=k>0&&Math.max(1,Math.trunc(Number(palier))||1)>=k;
-   return toujours?'Vous gagnez automatiquement <b>1 PM</b> après une <b>Charge</b>.':'Si vous tuez l’adversaire ciblé avec l’attaque de <b>Charge</b>, vous gagnez <b>1 PM</b>.'}},
+   return toujours?'Vous gagnez <b>5 s de recharge</b> après chaque <b>Charge</b>.':'Si vous tuez l’adversaire ciblé avec l’attaque de <b>Charge</b>, vous gagnez <b>5 s de recharge</b>.'}},
  /* Poussée : une action. Le porteur effectue une attaque, puis repousse la cible hors de sa
     zone de contact. Deux volets, chacun au palier que le MJ choisit : deux fois plus loin que
     la zone (palier 2 d'ordinaire), et tous les adversaires au contact (palier 3). */
@@ -2810,8 +2787,8 @@ Object.assign(TALENTS_CODES,{
   aide:'Amélioration de Détresse : n’importe quel allié au contact du porteur la déclenche, Gardé ou non.',
   params:[],phrase(){return '<b>N’importe quel allié</b> à votre contact.'}},
  muraille:{cle:'muraille',nom:'Muraille',type:'mvt',bouton:'Muraille',
-  aide:'Mouvement : le porteur subit Immobilisé et gagne DEF +1 jusqu’à la fin du tour ; il perd ses PM restants.',
-  params:[],phrase(){return 'Vous subissez <b>Immobilisé</b> jusqu’à la fin du tour et gagnez <b>DEF +1</b> ; vous perdez tous vos PM restants.'}},
+  aide:'Mouvement : le porteur subit Immobilisé et gagne DEF +1 jusqu’à la fin du tour.',
+  params:[],phrase(){return 'Vous subissez <b>Immobilisé</b> jusqu’à la fin du tour et gagnez <b>DEF +1</b>.'}},
  muraillearmure:{cle:'muraillearmure',nom:'Muraille — Armure',court:'Armure',type:'ame',
   aide:'Amélioration de Muraille : le porteur gagne aussi Armure × Endurance.',
   params:[],phrase(){return 'Vous gagnez aussi <b>Armure × Endu</b>.'}},
@@ -2829,8 +2806,8 @@ Object.assign(TALENTS_CODES,{
   aide:'Amélioration d’Intervention : quitter le contact d’un adversaire pour intervenir ne provoque aucune attaque d’opportunité.',
   params:[],phrase(){return 'Vous ignorez les <b>attaques d’opportunité</b> si vous quittez le contact d’un adversaire pour intervenir.'}},
  interventionattaque:{cle:'interventionattaque',nom:'Intervention — Riposte',court:'Riposte',type:'ame',
-  aide:'Amélioration d’Intervention : arrivé, le porteur fait une attaque gratuite au contact contre l’adversaire qui attaque son allié.',
-  params:[],phrase(){return 'Vous effectuez une <b>attaque gratuite</b> au contact contre l’adversaire qui attaque votre allié.'}},
+  aide:'Amélioration d’Intervention : arrivé, le porteur fait une attaque au contact contre l’adversaire qui attaque son allié.',
+  params:[],phrase(){return 'Vous effectuez une <b>attaque</b> au contact contre l’adversaire qui attaque votre allié.'}},
  interventionsol:{cle:'interventionsol',nom:'Intervention — Au sol',court:'Au sol',type:'ame',
   aide:'Amélioration d’Intervention : une fois son attaque faite, l’adversaire subit Au sol.',
   params:[],phrase(){return 'Après que l’adversaire a effectué son attaque, vous lui infligez <b>Au sol</b>.'}},
@@ -2848,7 +2825,7 @@ Object.assign(TALENTS_CODES,{
    dé Bleu qui double avec un autre dé vaut 1 Arcane, à ajouter en dés Bleus au prochain sort ; Trait Arcanique, Faille Permanente, et le
    premier sort, Forcer la Trame. Les sorts sont des talents au sous-type « Sort » (editor.js), joués par index.html. */
 Object.assign(TALENTS_CODES,{
- grimoirearcanique:{cle:'grimoirearcanique',nom:'Grimoire Arcanique',type:'mait',bouton:'Grimoire',gratuit:true,
+ grimoirearcanique:{cle:'grimoirearcanique',nom:'Grimoire Arcanique',type:'mait',bouton:'Grimoire',
   aide:'Maîtrise : le porteur possède un grimoire de 3 emplacements de sorts. Hors combat, il y inscrit un sort (3 secondes), qui rejoint sa barre de talents. Un sort utilisé en combat est en général consommé : il ne peut plus servir durant ce combat.',
   params:[],phrase(){return 'Vous possédez un <b>grimoire</b>, dans lequel vous inscrivez vos sorts hors combat. Le Grimoire contient <b>3 emplacements</b> de sorts. Hors combat, vous pouvez inscrire un sort dans votre grimoire (<b>3 secondes</b> de charge), ce qui ajoute un talent dans votre barre de talents. Lorsqu’un sort est utilisé en combat, il est en général <b>consommé</b> et ne peut plus être utilisé durant ce combat.'}},
  arcaniste:{cle:'arcaniste',nom:'Arcaniste',type:'pass',
@@ -2932,9 +2909,9 @@ const OBJETS_CODES={
  vision:{cle:'vision',nom:'Vision dans le noir',aide:'Jusqu’au prochain repos long, le porteur voit dans l’obscurité.',
   params:[{cle:'portee',nom:'Portée (m)',type:'nombre',defaut:6,min:1,max:40}],
   phrase(p){return 'Jusqu’au prochain <b>repos long</b>, le porteur <b>voit dans le noir</b> à <b>'+Math.max(1,(p&&p.portee)|0)+' m</b>.'}},
- mouvement:{cle:'mouvement',nom:'Points de Mouvement',aide:'Le porteur gagne des PM jusqu’à la fin du combat.',
-  params:[{cle:'n',nom:'PM en plus',type:'nombre',defaut:1,min:1,max:3}],
-  phrase(p){return 'Jusqu’à la fin du combat, le porteur a <b>+'+Math.max(1,(p&&p.n)|0)+' PM</b>.'}},
+ mouvement:{cle:'mouvement',nom:'Recharge',aide:'Le porteur gagne des secondes de recharge : tous ses talents avancent d’autant.',
+  params:[{cle:'s',nom:'Secondes',type:'nombre',defaut:5,min:1,max:60}],
+  phrase(p){return 'Le porteur gagne <b>'+Math.max(1,(p&&p.s)|0||5)+' s de recharge</b>.'}},
  resurrection:{cle:'resurrection',nom:'Résurrection',aide:'Relève un aventurier tombé, hors combat.',params:[],
   phrase(){return 'Relève un <b>aventurier tombé</b> : il revient, ses PV au complet.'}},
  fluxdes:{cle:'fluxdes',nom:'Insensibilité à une couleur au choix',aide:'Le porteur choisit une couleur de dés : jusqu’à la fin de la rencontre, elle ne l’entame plus.',params:[],
@@ -3108,48 +3085,33 @@ function briseContre(portes,cible){let palier=0,perte=0,etat='',ignore=false,dou
  let nom='';if(!ignore&&hasState(cible,'Feu')){const cf=(portes||[]).find(t=>t&&t.code&&t.code.cle==='corpsfeudef');if(cf){ignore=true;nom=cf.talent&&cf.talent.name||'Corps de Feu';if(!etat)etat='Feu'}}
  return nom?{palier,etat,ignore,perte,double,nom}:{palier,etat,ignore,perte,double}}
 function briseLaGarde(portes,cible){return briseContre(portes,cible).ignore}
-/* ---------- Les points d'activation ----------
-   Ce qu'un combattant peut dépenser dans son tour : une Action, un Mouvement et un Objet
-   d'ordinaire. Des talents en donneront davantage ; le jeu est prêt à les compter, jusqu'à
-   ces plafonds. Les comptes vivent dans « checks », qui portait des oui-non : un ancien
-   « true » vaut un point dépensé, et tout ce qui lisait « a-t-il joué ? » lit toujours vrai. */
-const POINTS_MAX={action:4,mouvement:3,objet:1};
-const POINTS_CLES=['action','mouvement','objet'];
-/* Combien il en a : ce que sa fiche déclare, borné au plafond, un au moins. Le Mouvement peut
-   en compter davantage le temps d'un tour (« mvtBonus » : Rapide, Rebond), au-delà du plafond. */
-/* « base » : ce que la fiche déclare, sans rien de ce que donnent le tour ou les talents — c'est ce que la fiche
-   garde. Le point d'une maîtrise Point supplémentaire s'ajoute, comme Rapide, au-delà du plafond. */
-function pointsMax(a,quoi,base){const plafond=POINTS_MAX[quoi]||1;
- const v=Math.trunc(Number(a&&a.points&&a.points[quoi])),talents=!base&&typeof pointsDeTalents==='function'?Math.max(0,Math.min(9,pointsDeTalents(a,quoi)|0)):0;
- // Et ceux des pièces forgées portées : PM et PA d'affixe.
- const equip=!base&&(quoi==='mouvement'||quoi==='action')&&typeof effetsForge==='function'?Math.max(0,Math.min(9,effetsForge(a)[quoi==='action'?'pa':'pm']|0)):0;
- const bonus=talents+equip+(!base&&quoi==='mouvement'?Math.max(0,Math.min(9,Math.trunc(Number(a&&a.mvtBonus))||0)):0)
-  // Les PA gagnés le temps d'un tour (« paBonus » : Impulsion).
-  +(!base&&quoi==='action'?Math.max(0,Math.min(9,Math.trunc(Number(a&&a.paBonus))||0)):0);
- return Math.max(1,Math.min(plafond+bonus,(Number.isFinite(v)&&v>0?v:1)+bonus))}
-// Combien il en a dépensés, jamais plus qu'il n'en a.
-function pointsUses(a,quoi){const i=POINTS_CLES.indexOf(quoi);if(i<0)return 0;
- const c=a&&a.checks&&a.checks[i];
- const n=c===true?1:Math.max(0,Math.trunc(Number(c))||0);
- return Math.min(pointsMax(a,quoi),n)}
-function pointsRestants(a,quoi){return pointsMax(a,quoi)-pointsUses(a,quoi)}
-// Dépenser, rendre : le compte bouge d'un cran, et reste entre zéro et le plafond.
-function poseUses(a,quoi,n){const i=POINTS_CLES.indexOf(quoi);if(i<0||!a)return 0;
- if(!Array.isArray(a.checks))a.checks=[0,0,0];
- a.checks[i]=Math.max(0,Math.min(pointsMax(a,quoi),Math.trunc(n)||0));return a.checks[i]}
-/* Le coût d'un talent à la table. Une Action coûte des points d'Action — PA —, un par défaut, aucun pour une
-   mécanique qui se dit gratuite (Orbes, Charge) ; un talent de Mouvement, des points de Mouvement — PM —, un
-   par défaut. Le MJ le règle à la main, de 0 à 9 (« coutPA », « coutPM »). Les autres natures gardent leur règle. */
-function coutParDefaut(t){const type=t&&t.type,code=t&&TALENTS_CODES[t.effet];
- if(type==='mvt')return {pa:0,pm:1};if(type==='act')return {pa:code&&code.gratuit?0:1,pm:0};
- // v0.942 : une Action bonus ne coûte rien, une fois par tour comme toute action.
- if(type==='abon')return {pa:0,pm:0};return null}
-function coutTalent(t){const d=coutParDefaut(t);if(!d)return null;const n=v=>Number.isInteger(v)&&v>=0&&v<=9;
- return t.type==='mvt'?{pa:0,pm:n(t.coutPM)?t.coutPM:d.pm}:{pa:n(t.coutPA)?t.coutPA:d.pa,pm:0}}
-function depensePoint(a,quoi,n=1){return poseUses(a,quoi,pointsUses(a,quoi)+n)}
-function rendPoint(a,quoi,n=1){return poseUses(a,quoi,pointsUses(a,quoi)-n)}
-// Tout dépenser d'un coup, ou tout rendre : ce que coche la case d'activation.
-function epuisePoints(a,quoi){return poseUses(a,quoi,pointsMax(a,quoi))}
+/* ---------- La recharge des talents ----------
+   v1.646 : plus de points d'Action ni de Mouvement. Chaque talent a son temps de recharge, en secondes : joué, il attend que son
+   compteur retombe. Celui que le MJ règle (« recharge »), sinon celui de sa nature. */
+const RECHARGES={act:2,mvt:5,abon:6,reac:6},RECHARGE_MAX=600;
+const rechargeParDefaut=t=>t&&t.effet==='charge'?5:RECHARGES[t&&t.type]||RECHARGES.act;
+const rechargeTalent=t=>t&&Number.isFinite(t.recharge)?t.recharge:rechargeParDefaut(t);
+const texteSecondes=s=>String(Math.round(s*10)/10).replace('.',',')+' s';
+// Un talent se joue-t-il à la main ? Sa nature le dit, ou son bouton (les Orbes, une maîtrise). Les autres n'ont pas de recharge.
+const talentSeJoue=t=>!!t&&(TYPES_LIMITES.includes(t.type)||!!(TALENTS_CODES[t.effet]&&TALENTS_CODES[t.effet].bouton));
+/* Les données d'avant la v1.646 : un coût devient une recharge (2 s par PA, 5 s par PM), un point gagné des secondes, dans les réglages
+   comme dans les textes ; un point de plus par tour, 10 % de Rapidité. */
+function sansPoints(s){return typeof s!=='string'||!/\bP[AM]\b|points?\s+(d[’']|de\s+)(Action|Mouvement)|Action bonus/i.test(s)?s:s
+ .replace(/\s*(?:[.;,]|et)?\s*(?:vous )?perd(?:ez)?(?: tous)? (?:vos|ses) P[AM](?: et P[AM])? restants/gi,'')
+ .replace(/\+?\s*(\d+)\s*P[AM]\s+par tour/g,(m,n)=>'+'+n*10+' % de Rapidité')
+ .replace(/(\s)?\+?\s*(\d+)\s*(?:\{\s*(PA|PM)\s*\}|(PA|PM)\b|points?\s+(?:d[’']|de\s+)(Action|Mouvement)\b)(?:\s+Bonus)?/gi,(m,e,n,a,b,c)=>(e||'')+n*(/^(pa|action)$/i.test(a||b||c)?2:5)+' s de recharge')
+ .replace(/( s de recharge) jusqu[’']à la fin du combat/gi,'$1')}
+function reglagesSansPoints(effet,p){if(!p||typeof p!=='object')return p;
+ if(effet==='ajuste'&&(p.pa||p.pm))return {degats:p.degats||0,recharge:Math.min(60,(Number(p.recharge)||0)+2*(p.pa||0)+5*(p.pm||0))};
+ if(effet==='bonus'&&(p.carac==='pa'||p.carac==='pm'))return {...p,carac:'rapidite',valeur:Math.min(20,10*Math.max(1,p.valeur|0))};
+ return effet==='mouvement'&&p.n?{s:5*p.n}:p}
+// Ce qui rendait un talent « Action bonus » divise maintenant sa recharge par deux.
+const RECHARGE_MOITIE={inspiration:'inspirationbonus',deluge:'delugegratuit',clemolette:'clemolettebonus'};
+function rechargeAncienne(t){const n=v=>Number.isInteger(v)&&v>0&&v<=9?v:0,s=n(t.coutPA)*2||n(t.coutPM)*5;if(s&&!Number.isFinite(t.recharge)&&s!==rechargeParDefaut(t))t.recharge=s;delete t.coutPA;delete t.coutPM;
+ if(!(t.recharge>=0&&t.recharge<=RECHARGE_MAX))delete t.recharge;if(t.limite==='tour')delete t.limite;
+ const dit=x=>Object.values(RECHARGE_MOITIE).includes(t.effet)&&/action bonus/i.test(String(x||''))?TALENTS_CODES[t.effet].phrase().replace(/<[^>]*>/g,''):sansPoints(x),neuf=reglagesSansPoints(t.effet,t.params);
+ if(neuf!==t.params&&t.effet==='bonus')t.name=libelleBonus(neuf);t.params=neuf;t.effects=dit(t.effects);
+ Object.values(t.paliers||{}).forEach(p=>{if(p&&typeof p==='object'){p.effects=dit(p.effects);p.params=reglagesSansPoints(t.effet,p.params)}});return t}
 /* ---------- Les prérequis ----------
    Une amélioration ne s'apprend qu'au-dessus d'un autre talent. Deux façons de le dire :
    la fiche du talent nomme un talent du catalogue (« prerequis »), ou son effet en réclame
@@ -3214,12 +3176,10 @@ function premierActeDeClasse(t){if(!t||t.type!=='act'||t.flottant===true||t.hors
 const talentTire=t=>!!t&&t.effet!=='bonus'&&(talentDeClasse(t)||familleTalent(t)==='generiques');
 function coutPalier(t,n){return talentTire(t)?0:coutEcrit(t,n)}
 // v0.949 : la limite d'une Action bonus, réglée dans l'éditeur ; le moteur la tient et la bulle l'écrit sous le nom.
-/* v1.323 — La limite d'un talent joué : les Actions bonus et les Réactions, une fois par tour à défaut ; les Actions et les Mouvements,
-   aucune à défaut. « aucune » se règle aussi ; les autres types n'en ont pas. */
-const LIMITES_TALENT=[['aucune','Aucune limite.'],['tour','Une fois par tour.'],['combat','Une fois par combat.'],['court','Une fois entre chaque repos court.'],['long','Une fois entre chaque repos long.']];
+/* v1.323 — La limite d'un talent joué, en plus de sa recharge : aucune à défaut. v1.646 : « une fois par tour » a cédé la place à la recharge. */
+const LIMITES_TALENT=[['aucune','Aucune limite.'],['combat','Une fois par combat.'],['court','Une fois entre chaque repos court.'],['long','Une fois entre chaque repos long.']];
 const TYPES_LIMITES=['act','mvt','reac','abon'];
-const limiteParDefaut=type=>type==='abon'||type==='reac'?'tour':'aucune';
-const limiteTalent=t=>{if(!t||!TYPES_LIMITES.includes(t.type))return '';const k=LIMITES_TALENT.some(([c])=>c===t.limite)?t.limite:limiteParDefaut(t.type);return k==='aucune'?'':k};
+const limiteTalent=t=>{if(!t||!TYPES_LIMITES.includes(t.type))return '';return t.limite!=='aucune'&&LIMITES_TALENT.some(([c])=>c===t.limite)?t.limite:''};
 const texteLimite=t=>{const k=limiteTalent(t);return k?LIMITES_TALENT.find(([c])=>c===k)[1]:''};
 function talentAuPalier(t,n){if(!t)return t;n=Math.max(1,Math.min(paliersDe(t),Math.trunc(Number(n))||1));
  let params=t.params,effects=t.effects;
@@ -3371,7 +3331,7 @@ function prendDepart(a,t){if(!a.tirages||!t)return;a.tirages.depart=t.id;delete 
 function poseRosace(a,talents){a.rosace=Array(ROSACE_PLACES).fill(null);const l=talentsTenus(a.talents,talents);
  TYPES_ROSACE.forEach(k=>l.filter(t=>t.type===k&&vaEnRosace(t,l)).forEach(t=>equipeRosace(a,t)))}
 // Ce que les améliorations « Ajustement » d'un talent lui ajoutent ou lui retirent, additionnées.
-function ajustements(portes,talent){const r={degats:0,pa:0,pm:0,recharge:0};
+function ajustements(portes,talent){const r={degats:0,recharge:0};
  if(talent)(portes||[]).forEach(x=>{if(x&&x.code&&x.code.cle==='ajuste'&&x.talent&&x.talent.chemin&&x.talent.chemin.de===talent.id)Object.keys(r).forEach(k=>r[k]+=Number(x.params[k])||0)});return r}
 // Ce qu'a coûté l'arbre d'un aventurier : chaque palier acquis, au prix que le talent en demande.
 // Le talent du gros rond flottant se tient d'office : il ne coûte rien.
@@ -3708,7 +3668,7 @@ function writeStat(a,cle,texte){if(!a||!STAT_LIMITS[cle])return null;
    la table ni vers les joueurs : le domaine reste sur l'appareil du MJ.
    ==================================================================================== */
 /* ---------- Les compétences et les bonus de caractéristique ---------- */
-const NOM_CARAC={pv:'PV max',endu:'Endurance',vie:'Vie',def:'DEF',dmg:'Dégâts',rapidite:'Rapidité',orbe:'Orbe mystique',pa:'PA',pm:'PM',metres:'m de mouvement',armure:'Armure au début du combat'},NOM_CARAC_COURT={pv:'PV',endu:'Endu',vie:'Vie',def:'DEF',dmg:'Dég.',rapidite:'Rapidité',orbe:'Orbe',pa:'PA',pm:'PM',metres:'m',armure:'Armure'};
+const NOM_CARAC={pv:'PV max',endu:'Endurance',vie:'Vie',def:'DEF',dmg:'Dégâts',rapidite:'Rapidité',orbe:'Orbe mystique',metres:'m de mouvement',armure:'Armure au début du combat'},NOM_CARAC_COURT={pv:'PV',endu:'Endu',vie:'Vie',def:'DEF',dmg:'Dég.',rapidite:'Rapidité',orbe:'Orbe',metres:'m',armure:'Armure'};
 // « +2 PV max », « +1 Force » — ou, en court pour un nœud d'arbre, « +2 PV ».
 function libelleBonus(p,court){const n=Math.max(1,(p&&p.valeur)|0),c=p&&p.carac;
  if(c==='comp')return '+'+n+' '+(COMPETENCES[Number(p&&p.comp)||0]||COMPETENCES[0]);
@@ -3721,7 +3681,7 @@ function libelleBonus(p,court){const n=Math.max(1,(p&&p.valeur)|0),c=p&&p.carac;
  return '+'+n+' '+((court?NOM_CARAC_COURT:NOM_CARAC)[c]||(court?'PV':'PV max'))}
 // Un compte de bonus, vide : par caractéristique, et par compétence.
 function bonusVide(){return {pv:0,endu:0,vie:0,def:0,dmg:0,rapidite:0,skills:COMPETENCES.map(()=>0)}}
-// v1.627 : la Rapidité d'une fiche, en %, de 0 à 300 : la cadence des attaques et la recharge des PA et des PM.
+// v1.627 : la Rapidité d'une fiche, en %, de 0 à 300 : la cadence des attaques et la recharge des talents.
 function rapiditePropre(n){return Math.max(0,Math.min(300,Math.trunc(Number(n))||0))}
 // La planche de sprites d'une fiche : un nom de fichier de img/sprites, sans son extension.
 function spriteDe(o){const s=o&&o.sprite;return typeof s==='string'&&/^[\p{L}\d _-]{1,60}$/u.test(s)?s:''}
@@ -3779,7 +3739,7 @@ function accordDe(o){if(o&&ACCORDS.some(([k])=>k===o.accord))return o.accord;
 // Les familles en cascade : sous chaque groupe, ce qu'il réunit.
 const CASCADE_AFFIXE={melee:['lame','hache','contondant','hast'],ranged:['arc','arbalete','jet'],armure:['torse','shield','tete','dos','anneau','amulette','bottes']};
 function familleAffixe(o){if(!o)return '';if(o.category==='weapon')return o.ranged===true?'ranged':'melee';if(o.category==='armor')return emplacementDe(o);return ''}
-const EFFETS_AFFIXE=[['carac','Bonus de caractéristique'],['comp','Bonus de compétence'],['de','Dé de dégâts en plus'],['etat','État infligé par l’arme'],['mouvement','Bonus de Mouvement, en mètres'],['lumiere','Lumière, en mètres'],['confere','État conféré par l’objet'],['vampire','Vampirique : soin à chaque attaque réussie'],['acceleration','Accélération : mouvement en réserve à chaque attaque réussie'],['domination','Domination : dégâts contre un état'],['reaction','Réaction : dégâts des talents de Réaction'],['epines','Épines : dégâts au contact'],['epinesEtat','Épines d’état : état au contact'],['orbesEtat','Vos orbes infligent un état'],['xpVaincu','Expérience : XP en plus par adversaire vaincu'],['fouille','Chercheur : réussites en plus aux fouilles'],['orKill','Orpailleur : d6 d’or quand vous tuez un adversaire'],
+const EFFETS_AFFIXE=[['carac','Bonus de caractéristique'],['comp','Bonus de compétence'],['de','Dé de dégâts en plus'],['etat','État infligé par l’arme'],['mouvement','Bonus de Mouvement, en mètres'],['lumiere','Lumière, en mètres'],['confere','État conféré par l’objet'],['vampire','Vampirique : soin à chaque attaque réussie'],['acceleration','Accélération : recharge gagnée à chaque attaque réussie, en dixièmes de seconde'],['domination','Domination : dégâts contre un état'],['reaction','Réaction : dégâts des talents de Réaction'],['epines','Épines : dégâts au contact'],['epinesEtat','Épines d’état : état au contact'],['orbesEtat','Vos orbes infligent un état'],['xpVaincu','Expérience : XP en plus par adversaire vaincu'],['fouille','Chercheur : réussites en plus aux fouilles'],['orKill','Orpailleur : d6 d’or quand vous tuez un adversaire'],
  // v0.900 : la Nécrose, la Radiance et l'Armure.
  ['necrose','Nécrose : les dégâts de l’arme nécrosent'],['necrotique','Nécrotique : dégâts de Nécrose en plus'],['radiance','Radiance : soin radiant à chaque attaque'],['armure','Armure à chaque attaque'],
  // v1.076 : Anti-famille — contre les adversaires d'une famille (ou sous-famille), +x, +xd6, des dés de couleur, ou un état.
@@ -3797,7 +3757,7 @@ const USAGES_AFFIXE=[['court','Une fois entre deux repos courts'],['jour','Une f
 const NOMS_DES=[['white','Simple'],['bone','Léger'],['red','Lourd'],['blue','Mystique'],['black','Mortel'],['yellow','Phase'],['purple','Poison']];
 const RARETES_FORGE=['commun','inhabituel','rare','mystique','epique'];
 const rareteForge=n=>RARETES_FORGE[Math.max(0,Math.min(4,Math.trunc(Number(n))||0))];
-function normaliseAffixe(x){x=x&&typeof x==='object'?x:{};const n=(v,a,b,d)=>{const k=Math.trunc(Number(v));return Number.isFinite(k)?Math.max(a,Math.min(b,k)):d};
+function normaliseAffixe(x){x=x&&typeof x==='object'?x:{};if(x.carac==='pa'||x.carac==='pm')x={...x,carac:'rapidite',valeur:10*(x.valeur||1),echelle:Array.isArray(x.echelle)?x.echelle.map(e=>Array.isArray(e)?e.map(v=>10*v):e):undefined};const n=(v,a,b,d)=>{const k=Math.trunc(Number(v));return Number.isFinite(k)?Math.max(a,Math.min(b,k)):d};
  const effet=EFFETS_AFFIXE.some(([k])=>k===x.effet)?x.effet:'carac';
  return {id:typeof x.id==='string'&&x.id?x.id.slice(0,60):idDomaine(),nom:String(x.nom||'').trim().slice(0,40)||(effet==='comp'&&x.comp==='*'?'de Compétence':'Affixe'),place:x.place==='suffixe'||x.place==='avant'?x.place:'prefixe',
   familles:(Array.isArray(x.familles)?x.familles:[]).filter(f=>FAMILLES_AFFIXE.some(([k])=>k===f)).slice(0,20),effet,
@@ -3824,7 +3784,7 @@ function normaliseForges(l){const vus=new Set();return (Array.isArray(l)?l:[]).f
 // Une valeur d'affixe en mots : « 2 », ou « 1–30 » quand elle se tire selon la rareté.
 function valeurTexte(x){return x.variable?x.echelle[0][0]+'–'+x.echelle[3][1]:String(x.valeur)}
 function phraseAffixe(x){x=normaliseAffixe(x);const v=valeurTexte(x),plus=t=>x.variable?t.replace(/^\+\s?1\b/,'+'+v):t;
- if(x.effet==='carac'&&CARACS_POINTS.includes(x.carac))return '+'+v+(x.carac==='metres'?' m de mouvement':x.carac==='pm'?' PM':' PA');
+ if(x.effet==='carac'&&x.carac==='metres')return '+'+v+' m de mouvement';
  if(x.effet==='carac')return plus(libelleBonus({carac:x.carac,valeur:x.variable?1:x.valeur}));if(x.effet==='comp')return x.comp==='*'?'+'+v+' à une compétence au hasard':plus(libelleBonus({carac:'comp',valeur:x.variable?1:x.valeur,comp:x.comp}));
  if(x.effet==='de')return '+'+v+' dé'+(x.variable||x.valeur>1?'s':'')+' '+((NOMS_DES.find(([k])=>k===x.de)||[])[1]||'');
  if(x.effet==='etat')return 'inflige '+x.etat;if(x.effet==='mouvement')return '+'+v+' m de mouvement';
@@ -3834,7 +3794,7 @@ function phraseAffixe(x){x=normaliseAffixe(x);const v=valeurTexte(x),plus=t=>x.v
  if(x.effet==='xpVaincu')return '+'+v+' XP par adversaire vaincu';if(x.effet==='fouille')return '+'+v+' réussite'+(x.variable||x.valeur>1?'s':'')+' à vos tests de fouille';
  // Orpailleur : sa valeur est un nombre de d6, lancés à chaque adversaire tué.
  if(x.effet==='orKill')return '+'+(x.variable?x.echelle[0][0]+'d6 à '+x.echelle[3][1]+'d6':x.valeur+'d6')+' pièces d’or quand vous tuez un adversaire';
- if(x.effet==='acceleration')return '+'+v+' m de mouvement en réserve par attaque réussie';
+ if(x.effet==='acceleration')return 'chaque attaque réussie avance vos recharges de '+v+(x.variable||x.valeur>1?' dixièmes':' dixième')+' de seconde';
  const vd=x.enDes?(x.variable?x.echelle[0][0]+'d6 à '+x.echelle[3][1]+'d6':x.valeur+'d6'):v;
  if(x.effet==='necrose')return 'les dégâts de l’arme sont de la Nécrose';if(x.effet==='necrotique')return '+'+vd+' dégâts de Nécrose';
  if(x.effet==='radiance')return 'vous soigne de '+vd+' PV radiants à chaque attaque';if(x.effet==='armure')return '+'+vd+' d’Armure à chaque attaque';
@@ -3920,7 +3880,7 @@ function nomForge(base,affixes){const suf=affixes.find(x=>x.place==='suffixe'&&x
  return [...avant,base.name,...apres,suf&&suf.nom].filter(Boolean).join(' ')}
 /* Ce que vaut un affixe, au guide des prix : ses bonus comme ceux d'une pièce, son dé, son état, ses mètres. Sans guide, rien. */
 function valeurAffixe(x,g){if(!x||!g)return 0;x=normaliseAffixe(x);const b=g.bonus||{},d=g.des||{};
- if(x.effet==='carac'&&CARACS_POINTS.includes(x.carac))return x.carac==='metres'?x.valeur*(g.mouvement||0):x.valeur*3*(x.carac==='pm'?(g.mouvement||0):(b.dmg||0));
+ if(x.effet==='carac'&&x.carac==='metres')return x.valeur*(g.mouvement||0);
  if(x.effet==='carac')return x.valeur*(b[x.carac]||0);if(x.effet==='comp')return x.valeur*(b.comp||0);if(x.effet==='de')return x.valeur*(d[x.de]||0);
  if(x.effet==='etat')return g.etat||0;if(x.effet==='mouvement')return x.valeur*(g.mouvement||0);
  if(x.effet==='confere')return g.effets&&g.effets.etat||0;if(x.effet==='orbesEtat'||x.effet==='epinesEtat')return x.valeur*(g.etat||0);
@@ -3969,9 +3929,8 @@ function objetForge(f,items,affixes,guide){if(!f||!Array.isArray(items))return n
  const o={...structuredClone(base),id:f.id,forge:{base:f.base,affixes:lot.map(x=>x.id),valeurs:Object.fromEntries(lot.map(x=>[x.cle,x.valeur]))},name:typeof f.nom==='string'&&f.nom.trim()?f.nom.trim().slice(0,60):nomForge(base,lot),rarete,unique:true,magasin:false,tanneur:false,recette:[]};
  o.bonus=[...normaliseBonusEquip(base.bonus)];o.price=Math.max(0,Math.trunc(Number(base.price))||0);
  lot.forEach(x=>{o.price+=valeurAffixe(x,guide);
-  // Les mètres vont à la distance du mouvement ; les PM et PA, au maximum du porteur.
+  // Les mètres vont à la distance du mouvement.
   if(x.effet==='carac'&&x.carac==='metres')o.bonusMouvement=Math.min(40,(Number(o.bonusMouvement)||0)+x.valeur);
-  else if(x.effet==='carac'&&(x.carac==='pm'||x.carac==='pa')){o.forgeEffets={...(o.forgeEffets||{})};o.forgeEffets[x.carac]=(o.forgeEffets[x.carac]||0)+x.valeur}
   else if(x.effet==='carac')o.bonus.push({carac:x.carac,valeur:x.valeur,comp:'0'});else if(x.effet==='comp')o.bonus.push({carac:'comp',valeur:x.valeur,comp:x.comp});
   else if(x.effet==='de'){o.dice={...(o.dice||{})};o.dice[x.de]=Math.min(12,(Number(o.dice[x.de])||0)+x.valeur)}
   else if(x.effet==='etat'){if(!o.etat)o.etat=x.etat}else if(x.effet==='mouvement')o.bonusMouvement=Math.min(40,(Number(o.bonusMouvement)||0)+x.valeur);
@@ -3998,10 +3957,8 @@ function objetForge(f,items,affixes,guide){if(!f||!Array.isArray(items))return n
 function affixesDe(o,affixes){const v=o&&o.forge&&o.forge.valeurs||{};if(!o||!o.forge)return [];const cles=clesAffixes(o.forge.affixes);
  return o.forge.affixes.map((id,i)=>{const x=normaliseAffixes(affixes).find(a=>a.id===id);return x&&Number.isFinite(v[cles[i]])?{...x,valeur:v[cles[i]],variable:false}:x}).filter(Boolean)}
 const CARACS_EQUIP=[['pv','PV max'],['endu','Endurance'],['vie','Vie'],['def','DEF'],['dmg','Dégâts'],['rapidite','Rapidité'],['comp','Compétence']];
-/* Les caractéristiques qu'un affixe peut augmenter : celles de l'équipement, plus la distance d'un mouvement, en mètres, et les
-   points de Mouvement et d'Action, au-delà du plafond. */
-const CARACS_AFFIXE=[...CARACS_EQUIP.filter(([k])=>k!=='comp'),['metres','Mouvement, en mètres'],['pm','Points de Mouvement'],['pa','Points d’Action']];
-const CARACS_POINTS=['metres','pm','pa'];
+/* Les caractéristiques qu'un affixe peut augmenter : celles de l'équipement, plus la distance d'un mouvement, en mètres. */
+const CARACS_AFFIXE=[...CARACS_EQUIP.filter(([k])=>k!=='comp'),['metres','Mouvement, en mètres']];
 function normaliseBonusEquip(l){return (Array.isArray(l)?l:[]).filter(b=>b&&typeof b==='object').slice(0,12).map(b=>({
  carac:CARACS_EQUIP.some(([k])=>k===b.carac)?b.carac:'pv',valeur:Math.max(1,Math.min(99,Math.trunc(Number(b.valeur))||1)),
  comp:String(Math.max(0,Math.min(COMPETENCES.length-1,Math.trunc(Number(b.comp))||0)))}))}
@@ -4413,12 +4370,12 @@ function deplaceZone(zone,dx,dy){const z=zoneValide(zone);if(!z)return null;
  dx=Math.max(-Math.min(...xs),Math.min(100-Math.max(...xs),Number(dx)||0));
  dy=Math.max(-Math.min(...ys),Math.min(100-Math.max(...ys),Number(dy)||0));
  return z.map(([x,y])=>[x+dx,y+dy])}
-const api={dixiemesNiveau,poseNiveauAdv,cadenceDefaut,cadenceArme,poseCadence,degatsPoignee,defLancee,dureePerce,metres,normaliseBourse,tireBourse,phraseRichesses,ALIGNEMENTS,alignementDe,campDe,duCoteTroupe,memeCamp,hostiles,dominateurDe,coffrePolygon,montantDegats,degatsPeril,phraseMontant,PARAMS_MONTANT,texteBrut,valeursReglage,variablesPhrase,DEF_MAX,defPlafonnee,passeDef,FACES_DND,lireDegatsDnd,moyennePoignee,moyenneDesAmertume,CONVERSION_COULEURS,conversionDegats,normaliseRecette,rendementReste,recetteDelta,appliqueDelta,manqueRecette,normaliseDepots,fonctionsPosees,lisQte,normaliseReserve,CLE_MATERIAU,visionPolygon,pointLibre,cleanMonster,pointsDuModele,Clipper,matiereDe,migreMatiere,ajouteMatiere,ajoutePolygones,masqueMagenta,polygonesDuMasque,contoursRetraites,poseMasque,portesDuMasque,posePorte,jugePorte,murPeint,etireRecalage,RECALAGE_NEUTRE,matiereTropLourde,retireMatiere,refondMatiere,polygoneContient,matiereSous,boitePolygone,transformePolygone,contoursMatiere,capsulePolygon,trouPorte,doorFrame,doorPolygon,anglePoignee,redimPorteTournee,polyInReach,uncontainPoints,cleanMatiere,ENCRE_TOL,packMaps,readMapsFile,cleanMap,BRUIT_PAS,BRUIT_PAS_PORTE,BRUIT_ATTAQUE,BRUIT_CRI,metresDiscretion,formuleDegats,lisFormuleDegats,tireDegats,cleanPiege,cleanPertes,malusDe,DETECTION_PIEGE,DESAMORCAGE_PIEGE,cleanObjet,TYPES_RESSOURCE_BASE,normaliseTypesRessources,normaliseQuantite,tireQuantite,normaliseRecolte,TAILLES_OBJET,MAP_FORMAT,polyTouchesDisc,rayHitsSegment,contourBox,simplifyClosed,encreDroite,ENCRE_TOL,wallShape,contoursOf,shapeContains,rectInReach,polygonArea,fillPolygonGrid,packMask,unpackMask,maskChars,regridMask,rayHitsRect,reachPolygon,resolveAttack,contactRadius,tokenDistance,inContact,socleFacteur,SOCLE_TAILLES,sightBlockers,hasLineOfSight,crosses,wallsBetween,segmentHitsPolys,
+const api={dixiemesNiveau,poseNiveauAdv,cadenceDefaut,cadenceArme,poseCadence,degatsPoignee,defLancee,dureePerce,metres,normaliseBourse,tireBourse,phraseRichesses,ALIGNEMENTS,alignementDe,campDe,duCoteTroupe,memeCamp,hostiles,dominateurDe,coffrePolygon,montantDegats,degatsPeril,phraseMontant,PARAMS_MONTANT,texteBrut,valeursReglage,variablesPhrase,DEF_MAX,defPlafonnee,passeDef,FACES_DND,lireDegatsDnd,moyennePoignee,moyenneDesAmertume,CONVERSION_COULEURS,conversionDegats,normaliseRecette,rendementReste,recetteDelta,appliqueDelta,manqueRecette,normaliseDepots,fonctionsPosees,lisQte,normaliseReserve,CLE_MATERIAU,visionPolygon,pointLibre,cleanMonster,Clipper,matiereDe,migreMatiere,ajouteMatiere,ajoutePolygones,masqueMagenta,polygonesDuMasque,contoursRetraites,poseMasque,portesDuMasque,posePorte,jugePorte,murPeint,etireRecalage,RECALAGE_NEUTRE,matiereTropLourde,retireMatiere,refondMatiere,polygoneContient,matiereSous,boitePolygone,transformePolygone,contoursMatiere,capsulePolygon,trouPorte,doorFrame,doorPolygon,anglePoignee,redimPorteTournee,polyInReach,uncontainPoints,cleanMatiere,ENCRE_TOL,packMaps,readMapsFile,cleanMap,BRUIT_PAS,BRUIT_PAS_PORTE,BRUIT_ATTAQUE,BRUIT_CRI,metresDiscretion,formuleDegats,lisFormuleDegats,tireDegats,cleanPiege,cleanPertes,malusDe,DETECTION_PIEGE,DESAMORCAGE_PIEGE,cleanObjet,TYPES_RESSOURCE_BASE,normaliseTypesRessources,normaliseQuantite,tireQuantite,normaliseRecolte,TAILLES_OBJET,MAP_FORMAT,polyTouchesDisc,rayHitsSegment,contourBox,simplifyClosed,encreDroite,ENCRE_TOL,wallShape,contoursOf,shapeContains,rectInReach,polygonArea,fillPolygonGrid,packMask,unpackMask,maskChars,regridMask,rayHitsRect,reachPolygon,resolveAttack,contactRadius,tokenDistance,inContact,socleFacteur,SOCLE_TAILLES,sightBlockers,hasLineOfSight,crosses,wallsBetween,segmentHitsPolys,
  rectPolygon,traitPolygon,TRAIT_EPAISSEUR,obstaclesFrom,indexMurs,rayonContre,formesAutour,uncontain,spreadInZone,
  CALQUES_DOMAINE,ETATS_BATIMENT,NOM_ETAT_BATIMENT,calqueDuBatiment,cleanSegments,cleanEtiquettes,traceCoupure,
- etatAdvBonus,segmentsMur,distSegments,dansPolygone,toucheMur,franchitMur,coutParDefaut,coutTalent,XP_PAR_MARQUE,marquesGagnees,marquesDisponibles,NIVEAUX_XP,niveauDeXp,xpDuNiveau,niveauxXpValides,seuilsXp,XP_PALIER_MAX,COMPETENCES,NOM_CARAC,libelleBonus,rapiditePropre,spriteDe,CARACS_AFFIXE,CARACS_POINTS,bonusTalents,bonusDebutCombat,metresBonus,bonusDe,vieDe,enduDe,elusMeneur,bonusDuMeneur,RARETES,rareteDe,NOM_RARETE,CARACS_EQUIP,ETATS_POSITIFS,FORGE_TYPE_ADV,FORGE_MAX_TYPE_ADV,plafondForgeAdv,forgeAdvEffectif,clesAffixes,repetable,ECHELLE_DEFAUT,RANG_RARETE,valeurTexte,valeurTiree,USAGES_AFFIXE,TYPES_ARME,typeArmeDe,ACCORDS,accordDe,formeAffixe,valeurAffixe,normaliseBonusEquip,bonusEquipement,bonusVide,rempliAnneaux,calculeZones,zoneAu,
+ etatAdvBonus,segmentsMur,distSegments,dansPolygone,toucheMur,franchitMur,RECHARGES,RECHARGE_MAX,rechargeParDefaut,rechargeTalent,texteSecondes,talentSeJoue,sansPoints,reglagesSansPoints,rechargeAncienne,RECHARGE_MOITIE,XP_PAR_MARQUE,marquesGagnees,marquesDisponibles,NIVEAUX_XP,niveauDeXp,xpDuNiveau,niveauxXpValides,seuilsXp,XP_PALIER_MAX,COMPETENCES,NOM_CARAC,libelleBonus,rapiditePropre,spriteDe,CARACS_AFFIXE,bonusTalents,bonusDebutCombat,metresBonus,bonusDe,vieDe,enduDe,elusMeneur,bonusDuMeneur,RARETES,rareteDe,NOM_RARETE,CARACS_EQUIP,ETATS_POSITIFS,FORGE_TYPE_ADV,FORGE_MAX_TYPE_ADV,plafondForgeAdv,forgeAdvEffectif,clesAffixes,repetable,ECHELLE_DEFAUT,RANG_RARETE,valeurTexte,valeurTiree,USAGES_AFFIXE,TYPES_ARME,typeArmeDe,ACCORDS,accordDe,formeAffixe,valeurAffixe,normaliseBonusEquip,bonusEquipement,bonusVide,rempliAnneaux,calculeZones,zoneAu,
  ETAPES_DOMAINE,NOM_ETAPE,BATIMENTS_DEFAUT,STATUTS_PNJ,STATUTS_QUETE,normaliseQuete,FAMILLES_AFFIXE,CASCADE_AFFIXE,MODES_ANTI,familleAffixe,EFFETS_AFFIXE,NOMS_DES,rareteForge,normaliseAffixe,normaliseAffixes,normaliseReglageForge,normaliseForgeAdv,normaliseForges,phraseAffixe,groupeAffixe,affixeVaSur,tireAffixes,tireNombreAffixes,nomForge,objetForge,affixesDe,idDomaine,zoneValide,nouveauBatiment,normaliseDomaine,coutEtape,prochaineEtape,peutConstruire,mouvementFinance,construire,reculerEtape,avancerEtape,ligneDesJoueurs,CARTOUCHES_DOMAINE,cartouchesValides,FONCTIONS_BATIMENT,NOM_FONCTION,SENSIBLES_DANGER,cleanDanger,dangersDe,ajouteDanger,retireDanger,cleFormeDanger,formesActives,RANGS_HERBORISTE,SOUS_TYPES_POTION,normaliseIngredients,normaliseHerbo,fonctionActive,fonctionParNom,TAUX_VENTE,prixAchat,prixVente,orDe,ajouteOr,peutAcheter,MATERIAUX,cleRessource,CLES_RICHESSES,lisCompte,normaliseCompte,calqueDisponible,centroide,batimentSous,pnjDuBatiment,deplaceZone,
  talentDeClasse,estAmelioration,premierActeDeClasse,estTalentDepart,NIVEAU_MAX,
- talentTire,DICE_KEYS,COFFRE_ONGLETS_MAX,COFFRE_ONGLETS_BASE,COFFRE_PLACES,PRIX_ONGLETS,normaliseCoffreGroupe,normaliseOpsCoffre,placesOnglet,appliqueOpCoffre,jugeOpCoffre,doorBlocksVue,RARETES_TALENT,CARTES_TIRAGE,CHOIX_TIRAGE,rareteTalent,niveauTirage,familleTalent,talentsTirables,BONUS_TIRAGE,bonusTirage,tireCartes,faitsTirages,cartesPrises,tiragesDus,normaliseTirages,poseTirage,ROSACE_PLACES,TYPES_ROSACE,vaEnRosace,horsRosace,normaliseRosace,equipeRosace,poseRosace,passeAuxTirages,talentsDeDepart,prendDepart,ajustements,LIMITES_TALENT,limiteTalent,texteLimite,TYPES_LIMITES,limiteParDefaut,modeObjet,phraseDeObjet,passifsPortes,EQUIPEMENTS,equippedPool,equippedRanged,equippedDef,MAINS_MAX,EMPLACEMENTS,NOM_EMPLACEMENT,placesEmplacement,emplacementDe,armuresDe,portesA,placesLibres,defenseOf,doorHiddenFrom,doorLockedFor,doorPierces,doorBlocks,rectsOverlap,fillPolygonGridSi,noirDeLaPierre,attaqueMainsNues,objetsQuiComptent,DISTANCE_MOUVEMENT,bonusMouvementDe,mouvementPropre,distanceMouvement,cleanLumiere,lumiereDe,lumierePortee,objetsLumineux,obscuriteDe,ajouteObscurite,retireObscurite,dansObscurite,impraticableDe,ajouteImpraticable,retireImpraticable,difficileDe,ajouteDifficile,retireDifficile,remplitObscurite,predateurDe,phrasePredateur,CARACS_PREDATEUR,weaponHands,gearAttacks,attackChoices,chosenAttack,closestOnSegment,pointInPolygon,slideOutOfWalls,ecarteDesSocles,dansUnSocle,segmentCoupeSocles,poserHorsDesSocles,placeLibreDeCeCote,skillRoll,statesOf,hasState,setState,ONDE_EXCLUS,frozenSolid,blinded,bleedOf,addBleed,RANG_TYPE,rangType,ordreCibles,cleTalent,effetParNom,cleClasse,OBJETS_CODES,USAGES_OBJET,usageConsomme,usageHorsCombat,USAGES_LIMITES,usageLimite,NOM_USAGE,objetCode,paramsObjet,phraseObjet,usageObjet,immunites,immuniseEtat,immuniseDe,poseImmunite,classeDe,bonusPV,pvMaximum,pvEspece,ESPECES_PV,talentCode,voletsDe,reglageCommun,reglageTalent,paramsTalent,phraseTalent,libelleTalent,nomEffet,ciblesPermises,orbesPermis,desOrbe,poolOrbe,texteDesOrbe,DES_ORBE,etatDesOrbes,partDuRempart,porteEffet,mauvaisSort,regenerationDe,montantRegeneration,etatRefuse,desRefuses,briseLaGarde,briseContre,etatOrbeAuPalier,ditEtatOrbe,POINTS_MAX,POINTS_CLES,pointsMax,pointsUses,pointsRestants,depensePoint,rendPoint,epuisePoints,talentDuCatalogue,manqueTalent,nomPrerequis,talentsDependants,talentsSans,talentsTenus,PALIERS_MAX,PALIERS,paliersDe,coutPalier,talentAuPalier,ELEMENTS,CLASSES_ELEMENTAIRES,classeElementaire,elementDe,remplaceElement,aDesAccolades,ACCOLADES,sorteAccolade,estElementaire,talentPourElement,palierDe,talentsAuPalier,sansAmeliorationsRemplacees,COMPETENCES_CLASSE,competencesDeClasse,ESPECES,especeDe,bonusEspece,bonusCreation,ptDepenses,xpDisponible,normalisePaliersActeur,ordonneTalents,esquiveDe,ETATS_JEU,CHOIX_ETAT,TALENTS_CODES,ETATS_CUMULES,cumulable,compteEtat,ajouteEtat,infligeEtat,ondeCures,etatsDArmes,applyDamage,applyHeal,STAT_LIMITS,readStat,writeStat};
+ talentTire,DICE_KEYS,COFFRE_ONGLETS_MAX,COFFRE_ONGLETS_BASE,COFFRE_PLACES,PRIX_ONGLETS,normaliseCoffreGroupe,normaliseOpsCoffre,placesOnglet,appliqueOpCoffre,jugeOpCoffre,doorBlocksVue,RARETES_TALENT,CARTES_TIRAGE,CHOIX_TIRAGE,rareteTalent,niveauTirage,familleTalent,talentsTirables,BONUS_TIRAGE,bonusTirage,tireCartes,faitsTirages,cartesPrises,tiragesDus,normaliseTirages,poseTirage,ROSACE_PLACES,TYPES_ROSACE,vaEnRosace,horsRosace,normaliseRosace,equipeRosace,poseRosace,passeAuxTirages,talentsDeDepart,prendDepart,ajustements,LIMITES_TALENT,limiteTalent,texteLimite,TYPES_LIMITES,modeObjet,phraseDeObjet,passifsPortes,EQUIPEMENTS,equippedPool,equippedRanged,equippedDef,MAINS_MAX,EMPLACEMENTS,NOM_EMPLACEMENT,placesEmplacement,emplacementDe,armuresDe,portesA,placesLibres,defenseOf,doorHiddenFrom,doorLockedFor,doorPierces,doorBlocks,rectsOverlap,fillPolygonGridSi,noirDeLaPierre,attaqueMainsNues,objetsQuiComptent,DISTANCE_MOUVEMENT,bonusMouvementDe,mouvementPropre,distanceMouvement,cleanLumiere,lumiereDe,lumierePortee,objetsLumineux,obscuriteDe,ajouteObscurite,retireObscurite,dansObscurite,impraticableDe,ajouteImpraticable,retireImpraticable,difficileDe,ajouteDifficile,retireDifficile,remplitObscurite,predateurDe,phrasePredateur,CARACS_PREDATEUR,weaponHands,gearAttacks,attackChoices,chosenAttack,closestOnSegment,pointInPolygon,slideOutOfWalls,ecarteDesSocles,dansUnSocle,segmentCoupeSocles,poserHorsDesSocles,placeLibreDeCeCote,skillRoll,statesOf,hasState,setState,ONDE_EXCLUS,frozenSolid,blinded,bleedOf,addBleed,RANG_TYPE,rangType,ordreCibles,cleTalent,effetParNom,cleClasse,OBJETS_CODES,USAGES_OBJET,usageConsomme,usageHorsCombat,USAGES_LIMITES,usageLimite,NOM_USAGE,objetCode,paramsObjet,phraseObjet,usageObjet,immunites,immuniseEtat,immuniseDe,poseImmunite,classeDe,bonusPV,pvMaximum,pvEspece,ESPECES_PV,talentCode,voletsDe,reglageCommun,reglageTalent,paramsTalent,phraseTalent,libelleTalent,nomEffet,ciblesPermises,orbesPermis,desOrbe,poolOrbe,texteDesOrbe,DES_ORBE,etatDesOrbes,partDuRempart,porteEffet,mauvaisSort,regenerationDe,montantRegeneration,etatRefuse,desRefuses,briseLaGarde,briseContre,etatOrbeAuPalier,ditEtatOrbe,talentDuCatalogue,manqueTalent,nomPrerequis,talentsDependants,talentsSans,talentsTenus,PALIERS_MAX,PALIERS,paliersDe,coutPalier,talentAuPalier,ELEMENTS,CLASSES_ELEMENTAIRES,classeElementaire,elementDe,remplaceElement,aDesAccolades,ACCOLADES,sorteAccolade,estElementaire,talentPourElement,palierDe,talentsAuPalier,sansAmeliorationsRemplacees,COMPETENCES_CLASSE,competencesDeClasse,ESPECES,especeDe,bonusEspece,bonusCreation,ptDepenses,xpDisponible,normalisePaliersActeur,ordonneTalents,esquiveDe,ETATS_JEU,CHOIX_ETAT,TALENTS_CODES,ETATS_CUMULES,cumulable,compteEtat,ajouteEtat,infligeEtat,ondeCures,etatsDArmes,applyDamage,applyHeal,STAT_LIMITS,readStat,writeStat};
 if(typeof module!=='undefined')module.exports=api;else Object.assign(root,api);
 })(globalThis);

@@ -42,8 +42,8 @@ a.role=arcaniste(ombrelame(a.role));a.munitionId??='';a.depots=normaliseDepots(a
  a.fouilles=Array.isArray(a.fouilles)?a.fouilles.filter(f=>f&&Number.isFinite(+f.x)&&Number.isFinite(+f.y)&&+f.r>0).slice(-200).map(f=>({m:String(f.m||'').slice(0,80),x:+f.x,y:+f.y,r:Math.min(1,+f.r),...(Number.isInteger(f.n)&&f.n>=0?{n:Math.min(99,f.n)}:{})})):[];
  if(a.reposCourts===undefined&&a.reposPris)a.reposCourts=1;a.reposCourts=Math.max(0,Math.trunc(Number(a.reposCourts))||0);a.reposPris=a.reposPris===true;a.horsCarte=a.horsCarte===true;a.richesses=normaliseCompte(a.richesses,CLES_RICHESSES);a.paliersTalents=normalisePaliersActeur(a);if(a.element!==undefined&&!elementDe(a))delete a.element;a.vie??=a.hero?Math.max(1,a.max/3):0;a.endu??=3;a.pvBonus??=0;a.xp??=0;a.level??=1;if(a.hero&&typeof niveauDeXp==='function')a.level=niveauDeXp(a.xp);a.type??='standard';a.socle??='medium';a.menace??='closest';a.attacks=(Array.isArray(a.attacks)?a.attacks:[]).filter(x=>x&&x.name!==ATTAQUE_AUTO);a.notes??='';a.states??=(a.state&&a.state!=='Aucun'?[a.state]:[]);delete a.state;a.sexe??='';a.race??='';a.vieMax??=a.vie;a.hidden??=false;a.skills??=Array(8).fill(0);a.weapons??=[];a.armures=armuresDe(a);delete a.armorId;a.shieldId??='';a.inventaire=Array.isArray(a.inventaire)?a.inventaire.filter(x=>typeof x==='string'&&x):[];completerInventaire(a);a.activeAttack??=0;a.talents??=[];a.ignition??='';
  a.immunites=immunites(a);a.usages=a.usages&&typeof a.usages==='object'?a.usages:{};
- a.points={action:pointsMax(a,'action',true),mouvement:pointsMax(a,'mouvement',true),objet:pointsMax(a,'objet',true)};
- a.checks=Array.isArray(a.checks)?POINTS_CLES.map((q,i)=>Math.max(0,Math.min(pointsMax(a,q),a.checks[i]===true?1:Math.trunc(Number(a.checks[i]))||0))):[0,0,0];a.bleed??=0;a.cumuls??={};a.revealed??=false;a.vu??=false;a.orbes??=0;a.garde??=null;a.numero??=null;
+ // Les points d'avant la v1.646 ne se gardent plus.
+ ['points','checks','mvtReste','mvtTour','mvtBonus','paBonus','pmPotion','pmProchain','accelM','ajuste','origineTour','talentsJoues'].forEach(k=>delete a[k]);a.bleed??=0;a.cumuls??={};a.revealed??=false;a.vu??=false;a.orbes??=0;a.garde??=null;a.numero??=null;
  baseHeros(a);return a}
 /* Un aventurier a Vie 3, Endu 2 et Dégâts +0, quel que soit son niveau : le reste vient de sa classe,
    de ses talents et de son équipement. Une fiche corrigée aux PV pleins le reste. */
@@ -304,7 +304,7 @@ const POTIONS_HERBORISTERIE=[
  ['Élixir d’écorce','Potion','inhabituel',[['Fiole',1],['Eau',1],['Résine de pin noir',2],['Écorce de saule pleureur',1]],'armure',{quantite:5},'conso','Reçoit 5 d’Armure',24,50,1,1,17],
  ['Œil de lanterne','Potion','commun',[['Fiole',1],['Eau',1],['Champignon lanterne',2]],'vision',{portee:18},'conso','Voit dans l’obscurité jusqu’au prochain Repos Long',12,15,1,1,49],
  ['Potion d’invisibilité','Potion','rare',[['Fiole',1],['Eau',1],['Lotus noir',1],['Gui d’argent',1]],'etat',{etat:'Invisible'},'conso','Le buveur devient Invisible',105,150,2,2,40],
- ['Souffle d’Hephos','Potion','rare',[['Fiole',1],['Eau',1],['Fleur d’Hephos',2]],'mouvement',{n:1},'conso','+1 PM jusqu’à la fin du combat',115,150,2,2,38],
+ ['Souffle d’Hephos','Potion','rare',[['Fiole',1],['Eau',1],['Fleur d’Hephos',2]],'mouvement',{s:5},'conso','5 s de recharge gagnées',115,150,2,2,38],
  ['Élixir de Radiance','Élixir','mystique',[['Fiole',1],['Eau',1],['Soleil-de-nuit',1],['Racine-cristal tellurique',1]],'soin',{quantite:3,forme:'des',radiant:'oui'},'conso','Soigne 3d6 PV radiants',347,400,3,3,34],
  ['Eau d’âme','Élixir','mystique',[['Fiole',1],['Eau',1],['Champignon d’âme',1],['Larme de dryade',1],['Argent',1]],'resurrection',{},'horsconso','Relève un aventurier tombé, hors combat',417,400,3,3,67],
  ['Élixir du flux','Élixir','mystique',[['Fiole',1],['Eau',1],['Sève du flux',1],['Essence arcanique',1],['Racine-cristal tellurique',1]],'fluxdes',{},'conso','Insensible à une couleur de dés jusqu’à la fin du combat',457,400,3,3,33],
@@ -527,7 +527,7 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
    ['tieffelin',{id:'talent-tieffelin-trait',name:'Trait Fiélon',type:'act',effet:'traitfielon',params:{},effects:'Une attaque à distance en trait de puissance brute : 1 dé bleu et l’état de votre héritage à la cible et à tous les combattants entre elle et vous.'}],
    ['tieffelin',{id:'talent-tieffelin-vision',name:'Vision d’un autre monde',type:'pass',effet:'visionautremonde',params:{portee:18},effects:'Vous voyez dans le noir jusqu’à 18 m, et voyez les adversaires vivants invisibles.'}],
    ['tieffelin',{id:'talent-tieffelin-reprimande',name:'Réprimande Infernale',type:'reac',effet:'reprimande',params:{},effects:'Quand un adversaire vous inflige une attaque critique, vous lui infligez 2 dés bleus et l’état de votre héritage.'}],
-   ['orc',{id:'talent-orc-adrenaline',name:'Poussée d’Adrénaline',type:'act',effet:'adrenaline',params:{},effects:'Action bonus, une fois par combat : vous gagnez 1 point de mouvement, et 3 × Niveau d’Armure.'}],
+   ['orc',{id:'talent-orc-adrenaline',name:'Poussée d’Adrénaline',type:'act',effet:'adrenaline',params:{},effects:'Action bonus, une fois par combat : vous gagnez 5 s de recharge, et 3 × Niveau d’Armure.'}],
    ['orc',{id:'talent-orc-assaut',name:'Assaut Sauvage',type:'pass',effet:'assautsauvage',params:{},effects:'Vos critiques au contact infligent +1 dé rouge de dégâts.'}],
    ['orc',{id:'talent-orc-acharnement',name:'Acharnement',type:'reac',effet:'acharnement',params:{},effects:'Quand vous tombez à 0 PV, vous restez à 1 PV. Une fois par combat.'}],
    ['orc',{id:'talent-orc-vision',name:'Vision dans le noir orque',type:'pass',effet:'visionnoir',params:{portee:36},effects:'Vous voyez dans le noir jusqu’à 36 m.'}]]
@@ -535,7 +535,7 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   c.semisForge.push('espece-tieffelin-orc')}
  /* v0.929 — Les Talents d'Espèce du Charognard, posés une fois. */
  if(!c.semisForge.includes('espece-charognard')&&Array.isArray(c.talents)){
-  [{id:'talent-charognard-remodelage',name:'Remodelage',type:'act',effet:'remodelage',params:{},effects:'Votre chair se recompose. Choisissez une forme : Charognard (taille M), vous augmentez vos dégâts de +2 par allié ou charognard au contact ; Chasseur (taille M), +1 PM par tour, et vos mouvements ignorent les dégâts d’opportunité ; Glouton (taille G), vos Attaques au contact ignorent la DEF, vous subissez −1 DEF.'},
+  [{id:'talent-charognard-remodelage',name:'Remodelage',type:'act',effet:'remodelage',params:{},effects:'Votre chair se recompose. Choisissez une forme : Charognard (taille M), vous augmentez vos dégâts de +2 par allié ou charognard au contact ; Chasseur (taille M), +10 % de Rapidité, et vos mouvements ignorent les dégâts d’opportunité ; Glouton (taille G), vos Attaques au contact ignorent la DEF, vous subissez −1 DEF.'},
    {id:'talent-charognard-devoreur',name:'Dévoreur',type:'act',effet:'devoreur',params:{},effects:'Vous consommez un cadavre organique à votre contact : vous récupérez 2 dés verts de PV et votre prochaine Attaque lance +1 dé rouge.'},
    {id:'talent-charognard-chair',name:'Chair Recomposée',type:'pass',effet:'chairrecomposee',params:{},effects:'Vous ne subissez ni Saignée ni Poison.'},
    {id:'talent-charognard-memoire',name:'Mémoire de la Charogne',type:'pass',effet:'memoirecharogne',params:{},effects:'Reliée à l’intelligence collective de la Charogne, votre conscience vous fait lancer 1 dé de plus aux tests de Savoir pour analyser les créatures organiques.'}]
@@ -579,7 +579,7 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   [{id:'talent-gnome-chanceux',name:'Chanceux',type:'reac',effet:'chanceux',params:{},effects:'Quand vous obtenez un triple 1, vous pouvez relancer un des trois dés, et devez garder le nouveau résultat.'},
    {id:'talent-gnome-petit',name:'Petit et Vif',type:'pass',effet:'petitetvif',params:{},effects:'Vous ignorez les dégâts d’opportunité des adversaires plus grands que vous, et vous pouvez traverser leurs tokens.'},
    {id:'talent-gnome-bricoleur',name:'Bricoleur',type:'pass',effet:'bricoleur',params:{},effects:'Vous obtenez +1 réussite automatique pour tous les tests de crochetage, de désamorçage ou de fabrication d’objet.'},
-   {id:'talent-gnome-illusionniste',name:'Illusionniste',type:'mvt',effet:'illusionniste',params:{},effects:'Vous devenez invisible si aucun adversaire n’est présent à votre contact. Vous perdez tous vos PM et PA restants.'}]
+   {id:'talent-gnome-illusionniste',name:'Illusionniste',type:'mvt',effet:'illusionniste',params:{},effects:'Vous devenez invisible si aucun adversaire n’est présent à votre contact.'}]
    .forEach(t=>{if(!c.talents.some(x=>x&&(x.id===t.id||(x.espece==='gnome'&&cleTalent(x.name)===cleTalent(t.name)))))c.talents.push({...t,famille:'Espèces',espece:'gnome',voie:'',level:1,effets:'',notes:'',horsArbre:true,couts:[0,0,0]})});
   c.semisForge.push('espece-gnome')}
  /* v0.936 — La planche des Espèces s'allonge de six rangées (img/planches/ESPECES.webp, 1500 → 2625 px de haut) : les cases déjà
@@ -811,7 +811,6 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   c.semisForge.push('paliers-1-10-20')}
  // v1.294 : la classe Mécaniste vient de l'Extension Nimble (posé une fois : le MJ peut le changer dans les Réglages).
  if(!c.semisForge.includes('mecaniste-nimble')){(c.classes||[]).forEach(k=>{if(k&&/^m[ée]caniste$/i.test(String(k.name||'').trim()))k.extension='nimble'});c.semisForge.push('mecaniste-nimble')}
- // v1.305 : Déluge Gratuit ne retire plus seulement le coût : Déluge devient une Action bonus.
  /* v1.340 — La planche MECANISTE 2 : une seule icône, le Pistolet à Rivet, découpée d'office (la lecture de la transparence y verrait
     trois icônes : les rivets se détachent du pistolet). */
  if(!c.semisForge.includes('planche-mecaniste2')){if(!Array.isArray(c.planches))c.planches=[];
@@ -821,7 +820,8 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
  if(!c.semisForge.includes('planche-def')){if(!Array.isArray(c.planches))c.planches=[];const f='planches/DEF.webp',coul=['blanche','rouge','noire'];
   if(!c.planches.some(x=>x&&x.fichier===f))c.planches.push({fichier:f,lignes:6,colonnes:3,cases:[[0.0575,0.01804,0.25592,0.14487],[0.36979,0.01804,0.25817,0.14543],[0.68658,0.01804,0.25817,0.14487],[0.05299,0.17249,0.26381,0.14882],[0.36753,0.17249,0.26494,0.14882],[0.68207,0.17249,0.26607,0.14938],[0.04059,0.32807,0.292,0.1522],[0.354,0.32751,0.292,0.15276],[0.66967,0.32751,0.29087,0.15276],[0.04961,0.48985,0.26945,0.12289],[0.36528,0.48985,0.26832,0.12289],[0.67982,0.48985,0.26945,0.12289],[0.06426,0.62176,0.24126,0.16234],[0.3788,0.62176,0.24126,0.16291],[0.69335,0.62176,0.24239,0.16234],[0.04284,0.78692,0.28185,0.19504],[0.35851,0.78692,0.28185,0.19504],[0.67418,0.78692,0.28298,0.19504]],icones:Array.from({length:18},(_,i)=>({nom:'DEF '+coul[i%3]+' '+(Math.floor(i/3)+1),cat:'divers'}))});
   c.semisForge.push('planche-def')}
- if(!c.semisForge.includes('deluge-action-bonus')){(c.talents||[]).forEach(t=>{if(t&&t.effet==='delugegratuit')t.effects='Déluge devient une Action Bonus.'});c.semisForge.push('deluge-action-bonus')}
+ // v1.646 : les talents d'Espèce qui se disent « Action bonus » en ont la nature.
+ if(!c.semisForge.includes('especes-action-bonus')){(c.talents||[]).forEach(t=>{if(t&&t.type==='act'&&['formegeant','maitrisetellurique','eclatvivant','adrenaline','secondsouffle','mimetisme','malefice'].includes(t.effet))t.type='abon'});c.semisForge.push('especes-action-bonus')}
  /* v1.308 : Corps de Feu devient un passif à lui — jamais Feu, Feu aux adversaires qui arrivent au contact ; ses améliorations Corps
     élémentaire et Brise (Feu) prennent les siennes : Feu à qui l'attaque au contact, DEF ignorée des adversaires avec Feu. */
  if(!c.semisForge.includes('corps-de-feu')){(c.talents||[]).forEach(t=>{if(!t||t.chemin||!/^corps de feu$/i.test(String(t.name||'').trim()))return;
@@ -891,6 +891,8 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
  /* Les premiers talents codés se reconnaissaient à leur nom. Ils portent désormais leur
     effet en clair : on le leur inscrit une fois, d'après ce nom, et le nom redevient
     libre — le renommer ne fait plus perdre la mécanique. */
+ // v1.646 : « Points d'Action », « Points de Mouvement » : 10 % de Rapidité par point.
+ c.talents.forEach(t=>{if(t&&/^points(action|mouvement|upp)$/.test(t.effet)){const n=Math.max(1,Math.trunc(Number((t.params||{}).x))||1);Object.assign(t,{type:'pass',effet:'bonus',params:{carac:'rapidite',valeur:Math.min(20,10*n)},effects:''})}});
  c.talents.forEach(t=>{if(t&&(t.effet===undefined||t.effet===''||!TALENTS_CODES[t.effet]))t.effet=effetParNom(t.name)});
  /* Le talent Ombrelame s'appelle Coupure ; ses améliorations aussi, « Coupure — … ». La classe garde son nom. Une fois. */
  if(c.coupure!==1){c.talents.forEach(t=>{if(!t||typeof t.name!=='string')return;const code=TALENTS_CODES[t.effet],n=t.name.trim();
@@ -918,8 +920,7 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   // Un rond de remplissage est une case vide qui a une couleur : celle d'une nature de talent.
   if(t.remplissage!==true||t.vide!==true){delete t.remplissage;delete t.couleur}
   else if(!['act','abon','mvt','reac','pass','crit','mait','ame'].includes(t.couleur))t.couleur=t.chemin?'ame':'pass';
-  // Le coût réglé à la main, en PA ou en PM : de 0 à 9.
-  ['coutPA','coutPM'].forEach(k=>{if(!(Number.isInteger(t[k])&&t[k]>=0&&t[k]<=9))delete t[k]});
+  rechargeAncienne(t);
   if(typeof t.pourAttaque!=='boolean')delete t.pourAttaque;
   if(typeof t.debutCombat!=='boolean')delete t.debutCombat;
   if(t.debutTour!==true)delete t.debutTour;
@@ -994,6 +995,8 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
   // L'emplacement d'une pièce : le sien s'il est connu, le torse pour les armures d'avant.
   if(o.category==='armor')o.slot=emplacementDe(o);
   o.effet=OBJETS_CODES[o.effet]?o.effet:'';
+  // v1.646 : plus de PA ni de PM, dans les réglages comme dans les textes.
+  o.params=reglagesSansPoints(o.effet,o.params);['notes','effects'].forEach(k=>{if(o[k])o[k]=sansPoints(o[k])});
   o.params=o.effet?paramsObjet(o):{};
   // Sa rareté, et ses bonus, relus au travers de leur déclaration.
   o.rarete=rareteDe(o);o.bonus=normaliseBonusEquip(o.bonus);
@@ -1098,13 +1101,6 @@ function lignesDegats(...x){const t=texteDegats(...x);if(!t)return null;const d=
 function degatsTuile(a,court){if(!a.hero)return '+\u202F'+degatsAffiches(a);const at=activeAttack(a),t=at&&at.dice&&texteDegats(desAttaque(a,at.dice),bonusAttaque(a,at),typeof trCadence==='function'?trCadence(a):0);
  return t?court?t[0]:t.join(''):'0'}
 function desAuTitre(tete,des){des.classList.add('bulle-des');tete.classList.add('avec-des');tete.append(des)}
-/* Le coût d'un geste en points : un point bleu par point d'Action, un point ocre par point de Mouvement, aux
-   couleurs des pastilles des combattants. Rien sans coût. */
-function pointsDeCout(c){if(!c||!(c.pa>0||c.pm>0))return null;const s=document.createElement('span');s.className='cout-points';s.setAttribute('role','img');
- s.setAttribute('aria-label',[c.pa>0?c.pa+' point'+(c.pa>1?'s':'')+' d’Action':'',c.pm>0?c.pm+' point'+(c.pm>1?'s':'')+' de Mouvement':''].filter(Boolean).join(', '));
- for(let k=0;k<(c.pa|0);k++)s.append(Object.assign(document.createElement('i'),{className:'pt action'}));
- for(let k=0;k<(c.pm|0);k++)s.append(Object.assign(document.createElement('i'),{className:'pt mvt'}));
- return s}
 /* Les cibles qu'un geste prendrait s'il partait maintenant : leurs jetons, à droite de sa bulle, derrière une flèche. Chacun
    est le socle de la carte, son image ou son initiale, cerclé de rouge pour un adversaire, de vert pour un allié, avec son numéro
    s'il en a un. Aucune cible, aucun jeton. */
@@ -1135,12 +1131,11 @@ function texteRage(n){const p=document.createElement('p');p.className='palier-ef
  const cle=(mot,...autres)=>{const b=document.createElement('b');b.className='mot-cle';b.textContent=mot;b.style.color=[mot,...autres].map(couleur).find(Boolean)||'var(--accent)';return b};
  const x=document.createElement('b');x.textContent='+ '+n;p.append(x,' ');const ic=iconeDegats();if(ic)p.append(ic,' ');else p.append('dégâts ');
  p.append('aux ',cle('Attaques','Attaque'),' ',cle('au contact','contact','Contact'),'.');return p}
-function bulleAction(b,{nom,dit='',riche='',note='',des=null,lignes=null,points=null,a=null,cibles=null,objet=null,descr='',entete=null,degats=null}){const d=document.createElement('div');d.className='talent-detail large bulle-action'+(boutonGrise(b)?' grisee':'');
+function bulleAction(b,{nom,dit='',riche='',note='',des=null,lignes=null,a=null,cibles=null,objet=null,descr='',entete=null,degats=null}){const d=document.createElement('div');d.className='talent-detail large bulle-action'+(boutonGrise(b)?' grisee':'');
  const fond=getComputedStyle(b).getPropertyValue('--fond').trim();if(fond)d.style.setProperty('--teinte',fond);
  {const tb=getComputedStyle(b).getPropertyValue('--teinte-bulle').trim();if(tb)d.style.setProperty('--teinte',tb)}
  const tete=document.createElement('p');tete.className='talent-bulle-nom';const n=document.createElement('b');n.textContent=nom;tete.append(n);d.append(tete);
  if(des)desAuTitre(tete,des);
- {const s=pointsDeCout(points);if(s)tete.prepend(s)}
  // Sous le titre, l'objet en question : son carré, son nom.
  if(objet){const p=document.createElement('p');p.className='bulle-objet';const c=gearCarre(objet,1,false);c.removeAttribute('role');c.tabIndex=-1;
   const nm=document.createElement('span');nm.textContent=objet.name;p.append(c,nm);d.append(p)}
@@ -1198,7 +1193,7 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
  const avaitBulle=!!bulleAncre&&(boite.contains(bulleAncre)||(!!$('attack-row')&&$('attack-row').contains(bulleAncre)));
  // Plusieurs combattants pris : la carte des Actions ne propose rien.
  if(marked.size>1){boite.replaceChildren();boite.hidden=true;montreDesCombattant(null);return}
- const a=actors[selected],liste=a?attackChoices(a,catalog.items):[],enReel=typeof trOn!=='undefined'&&trOn;
+ const a=actors[selected],liste=a?attackChoices(a,catalog.items):[];
  /* La première ligne des Actions, en gros ronds : ce qui prend l'Action ou y répond — les
     attaques, les talents d'action, puis les réactions. Les maîtrises vont en petit sur la ligne
     du dessous, avec Analyser et le Repos court. Chaque rond : le logo au milieu, plein à la
@@ -1210,14 +1205,11 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
  const ordreArbre=b=>{const t=b.talent,p=t&&typeof posDe==='function'?posDe(t):null;if(!p)return [1,0,0,0];
   const voies=(catalog.voies||{})[talentFamily(t)]||[];return [0,Math.max(0,voies.indexOf(t.voie||'')),p.y,p.x]};
  const parArbre=l=>l.map((b,i)=>[b,ordreArbre(b),i]).sort((u,v)=>{for(let k=0;k<4;k++)if(u[1][k]!==v[1][k])return u[1][k]-v[1][k];return u[2]-v[2]}).map(x=>x[0]);
- /* v0.910 : la première ligne, par groupes séparés d'un trait — les Actions puis les actions gratuites, les Mouvements, les
-    Réactions. Le reste, en petit, sur la seconde ligne. */
- const att=gros.filter(b=>b.rangee==='attaques'),mvt=b=>b.talent.type==='mvt',gratuite=b=>!mvt(b)&&b.code.cle!=='orbes'&&b.cout&&!(b.cout.pa>0)&&!(b.cout.pm>0);
+ /* v0.910 : la première ligne, par groupes séparés d'un trait — les Actions, les Mouvements, les Réactions. Le reste, en petit, sur la seconde ligne. */
+ const att=gros.filter(b=>b.rangee==='attaques'),mvt=b=>b.talent.type==='mvt',enBonus=b=>b.talent.type==='abon';
  // v0.963 : Actions | Actions bonus | Mouvements | Réactions — un trait entre chaque groupe.
- const actes=parArbre(att.filter(b=>!mvt(b)&&!gratuite(b))),gratuites=parArbre(att.filter(gratuite)),talents=[...actes];
- if(gratuites.length){if(liste.length||actes.length)talents.push('|');talents.push(...gratuites)}let avant=liste.length||talents.length;
- // v0.923 : une action bonus (Action gratuite) a son rond turquoise.
- const bonusActions=new Set(att.filter(b=>gratuite(b)&&(b.talent.type==='act'||b.talent.type==='abon')));
+ const actes=parArbre(att.filter(b=>!mvt(b)&&!enBonus(b))),actionsBonus=parArbre(att.filter(enBonus)),talents=[...actes];
+ if(actionsBonus.length){if(liste.length||actes.length)talents.push('|');talents.push(...actionsBonus)}let avant=liste.length||talents.length;
  [parArbre(att.filter(mvt)),parArbre(gros.filter(b=>b.rangee==='reactions'))].forEach(g=>{if(!g.length)return;if(avant)talents.push('|');talents.push(...g);avant=true});
  const bonusDe=at=>!at||hasState(a,'Affaibli')||at.useOwnDamage===false?0:degatsDe(a,at.range)+(typeof rageContact==='function'?rageContact(a,at.range):0);
  const retenu=Math.trunc(a&&a.activeAttack)||0,actuelle=liste.length?liste[retenu<liste.length?retenu:0]:null;
@@ -1246,8 +1238,8 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
   const libelle=at.gear&&a.hero?'Attaque':(at.name||'Attaque');
   const refus=typeof refusAttaque==='function'?refusAttaque(a,at):'';
   inerte(b,!!refus||(typeof gelDebut==='function'&&gelDebut(a)));
-  // Le clic droit du MJ rend l'Action et pose la flèche en vol.
-  b.reinit=()=>{rendPoint(a,'action');if(typeof tirEnVol!=='undefined')tirEnVol=false};
+  // Le clic droit du MJ pose la flèche en vol.
+  b.reinit=()=>{if(typeof tirEnVol!=='undefined')tirEnVol=false};
   const fait=(at.gear&&at.name?at.name+' — ':'')+'Frapper : '+(at.gear?'attaque avec l’équipement':'attaque de fiche')
    +' · '+(at.range==='distance'?'à distance':'au contact')+(at.targets==='all'?' · toutes cibles':'');
   b.setAttribute('aria-label',libelle+(at.gear&&at.name?' ('+at.name+')':'')+' — '+(refus||fait));
@@ -1256,21 +1248,18 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
   // Sa bulle, celle d'un talent : le nom, les dés et le bonus de dégâts, rien de plus.
   surveille(b,()=>{const ap=antiApercu(a,typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):[]);
    const des=ajouteDes(desAttaque(a,at.dice),ap.dice),bonus=bonusDe(at)+(at.useOwnDamage!==false?ap.bonus:0);
-   return bulleAction(b,{nom:libelle,des:voit?desEtBonus(des,bonus,at.useOwnDamage!==false,false):null,degats:voit?lignesDegats(des,bonus,typeof trCadence==='function'?trCadence(a):0,dixiemesNiveau(a)):null,lignes:voit?[...lignesAttaque(a),...ap.lignes]:null,descr:texteAttaque(at),points:enReel?false:{pa:1,pm:0},a,cibles:typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):null,entete:{logo:logoDeBulleAttaque(at),sous:'Action'}})});
+   return bulleAction(b,{nom:libelle,des:voit?desEtBonus(des,bonus,at.useOwnDamage!==false,false):null,degats:voit?lignesDegats(des,bonus,typeof trCadence==='function'?trCadence(a):0,dixiemesNiveau(a)):null,lignes:voit?[...lignesAttaque(a),...ap.lignes]:null,descr:texteAttaque(at),a,cibles:typeof ciblesAttaque==='function'?ciblesAttaque(a,at.range==='distance'?'distance':'contact'):null,entete:{logo:logoDeBulleAttaque(at),sous:'Action'}})});
   /* Le bouton n'arme plus l'attaque : il la porte. On retient laquelle est partie —
      les dés affichés la suivent — puis le coup part aussitôt. */
   b.onclick=()=>{if(estInerte(b))return;a.activeAttack=i;
    boite.querySelectorAll('.choix-attaque:not(.btn-talent)').forEach((x,k)=>x.classList.toggle('on',k===i));
    attack();scheduleSave()};
-  // v0.913 : l'Attaque aussi porte son coût, 1 PA.
-  // En temps réel, l'attaque est gratuite : sa rosace dit la cadence de l'arme (temps-reel.js).
-  if(!enReel)b.append(coutEnIcones({pa:1,pm:0}));
   survol(b,desAttaque(a,at.dice),bonusDe(at),at.useOwnDamage!==false,logosDeAttaque(at));boite.append(b)});
  // Les talents à leur suite : ceux d'action, puis les réactions.
  talents.forEach(t=>{if(t==='|'){if(boite.lastElementChild&&!boite.lastElementChild.classList.contains('barre-sep'))boite.append(Object.assign(document.createElement('span'),{className:'barre-sep'}));return}
-  const b=document.createElement('button');b.className=t.classe+' choix-attaque rond'+(bonusActions.has(t)?' t-bonus':'');b.dataset.talent=t.talent&&t.talent.id||'';
+  const b=document.createElement('button');b.className=t.classe+' choix-attaque rond'+(t.talent.type==='abon'?' t-bonus':'');b.dataset.talent=t.talent&&t.talent.id||'';
   // v1.431 : le genre du bouton — son support dans la barre d'action (Action, Maîtrise, Mouvement, Réaction, Bonus, Passif).
-  b.dataset.genre=bonusActions.has(t)?'bonus':({act:'action',abon:'bonus',mvt:'mouvement',reac:'reaction',pass:'passif',mait:'maitrise'})[t.talent.type]||'action';
+  b.dataset.genre=({act:'action',abon:'bonus',mvt:'mouvement',reac:'reaction',pass:'passif',mait:'maitrise'})[t.talent.type]||'action';
   if(t.teinte){b.style.setProperty('--fond',t.teinte);b.classList.add('teinte-propre')}
   const im=(t.logo?logoTalent({logo:t.logo},'bouton'):null)||logoArmeEquipee(a);
   if(im){const logos=document.createElement('span');logos.className='logos';logos.append(im);b.classList.add('avec-logo');b.append(logos)}
@@ -1278,8 +1267,6 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
   // Ce qui reste d'un talent compté, en pastille au bas du rond.
   const compte=typeof compteDuTexte==='function'?compteDuTexte(t.texte):'';
   if(compte)b.append(Object.assign(document.createElement('span'),{className:'compte-rond',textContent:compte}));
-  // v0.912 : à cheval sur le bas du rond, son coût en icônes de PA et de PM, trois au plus de chaque ; rien s'il est gratuit.
-  {const c=coutEnIcones(t.cout);if(c){if(compte)c.classList.add('a-cote');b.append(c)}}
   inerte(b,!t.peut);b.setAttribute('aria-label',t.texte+' — '+t.titre);
   // Un talent de début de combat encore à faire rayonne, pour ne pas l'oublier.
   if(t.rayonne)b.classList.add('debut-combat');
@@ -1290,7 +1277,7 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
   // v1.456 : un talent qui ne vise personne s'applique à son porteur — la flèche flotte au-dessus de lui ; une attaque sans cible n'en montre pas.
   if(typeof surbrillanceCibles==='function')surbrillanceCibles(b,()=>{const l=t.cibles?t.cibles():[],k=t.code&&t.code.cle,att=!!(k&&typeof TALENTS_CODES!=='undefined'&&TALENTS_CODES[k]&&TALENTS_CODES[k].attaque);return l.length||att?l:[actors.indexOf(a)].filter(j=>j>=0)});
   surveille(b,()=>{const ap=t.des&&!orbeux(t)?antiApercu(a,t.cibles?t.cibles():[]):{dice:{},bonus:0};
-   return bulleTalentSur(b,t.talent,{a,vu:x=>talentPourElement(x,elementDe(a)),points:t.cout||false,cibles:t.cibles?t.cibles():null,
+   return bulleTalentSur(b,t.talent,{a,vu:x=>talentPourElement(x,elementDe(a)),cibles:t.cibles?t.cibles():null,
    des:voit&&t.des?desEtBonus(ajouteDes(t.des,ap.dice),(t.bonus||0)+ap.bonus,false,false,orbeux(t)?etatOrbes:''):null})});
   /* Un talent qui frappe montre aussi ses dés au-dessus de la piste, au survol. Les Orbes, eux,
      y sont déjà, à côté de l'arme, qui reste. */
@@ -1721,7 +1708,7 @@ function detailDef(a){const l=[['DEF','= armure + bonus']],pieces=[...armuresDe(
  const brut=defenseOf(a,catalog.items)+bonusDe(a,catalog.talents,catalog.items).def+aura-(a.defBrisee>0?a.defBrisee:0);
  if(brut>DEF_MAX)l.push(['Plafond','DEF '+DEF_MAX]);
  l.push(['Total',String(defOf(a))]);return l}
-function detailRapidite(a){return [['Rapidité','= base + bonus'],['Base',String(Number(a.rapidite)||0)],...partsBonus(a,'rapidite'),['Attaques, PA et PM','+ '+rapiditeDe(a)+' % plus vite']]}
+function detailRapidite(a){return [['Rapidité','= base + bonus'],['Base',String(Number(a.rapidite)||0)],...partsBonus(a,'rapidite'),['Attaques et recharges','+ '+rapiditeDe(a)+' % plus vite']]}
 // Les bulles d'une rangée de chiffres : chaque tuile reçoit la sienne, et l'écu de la DEF perd son ancien titre.
 function bullesChiffres(a,tuiles){const quoi={vie:detailVie,endu:detailEndu,pv:detailPv,def:detailDef,dmg:detailDegats,xp:detailXp};
  tuiles.forEach(t=>{const cle=[...t.classList].map(c=>/^t-(\w+)$/.exec(c)).filter(Boolean).map(m=>m[1])[0],f=quoi[cle];
@@ -1847,7 +1834,7 @@ function heroCard(a,i){const c=document.createElement('article');c.className='he
    // Une copie est un autre combattant : elle ne peut pas garder l'identifiant de l'original,
    // sous peine d'être prise, marquée et comptée avec lui.
    const copie=structuredClone(a);delete copie.id;normalizeActor(copie);
-   copie.name=a.name+' (copie)';copie.target=null;copie.checks=[0,0,0];
+   copie.name=a.name+' (copie)';copie.target=null;
    actors.push(copie);renderHeroes();render();scheduleSave()}),suppr);
  // Un Mystique porte son élément à côté de sa classe, à la couleur de l'élément.
  const el=elementDe(a),elem=el?document.createElement('span'):null;
@@ -2219,7 +2206,7 @@ function openExtensions(){if(view!=='mj')return;const groupes=groupesLogosCompet
  extensionsDialog.showModal()}
 const competencesDialog=dialog('competences-icones','Icônes des caracs et compétences','<form id="competences-icones-form"><p class="muted">Une icône par caractéristique et par compétence, sur toutes les fiches d’aventuriers.</p><div id="competences-icones-corps" class="edit-grid"></div></form>');
 // Les caractéristiques dont l'icône se choisit : celle de leurs bonus, dans l'arbre comme sur la fiche.
-const CARACS_ICONES=[['vie','Vie'],['endu','Endurance'],['pv','PV max'],['dmg','Dégâts'],['rapidite','Rapidité'],['xp','XP'],['metres','Mouvement'],['orbe','Orbe mystique'],['pa','Point d’Action'],['pm','Point de Mouvement'],['soin','Soin']];
+const CARACS_ICONES=[['vie','Vie'],['endu','Endurance'],['pv','PV max'],['dmg','Dégâts'],['rapidite','Rapidité'],['xp','XP'],['metres','Mouvement'],['orbe','Orbe mystique'],['soin','Soin']];
 $('competences-icones-form').onsubmit=e=>e.preventDefault();
 function openIconesCompetences(){if(view!=='mj')return;const l=iconesCompetences(),groupes=groupesLogosCompetence();
  /* Vingt-huit menus de toutes les icônes : des dizaines de milliers d'options à bâtir, plusieurs secondes d'attente. Chaque
@@ -2495,21 +2482,21 @@ function gearCarre(o,n,portes){const col=itemColumn(o),equipable=o.category==='w
  return p}
 /* Un bonus en bulle : « + 4 » à l'encre, puis la caractéristique en capitales, à sa couleur —
    « + 4 ENDU », « + 1 FORCE ». */
-const NOM_BONUS_BULLE={pv:'PV',endu:'ENDU',vie:'VIE',def:'DEF',dmg:'DÉGÂTS',rapidite:'RAPIDITÉ',pa:'PA',pm:'PM',metres:'M',armure:'ARMURE'};
+const NOM_BONUS_BULLE={pv:'PV',endu:'ENDU',vie:'VIE',def:'DEF',dmg:'DÉGÂTS',rapidite:'RAPIDITÉ',metres:'M',armure:'ARMURE'};
 /* Dans la bulle d'un bonus de talent (« talent » : le bonus lui-même, ou le premier des bonus
    additionnés), son icône vient devant, et la compétence s'écrit comme sur la fiche : « Mysticisme ». */
 // Le nom d'une caractéristique ou d'une compétence de bonus, la première lettre seule en majuscule : « Endu », « Mysticisme ».
 function nomBonusArbre(p,n){const c=(p&&p.carac)||'pv',t=c==='comp'?String(skillNames[Math.max(0,Math.min(7,Number(p.comp)||0))]||''):c==='orbe'?(n>1?'orbes':'orbe'):(NOM_BONUS_BULLE[c]||'PV');
- return c==='pa'||c==='pm'?t:t.charAt(0).toUpperCase()+t.slice(1).toLowerCase()}
+ return t.charAt(0).toUpperCase()+t.slice(1).toLowerCase()}
 function libelleBonusEl(p,{talent=null}={}){const n=Math.max(1,(p&&p.valeur)|0),c=(p&&p.carac)||'pv',k=Math.max(0,Math.min(7,Number(p&&p.comp)||0));
  const s=document.createElement('span');s.className='bonus-libelle';
  const plus=document.createElement('span');plus.className='bonus-plus';plus.textContent='+ '+n;
  const nom=document.createElement('span');nom.className='bonus-carac';
  nom.textContent=c==='comp'?String(skillNames[k]||''):c==='orbe'?(n>1?'ORBES':'ORBE'):(NOM_BONUS_BULLE[c]||'PV');
- // Dans la bulle d'un objet : « + 1 Robustesse », « + 2 Endu » ; PV, DEF, PA et PM restent des sigles.
- if(!talent&&!['pv','def','pa','pm'].includes(c)){const t=nom.textContent;nom.textContent=t.charAt(0).toUpperCase()+t.slice(1).toLowerCase()}
+ // Dans la bulle d'un objet : « + 1 Robustesse », « + 2 Endu » ; PV et DEF restent des sigles.
+ if(!talent&&!['pv','def'].includes(c)){const t=nom.textContent;nom.textContent=t.charAt(0).toUpperCase()+t.slice(1).toLowerCase()}
  // Dans la bulle d'un bonus : « + 2 <icône> Endu », le nom en minuscules sauf la première lettre.
- if(talent&&c!=='pa'&&c!=='pm'){const t=nom.textContent;nom.textContent=t.charAt(0).toUpperCase()+t.slice(1).toLowerCase()}
+ if(talent){const t=nom.textContent;nom.textContent=t.charAt(0).toUpperCase()+t.slice(1).toLowerCase()}
  const tint=c==='comp'?SKILL_TINTS[k]:c==='orbe'?'138,99,201':STAT_TINTS[c];if(tint)nom.style.color='rgb('+tint+')';
  // Une compétence prend la couleur de son rond sur la fiche : celle de son logo, la sienne à défaut.
  if(c==='comp'){nom.classList.add('bonus-comp');nom.style.setProperty('--tint',tint);nom.style.color='rgb(var(--tint))';
@@ -2536,7 +2523,7 @@ function ligneAffixe(x){const p=document.createElement('p');p.className='gear-af
  const usage=((USAGES_AFFIXE.find(([k])=>k===x.usage)||USAGES_AFFIXE[0])[1]).toLowerCase();
  const parts={mouvement:[b('+'+v+' m'),' de mouvement.'],confere:['Confère ',et(x.etat),', '+usage+'.'],
   vampire:['Vous soigne de ',b(v+' PV'),' en cas d’attaque réussie.'],
-  soinActif:[b('1 fois par combat'),' : Soin ',b(String(v)),' ',deDansTexte(Math.max(0,DICE_KEYS.indexOf('green'))),' (à activer).'],acceleration:[b('+'+v+' m'),' de mouvement en réserve par attaque réussie, jusqu’à la fin du combat.'],
+  soinActif:[b('1 fois par combat'),' : Soin ',b(String(v)),' ',deDansTexte(Math.max(0,DICE_KEYS.indexOf('green'))),' (à activer).'],acceleration:['Chaque attaque réussie avance vos recharges de ',b(String(v/10).replace('.',',')+' s'),'.'],
   domination:[b('+'+v+' dégâts'),' contre les cibles avec ',et(x.etat),'.'],reaction:['Vos talents de ',b('Réaction',TEINTES_TALENTS.reac),' infligent ',b('+'+v+' dégâts'),'.'],
   epines:['Inflige ',b(v+' dégâts'),' à l’adversaire qui arrive à votre contact.'],epinesEtat:['Inflige ',et(x.etat+' '+v),' à l’adversaire qui arrive à votre contact.'],
   xpVaincu:[b('+'+v+' XP'),' par adversaire vaincu.'],fouille:[b('+'+v+' réussite'+(v>1?'s':'')),' à vos tests de fouille.'],orKill:[b('+'+v+'d6'),' pièces d’or quand vous tuez un adversaire.'],
@@ -2571,7 +2558,7 @@ function gearDetail(o,a,enJeu){const col=itemColumn(o),d=document.createElement(
  // Ce que la pièce confère, une ligne par bonus ; sa rareté se lit à sa couleur.
  /* Une pièce forgée : les affixes que rien d'autre ne montre. Bonus, dés, état et lumière se lisent déjà dans leurs lignes,
     leurs dés et leurs pastilles. */
- affixesDe(o,catalog.affixes).filter(x=>EFFETS_EN_LIGNE.includes(x.effet)||(x.effet==='carac'&&CARACS_POINTS.includes(x.carac))).forEach(x=>d.append(x.effet==='orbesEtat'?ligneAffixeClasse(x):ligneAffixe(x)));
+ affixesDe(o,catalog.affixes).filter(x=>EFFETS_EN_LIGNE.includes(x.effet)).forEach(x=>d.append(x.effet==='orbesEtat'?ligneAffixeClasse(x):ligneAffixe(x)));
  normaliseBonusEquip(o.bonus).forEach(b=>{const p=document.createElement('p');p.className='gear-bonus';p.append(libelleBonusEl(b));d.append(p)});
  // Ce qui éclaire le dit : « Lumière 3m ».
  if(lumiereDe(o))ligne('Lumière '+String(lumiereDe(o)).replace('.',',')+'m','gear-lumiere');
@@ -2592,7 +2579,7 @@ function gearDetail(o,a,enJeu){const col=itemColumn(o),d=document.createElement(
  // v1.011 : une plante d'Herboristerie, « Composant Alchimique », en italique, au-dessus de sa valeur.
  if(col==='herbe')ligne('Composant Alchimique','gear-composant');
  // v1.013 : une potion — son sous-type en italique, puis ce qu'elle fait.
- // v1.014 : le texte d'une pièce rend ses codes — dés, états, PA, PM — comme celui d'un talent.
+ // v1.014 : le texte d'une pièce rend ses codes — dés, états — comme celui d'un talent.
  /* v1.051 — Le texte d'une pièce, ligne par ligne : chaque retour à la ligne en ouvre une ; une ligne qui commence par « - », « • »
     ou « * » devient une puce, au losange des affixes. */
  const ligneRiche=t=>{if(!t)return;String(t).split(/\r?\n/).forEach(l=>{if(!l.trim())return;const puce=/^\s*[-•*]\s+/.exec(l),p=document.createElement('p');
@@ -2786,8 +2773,8 @@ let gearGlisse=null,objetGlisse=null;
 /* Un aventurier pris dans le combat : un combat en cours, et lui sur la carte. Au domaine, hors de la table ou resté hors de la
    carte, il n'y est pas, même si d'autres se battent. */
 function aventurierEnCombat(a){return !!a&&a.hero===true&&typeof enCombat==='function'&&enCombat()&&actors.includes(a)&&!a.horsCarte&&!(typeof sortiDuCombat==='function'&&sortiDuCombat(a))}
-/* En combat, l'inventaire d'un aventurier en scène ne change plus ses armes : le rond « Changer d'armes » s'en charge, pour
-   1 PM. Ses armures, pas du tout. */
+/* En combat, l'inventaire d'un aventurier en scène ne change plus ses armes : le rond « Changer d'armes » s'en charge.
+   Ses armures, pas du tout. */
 function verrouEquip(a,o){return !!a&&!!o&&aventurierEnCombat(a)&&(o.category==='weapon'||o.category==='armor')}
 // Ce que le sac donne : ce qui n'est pas porté.
 function sacDonnable(a){const n=new Map();(a&&a.inventaire||[]).map(objetDe).filter(Boolean).forEach(o=>n.set(o,(n.get(o)||0)+1));
@@ -3032,9 +3019,7 @@ function gearPills(a,tout=true,combat=false){const out=document.createElement('d
    details.forEach(d=>d&&out.append(d))}};
  rangees(equipement,'');rangees(objets,combat?'':'Objets');bulleOrpheline();
  return out}
-/* Talents : sept natures, chacune sa couleur et son abrégé, comme dans le jeu de table. Le Mouvement se paie en
-   points de Mouvement, comme l'Action en points d'Action. */
-// v0.942 : l'Action bonus, turquoise, sans coût, une fois par tour chacune.
+/* Talents : sept natures, chacune sa couleur et son abrégé, comme dans le jeu de table. */
 const TALENT_TYPES=[['act','ACT','Action'],['abon','BONUS','Action bonus'],['mvt','MVT','Mouvement'],['reac','REAC','Réaction'],['pass','PASS','Passif'],
  ['crit','CRIT','Critique'],['mait','MAIT','Maîtrise'],['ame','AME','Amélioration']];
 const talentType=t=>TALENT_TYPES.find(x=>x[0]===(t&&t.type))||TALENT_TYPES[0];
@@ -3111,8 +3096,6 @@ function motsCles(){const perso=(catalog&&catalog.motsCles)||[],cle=perso.join('
  // v0.962 : en minuscules aussi, ceux qui ne sont pas des mots de tous les jours (« invisible », « au sol »).
  const MINUSCULES=['Au sol','Aveugle','Invisible','Gardé','Affaibli','Saignée','Coma','Nécrose','Corruption','Surpris','Blindage','Ciblage','Furie'];
  (typeof STATES!=='undefined'?STATES.filter(x=>x!=='Aucun'):ETATS_JEU).forEach(x=>ajoute([x,x.toUpperCase(),titre(x),...(MINUSCULES.includes(x)?[x.toLowerCase()]:[])],TEINTE_ETAT_MOT[x]||'#a2691f'));
- // PA au bleu des Actions, PM au brun des Mouvements.
- ajoute(['PA'],'#4f7fb5');ajoute(['PM'],'#8a6440');
  // v0.948 : les compétences, partout, à la teinte de leur icône.
  if(typeof COMPETENCES!=='undefined'&&typeof SKILL_TINTS!=='undefined')COMPETENCES.forEach((n,i)=>{if(SKILL_TINTS[i])ajoute([n,n.toUpperCase()],'rgb('+SKILL_TINTS[i]+')')});
  // v0.942 : « Action bonus », partout, au turquoise de ses boutons.
@@ -3151,11 +3134,9 @@ const VARIABLES_TALENT={
  pv:{stat:'pv',val:a=>Math.trunc(Number(a.max))||0},
  degats:{stat:'dmg',val:a=>degatsDe(a)},
  // v1.328 : le mouvement de l'aventurier, en mètres, tel que sa fiche le compte (Gel et équipement compris).
- mouvement:{stat:'pm',val:a=>Math.max(0,Math.round(Number(distanceMouvement(a,typeof items==='function'?items():undefined))||0))},
+ mouvement:{stat:'metres',val:a=>Math.max(0,Math.round(Number(distanceMouvement(a,typeof items==='function'?items():undefined))||0))},
  def:{stat:'def',val:a=>defOf(a)},
- niveau:{stat:'xp',val:a=>Math.trunc(Number(a.level))||1},
- pa:{val:a=>pointsMax(a,'action')},
- pm:{val:a=>pointsMax(a,'mouvement')}};
+ niveau:{stat:'xp',val:a=>Math.trunc(Number(a.level))||1}};
 const variableTalent=k=>VARIABLES_TALENT[String(k).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()]||null;
 function motVariable(k,v,a){const b=document.createElement('b');b.className='mot-cle mot-variable'+(a?'':' sans-valeur');
  const c=v.stat&&typeof STAT_TINTS!=='undefined'&&STAT_TINTS[v.stat]?'rgb('+STAT_TINTS[v.stat]+')':v.teinte||'';if(c)b.style.color=c;
@@ -3188,9 +3169,7 @@ function texteEnrichi(el,texte,noms,a=null){texte=String(texte||'');el.replaceCh
   // v1.094 : {dégât}, au singulier, l'icône des dégâts ; {dégâts} reste la valeur.
   if(d[1]!==undefined&&cleAccolade(k)==='degat'){const ic=iconeDegats();if(ic){if(d.index>fin)motsDans(el,texte.slice(fin,d.index),noms);ic.classList.add('dmg-texte');el.append(ic);fin=rd.lastIndex;continue}}
   // v1.325 : {vie} en minuscules, la valeur de Vie ; {Vie} ou [Vie], l'icône de l'état.
-  const c=deAccolade(k),et=c<0&&!(d[1]!==undefined&&k===k.toLowerCase()&&variableTalent(k))?etatAccolade(k):null,pl=c<0&&!et&&cleAccolade(k)==='plasma',pt=c<0&&!et&&!pl&&(cleAccolade(k)==='pa'||cleAccolade(k)==='pm')?cleAccolade(k):null;
-  // v0.962 : {PA} et {PM}, leurs billes.
-  if(pt){if(d.index>fin)motsDans(el,texte.slice(fin,d.index),noms);const i=document.createElement('i');i.className='pt pt-texte '+(pt==='pa'?'action':'mvt');i.setAttribute('role','img');i.setAttribute('aria-label',pt.toUpperCase());el.append(i);fin=rd.lastIndex;continue}
+  const c=deAccolade(k),et=c<0&&!(d[1]!==undefined&&k===k.toLowerCase()&&variableTalent(k))?etatAccolade(k):null,pl=c<0&&!et&&cleAccolade(k)==='plasma';
   const v=c<0&&!et&&!pl&&d[1]!==undefined?variableTalent(k):null;if(c<0&&!et&&!pl&&!v)continue;
   if(d.index>fin)motsDans(el,texte.slice(fin,d.index),noms);el.append(c>=0?deDansTexte(c):et?etatDansTexte(et):pl?plasmaDansTexte():motVariable(k,v,a));fin=rd.lastIndex}
  if(fin<texte.length)motsDans(el,texte.slice(fin),noms);teinteAdversaires(el);return el}
@@ -3277,8 +3256,6 @@ const texteAttaque=at=>'Vous effectuez 1 Attaque contre un adversaire '+(at&&at.
 function bulleAttaque(a){const at=typeof activeAttack==='function'?activeAttack(a):null,d=document.createElement('div');d.className='talent-detail large t-act';
  const tete=document.createElement('p');tete.className='talent-bulle-nom';const n=document.createElement('b');n.textContent='Attaque';tete.append(n);d.append(tete);
  if(at&&at.dice)desAuTitre(tete,desEtBonus(desAttaque(a,at.dice),bonusAttaque(a,at),at.useOwnDamage!==false,false));
- // Son coût, devant son nom, comme à la table : 1 PA.
- {const c=pointsDeCout({pa:1,pm:0});if(c)tete.prepend(c)}
  if(at&&at.dice){const l=lignesDegats(desAttaque(a,at.dice),bonusAttaque(a,at),typeof trCadence==='function'?trCadence(a):0,dixiemesNiveau(a));if(l)d.append(l)}
  {const p=document.createElement('p');p.className='palier-effet';texteEnrichi(p,texteAttaque(at),null,a);d.append(p)}
  lignesEnPastilles(d,lignesAttaque(a));enteteCommeTalent(d,logoDeBulleAttaque(at),'Action');return d}
@@ -3346,7 +3323,7 @@ function talentPills(a,cases,deuxRangs){const out=document.createElement('div');
   (a.talents||[]).map(talent).filter(x=>x&&estBonus(x)).forEach(x=>{const p=paramsTalent(talentAuPalier(x,palierDe(a,x)))||{},carac=p.carac||'pv',k=carac+(carac==='comp'?':'+p.comp:'');
    const g=groupes.get(k)||{p:{...p,carac,valeur:0},t:x};g.p.valeur+=Math.max(1,Math.trunc(Number(p.valeur))||1);groupes.set(k,g)});
   // v1.255 : dans l'ordre de la fiche, les caractéristiques ligne après ligne, puis les compétences.
-  const ORDRE_BONUS=['vie','endu','pv','def','dmg','rapidite','metres','pa','pm'],rangBonus=p=>p.carac==='comp'?100+(Number(p.comp)||0):(i=>i<0?50:i)(ORDRE_BONUS.indexOf(p.carac));
+  const ORDRE_BONUS=['vie','endu','pv','def','dmg','rapidite','metres'],rangBonus=p=>p.carac==='comp'?100+(Number(p.comp)||0):(i=>i<0?50:i)(ORDRE_BONUS.indexOf(p.carac));
   [...groupes.values()].sort((x,y)=>rangBonus(x.p)-rangBonus(y.p)).forEach(g=>{const r=document.createElement('span');r.className='cat-pill gear-carre talent-carre bonus-rond bonus-'+g.p.carac;r.tabIndex=0;
    const l=(g.t.logo&&logoTalent(g.t))||logoBonus(g.p);if(l)r.append(remplitCase(l));
    const v=document.createElement('b');v.className='bonus-valeur';v.textContent=String(g.p.valeur);r.append(v);
@@ -4116,9 +4093,8 @@ function ligneEffet(c,classe,rangs,parent){const tr=document.createElement('tr')
    tr.draggable=false;nom.replaceWith(inp);inp.focus();inp.select()};
   nom.onclick=e=>{e.stopPropagation();renomme()};nom.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();renomme()}}}
  // Ce que l'effet emporte : une attaque, ou rien à dépenser.
- if(c.attaque||c.gratuit){const f=document.createElement('span');f.className='biblio-flags';
-  if(c.attaque){const x=document.createElement('span');x.className='flag';x.textContent='⚔ attaque';x.title='Cet effet comprend une attaque';f.append(x)}
-  if(c.gratuit){const x=document.createElement('span');x.className='flag';x.textContent='gratuit';x.title='Ne dépense pas l’Action';f.append(x)}
+ if(c.attaque){const f=document.createElement('span');f.className='biblio-flags';
+  const x=document.createElement('span');x.className='flag';x.textContent='⚔ attaque';x.title='Cet effet comprend une attaque';f.append(x);
   tdNom.append(f)}
  /* Les talents du catalogue qui portent cet effet, en petits ronds ; un clic ouvre le talent. Puis « + ». Dans
     leur colonne à eux : les noms s'alignent d'un côté, les ronds de l'autre, d'une ligne à l'autre. */
@@ -4229,11 +4205,11 @@ function renderTalents(){const cols=$('talent-cols');if(!cols)return;cols.replac
  poseBanque(cartes,effets);choisitLivre('talent',cartes,ficheTalent);bulleOrpheline()}
 /* La fiche d'un talent : son bouton en grand, sa classe, sa nature, ce qu'il coûte ; puis sa bulle, sans son nom, avec ses améliorations. */
 function ficheTalent(t){const f=talentFamily(t),metier=estFamilleMetier(f)?f.slice(PREFIXE_METIER.length):'',espece=especeDe(t.espece),sous=elementMontre(t),vu=x=>sous?talentPourElement(x,sous):x;
- const d=bulleTalent(t,{vu,cout:true}),points=pointsDeCout(coutTalent(t)),marques=coutPalier(t,1),ou=metier||(espece?espece.nom:f),nature=d.querySelector('.talent-sous');
+ const d=bulleTalent(t,{vu,cout:true}),marques=coutPalier(t,1),ou=metier||(espece?espece.nom:f),nature=d.querySelector('.talent-sous');
  d.querySelectorAll('.talent-tete,.talent-trait').forEach(x=>x.remove());
  const arbre=metier?()=>openArbresMetier(metier):null;
  return ficheLivre(ou,talentRond(t,logoTalent({...vu(t),logo:remplaceElement(vu(t).logo||'',sous||ELEMENTS[0])})),nomEnClair(vu(t).name),
-  [[metier?'Métier':espece?'Espèce':'Classe',ou],['Nature',nature?nature.textContent.replace(/\.$/,''):talentType(t)[2]],points&&['Coût',points],marques&&['Prix',marques+(marques>1?' Marques':' Marque')],talentTire(t)&&['Tirages',t.flottant===true||estTalentDepart(t)?'Offert':t.horsArbre?'Écarté':'Dès le niveau '+niveauTirage(t,catalog.talents)]],[d],
+  [[metier?'Métier':espece?'Espèce':'Classe',ou],['Nature',nature?nature.textContent.replace(/\.$/,'').replace(/ · Recharge [^·]*?(?= ·|$)/,''):talentType(t)[2]],talentSeJoue(t)&&['Recharge',texteSecondes(rechargeTalent(t))],marques&&['Prix',marques+(marques>1?' Marques':' Marque')],talentTire(t)&&['Tirages',t.flottant===true||estTalentDepart(t)?'Offert':t.horsArbre?'Écarté':'Dès le niveau '+niveauTirage(t,catalog.talents)]],[d],
   view==='mj'?[arbre&&['Ouvrir l’arbre',arbre,'or'],prendAmeliorations(t)&&['Améliorations',()=>ouvreAmeliorations(t),'or'],['Modifier',()=>openTalent(catalog.talents.indexOf(t))]].filter(Boolean):[])}
 $('talent-search').oninput=()=>livreChoix.talent==='effets'?filtreBiblio():renderTalents();
 $('talent-sort').onchange=renderTalents;
@@ -4466,7 +4442,7 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
      ligne des réactions, dessous ; ou nulle part — un passif se lit sur la fiche. */
   +sel('Rangée à la table','rangee',t.rangee||'',[['','Selon le type'],['attaques','Attaques — grand bouton à deux lignes'],
    ['reactions','Réactions — la ligne dessous'],['aucune','Aucune — passifs et améliorations, sur la fiche seulement']])
-  +'<label id="cout-action-champ" hidden><span id="cout-action-nom">Coût (PA)</span><input name="coutAction" type="number" min="0" max="9" step="1" value=""></label>'
+  +'<label id="recharge-champ" hidden><span>Recharge (secondes)</span><input name="recharge" type="number" min="0" max="'+RECHARGE_MAX+'" step="0.5" value=""></label>'
   +'<label id="soustype-champ"'+(classeAvecSousTypes(talentFamily(t))?'':' hidden')+'><span>Sous-type</span><select name="sousType"><option value="">— aucun —</option>'+SOUS_TYPES_TALENT.map(([k,n])=>'<option value="'+k+'"'+(k===t.sousType?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'
   +'<label id="limite-champ"'+(TYPES_LIMITES.includes(t.type||'act')?'':' hidden')+'><span>Limite</span><select name="limite">'+LIMITES_TALENT.map(([k,n])=>'<option value="'+k+'"'+(k===(limiteTalent({type:t.type||'act',limite:t.limite})||'aucune')?' selected':'')+'>'+esc(n.replace(/\.$/,''))+'</option>').join('')+'</select></label>'+'</div>'
   +'<div id="famille-autre" hidden><label>Nom de la nouvelle classe<input name="familleLibre" maxlength="60" value=""></label></div>'
@@ -4549,16 +4525,12 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
  poseNature();
  /* « Autre classe… » ouvre le champ libre et lui donne la main ; revenir sur une classe
     connue le referme, et ce qui y était tapé ne compte plus. */
- /* Le coût, en PA pour une Action, en PM pour un Mouvement : celui réglé, sinon celui par défaut. Tant qu'on n'y
-    touche pas, il suit le type et la mécanique choisis. */
- {const f=$('talent-form').elements,champ=$('cout-action-champ'),nom=$('cout-action-nom');let touche=false;
-  const regle=ty=>{const v=ty==='mvt'?t.coutPM:ty==='act'||ty==='abon'?t.coutPA:undefined;return ty===t.type&&Number.isInteger(v)?v:null};
-  const majCout=()=>{const ty=f.type.value,d=coutParDefaut({type:ty,effet:f.effet?f.effet.value:t.effet});champ.hidden=!d;if(!d)return;
-   nom.textContent=ty==='mvt'?'Coût (PM)':'Coût (PA)';if(!touche){const r=regle(ty);f.coutAction.value=String(r!==null?r:ty==='mvt'?d.pm:d.pa)}};
-  f.coutAction.addEventListener('input',()=>{touche=true});f.type.addEventListener('change',()=>{touche=false;majCout();$('limite-champ').hidden=!TYPES_LIMITES.includes(f.type.value);
-   // v1.323 : un type neuf prend sa limite par défaut, tant qu'on n'en a pas choisi une autre pour lui.
-   if(f.limite)f.limite.value=f.type.value===t.type?(limiteTalent(t)||'aucune'):limiteParDefaut(f.type.value)});
-  if(f.effet)f.effet.addEventListener('change',()=>{if(!touche)majCout()});majCout()}
+ // La recharge : celle réglée, sinon celle de sa nature, qu'elle suit tant qu'on n'y touche pas. Rien à qui ne se joue pas.
+ {const f=$('talent-form').elements;let touche=Number.isFinite(t.recharge);
+  const majRecharge=()=>{const x={type:f.type.value,effet:f.effet?f.effet.value:t.effet};$('recharge-champ').hidden=!talentSeJoue(x);if(!touche)f.recharge.value=rechargeParDefaut(x)};
+  if(touche)f.recharge.value=t.recharge;f.recharge.addEventListener('input',()=>{touche=f.recharge.value!==''});
+  f.type.addEventListener('change',()=>{majRecharge();$('limite-champ').hidden=!TYPES_LIMITES.includes(f.type.value)});
+  if(f.effet)f.effet.addEventListener('change',majRecharge);majRecharge()}
  const fam=$('talent-form').elements.famille;
  // La catégorie d'icônes qui porte le nom de la classe passe en tête des menus de logos.
  const tetes=()=>$('talent-form').querySelectorAll('select[name="logo"],select[name="b_logo"]').forEach(s=>iconesClasseEnTete(s,fam.value));tetes();
@@ -4611,7 +4583,7 @@ $('talent-form').onsubmit=e=>{e.preventDefault();if(view!=='mj')return;
  // D'une classe à l'autre, il quitte sa case et ses lignes ; l'arbre de la nouvelle lui en donne une.
  else if(talentFamily(avant)!==talentFamily(t)){t.voie='';t.prerequis='';delete t.pos;delete t.liens}
  t.type=f.type.value;t.level=num(f.level.value,1,20);
- if(TYPES_LIMITES.includes(t.type)&&f.limite&&LIMITES_TALENT.some(([k])=>k===f.limite.value)&&f.limite.value!==limiteParDefaut(t.type))t.limite=f.limite.value;else delete t.limite;
+ if(TYPES_LIMITES.includes(t.type)&&f.limite&&LIMITES_TALENT.some(([k])=>k===f.limite.value)&&f.limite.value!=='aucune')t.limite=f.limite.value;else delete t.limite;
  // v1.338 : le sous-type, pour un talent de Mécaniste seulement.
  if(f.sousType&&classeAvecSousTypes(t.famille)&&SOUS_TYPES_TALENT.some(([k])=>k===f.sousType.value))t.sousType=f.sousType.value;else delete t.sousType;
  t.effects=f.effects.value.trim();if(f.notes)t.notes=f.notes.value.trim();
@@ -4673,9 +4645,8 @@ $('talent-form').onsubmit=e=>{e.preventDefault();if(view!=='mj')return;
  litTirage(t,f);
  // Seul un bonus se pose sur un chemin : redevenu talent, il le quitte.
  if(!(t.effet==='bonus'||t.type==='ame'))delete t.chemin;
- // Le coût : gardé s'il diffère de celui par défaut, en PA pour une Action, en PM pour un Mouvement.
- {const d=coutParDefaut(t);delete t.coutPA;delete t.coutPM;
-  if(d&&f.coutAction&&f.coutAction.value!==''){const n=num(f.coutAction.value,0,9);if(t.type==='mvt'){if(n!==d.pm)t.coutPM=n}else if(n!==d.pa)t.coutPA=n}}
+ // La recharge : gardée si elle diffère de celle de sa nature.
+ {const v=f.recharge.value.trim()===''?NaN:Math.max(0,Math.min(RECHARGE_MAX,Number(f.recharge.value)));if(talentSeJoue(t)&&Number.isFinite(v)&&v!==rechargeParDefaut(t))t.recharge=v;else delete t.recharge}
  if(!avant&&t.effet==='bonus'&&t.chemin)t.ligneAuto=0;
  if(talentIndex===null)catalog.talents.push(t);else catalog.talents[talentIndex]=t;
  // Créé depuis le gros rond flottant : il s'y pose.
@@ -4752,7 +4723,7 @@ function renderTirage(){const s=$('forge-tirage'),g=catalog.forge,rangs=['inhabi
 // L'image d'un affixe : son état, son dé, le bonus qu'il donne ; à défaut, les dégâts.
 function iconeAffixe(x){if(x.effet==='de'){const d=document.createElement('i');d.className='die-sq';d.style.setProperty('--face',dieFace(DICE_KEYS.indexOf(x.de)));return d}
  if(['etat','confere','orbesEtat','domination','epinesEtat'].includes(x.effet))return logoBonus({carac:'etat',etat:x.etat});
- return logoBonus({carac:{carac:x.carac,comp:'comp',mouvement:'metres',acceleration:'metres',vampire:'pv',radiance:'pv',soinActif:'pv',xpVaincu:'xp',armure:'armure'}[x.effet]||'dmg',comp:x.comp})}
+ return logoBonus({carac:{carac:x.carac,comp:'comp',mouvement:'metres',acceleration:'rapidite',vampire:'pv',radiance:'pv',soinActif:'pv',xpVaincu:'xp',armure:'armure'}[x.effet]||'dmg',comp:x.comp})}
 /* Les affixes, rangés par groupe : un bandeau par groupe, qui se replie d'un clic ; une recherche les déplie. Un clic ouvre l'affixe à droite. */
 function renderAffixes(){const boite=$('forge-affixes'),mot=sansAccents($('forge-cherche').value),groupes=new Map();$('forge-compte').textContent=catalog.affixes.length;
  [...catalog.affixes].sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).forEach(x=>{const g=nomGroupeAffixe(x);if(mot&&!sansAccents(x.nom+' '+phraseAffixe(x)+' '+g).includes(mot))return;if(!groupes.has(g))groupes.set(g,[]);groupes.get(g).push(x)});
@@ -5214,7 +5185,7 @@ function renderCreation(){const c=creation;if(!c)return;const nav=$('creation-et
  // Les bonus d'une espèce en pastilles, comme ceux d'une classe ; sa capacité à part.
  /* v0.884 : première ligne, la Vitesse puis les caracs (Vie, PV, Endurance, Dégâts) ; seconde ligne, les compétences, par ordre alphabétique. */
  const bonusEspeceEl=e=>{const bonus=document.createElement('div');bonus.className='creation-bonus creation-bonus-espece';
-  if(Number(e.vitesse)>0)bonus.append(pastilleCarac('pm','Vitesse '+(c.socle==='small'&&Number(e.vitessePetit)>0?e.vitessePetit:e.vitesse)+' m'));
+  if(Number(e.vitesse)>0)bonus.append(pastilleCarac('metres','Vitesse '+(c.socle==='small'&&Number(e.vitessePetit)>0?e.vitessePetit:e.vitesse)+' m'));
   [['vie','Vie'],['pv','PV'],['endu','Endurance'],['dmg','Dégâts']].forEach(([cle,nom])=>{if(e[cle])bonus.append(pastilleCarac(cle,'+'+e[cle]+' '+nom))});
   const comps=COMPETENCES.map((n,i)=>[n,i]).filter(([n])=>e.comps[n]).sort((x,y)=>x[0].localeCompare(y[0],'fr'));
   if(comps.length){const saut=document.createElement('span');saut.className='creation-bonus-saut';bonus.append(saut)}
@@ -5279,7 +5250,7 @@ function renderCreation(){const c=creation;if(!c)return;const nav=$('creation-et
     s.value=c.socle==='small'?'small':'medium';s.onchange=()=>{c.socle=s.value;renderCreation()};
     const l=document.createElement('label');l.className='creation-champ creation-savoir';const t2=document.createElement('span');t2.textContent='Taille';l.append(t2,s);f.append(l)}
    if(tals.length){const r=document.createElement('div');r.className='creation-talents';
-    tals.forEach(x=>{const q=talentRond(x);q.setAttribute('aria-label',nomEnClair(x.name));surveille(q,()=>bulleTalentSur(q,x,{points:false}));r.append(q)});f.append(r)}
+    tals.forEach(x=>{const q=talentRond(x);q.setAttribute('aria-label',nomEnClair(x.name));surveille(q,()=>bulleTalentSur(q,x));r.append(q)});f.append(r)}
    corps.append(f)}}
  else if(k==='classe'){const g=document.createElement('div');g.className='creation-classes';
   (catalog.classes||[]).forEach(cl=>{const b=document.createElement('button');b.type='button';b.className='creation-classe'+(c.role===cl.name?' on':'')+(fermeeCreation('classes',cl.name)?' fermee':'');b.style.setProperty('--teinte',cl.tint||'#8a7a5a');
@@ -5295,7 +5266,7 @@ function renderCreation(){const c=creation;if(!c)return;const nav=$('creation-et
    f.append(bonus);
    const vu=x=>talentPourElement(x,elementDe({hero:true,role:cl.name})),D=departDeClasse(cl.name),rang=(titre,l,choisit)=>{if(!l.length)return;const h=document.createElement('h4'),r=document.createElement('div');h.className='creation-kit-titre';h.textContent=titre;r.className='creation-talents';
     l.forEach(t=>{const tv=logoHerite(vu(t),vu),b=document.createElement(choisit?'button':'div'),n=document.createElement('b');b.className='creation-depart'+(choisit&&c.depart===t.id?' on':'');n.textContent=nomEnClair(tv.name);b.append(talentRond(tv),n);
-     if(choisit){b.type='button';b.setAttribute('aria-pressed',String(c.depart===t.id));b.onclick=()=>{c.depart=t.id;renderCreation()}}surveille(b,()=>bulleTalentSur(b,t,{vu,points:false}));r.append(b)});f.append(h,r)};
+     if(choisit){b.type='button';b.setAttribute('aria-pressed',String(c.depart===t.id));b.onclick=()=>{c.depart=t.id;renderCreation()}}surveille(b,()=>bulleTalentSur(b,t,{vu}));r.append(b)});f.append(h,r)};
    rang('Talents offerts',D.offerts);rang('Ton troisième talent',D.choix,true);
    corps.append(f)}}
  else if(k==='caracs'){const n=restantCaracs(c),g=document.createElement('div');g.className='creation-points';
@@ -5812,7 +5783,7 @@ const peutEtrePetit=t=>!!t&&(estBonus(t)||t.type==='ame');
 /* Le logo d'un bonus de caractéristique, dans son petit rond : un cœur pour les PV, un éclair pour
    l'Endurance, une étoile pour la Vie, l'éclat des dégâts, l'orbe, l'icône d'une compétence — à
    défaut ses deux lettres. Son chiffre en pastille. */
-const SVG_BONUS={pa:'<circle cx="12" cy="12" r="8.5" fill="#3f8fe0" stroke="#fff" stroke-width="2"/>',pm:'<circle cx="12" cy="12" r="8.5" fill="#cf9152" stroke="#fff" stroke-width="2"/>',xp:'<circle cx="12" cy="12" r="10" fill="#d9b45a" stroke="#7a5a12" stroke-width="1.2"/><text x="12" y="15.6" text-anchor="middle" font-size="9.5" font-weight="800" font-family="AaoTexte,system-ui,sans-serif" fill="#4a3508">XP</text>',pv:'<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="#c0392b" stroke="#6e1a12" stroke-width="1.2"/>',
+const SVG_BONUS={xp:'<circle cx="12" cy="12" r="10" fill="#d9b45a" stroke="#7a5a12" stroke-width="1.2"/><text x="12" y="15.6" text-anchor="middle" font-size="9.5" font-weight="800" font-family="AaoTexte,system-ui,sans-serif" fill="#4a3508">XP</text>',pv:'<path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.2 4.3 2.4.7-1.2 2.1-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="#c0392b" stroke="#6e1a12" stroke-width="1.2"/>',
  endu:'<path d="M13.5 2 5 13.2h5.6L9.4 22 19 10.4h-5.8z" fill="#2c8c85" stroke="#12423f" stroke-width="1.2" stroke-linejoin="round"/>',
  vie:'<path d="M12 2.5l2.6 6.3 6.8.5-5.2 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.2-4.4 6.8-.5z" fill="#7a5cb8" stroke="#3b2966" stroke-width="1.2" stroke-linejoin="round"/>',
  rapidite:'<path d="M3 4h5l6 8-6 8H3l6-8z M11 4h5l6 8-6 8h-5l6-8z" fill="#8fc04a" stroke="#33501a" stroke-width="1.2" stroke-linejoin="round"/>',
@@ -5832,7 +5803,7 @@ function iconeStat(tuile,carac){const ic=logoBonus({carac});if(!tuile||!ic)retur
 function logoBonusFixe(carac){const n={vie:1,endu:2,pv:3,xp:4,dmg:5}[carac],id=n?'planches/caracteristiques_2.webp#'+n:'';
  return id&&typeof iconeDe==='function'&&iconeDe(id)?id:''}
 // v1.137 : les icônes que rien ne change — les cinq de la planche, la DEF, les mètres, l'Armure, l'état.
-const iconeBonusFigee=carac=>!!logoBonusFixe(carac)||['def','metres','armure','etat','etatadv','pa','pm'].includes(carac);
+const iconeBonusFigee=carac=>!!logoBonusFixe(carac)||['def','metres','armure','etat','etatadv'].includes(carac);
 /* v1.178 — Une icône d'état dont le dessin n'est pas au milieu de son image se recentre dans son rond : le cœur visible de l'image
    (ses pixels non transparents) est mesuré une fois par image, et l'icône se décale d'autant. */
 const CENTRES_VISUELS=new Map();
@@ -5846,8 +5817,6 @@ function centreVisuel(im){const pose=c=>{if(c&&(Math.abs(c[0])>.02||Math.abs(c[1
  if(im.complete&&im.naturalWidth)mesure();im.addEventListener('load',mesure)}
 function logoBonus(p){const carac=(p&&p.carac)||'pv';let el=null;
  {const fixe=logoBonusFixe(carac),im=fixe&&logoImage(fixe,LOGOS_TOUS);if(im){im.classList.add('logo-bonus');return im}}
- // v1.140 : un point d'Action, un point de Mouvement — la bulle bleue, la bulle brune, celles du jeu.
- if(carac==='pa'||carac==='pm'){el=document.createElement('img');el.src=imgUrl('points/'+carac+'.webp');el.alt='';el.draggable=false;el.classList.add('logo-bonus');return el}
  // v2.005 : sous Combat v2, l'icône de la DEF est l'écu de la DEF blanche, s'il est choisi.
  if(carac==='def'&&combatV2){const l=(typeof catalog!=='undefined'&&catalog.logosBonus||{}).defblanche,im=l&&logoImage(l,LOGOS_TOUS);if(im){im.classList.add('logo-bonus');return im}}
  if(carac==='def'||carac==='armure'){el=document.createElement('img');el.src=imgUrl(carac==='def'?'BONUS_DEF.webp':'weapon_armure.png');el.alt='';el.draggable=false;el.classList.add('logo-bonus');return el}
@@ -6520,7 +6489,7 @@ const CHIFFRES_PALIER=['','I','II','III'];
 /* v0.947 : Compétent (Humain), la compétence choisie : le talent prend son nom et son texte. */
 function talentPourAventurier(t,a){const n=t&&t.effet==='competent'&&a&&Number.isInteger(a.competent)?COMPETENCES[a.competent]:null;
  return n?{...t,name:'Compétent : '+n,effects:'Vous obtenez toujours + 1 Réussite aux tests de '+n+', en plus du résultat du jet.'}:t}
-function bulleTalent(t,{a=null,vu:vu0=x=>x,verrou='',note='',des=null,cout=false,palier=0,points=true,cibles=null,ams=true}={}){const vu=x=>talentPourAventurier(vu0(x),a);const bonus=t.effet==='bonus',noms=bonus?null:nomsDeLArbre(t);
+function bulleTalent(t,{a=null,vu:vu0=x=>x,verrou='',note='',des=null,cout=false,palier=0,cibles=null,ams=true}={}){const vu=x=>talentPourAventurier(vu0(x),a);const bonus=t.effet==='bonus',noms=bonus?null:nomsDeLArbre(t);
  const pn=palier||(a?palierDe(a,t):0);
  const d=document.createElement('div');d.className='talent-detail large t-'+talentType(t)[0];
  // Un bonus a la couleur de son rond : rouge pour les dégâts, vert pour les PV…
@@ -6542,10 +6511,6 @@ function bulleTalent(t,{a=null,vu:vu0=x=>x,verrou='',note='',des=null,cout=false
   if(cout&&coutPalier(t,suite)){const c=document.createElement('span');c.className='cout-xp'+(pris?' acquis':a&&coutPalier(t,suite)>xpDisponible(a,catalog.talents)?' trop-cher':'');remplitMarques(c,coutPalier(t,suite));tete.append(c)}}
  // Un talent qui frappe, dans la barre d'action : ses dés et son bonus de dégâts au bout de la ligne de son nom.
  if(des)desAuTitre(tete,des);
- /* Son coût à la table, juste à gauche de son nom : celui que la table fait payer (« points » le donne), sinon
-    celui réglé ; rien pour un talent gratuit ou de début de combat. */
- if(points&&!bonus){const c=typeof points==='object'?points:typeof coutTalent==='function'&&!(typeof talentDebut==='function'&&talentDebut(t))?coutTalent(t):null;
-  const s=pointsDeCout(c);if(s)tete.prepend(s)}
  const ligne=(texte,classe)=>{const p=document.createElement('p');if(classe)p.className=classe;p.textContent=texte;d.append(p);return p};
  if(bonus){if(t.effects)ligne(t.effects)}
  else{/* Les paliers, un par ligne, le chiffre en tête de sa ligne : « I Vous effectuez… ».
@@ -7420,8 +7385,7 @@ function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur
   const droite=document.createElement('div');droite.className='detail-droite';
   const nom=document.createElement('h3');const ligneNom=document.createElement('div');ligneNom.className='detail-nom-ligne';ligneNom.append(nom);droite.append(ligneNom);
   const corpsT=bulleNoeud(t,'','',false);corpsT.classList.add('detail-corps');
-  /* Les points d'Action ou de Mouvement qu'il coûte : à gauche de son nom, comme dans les bulles ; la ligne de nom de la bulle s'en va. */
-  {const tb=corpsT.querySelector('.talent-bulle-nom');if(tb){const pts=tb.querySelector('.cout-points');if(pts)nom.append(pts);tb.remove()}}
+  corpsT.querySelector('.talent-bulle-nom')?.remove();
   {const sp=document.createElement('span');nomAccolades(sp,tv.name);nom.append(sp);
    // Un nom long rapetisse plutôt que de passer à la ligne.
    const L=String(sp.textContent||'').length;if(L>11)nom.style.fontSize=(L>18?20:L>14?22:24)+'px'}
@@ -7743,7 +7707,7 @@ function poseHabillage(){const on=habillageVoulu(),avant=document.body.classList
  if(on){document.body.classList.remove('sombre');const m=document.querySelector('meta[name="theme-color"]'),s=document.querySelector('meta[name="color-scheme"]');if(m)m.content='#14284F';if(s)s.content='dark'}
  document.body.classList.toggle('ui-refonte',pris);document.body.classList.toggle('ao',pris);{const t=$('theme-switch');if(t)t.closest('.reglage').hidden=on}const b=$('habillage-switch');if(b)b.textContent=on?'Désactiver':'Activer';
  // La hauteur de l'en-tête change : la Table se recale.
- if(pris!==avant&&typeof placeTablePleine==='function')requestAnimationFrame(()=>{placeTablePleine();if(typeof applyMapZoom==='function')applyMapZoom();if(typeof render==='function')render();if(typeof placeMvtCle!=='undefined'){placeMvtCle='';if(typeof placeBarreMouvement==='function')placeBarreMouvement()}})}
+ if(pris!==avant&&typeof placeTablePleine==='function')requestAnimationFrame(()=>{placeTablePleine();if(typeof applyMapZoom==='function')applyMapZoom();if(typeof render==='function')render()})}
 poseHabillage();
 {const t=applyTheme;applyTheme=function(...x){const o=t.apply(this,x);poseHabillage();return o}}
 $('habillage-switch').onclick=()=>{try{localStorage.setItem(HABILLAGE_CLE,habillageVoulu()?'0':'1')}catch(e){}applyTheme();if(typeof renderSettings==='function')renderSettings()};
@@ -7869,10 +7833,10 @@ function zoomeCadrage(z){z=Math.max(1,Math.min(4,z));const a=mesureCadrage(cadra
  $('cadrage-non').onclick=()=>cadrageDialog.close();
  $('cadrage-oui').onclick=()=>{const c=cadragePropre(cadrageEssai);if(c)draft.cadrage=c;else delete draft.cadrage;montreCadrage();cadrageDialog.close()}}
 function modeleEnPlus(o){return {...(typeof extensionValide==='function'&&extensionValide(o&&o.extension)?{extension:o.extension}:{}),...(o&&(o.nature==='mortvivant'||o.nature==='mecanique')?{nature:o.nature}:{}),...(normaliseFamillesMonstre(o&&o.familles).length?{familles:normaliseFamillesMonstre(o.familles)}:{}),...(o&&o.forge&&typeof o.forge==='object'?{forge:structuredClone(o.forge)}:{}),...(o&&cadragePropre(o.cadrage)?{cadrage:cadragePropre(o.cadrage)}:{}),...(rapiditePropre(o&&o.rapidite)?{rapidite:rapiditePropre(o.rapidite)}:{}),...(o&&spriteDe(o)?{sprite:o.sprite}:{})}}
-function profilDuModele(m){return {template:m.id,points:{action:pointsDuModele(m).pa||1,mouvement:pointsDuModele(m).pm||1,objet:1},name:m.name,role:m.family||'Adversaire',sexe:m.sexe||'',race:m.race||'',hp:m.pv,max:m.pv,def:m.def,...(m.defBonus>0?{defBonus:m.defBonus}:{}),...(m.defRouge===true?{defRouge:true}:{}),...(m.defNoire===true?{defNoire:true}:{}),...(blocageDe(m)?{blocage:blocageDe(m)}:{}),dmg:m.damage,xp:m.xp,type:m.type,socle:m.socle,menace:m.menace,...(m.priorite?{priorite:m.priorite}:{}),esquive:esquiveDe(m),rapide:!!m.rapide,...(m.nyctalope===false?{nyctalope:false}:{}),...(mouvementPropre({mouvement:m.mouvement})!==DISTANCE_MOUVEMENT?{mouvement:mouvementPropre({mouvement:m.mouvement})}:{}),notes:m.notes||'',talents:[...(m.talents||[])],attacks:structuredClone(m.attacks||[]),image:m.image||null,...modeleEnPlus(m),weapons:[...(m.weapons||[])],armures:[...armuresDe(m)],shieldId:m.shieldId||'',...(quantitesRestes(m.quantites,m.inventaire)?{quantites:quantitesRestes(m.quantites,m.inventaire)}:{}),inventaire:[...(m.inventaire||[])],butin:normaliseButin(m.butin),bourse:normaliseBourse(m.bourse),...(m.pnj?{pnj:true,alignement:alignementDe(m),...(m.unique===true?{unique:true}:{})}:{})}}
+function profilDuModele(m){return {template:m.id,name:m.name,role:m.family||'Adversaire',sexe:m.sexe||'',race:m.race||'',hp:m.pv,max:m.pv,def:m.def,...(m.defBonus>0?{defBonus:m.defBonus}:{}),...(m.defRouge===true?{defRouge:true}:{}),...(m.defNoire===true?{defNoire:true}:{}),...(blocageDe(m)?{blocage:blocageDe(m)}:{}),dmg:m.damage,xp:m.xp,type:m.type,socle:m.socle,menace:m.menace,...(m.priorite?{priorite:m.priorite}:{}),esquive:esquiveDe(m),rapide:!!m.rapide,...(m.nyctalope===false?{nyctalope:false}:{}),...(mouvementPropre({mouvement:m.mouvement})!==DISTANCE_MOUVEMENT?{mouvement:mouvementPropre({mouvement:m.mouvement})}:{}),notes:m.notes||'',talents:[...(m.talents||[])],attacks:structuredClone(m.attacks||[]),image:m.image||null,...modeleEnPlus(m),weapons:[...(m.weapons||[])],armures:[...armuresDe(m)],shieldId:m.shieldId||'',...(quantitesRestes(m.quantites,m.inventaire)?{quantites:quantitesRestes(m.quantites,m.inventaire)}:{}),inventaire:[...(m.inventaire||[])],butin:normaliseButin(m.butin),bourse:normaliseBourse(m.bourse),...(m.pnj?{pnj:true,alignement:alignementDe(m),...(m.unique===true?{unique:true}:{})}:{})}}
 function fromMonster(m,soi){const a=baseActor(false);Object.assign(a,profilDuModele(m));if(soi!==true)piecesUniques(a,soi);equipeAdversaire(a);if(soi&&soi!==true)poseNiveauAdv(a,soi.level);a.activeAttack=0;a.pool=poolOf(a);return a}
 function openActor(index=null,hero=true,template=null,neuf=false,pnj=false){if(view!=='mj')return;
- if(index!==null&&!actors[index])return;saveChecks();savePool();editing=index;templateIndex=template;templateNeuf=!!neuf&&template===null&&!hero;draft=structuredClone(template!==null?fromMonster(catalog.monsters[template],true):index===null?baseActor(hero):actors[index]);if(templateNeuf&&pnj)Object.assign(draft,{name:'Nouveau PNJ',role:'PNJ',pnj:true,alignement:'neutre'});attackDraft=structuredClone(draft.attacks);$('actor-error').textContent='';$('delete-actor').hidden=index===null;$('save-template').hidden=draft.hero||templateNeuf;
+ if(index!==null&&!actors[index])return;savePool();editing=index;templateIndex=template;templateNeuf=!!neuf&&template===null&&!hero;draft=structuredClone(template!==null?fromMonster(catalog.monsters[template],true):index===null?baseActor(hero):actors[index]);if(templateNeuf&&pnj)Object.assign(draft,{name:'Nouveau PNJ',role:'PNJ',pnj:true,alignement:'neutre'});attackDraft=structuredClone(draft.attacks);$('actor-error').textContent='';$('delete-actor').hidden=index===null;$('save-template').hidden=draft.hero||templateNeuf;
  // Une fiche d'adversaire a, en haut, le convertisseur de dés et un second Enregistrer.
  $('actor-haut').hidden=!!draft.hero;renderActorForm();actorDialog.showModal()}
 /* v0.946 : l'espèce d'un aventurier se change après la création, dans sa fiche. Caractéristiques, compétences et talents
@@ -7897,10 +7861,7 @@ function renderActorForm(){const a=draft;const sien=w=>!w.forge||(a.inventaire||
 $('actor-fields').innerHTML='<div class="edit-grid'+(a.hero?'':' grille-adv5')+'">'+field('Nom','name',a.name,'text','required maxlength="120"')+(a.hero?field('Classe / rôle','role',a.role,'text','list="classes-jeu" maxlength="120"'):'<input type="hidden" name="role" value="'+esc(a.role||'')+'">')+(a.hero&&metiersJeu().length?sel('Métier','metier',a.metier||'',[['','Aucun'],...metiersJeu().map(m=>[esc(m.nom),m.nom])]):'')+(templateIndex===null&&a.hero?field('PV actuels','hp',a.hp,'number','min="0" max="99999"'):'')+field('PV maximum','max',a.max,'number','min="1" max="99999" required'+(a.hero?' readonly':''))+field(a.hero?'DEF':'Bonus de DEF','def',defPlafonnee(a.def),'number','min="0" max="'+DEF_MAX+'"')+field(a.hero?'Dégâts':'Bonus de dégâts','dmg',a.dmg,'number','min="0" max="999"'+(a.hero?' disabled':''))+field('Rapidité','rapidite',a.rapidite||0,'number','min="0" max="300"')+field('XP','xp',a.xp,'number','min="0" max="999999"')+(a.hero?sel('Sexe','sexe',a.sexe,[['','—'],['Femme','Femme'],['Homme','Homme'],['Autre','Autre']])+champEspeceFiche(a):'')+(a.hero?field('Vie','vie',a.vie,'number','min="-99" max="999" step="any"')+field('Vie maximale','vieMax',a.vieMax,'number','min="1" max="999" step="any" disabled')+field('Endurance','endu',a.endu,'number','min="1" max="999" disabled')+field('Bonus PV (classe + espèce)','pvBonus',a.pvBonus,'number','min="-9999" max="9999" readonly')+field('Niveau','level',a.level,'number',a.hero?'min="1" max="40" disabled':'min="1" max="20"'):'')+'</div>'
   +(a.hero?'<datalist id="classes-jeu">'+(catalog.classes||[]).map(c=>'<option value="'+esc(c.name)+'">').join('')+'</datalist>'
    +'<p class="muted">Classes du jeu : '+(catalog.classes||[]).map(c=>esc(c.name)+' (PV +'+(c.pv||0)+')').join(' · ')+'.</p>':'')
-  +'<div class="edit-grid'+(a.hero?'':' grille-adv4')+'">'+sel('Taille du socle','socle',a.socle,[['small','Petit'],['medium','Moyen'],['large','Grand'],['huge','Énorme']])+(!a.hero?sel('Type','type',a.type,[['standard','Standard'],['solitaire','Solitaire'],['alpha','Élite'],['boss','Boss']])+sel('Extension','extension',extensionValide(a.extension),[['','— aucune —'],...EXTENSIONS])+sel('Nature','nature',a.nature==='mortvivant'||a.nature==='mecanique'?a.nature:'vivant',[['vivant','Vivant'],['mortvivant','Mort-vivant'],['mecanique','Mécanique']])+'</div><div class="edit-grid">'+sel('Focus','menace',MENACE_NOMS[a.menace]?a.menace:'closest',Object.entries(MENACE_NOMS))+sel('Priorité d’action','priorite',prioriteDe(a),PRIORITES_IA)+'</div><div class="edit-grid">'+htmlFamillesAdv(a):'')+(!a.hero?'<label class="field-check"><input name="pnj" type="checkbox" '+(a.pnj?'checked':'')+'>PNJ</label>':'')+(a.pnj?sel('Alignement','alignement',alignementDe({pnj:true,alignement:a.alignement}),ALIGNEMENTS)+'<label class="field-check"><input name="unique" type="checkbox" '+(a.unique===true?'checked':'')+'>Unique</label>':'')+sel('Esquive','esquive',String(esquiveDe(a)),[['0','Aucune'],['2','2+'],['3','3+'],['4','4+'],['5','5+'],['6','6+']])+(a.hero?'<label class="field-check"><input name="rapide" type="checkbox" '+(a.rapide?'checked':'')+'>Rapide (manuel)</label>':'<label class="field-check"><input name="nyctalope" type="checkbox" '+(a.nyctalope===false?'':'checked')+'>Vision dans le noir</label>'+field('Mouvement (m)','mouvement',mouvementPropre(a),'number','min="0" max="99" step="0.5"')
-   // v1.071 : ses PA et PM de chaque tour, sans talent.
-   +field('<i class="pt pt-texte action" role="img" aria-label="PA"></i>','pa',pointsMax(a,'action',true),'number','min="1" max="'+POINTS_MAX.action+'" aria-label="Points d’Action"')
-   +field('<i class="pt pt-texte mvt" role="img" aria-label="PM"></i>','pm',pointsMax(a,'mouvement',true),'number','min="1" max="'+POINTS_MAX.mouvement+'" aria-label="Points de Mouvement"'))+'</div>'+'<div class="divider"></div><h2>Illustration du token</h2><img class="preview-token" id="draft-image" alt="Token" '+(a.image?'src="'+a.image+'"':'hidden')+'><div class="toolbar"><button type="button" id="token-upload">Importer et optimiser</button>'+'<button type="button" id="token-cadrage"'+(a.image?'':' hidden')+'>Ajuster</button>'+'<button type="button" id="token-remove">Retirer l’image</button></div><input id="token-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>'+(a.hero?'':champSprite(a)+'<div class="divider"></div><h2>Attaques spéciales</h2><div id="attack-edit-list"></div><button type="button" id="add-attack">+ Attaque</button><p class="muted">La réserve et le bonus de dégâts sont appliqués. Portée, cibles multiples et effets indiqués ci-dessous restent manuels.</p>')+'<div class="divider"></div><h2 class="sous-titre">Talents<button type="button" id="add-talent" class="ico plus" title="Créer un talent" aria-label="Créer un talent">+</button></h2><input id="talent-filter" placeholder="Filtrer les talents…" aria-label="Filtrer les talents"><div id="talent-picker"></div><p class="muted">Les talents se créent dans l’onglet Talents. Les Génériques viennent en tête, puis ceux de la '+(a.hero?'classe de l’aventurier':'famille de la créature')+'.</p>'+(a.hero?'<div class="divider"></div><h2>Compétences</h2><p class="muted">Chaque chiffre est un <b>bonus</b>, pas un nombre de dés : un test lance 1 dé plus ce bonus, chaque 4+ est une réussite, chaque 6 relance un dé de plus qui compte à son tour.</p><div class="edit-grid">'+skillNames.map((n,i)=>field(n,'skill'+i,a.skills[i],'number','min="0" max="30"')).join('')+'</div>':'')+'<div class="divider"></div><h2 class="sous-titre">Inventaire<button type="button" id="add-gear" class="ico plus" title="Créer un objet" aria-label="Créer un objet">+</button>'+(a.hero?'':'<button type="button" id="forge-adv" class="ico plus" title="Forger une arme" aria-label="Forger une arme">⚒</button>')+'</h2><div id="inventaire-edit"></div>'+(a.hero?'<div class="edit-grid inv-ajout">'+sel('Ajouter à l’inventaire','inv_ajout','',inventaireOptions())+'<button type="button" id="inv-ajouter">Ajouter</button></div>':'')+'<p class="muted" id="equip-summary"></p><p class="muted">'+(a.hero?'L’inventaire dit tout ce que le combattant possède ; l’équipement, ce qu’il porte — deux mains au plus : une arme à une main et un bouclier, deux armes à une main, ou une arme à deux mains — et une armure. Les dés de l’attaque et la DEF découlent de ce qui est porté ; les objets restent dans l’inventaire.':'Un adversaire porte toujours tout ce qu’il possède, sans compter ses mains : chaque arme est une variante, son bouton en combat, et la meilleure pièce de chaque emplacement fait sa DEF. Le butin est la chance, pour chaque exemplaire, de revenir à l’aventurier le plus proche quand l’adversaire quitte la carte.')+'</p>'+(a.hero?'':'<div class="divider"></div><h2 class="sous-titre">Restes</h2><div id="restes-edit"></div>')+'<div class="divider"></div><label>'+(a.hero?'Inventaire et notes':'Notes')+'<textarea name="notes" rows="4">'+esc(a.notes)+'</textarea></label>';
+  +'<div class="edit-grid'+(a.hero?'':' grille-adv4')+'">'+sel('Taille du socle','socle',a.socle,[['small','Petit'],['medium','Moyen'],['large','Grand'],['huge','Énorme']])+(!a.hero?sel('Type','type',a.type,[['standard','Standard'],['solitaire','Solitaire'],['alpha','Élite'],['boss','Boss']])+sel('Extension','extension',extensionValide(a.extension),[['','— aucune —'],...EXTENSIONS])+sel('Nature','nature',a.nature==='mortvivant'||a.nature==='mecanique'?a.nature:'vivant',[['vivant','Vivant'],['mortvivant','Mort-vivant'],['mecanique','Mécanique']])+'</div><div class="edit-grid">'+sel('Focus','menace',MENACE_NOMS[a.menace]?a.menace:'closest',Object.entries(MENACE_NOMS))+sel('Priorité d’action','priorite',prioriteDe(a),PRIORITES_IA)+'</div><div class="edit-grid">'+htmlFamillesAdv(a):'')+(!a.hero?'<label class="field-check"><input name="pnj" type="checkbox" '+(a.pnj?'checked':'')+'>PNJ</label>':'')+(a.pnj?sel('Alignement','alignement',alignementDe({pnj:true,alignement:a.alignement}),ALIGNEMENTS)+'<label class="field-check"><input name="unique" type="checkbox" '+(a.unique===true?'checked':'')+'>Unique</label>':'')+sel('Esquive','esquive',String(esquiveDe(a)),[['0','Aucune'],['2','2+'],['3','3+'],['4','4+'],['5','5+'],['6','6+']])+(a.hero?'<label class="field-check"><input name="rapide" type="checkbox" '+(a.rapide?'checked':'')+'>Rapide (manuel)</label>':'<label class="field-check"><input name="nyctalope" type="checkbox" '+(a.nyctalope===false?'':'checked')+'>Vision dans le noir</label>'+field('Mouvement (m)','mouvement',mouvementPropre(a),'number','min="0" max="99" step="0.5"'))+'</div>'+'<div class="divider"></div><h2>Illustration du token</h2><img class="preview-token" id="draft-image" alt="Token" '+(a.image?'src="'+a.image+'"':'hidden')+'><div class="toolbar"><button type="button" id="token-upload">Importer et optimiser</button>'+'<button type="button" id="token-cadrage"'+(a.image?'':' hidden')+'>Ajuster</button>'+'<button type="button" id="token-remove">Retirer l’image</button></div><input id="token-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>'+(a.hero?'':champSprite(a)+'<div class="divider"></div><h2>Attaques spéciales</h2><div id="attack-edit-list"></div><button type="button" id="add-attack">+ Attaque</button><p class="muted">La réserve et le bonus de dégâts sont appliqués. Portée, cibles multiples et effets indiqués ci-dessous restent manuels.</p>')+'<div class="divider"></div><h2 class="sous-titre">Talents<button type="button" id="add-talent" class="ico plus" title="Créer un talent" aria-label="Créer un talent">+</button></h2><input id="talent-filter" placeholder="Filtrer les talents…" aria-label="Filtrer les talents"><div id="talent-picker"></div><p class="muted">Les talents se créent dans l’onglet Talents. Les Génériques viennent en tête, puis ceux de la '+(a.hero?'classe de l’aventurier':'famille de la créature')+'.</p>'+(a.hero?'<div class="divider"></div><h2>Compétences</h2><p class="muted">Chaque chiffre est un <b>bonus</b>, pas un nombre de dés : un test lance 1 dé plus ce bonus, chaque 4+ est une réussite, chaque 6 relance un dé de plus qui compte à son tour.</p><div class="edit-grid">'+skillNames.map((n,i)=>field(n,'skill'+i,a.skills[i],'number','min="0" max="30"')).join('')+'</div>':'')+'<div class="divider"></div><h2 class="sous-titre">Inventaire<button type="button" id="add-gear" class="ico plus" title="Créer un objet" aria-label="Créer un objet">+</button>'+(a.hero?'':'<button type="button" id="forge-adv" class="ico plus" title="Forger une arme" aria-label="Forger une arme">⚒</button>')+'</h2><div id="inventaire-edit"></div>'+(a.hero?'<div class="edit-grid inv-ajout">'+sel('Ajouter à l’inventaire','inv_ajout','',inventaireOptions())+'<button type="button" id="inv-ajouter">Ajouter</button></div>':'')+'<p class="muted" id="equip-summary"></p><p class="muted">'+(a.hero?'L’inventaire dit tout ce que le combattant possède ; l’équipement, ce qu’il porte — deux mains au plus : une arme à une main et un bouclier, deux armes à une main, ou une arme à deux mains — et une armure. Les dés de l’attaque et la DEF découlent de ce qui est porté ; les objets restent dans l’inventaire.':'Un adversaire porte toujours tout ce qu’il possède, sans compter ses mains : chaque arme est une variante, son bouton en combat, et la meilleure pièce de chaque emplacement fait sa DEF. Le butin est la chance, pour chaque exemplaire, de revenir à l’aventurier le plus proche quand l’adversaire quitte la carte.')+'</p>'+(a.hero?'':'<div class="divider"></div><h2 class="sous-titre">Restes</h2><div id="restes-edit"></div>')+'<div class="divider"></div><label>'+(a.hero?'Inventaire et notes':'Notes')+'<textarea name="notes" rows="4">'+esc(a.notes)+'</textarea></label>';
 /* Un adversaire qui porte une armure tire sa DEF d'elle seule : le champ se tait et
    montre ce que l'armure donne. Son chiffre propre reste dessous — readActor ne lit pas
    un champ éteint — et revient tel quel si l'armure s'en va. */
@@ -7977,8 +7938,6 @@ function refreshEquip(){const f=$('actor-form').elements;if(!f||!$('equip-summar
    :'DEF : la sienne, sans équipement pour l’augmenter.')}
 /* Les cartes des attaques spéciales, au formulaire comme dans le tableau en masse : leur HTML, puis
    leur lecture dans le formulaire qui les porte. */
-function coutEnIcones(cout){const pa=Math.min(3,Math.max(0,Math.trunc(Number(cout&&cout.pa))||0)),pm=Math.min(3,Math.max(0,Math.trunc(Number(cout&&cout.pm))||0));if(!pa&&!pm)return null;
- const s=document.createElement('span');s.className='cout-bas';for(let k=0;k<pa;k++)s.append(Object.assign(document.createElement('i'),{className:'pt action'}));for(let k=0;k<pm;k++)s.append(Object.assign(document.createElement('i'),{className:'pt mvt'}));return s}
 function renderAttacks(){const boite=$('attack-edit-list');if(!boite)return;boite.innerHTML=htmlAttaques(attackDraft);habilleDes(boite);
  boite.querySelectorAll('[data-remove-attack]').forEach(b=>b.onclick=()=>{readAttacks();attackDraft.splice(Number(b.dataset.removeAttack),1);renderAttacks()})}
 function htmlAttaques(liste){return liste.map((a,i)=>'<div class="attack-card" data-attack="'+i+'"><div class="edit-grid">'+field('Nom','an'+i,a.name,'text','required maxlength="100"')+sel('Portée','ar'+i,a.range,[['contact','Contact'],['distance','Distance']])+sel('Cibles','at'+i,a.targets,[['one','Unique'],['all','Multiples (manuel)']])
@@ -8096,7 +8055,7 @@ function readActor(){const f=$('actor-form').elements;readAttacks();const a=stru
   if(e.taille==='small')a.socle='small'}if(a.hero&&typeof majusculeInitiale==='function')a.name=majusculeInitiale(a.name);if(a.hero&&f.metier){if(f.metier.value)a.metier=f.metier.value;else delete a.metier}if(f.extension){if(extensionValide(f.extension.value))a.extension=f.extension.value;else delete a.extension}if(f.nature){if(f.nature.value==='mortvivant'||f.nature.value==='mecanique')a.nature=f.nature.value;else delete a.nature}
  if(!a.hero&&f.nature){const fm=normaliseFamillesMonstre([...document.querySelectorAll('#actor-form input[name="famille"]:checked')].map(x=>x.value));if(fm.length)a.familles=fm;else delete a.familles}
  for(const k of ['hp','max','def','dmg','xp','vie','vieMax','endu','pvBonus','level'])if(f[k]&&!f[k].disabled)a[k]=num(f[k].value,k==='pvBonus'?-9999:k==='vie'?-99:0,k==='xp'?9999999:99999);if(f.sprite){if(f.sprite.value)a.sprite=f.sprite.value;else delete a.sprite}if(f.rapidite){const r=rapiditePropre(f.rapidite.value);if(r)a.rapidite=r;else delete a.rapidite}if(a.hero&&typeof niveauDeXp==='function')a.level=niveauDeXp(a.xp);a.max=Math.max(1,a.max);if(Number.isFinite(a.def))a.def=defPlafonnee(a.def);if(templateIndex!==null)a.hp=a.max;a.hp=Math.min(a.hp,a.max);setState(a,'Coma',!a.hp);if(!a.hero){a.type=f.type.value;if(f.menace)a.menace=f.menace.value;if(f.priorite&&(f.priorite.value==='contact'||f.priorite.value==='distance'))a.priorite=f.priorite.value;if(f.pnj){if(f.pnj.checked)a.pnj=true;else{delete a.pnj;delete a.alignement;delete a.unique}}if(a.pnj&&f.alignement)a.alignement=alignementDe({pnj:true,alignement:f.alignement.value});if(a.pnj&&f.unique){if(f.unique.checked)a.unique=true;else delete a.unique}}// Sans cases à l'écran (adversaires), les valeurs enregistrées sont conservées telles quelles.
- if(f.rapide)a.rapide=f.rapide.checked;if(f.esquive){const v=Math.trunc(Number(f.esquive.value));a.esquive=v>=2&&v<=6?v:0}if(f.nyctalope){if(f.nyctalope.checked)delete a.nyctalope;else a.nyctalope=false}if(f.mouvement&&!a.hero){const v=Number(f.mouvement.value);if(!Number.isFinite(v)||v===DISTANCE_MOUVEMENT)delete a.mouvement;else a.mouvement=Math.max(0,Math.min(99,v))}if(f.pa&&f.pm&&!a.hero)a.points={...(a.points||{}),action:num(f.pa.value,1,POINTS_MAX.action),mouvement:num(f.pm.value,1,POINTS_MAX.mouvement)};if(f.skill0)a.skills=skillNames.map((_,i)=>num(f['skill'+i].value,0,30));// Un adversaire n'a pas de rayon d'armurerie dans son formulaire : ce qu'il porte reste tel quel.
+ if(f.rapide)a.rapide=f.rapide.checked;if(f.esquive){const v=Math.trunc(Number(f.esquive.value));a.esquive=v>=2&&v<=6?v:0}if(f.nyctalope){if(f.nyctalope.checked)delete a.nyctalope;else a.nyctalope=false}if(f.mouvement&&!a.hero){const v=Number(f.mouvement.value);if(!Number.isFinite(v)||v===DISTANCE_MOUVEMENT)delete a.mouvement;else a.mouvement=Math.max(0,Math.min(99,v))}if(f.skill0)a.skills=skillNames.map((_,i)=>num(f['skill'+i].value,0,30));// Un adversaire n'a pas de rayon d'armurerie dans son formulaire : ce qu'il porte reste tel quel.
  // L'inventaire et l'équipement viennent du brouillon, où le formulaire les a composés ; ce qui n'est plus au catalogue s'efface.
  a.inventaire=(Array.isArray(a.inventaire)?a.inventaire:[]).filter(id=>catalog.items.some(o=>o.id===id));a.weapons=(a.weapons||[]).filter(id=>catalog.items.some(o=>o.id===id));
  a.armures=armuresDe(a).filter(id=>catalog.items.some(o=>o.id===id));if(!catalog.items.some(o=>o.id===a.shieldId))a.shieldId='';
@@ -8120,14 +8079,14 @@ function pvDeFiche(a,f){const vivant=editing!==null&&templateIndex===null?actors
    compris, plus l'aura d'un Meneur. Vie × Endurance + classe seuls le minoraient : enregistrer la fiche rabotait les PV d'autant. */
 function pvMaxFiche(a,vie,role,race){return Math.max(1,pvMaximum(catalog.classes,{...a,vie,role,race},catalog.talents,catalog.items)+(Number(a.auraPv)||0))}
 // Un modèle s'écrit au niveau 1.
-function toMonster(a){a=poseNiveauAdv({...a},1);return {...pointsDuModele({pa:pointsMax(a,'action',true),pm:pointsMax(a,'mouvement',true)}),id:crypto.randomUUID(),name:a.name,family:a.role,sexe:a.sexe,race:a.race,pv:a.max,def:a.def,...(a.defRouge===true?{defRouge:true}:{}),...(a.defNoire===true?{defNoire:true}:{}),...(blocageDe(a)?{blocage:blocageDe(a)}:{}),...(a.defBonus>0?{defBonus:a.defBonus}:{}),damage:a.dmg,xp:a.xp,type:a.type,socle:a.socle,menace:a.menace,...(a.priorite?{priorite:a.priorite}:{}),rapide:a.rapide,esquive:a.esquive,...(a.nyctalope===false?{nyctalope:false}:{}),...(mouvementPropre({mouvement:a.mouvement})!==DISTANCE_MOUVEMENT?{mouvement:mouvementPropre({mouvement:a.mouvement})}:{}),notes:a.notes,talents:[...(a.talents||[])],attacks:structuredClone(a.attacks),image:a.image||null,...modeleEnPlus(a),weapons:[...(a.weapons||[])],armures:[...armuresDe(a)],shieldId:a.shieldId||'',...(quantitesRestes(a.quantites,a.inventaire)?{quantites:quantitesRestes(a.quantites,a.inventaire)}:{}),inventaire:[...(a.inventaire||[])],butin:normaliseButin(a.butin,a.inventaire),bourse:normaliseBourse(a.bourse),...(a.pnj?{pnj:true,alignement:alignementDe({pnj:true,alignement:a.alignement}),...(a.unique===true?{unique:true}:{})}:{})}}
+function toMonster(a){a=poseNiveauAdv({...a},1);return {id:crypto.randomUUID(),name:a.name,family:a.role,sexe:a.sexe,race:a.race,pv:a.max,def:a.def,...(a.defRouge===true?{defRouge:true}:{}),...(a.defNoire===true?{defNoire:true}:{}),...(blocageDe(a)?{blocage:blocageDe(a)}:{}),...(a.defBonus>0?{defBonus:a.defBonus}:{}),damage:a.dmg,xp:a.xp,type:a.type,socle:a.socle,menace:a.menace,...(a.priorite?{priorite:a.priorite}:{}),rapide:a.rapide,esquive:a.esquive,...(a.nyctalope===false?{nyctalope:false}:{}),...(mouvementPropre({mouvement:a.mouvement})!==DISTANCE_MOUVEMENT?{mouvement:mouvementPropre({mouvement:a.mouvement})}:{}),notes:a.notes,talents:[...(a.talents||[])],attacks:structuredClone(a.attacks),image:a.image||null,...modeleEnPlus(a),weapons:[...(a.weapons||[])],armures:[...armuresDe(a)],shieldId:a.shieldId||'',...(quantitesRestes(a.quantites,a.inventaire)?{quantites:quantitesRestes(a.quantites,a.inventaire)}:{}),inventaire:[...(a.inventaire||[])],butin:normaliseButin(a.butin,a.inventaire),bourse:normaliseBourse(a.bourse),...(a.pnj?{pnj:true,alignement:alignementDe({pnj:true,alignement:a.alignement}),...(a.unique===true?{unique:true}:{})}:{})}}
 /* Une créature posée sur la table garde le lien vers son modèle : corriger les PV maximum
    au bestiaire corrige ceux qui combattent déjà. Une créature blessée garde sa blessure,
    une créature intacte reste intacte. Les créatures d'avant ce lien sont rattrapées par
    leur nom — c'est tout ce qu'on a d'elles, et seulement quand aucun lien n'est enregistré. */
 /* Ce qui appartient au combat en cours, et que corriger un modèle ne doit pas effacer :
    la place sur la carte, la blessure, les états, les activations et la cible visée. */
-const EN_JEU=['id','x','y','hp','states','bleed','cumuls','checks','target','targets','revealed','hidden','activeAttack','template'];
+const EN_JEU=['id','x','y','hp','states','bleed','cumuls','target','targets','revealed','hidden','activeAttack','template'];
 /* Corriger un modèle corrige les créatures qui le portent déjà sur la table — nom,
    chiffres, attaques, portrait : tout le profil suit. Jusqu'ici seul le plafond de PV
    descendait, si bien qu'on changeait des dés d'attaque sans rien voir changer en jeu.
@@ -8176,7 +8135,7 @@ $('actor-form').onsubmit=e=>{e.preventDefault();if(view!=='mj')return;const a=re
     avait changé depuis — sa position surtout, quand le joueur bougeait pendant que le MJ éditait — repartait à l'ancienne valeur.
     Ce que la fiche n'édite pas reste celui du combattant à l'instant. */
  else if(editing===null){actors.push(a);selected=actors.length-1}
- else{const vif=actors[editing];if(vif)['x','y','checks','mvtReste','mvtTour','talentsJoues','target','targets','tourVu','origineTour','dernierLibre','ajuste','bilan','statsVie','demandeCombat','sortiCombat','lameventPret','accelM','limitesCombat','grimoire','arcanes','arcanesPrets','tirages','rosace','talentsAvantTirages'].forEach(k=>{if(vif[k]===undefined)delete a[k];else a[k]=structuredClone(vif[k])});
+ else{const vif=actors[editing];if(vif)['x','y','target','targets','tourVu','dernierLibre','bilan','statsVie','demandeCombat','sortiCombat','lameventPret','limitesCombat','grimoire','arcanes','arcanesPrets','tirages','rosace','talentsAvantTirages'].forEach(k=>{if(vif[k]===undefined)delete a[k];else a[k]=structuredClone(vif[k])});
   // v1.643 : ses talents aussi, qu'un tirage a pu changer pendant l'édition ; et une autre classe refait tous ses tirages.
   if(vif&&a.hero&&a.tirages){a.talents=[...(vif.talents||[])];if(cleClasse(vif.role)!==cleClasse(a.role)){delete a.tirages;passeAuxTirages(a,catalog.talents)}}actors[editing]=a}
  actorDialog.close();renderHeroes();render();scheduleSave()};
@@ -8815,7 +8774,7 @@ function placesEnGroupe(centre,combien,diam){const t=mapSize();
    Le compte vient de la touche Maj tenue pendant le geste ; chaque exemplaire est une
    créature à part entière, avec son identité et ses points de vie propres, et chacune
    est repoussée hors des murs avant d'apparaître. */
-function poserAdversaire(i,ou,glisse,combien){saveChecks();savePool();
+function poserAdversaire(i,ou,glisse,combien){savePool();
  const m=catalog.monsters[i];if(!m)return;
  // Un PNJ unique n'existe qu'en un exemplaire sur la carte.
  if(m.pnj&&m.unique===true&&actors.some(a=>a&&!a.hero&&a.template===m.id)){sceneDialog2.close();showPage('table');log(m.name+' est unique : il est déjà sur la carte.',{local:true});return}
@@ -8828,7 +8787,7 @@ function poserAdversaire(i,ou,glisse,combien){saveChecks();savePool();
  render();scheduleSave();
  log(n>1?n+' × '+m.name+' posés en groupe.'
   :m.name+(glisse?' posé à l’endroit choisi.':' ajouté à la carte.'))}
-function placerAventurier(i,ou,glisse){saveChecks();savePool();const a=actors[i];if(!a)return;
+function placerAventurier(i,ou,glisse){savePool();const a=actors[i];if(!a)return;
  /* Un aventurier resté hors de la carte y entre en pleine partie — un joueur arrivé en retard : il prend part à l'aventure,
     XP et butin compris, sans rouvrir la carte. */
  // v0.967 : posé à la main, il quitte le Banc.
@@ -8878,8 +8837,7 @@ function glisserVersCarte(el,nom,image,poser,groupe){
   document.addEventListener('keydown',touche,true)})}
 /* La fenêtre de choix montre exactement ce que montre la liste des combattants : le même
    socle rond, le même nom, la même barre de vie et le même écu de DEF. Ce qu'on va poser
-   se lit comme ce qui est déjà en jeu. Pas de pastilles d'activation : un modèle qui n'est
-   pas encore sur la carte n'a ni Action ni Mouvement à dépenser. */
+   se lit comme ce qui est déjà en jeu. */
 function ligneScene(nom,image,detail,clic,poser,fiche){const f=fiche||{};
  const b=document.createElement('button');b.className='actor pick-ligne'+(f.hero?'':' enemy');
  const vignette=document.createElement('span');vignette.className='vignette';
@@ -9338,7 +9296,8 @@ function enteteTalent(d,t,o={}){const nomP=d.querySelector(':scope>.talent-bulle
  const titres=document.createElement('div');titres.className='talent-titres';
  // Le nom d'abord, puis sa nature et ce qui le déclenche, en italique ; une limite déjà prise reste en rouge.
  const sous=document.createElement('p');sous.className='talent-sous';const parts=[talentType(t)[2]];if(sousTypeTalent(t))parts.push(sousTypeTalent(t));
- if(typeof talentDebut==='function'&&talentDebut(t))parts.push('Début de combat');
+ // v1.646 : son temps de recharge ; celui de son porteur, améliorations comprises. Rien au talent de début de combat, joué une fois.
+ if(typeof talentDebut==='function'&&talentDebut(t))parts.push('Début de combat');else if(talentSeJoue(t))parts.push('Recharge '+texteSecondes(a?rechargeDe(a,t):rechargeTalent(t)));
  if(typeof talentDebutTour==='function'&&talentDebutTour(t,a))parts.push('Début de tour');
  d.querySelectorAll(':scope>.talent-limite').forEach(l=>{parts.push(l.classList.contains('epuisee')?l:l.textContent);l.remove()});
  parts.forEach((x,k)=>{if(k)sous.append(' · ');if(typeof x==='string')sous.append(x);else{const s=document.createElement('span');s.className='epuisee';s.textContent=x.textContent;sous.append(s)}});
@@ -9633,22 +9592,17 @@ function ficheOnglet(a){const c=heroCard(a,actors.indexOf(a));c.classList.add('f
  const vignette=(icone,val,nom,nature,desc,teinte)=>{const w=el('div','vignette');icone.before(w);const g=el('span','vignette-icone');g.append(icone);
   const m=el('div','vignette-texte'),h=el('b','vignette-nom',nom);if(teinte)h.style.color='rgb('+teinte+')';m.append(h);if(Array.isArray(desc)){const ul=pucesFiche(desc[0],'vignette-desc vignette-puces');if(ul)m.append(ul)}else if(desc)m.append(el('span','vignette-desc',desc));
   w.append(g,m,el('b','vignette-val',val))};
- const CARACS_FICHE={vie:['Vie',['vie']],endu:['Endurance',['endu']],pv:['PV max',['pv']],def:['DEF',['def']],dmg:['Dégâts',['dmg']],rapidite:['Rapidité',['rapidite']],xp:['XP',['xp']],marques:['Niveau',['marques']],metres:['Mouvement',['metres']],pa:['Point d’Action',['pa']],pm:['Point de Mouvement',['pm']]};
+ const CARACS_FICHE={vie:['Vie',['vie']],endu:['Endurance',['endu']],pv:['PV max',['pv']],def:['DEF',['def']],dmg:['Dégâts',['dmg']],rapidite:['Rapidité',['rapidite']],xp:['XP',['xp']],marques:['Niveau',['marques']],metres:['Mouvement',['metres']]};
  const ch=c.querySelector(':scope>.stat-row'),cp=c.querySelector(':scope>.cadre-comps');
  // v1.226 : le Mouvement, 8e caractéristique, à côté des Dégâts ; son icône se choisit comme les autres (Icônes, « Mouvement »).
  if(ch){const dmg=ch.querySelector(':scope>.stat-tile.t-dmg'),tv=document.createElement('div');tv.className='stat-tile t-metres';tv.style.setProperty('--tint','207,145,82');
   const tot=distanceMouvement(a,catalog.items||[]),n=document.createElement('strong');n.textContent=String(+Number(tot).toFixed(1)).replace('.',',');tv.append(n);
   {const ic=logoBonus({carac:'metres'});if(ic){ic.classList.add('stat-ico');tv.prepend(ic);tv.classList.add('avec-icone')}}
   tv.classList.toggle('en-hausse',tot>mouvementPropre(a));if(dmg)dmg.after(tv);else ch.append(tv)
-  // v1.237 : les PA et les PM, deux caractéristiques de plus, sur la ligne sous les Dégâts et le Mouvement.
-  let apres=tv;[['pa','action'],['pm','mouvement']].forEach(([k,quoi])=>{const t=document.createElement('div');t.className='stat-tile t-'+k;t.style.setProperty('--tint',k==='pa'?'63,143,224':'207,145,82');
-   const v=pointsMax(a,quoi),n=document.createElement('strong');n.textContent=String(v);t.append(n);
-   const ic=logoBonus({carac:k});if(ic){ic.classList.add('stat-ico');t.prepend(ic);t.classList.add('avec-icone')}
-   t.classList.toggle('en-hausse',v>pointsMax(a,quoi,true));apres.after(t);apres=t});
-  // v1.627 : la Rapidité, après les PM ; au survol, d'où elle vient.
-  const r=statTile('rapidite','Rapidité',rapiditeDe(a)+' %');iconeStat(r,'rapidite');r.style.setProperty('--tint',STAT_TINTS.rapidite);r.classList.toggle('en-hausse',bonusFiche(a).rapidite>0);calculAuSurvol(r,()=>detailRapidite(a));apres.after(r)}
- // v1.218 : les Marques à dépenser, une caractéristique de plus ; v1.226 : après le Mouvement, à côté de l'XP ; v1.237 : après les PM.
- if(ch){const dmg=ch.querySelector(':scope>.stat-tile.t-rapidite')||ch.querySelector(':scope>.stat-tile.t-pm')||ch.querySelector(':scope>.stat-tile.t-metres')||ch.querySelector(':scope>.stat-tile.t-dmg'),tm=document.createElement('div');tm.className='stat-tile t-marques avec-icone';tm.style.setProperty('--tint',(typeof STAT_TINTS!=='undefined'&&STAT_TINTS.xp)||'201,162,39');
+  // v1.627 : la Rapidité, après le Mouvement ; au survol, d'où elle vient.
+  const r=statTile('rapidite','Rapidité',rapiditeDe(a)+' %');iconeStat(r,'rapidite');r.style.setProperty('--tint',STAT_TINTS.rapidite);r.classList.toggle('en-hausse',bonusFiche(a).rapidite>0);calculAuSurvol(r,()=>detailRapidite(a));tv.after(r)}
+ // v1.218 : les Marques à dépenser, une caractéristique de plus ; v1.226 : après le Mouvement, à côté de l'XP.
+ if(ch){const dmg=ch.querySelector(':scope>.stat-tile.t-rapidite')||ch.querySelector(':scope>.stat-tile.t-metres')||ch.querySelector(':scope>.stat-tile.t-dmg'),tm=document.createElement('div');tm.className='stat-tile t-marques avec-icone';tm.style.setProperty('--tint',(typeof STAT_TINTS!=='undefined'&&STAT_TINTS.xp)||'201,162,39');
   // v1.261 : les Marques gagnées en tout, celles dépensées dans l'arbre comprises.
   const n=document.createElement('strong');n.textContent=String(marquesGagnees(a));tm.append(iconeMarque('stat-ico'),n);if(dmg)dmg.after(tm);else ch.append(tm)}
  if(ch)[...ch.querySelectorAll(':scope>.stat-tile')].forEach(t=>{const k=([...t.classList].find(x=>x.startsWith('t-'))||'t-').slice(2),s=t.querySelector('strong'),e=t.querySelector('.ecu[aria-label]');
@@ -9847,10 +9801,8 @@ const TEXTES_PUCES={vie:['Nombre de fois où vous pouvez tomber à 0 PV','À 0 P
  pv:['Endurance × Vie','Plus les bonus de classe, d’espèce et de talents'],
  def:['Chaque dé de dégâts qui ne la dépasse pas est arrêté','Augmentée par l’armure et le bouclier'],
  dmg:['Ceux de l’arme en main : moyenne d’un coup, minimum et maximum, temps entre deux coups','Augmentés par la Force au contact, l’Agilité à distance, le Mysticisme pour les sorts'],
- rapidite:['Chaque point accélère vos attaques de 1 %','Chaque point accélère la recharge des PA et des PM de 1 %'],
- pa:['Points d’Action disponibles à chaque tour','Une Attaque ou un talent Action coûte 1 ou 2 PA','Rendus au début de votre tour, ceux non dépensés sont perdus'],
- pm:['Points de Mouvement disponibles à chaque tour','1 PM = 1 mouvement jusqu’à votre distance de Mouvement','Les talents de Mouvement coûtent aussi 1 PM','Rendus au début de votre tour, ceux non dépensés sont perdus'],
- metres:['Distance parcourue pour chaque PM dépensé','Quitter le contact d’un adversaire déclenche ses Dégâts d’Opportunité'],
+ rapidite:['Chaque point accélère vos attaques de 1 %','Chaque point accélère la recharge de vos talents de 1 %'],
+ metres:['Votre vitesse en combat, et la distance d’un mouvement limité en exploration','Quitter le contact d’un adversaire déclenche ses Dégâts d’Opportunité'],
  marques:['Achètent les talents de votre arbre','1 Marque par niveau'],
  xp:TEXTES_PUCES_XP,
  'Agilité':['S’ajoute aux dégâts des armes à distance','Esquiver un piège','Sauter, grimper, garder l’équilibre','Se dégager d’une mêlée'],
@@ -9861,19 +9813,19 @@ const TEXTES_PUCES={vie:['Nombre de fois où vous pouvez tomber à 0 PV','À 0 P
  'Ruse':['Voler (Larcin)','Mentir, tromper, se cacher'],
  'Savoir':['Analyser un adversaire : chaque réussite révèle une information','Se souvenir, déchiffrer, identifier'],
  'Technique':['Crocheter une serrure','Désamorcer un piège','Réparer, fabriquer, manier une invention']};
-/* v1.244 — Dans les puces, chaque mot qui a son icône (PV, Vie, Endurance, DEF, PA, PM, Marques, Dégâts, XP, Mouvement) cède la
+/* v1.244 — Dans les puces, chaque mot qui a son icône (PV, Vie, Endurance, DEF, Marques, Dégâts, XP, Mouvement) cède la
    place à cette icône, à la taille du texte. */
-// Les expressions passent avant les mots : « Points de Mouvement » sont des PM ; un « talent de Mouvement » garde son nom.
-const MOTS_ICONES=[['Points d’Action','pa'],['Points de Mouvement','pm'],['talents de Mouvement',null],['talent de Mouvement',null],['PV','pv'],['Vie','vie'],['Endurance','endu'],['DEF','def'],['PA','pa'],['PM','pm'],['Marques','marque'],['Marque','marque'],['Dégâts','dmg'],['Rapidité','rapidite'],['XP','xp'],['Mouvement','metres']];
+// Les expressions passent avant les mots : un « talent de Mouvement » garde son nom.
+const MOTS_ICONES=[['talents de Mouvement',null],['talent de Mouvement',null],['PV','pv'],['Vie','vie'],['Endurance','endu'],['DEF','def'],['Marques','marque'],['Marque','marque'],['Dégâts','dmg'],['Rapidité','rapidite'],['XP','xp'],['Mouvement','metres']];
 const RE_MOTS_ICONES=new RegExp('(?<![\\p{L}])('+MOTS_ICONES.map(([m])=>m).join('|')+')(?![\\p{L}])','gu');
 function texteAIcones(li,t){let i=0;for(const m of String(t).matchAll(RE_MOTS_ICONES)){if(m.index>i)li.append(t.slice(i,m.index));const k=(MOTS_ICONES.find(([w])=>w===m[1])||[])[1];
   let ic=!k?null:k==='marque'?iconeMarque('puce-ico'):logoBonus({carac:k});if(ic){ic.classList.add('puce-ico');ic.setAttribute&&ic.setAttribute('aria-label',m[1]);li.append(ic)}else li.append(m[1]);i=m.index+m[1].length}
  if(i<t.length)li.append(t.slice(i))}
 function pucesFiche(cle,cls){const perso=catalog.textesFiche&&catalog.textesFiche[cle],l=perso||TEXTES_PUCES[cle];if(!l||!l.length)return null;const ul=document.createElement('ul');ul.className=cls||'';
  l.forEach(t=>{const li=document.createElement('li');if(perso)texteABalises(li,t);else texteAIcones(li,t);ul.append(li)});return ul}
-/* v1.250 — Les textes de la fiche, réécrits par le MJ : une ligne par puce ; {pv}, {vie}, {endu}, {def}, {pa}, {pm}, {marque},
+/* v1.250 — Les textes de la fiche, réécrits par le MJ : une ligne par puce ; {pv}, {vie}, {endu}, {def}, {marque},
    {dmg}, {rapidite}, {xp}, {mouvement} posent l'icône, à la taille du texte. */
-const BALISES_FICHE={pv:'pv',vie:'vie',endu:'endu',def:'def',pa:'pa',pm:'pm',marque:'marque',dmg:'dmg',rapidite:'rapidite',xp:'xp',mouvement:'metres'};
+const BALISES_FICHE={pv:'pv',vie:'vie',endu:'endu',def:'def',marque:'marque',dmg:'dmg',rapidite:'rapidite',xp:'xp',mouvement:'metres'};
 const TEXTE_INTRO_COMPS='Pour un test, vous lancez autant de dés que la compétence, et vous visez le nombre de réussites demandé.';
 function iconeBalise(k){const c=BALISES_FICHE[k];if(!c)return null;const ic=c==='marque'?iconeMarque('puce-ico'):logoBonus({carac:c});if(ic)ic.classList.add('puce-ico');return ic}
 function texteABalises(el,t){let i=0;const s=String(t);for(const m of s.matchAll(/\{([a-z]+)\}/g)){const ic=iconeBalise(m[1]);if(!ic)continue;if(m.index>i)el.append(s.slice(i,m.index));el.append(ic);i=m.index+m[0].length}if(i<s.length)el.append(s.slice(i))}
@@ -9890,7 +9842,7 @@ function ouvreTextesFiche(){if(view!=='mj')return;
  Object.keys(BALISES_FICHE).forEach((k,i)=>{if(i)aide.append(' ');const c=document.createElement('code');c.textContent='{'+k+'}';const ic=iconeBalise(k);aide.append(c);if(ic)aide.append(' ',ic)});
  const champs=$('textes-fiche-champs');champs.replaceChildren();const perso=catalog.textesFiche||{};
  const champ=(cle,titre,origine)=>{const l=document.createElement('label');l.className='textes-fiche-champ';const b=document.createElement('b');b.textContent=titre;const t=document.createElement('textarea');t.dataset.cle=cle;t.dataset.origine=origine;t.rows=Math.max(2,origine.split('\n').length+1);t.value=perso[cle]?perso[cle].join('\n'):origine;l.append(b,t);champs.append(l)};
- [['vie','Vie'],['endu','Endurance'],['pv','PV max'],['def','DEF'],['dmg','Dégâts'],['rapidite','Rapidité'],['metres','Mouvement'],['pa','PA'],['pm','PM'],['marques','Niveau'],['xp','XP']].forEach(([k,n])=>champ(k,n,(TEXTES_PUCES[k]||[]).map(enBalises).join('\n')));
+ [['vie','Vie'],['endu','Endurance'],['pv','PV max'],['def','DEF'],['dmg','Dégâts'],['rapidite','Rapidité'],['metres','Mouvement'],['marques','Niveau'],['xp','XP']].forEach(([k,n])=>champ(k,n,(TEXTES_PUCES[k]||[]).map(enBalises).join('\n')));
  champ('intro-comps','Compétences — phrase d’en-tête',enBalises(TEXTE_INTRO_COMPS));
  skillNames.forEach(n=>champ(n,n,(TEXTES_PUCES[n]||[]).map(enBalises).join('\n')));
  textesFicheDialog.showModal()}
@@ -9988,7 +9940,7 @@ function bonusClasseEspece(a,source){if(!a||!a.hero)return [];const de=k=>!sourc
  // Les points de la création : Vie, Endurance, Dégâts.
  // v1.283 : et les points de compétence répartis à la création.
  if(de('creation')){const c=bonusCreation(a);['vie','endu','pv','dmg'].forEach(k=>ajoute(k,c[k]));(Array.isArray(a.skills)?a.skills:[]).forEach((v,i)=>ajoute('comp',v,i))}
- const ORDRE=['vie','endu','pv','def','dmg','rapidite','metres','pa','pm'],rang=p=>p.carac==='comp'?100+p.comp:(i=>i<0?50:i)(ORDRE.indexOf(p.carac));
+ const ORDRE=['vie','endu','pv','def','dmg','rapidite','metres'],rang=p=>p.carac==='comp'?100+p.comp:(i=>i<0?50:i)(ORDRE.indexOf(p.carac));
  return [...m.values()].sort((x,y)=>rang(x)-rang(y))}
 function rondBonusFiche(p){const r=document.createElement('span');r.className='cat-pill gear-carre talent-carre bonus-rond bonus-'+p.carac;r.tabIndex=0;
  const l=logoBonus(p);if(l)r.append(remplitCase(l));const v=document.createElement('b');v.className='bonus-valeur';v.textContent=String(p.valeur);r.append(v);
