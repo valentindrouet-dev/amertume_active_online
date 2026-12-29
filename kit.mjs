@@ -47,12 +47,19 @@ const T={action:['#58a8f2','#1f5fb4','#bfe0ff'],autre:['#5d73ad','#2c3d74','#d3d
 for(const k in T)K['btn-'+k]=support(158,160,T[k],5,.95);
 const O={bleu:['#4b93dc','#1b4d94','#bcdcff'],gris:['#8d99b3','#4b556d','#dfe5f0'],orange:['#f0a03f','#a7560f','#ffe1b0'],vert:['#63bd58','#24702e','#d2ffc4'],violet:['#a273dd','#5b329c','#e6d2ff']};
 for(const k in O)K['objet-'+k]=support(437,439,O[k],13,.6);
-/* Bulles : fond nuit nuancé de la teinte, le cadre d'argent passé à cette teinte ; la pointe reprend le fond du bas. */
-const teint=l=>x=>x.replace(/stop-color="#[0-9a-f]{6}"/g,'stop-color="'+l+'"').replace('stroke-width="1.65"','stroke-width="3.4"');
+/* Bulles (v1.655) : une plaque unie aux coins échancrés, un seul filet à la teinte, cerné de nuit. La pointe prolonge le filet du bas (6 unités du bord).
+   Dessinées au double : découpe de 68. */
+const mel=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+const plaque=(i,r)=>{const d=522-i,b=150-i;return `M${i+r} ${i}H${d-r}A${r} ${r} 0 0 0 ${d} ${i+r}V${b-r}A${r} ${r} 0 0 0 ${d-r} ${b}H${i+r}A${r} ${r} 0 0 0 ${i} ${b-r}V${i+r}A${r} ${r} 0 0 0 ${i+r} ${i}Z`};
+const double=(w,h,d,defs)=>svg(w*2,h*2,`<g transform="scale(2)">${d}</g>`,defs);
 const B={'':['#2b3c7c','#1d2d63','#c9b98f'],'-action':['#1f4578','#173259','#6db5fa'],'-bonus':['#175650','#123e40','#4fdcc0'],'-commun':['#3b4766','#2a344f','#aab6cf'],'-epique':['#6a421b','#472b14','#f6a94b'],'-inhabituel':['#2a5a34','#1d4028','#79cf6d'],
  '-maitrise':['#625019','#443712','#f7ca4b'],'-mouvement':['#5d422f','#422e22','#dd9f6e'],'-mystique':['#4a3278','#332354','#b98cf0'],'-passif':['#434d66','#2f374c','#b4bfd4'],'-rare':['#1f467d','#17315a','#64aaf2'],'-reaction':['#4a3278','#332354','#bb92f5'],'-ressource':['#544533','#3b3126','#d9b98a'],'-savoir':['#1f417c','#172e5b','#6aa6f0']};
-for(const k in B){const [a,b,l]=B[k];K['bulle'+k]=svg(522,150,`<rect x="6" y="6" width="510" height="138" rx="14" fill="url(#f)"/>`+neuf('cadre-argent',522,150,34,38,1,teint(l)),deg('f',a,b));
- K['bulle-pointe'+k]=svg(80,46,`<path d="M0 0H80V8H62L40 38L18 8H0Z" fill="${b}"/><path d="M0 8H18L40 38L62 8H80" fill="none" stroke="${l}" stroke-width="3"/>`);}
+for(const k in B){const [a,b,l]=B[k],clair=mel(l,'#ffffff',.45),nuit=mel(b,'#050a1c',.55),bas=mel(b,'#070d22',.25);
+ // Le dégradé se joue dans les bords : au centre, qu'une petite bulle écrase, il ferait une bande.
+ K['bulle'+k]=double(522,150,`<path d="${plaque(6,13)}" fill="${nuit}" stroke="${nuit}" stroke-width="8"/><path d="${plaque(6,13)}" fill="url(#f)" stroke="url(#m)" stroke-width="3.6"/>`,
+  `<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mel(a,l,.25)}"/><stop offset=".24" stop-color="${mel(a,b,.35)}"/><stop offset=".76" stop-color="${b}"/><stop offset="1" stop-color="${bas}"/></linearGradient>`+deg('m',clair,l));
+ const v='M0 8H20Q28 8 32 16L40 34L48 16Q52 8 60 8H80';
+ K['bulle-pointe'+k]=double(80,46,`<path d="${v}" fill="none" stroke="${nuit}" stroke-width="8"/><path d="${v}V4H0Z" fill="${bas}"/><path d="${v}" fill="none" stroke="${l}" stroke-width="3.6" stroke-linejoin="round"/>`)}
 
 /* La manette de la Table : les anneaux de l'habillage. Le dedans reste libre, teinté par refonte.css. */
 K.manette=entier('anneau-talent',200);K['manette-or']=entier('anneau-medaillon',240);K.portrait=entier('anneau-portrait-allie',240);

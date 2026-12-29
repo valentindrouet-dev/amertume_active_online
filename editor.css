@@ -1015,7 +1015,8 @@ button.choix-attaque.on:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,2
 .butin-objet>img:not([src]){visibility:hidden}
 #butins .butin-objet>*{width:100%;height:100%;margin:0;object-fit:contain;filter:drop-shadow(0 calc(2*var(--u)) calc(2*var(--u)) #090719af)}
 #butins .butin-objet:is(:hover,:focus-visible)>*{filter:drop-shadow(0 0 calc(3*var(--u)) #fff) drop-shadow(0 0 calc(6*var(--u)) var(--teinte)) brightness(1.09)}
-.butin,#butin-bulle{--teinte:#c4d2e6}:is(.butin,#butin-bulle)[data-rarete=peu-commun]{--teinte:#91eba2}:is(.butin,#butin-bulle)[data-rarete=rare]{--teinte:#7ecbff}:is(.butin,#butin-bulle)[data-rarete=epique]{--teinte:#dca1ff}:is(.butin,#butin-bulle)[data-rarete=legendaire]{--teinte:#fba774}
+.butin,.bulle b[data-rarete]{--teinte:#c4d2e6}:is(.butin,.bulle b)[data-rarete=peu-commun]{--teinte:#91eba2}:is(.butin,.bulle b)[data-rarete=rare]{--teinte:#7ecbff}:is(.butin,.bulle b)[data-rarete=epique]{--teinte:#dca1ff}:is(.butin,.bulle b)[data-rarete=legendaire]{--teinte:#fba774}
+body .bulle .talent-bulle-nom b[data-rarete]{color:var(--teinte);text-shadow:0 0 9px color-mix(in srgb,var(--teinte) 55%,transparent)}
 .butin.hors i{animation-play-state:paused!important}.butin.hors .butin-etincelle,#butins.foule .butin-etincelle:nth-child(n+11){display:none}
 @keyframes butin-respire{to{opacity:.8}}
 @keyframes butin-scintille{23%{opacity:.86}41%{opacity:.97}62%{opacity:.8}80%{opacity:.94}}
@@ -1025,13 +1026,6 @@ button.choix-attaque.on:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,2
 50%{background-position:0 66.6667%}56.25%{background-position:33.3333% 66.6667%}62.5%{background-position:66.6667% 66.6667%}68.75%{background-position:100% 66.6667%}
 75%{background-position:0 100%}81.25%{background-position:33.3333% 100%}87.5%{background-position:66.6667% 100%}93.75%{background-position:100% 100%}100%{background-position:100% 100%;opacity:0}}
 @media(prefers-reduced-motion:reduce){.butin i{animation:none!important}.butin .butin-etincelle{display:none}}
-/* L'infobulle du kit. AaoTexte est réduite de 5 % : 20 et 15,8 px donnent les 19 et 15 px d'Aspre. */
-#butin-bulle{position:fixed;z-index:10000;box-sizing:border-box;width:max-content;min-width:152px;max-width:350px;padding:0 6px;border:13px solid transparent;border-image-slice:39 fill;border-image-repeat:stretch;filter:drop-shadow(0 3px 4px #07102880);text-align:center;text-shadow:0 2px 2px #091328;pointer-events:none;user-select:none}
-#butin-bulle strong{display:block;margin-top:-5px;padding-bottom:7px;color:#fff8e9;font:700 20px/23px AaoTexte,system-ui;overflow-wrap:anywhere}
-#butin-bulle span{display:block;margin:2px 0 -5px;color:var(--teinte);font:500 15.8px/18px AaoTexte,system-ui}
-#butin-bulle span::before,#butin-bulle span::after{content:'';display:inline-block;width:5px;height:5px;margin:0 9px 3px;transform:rotate(45deg);background:var(--teinte)}
-#butin-bulle::after{content:'';position:absolute;box-sizing:border-box;left:var(--pointe,50%);bottom:-17px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#fffedb,#f6cb73 56%,#b48142);border:1px solid #78562a}
-#butin-bulle.dessous::after{bottom:auto;top:-17px}
 .token.objet:hover{box-shadow:0 calc(var(--token)*.055) calc(var(--token)*.17) #0008,0 0 0 max(1px,calc(var(--token)*.04)) #ffffffcc}
 .objet-liste{display:flex;flex-direction:column;gap:5px;max-height:38vh;overflow:auto;margin-top:8px}
 .objet-liste h3{margin:8px 0 2px;font:600 11px AaoTexte,system-ui;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}

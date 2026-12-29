@@ -2383,12 +2383,12 @@ function placerBulle(){if(!bulleEl||!bulleAncre)return;
  /* Une vignette sans place à l'écran — la fiche d'un onglet caché, la même qu'ailleurs —
     n'ancre rien : la bulle s'en irait se coller dans le coin. */
  if(!bulleAncre.isConnected||(!r.width&&!r.height)){fermerBulle();return}
- const e=agranditBulle(bulleEl,sommet),b=bulleEl.getBoundingClientRect(),dessous=r.top-b.height-12*e<sommet;
+ const e=agranditBulle(bulleEl,sommet),b=bulleEl.getBoundingClientRect(),dessous=r.top-b.height-15*e<sommet;
  // Les jetons des cibles flottent à droite de la bulle : la place qu'ils prennent se garde aussi au bord de la fenêtre.
  const j=bulleEl.querySelector('.bulle-cibles'),deborde=j?j.getBoundingClientRect().width+10:0,large=b.width+deborde;
  // Sans place ni au-dessus ni dessous : à droite, sinon à gauche, sans flèche.
- const serre=dessous&&r.bottom+b.height+12*e>innerHeight,cote=!serre?null:r.right+8+large<=innerWidth-marge?r.right+8:r.left-8-large>=marge?r.left-8-large:null;
- const haut=cote!==null?r.top+r.height/2-b.height/2:dessous?r.bottom+10*e:r.top-b.height-10*e;
+ const serre=dessous&&r.bottom+b.height+15*e>innerHeight,cote=!serre?null:r.right+8+large<=innerWidth-marge?r.right+8:r.left-8-large>=marge?r.left-8-large:null;
+ const haut=cote!==null?r.top+r.height/2-b.height/2:dessous?r.bottom+13*e:r.top-b.height-13*e;
  let gauche=cote!==null?cote:r.left+r.width/2-b.width/2;
  // Les deux bulles d'un palier restent dans l'arbre : elles n'en débordent pas.
  const cadre=bulleEl.querySelector('.bulles-paliers')&&bulleEl.closest('#arbres'),c=cadre&&cadre.getBoundingClientRect();

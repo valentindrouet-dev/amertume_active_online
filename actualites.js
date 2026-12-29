@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.655","d":"2026-12-29","t":"Infobulles : nouveau cadre, pointe recalée, butin au nom seul"},
 {"v":"1.654","d":"2026-12-29","t":"Butin au sol : halos, faisceaux et infobulles"},
 {"v":"1.653","d":"2026-12-29","t":"Les dégâts des adversaires en rouge"},
 {"v":"1.652","d":"2026-12-29","t":"Butin au sol, XP à la mort, Auto ou Manuel par aventurier"},

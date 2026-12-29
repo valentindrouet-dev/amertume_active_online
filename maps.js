@@ -792,7 +792,7 @@ const pieceButin=b=>b.or?null:(catalog.items||[]).find(o=>o&&o.id===(b.forge?b.f
 const EFFETS_BUTIN={commun:'commun',ressource:'commun',inhabituel:'peu-commun',rare:'rare',mystique:'epique',epique:'legendaire'};
 const COUCHES_BUTIN={commun:['repere'],'peu-commun':['repere'],rare:['faisceau','etoile','particule'],epique:['faisceau','etoile','particule'],legendaire:['faisceau','etoile','particule']};
 const imageButin=(r,couche)=>imgUrl('ui/butin/'+r+'-'+couche+'.webp'),texturesButin=[];
-document.addEventListener('amertume-partie-chargee',()=>(window.requestIdleCallback||setTimeout)(()=>Object.entries(COUCHES_BUTIN).forEach(([r,l])=>['halo','apparition','bulle',...l].forEach(c=>{
+document.addEventListener('amertume-partie-chargee',()=>(window.requestIdleCallback||setTimeout)(()=>Object.entries(COUCHES_BUTIN).forEach(([r,l])=>['halo','apparition',...l].forEach(c=>{
  const im=new Image();im.src=imageButin(r,c);texturesButin.push(im)}))),{once:true});
 // Une naissance : l'heure, et le corps d'où la pièce saute. Une pièce déjà au sol quand la carte s'ouvre n'en a pas, et ne rejoue rien.
 const naitButin=(b,f)=>butinsNes.set(b.id,{t:performance.now(),x:f?f.x:b.x,y:f?f.y:b.y});
@@ -811,7 +811,7 @@ function renderButins(){const vue=$('butins'),m=currentMap(),anciens=new Map([..
  (m&&m.butins||[]).forEach(b=>{const o=pieceButin(b);if(!b.or&&!o||oeilJoueur()&&!centreVuTroupe(b.x,b.y))return;let t=anciens.get(b.id);anciens.delete(b.id);const neuf=!t;
   if(neuf){t=dessineButin(b,o);vue.append(t)}t.style.left=b.x+'%';t.style.top=b.y+'%';
   if(neuf){const n=butinsNes.get(b.id);if(n&&performance.now()-n.t<1500&&!calmeVfx())sauteButin(t,n,b,70*nes++)}});
- anciens.forEach(t=>t.remove());
+ if(anciens.size){anciens.forEach(t=>t.remove());bulleOrpheline()}
  // Au-delà de six pièces à faisceau, huit étincelles chacune.
  vue.classList.toggle('foule',vue.querySelectorAll('.butin-faisceau').length>6)}
 function dessineButin(b,o){const r=o?EFFETS_BUTIN[rareteDe(o)]:'commun',t=document.createElement('div'),sol=document.createElement('div'),bouton=document.createElement('button');
@@ -821,11 +821,12 @@ function dessineButin(b,o){const r=o?EFFETS_BUTIN[rareteDe(o)]:'commun',t=docume
  if(COUCHES_BUTIN[r].includes('faisceau')){const f=couche('faisceau',sol),fort=r!=='rare';if(horsCadreButin)horsCadreButin.observe(f);
   for(let j=0,part=Math.random()*3;j<(fort?21:16);j++){const e=couche(j%5?'particule':'etoile',sol),s=j%5?10+j%4:22;e.classList.add('butin-etincelle');
    e.style.cssText+=';--s:'+s+';--x:'+(Math.sin(j*13.97)*27+Math.random()*4-2).toFixed(1)+';--duree:'+((2.4+j%6*.25)*(.9+Math.random()*.25)).toFixed(2)+'s;--retard:'+(-j*1.371-part).toFixed(2)+'s;--monte:'+(-(fort?180:125)*(.78+j%5*.05)).toFixed(0)}}
- bouton.type='button';bouton.className='butin-objet';const nom=b.or?b.or+' or':o.name+(b.n>1?' ×'+b.n:''),rarete=b.or?'Monnaie':NOM_RARETE(rareteDe(o));bouton.setAttribute('aria-label','Ramasser : '+nom+', '+rarete);
+ bouton.type='button';bouton.className='butin-objet';const nom=b.or?b.or+' or':o.name+(b.n>1?' ×'+b.n:'');bouton.setAttribute('aria-label','Ramasser : '+nom+(o?', '+NOM_RARETE(rareteDe(o)):''));
  const im=b.or?Object.assign(document.createElement('i'),{className:'piece-or'}):logoEquipement(o);if(im)bouton.append(im);else bouton.textContent=o.name[0].toUpperCase();
  t.append(sol,bouton);if(COUCHES_BUTIN[r].includes('repere'))couche('repere',t);
- bouton.onpointerenter=bouton.onpointermove=e=>{if(e.pointerType==='mouse'&&bulleButin.sur!==bouton)bulleButin(bouton,r,nom,rarete)};
- bouton.onpointerleave=()=>bulleButin(null);bouton.onpointerdown=e=>{if(e.button===0)e.stopPropagation()};
+ // v1.655 : l'infobulle du site, au cadre et au nom de la couleur de sa rareté.
+ surveille(bouton,()=>{bulleTitre(bouton,nom,'');if(!o||bulleAncre!==bouton)return;bulleEl.dataset.genre=rareteDe(o);bulleEl.querySelector('.talent-bulle-nom b').dataset.rarete=r});
+ bouton.onpointerdown=e=>{if(e.button===0)e.stopPropagation()};
  bouton.onclick=e=>{e.stopPropagation();const c=currentMap(),x=c&&(c.butins||[]).find(y=>y.id===b.id);if(x)vaRamasser(x)};
  return t}
 // Du corps au sol en 480 ms : une cloche, un petit rebond ; l'éclat de sa rareté à l'impact, puis le halo et le faisceau s'installent.
@@ -835,14 +836,6 @@ function sauteButin(t,de,b,retard){const {width:W,height:H}=mapSize(),dx=(de.x-b
  t.querySelectorAll('.butin-sol,.butin-repere').forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:420,delay:sol,fill:'backwards'}));
  const f=t.querySelector('.butin-faisceau');if(f)f.animate([{transform:'scaleY(.1)'},{transform:'none'}],{duration:420,delay:sol,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'});
  const e=document.createElement('i');e.className='butin-apparition';e.style.backgroundImage='url("'+imageButin(t.dataset.rarete,'apparition')+'")';e.style.animationDelay=sol+'ms';e.onanimationend=()=>e.remove();t.append(e)}
-/* Le nom et la rareté, au survol de l'icône seule : une infobulle à taille d'écran, qui suit la pièce si la caméra bouge et tombe dès que la souris
-   la quitte ou que la pièce est ramassée. */
-function bulleButin(sur,r,nom,rarete){let t=$('butin-bulle');bulleButin.sur=sur;if(!sur){if(t)t.hidden=true;return}
- if(!t){t=document.createElement('div');t.id='butin-bulle';t.setAttribute('role','tooltip');t.append(document.createElement('strong'),document.createElement('span'));document.body.append(t)}
- t.dataset.rarete=r;t.style.borderImageSource='url("'+imageButin(r,'bulle')+'")';t.firstChild.textContent=nom;t.lastChild.textContent=rarete;t.hidden=false;
- const suit=()=>{if(bulleButin.sur!==sur)return;if(!sur.isConnected||!sur.matches(':hover')){bulleButin(null);return}
-  const c=sur.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,mx=c.left+c.width/2,x=Math.max(6,Math.min(innerWidth-w-6,mx-w/2)),dessous=c.top<h+20;
-  t.style.left=x+'px';t.style.top=(dessous?c.bottom+14:c.top-h-14)+'px';t.classList.toggle('dessous',dessous);t.style.setProperty('--pointe',Math.min(w-32,Math.max(6,mx-x-13))+'px');requestAnimationFrame(suit)};suit()}
 const butinAPortee=(a,b)=>objetAPortee(a,{x:b.x,y:b.y,taille:'small'});
 function vaRamasser(b){const peut=i=>{const a=actors[i];return !!a&&a.hero&&!a.horsCarte&&alive(a)&&controlled(i)},size=mapSize();
  if(!peut(selected)){const l=actors.map((a,i)=>i).filter(peut).sort((i,j)=>tokenDistance(actors[i],b,size)-tokenDistance(actors[j],b,size));if(!l.length)return;selected=l[0];markOnly(selected);render()}

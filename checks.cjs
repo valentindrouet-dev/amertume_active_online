@@ -1903,7 +1903,7 @@ assert.ok(src.includes('const BULLES=true;')&&src.includes('function ouvrirBulle
  &&!src.includes("chev.textContent='⌄'")&&src.includes('surveille(pill,montre);(deux?(estGrand(t)?grands:moyens):MOYENS.includes(talentType(t)[0])?moyens:grands).append(carte)});')
  &&src.includes('function fermerBulle()')&&src.includes("document.addEventListener('pointerdown',bulleDehors,true);")
  &&src.includes("document.addEventListener('keydown',bulleEchap,true);")&&src.includes(" e.preventDefault();e.stopPropagation();fermerBulle()}")&&src.includes("window.addEventListener('scroll',fermerBulle,true);window.addEventListener('resize',fermerBulle)")
- &&src.includes("if(!bulleAncre.isConnected||(!r.width&&!r.height)){fermerBulle();return}")&&src.includes("function ancreVisible(el){return !!el&&el.isConnected&&(!!el.offsetParent||(el instanceof SVGElement&&el.getClientRects().length>0))}")&&src.includes('dessous=r.top-b.height-12*e<sommet;')
+ &&src.includes("if(!bulleAncre.isConnected||(!r.width&&!r.height)){fermerBulle();return}")&&src.includes("function ancreVisible(el){return !!el&&el.isConnected&&(!!el.offsetParent||(el instanceof SVGElement&&el.getClientRects().length>0))}")&&src.includes('dessous=r.top-b.height-15*e<sommet;')
  &&src.includes("bulleEl.style.setProperty('--fleche',")
  // Les deux chemins cohabitent : la bulle, et le dépliant d'avant si l'on repasse BULLES à faux.
  &&src.includes("if(BULLES&&ouvert)requestAnimationFrame(()=>{if(bulleEl&&gearOuvert===cle&&ancreVisible(p))reposeBulle(montre)});")
@@ -6532,5 +6532,5 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  vm.runInContext(carto.slice(carto.indexOf('const EFFETS_BUTIN='),carto.indexOf('// Les effets d\'une pièce hors du cadre'))+';this.K=[EFFETS_BUTIN,COUCHES_BUTIN]',ctx);
  ctx.poseButins({x:50,y:50,name:'Rat'},Array.from({length:12},()=>({item:'m'})));const l=carte.butins;assert.equal(l.length,12);assert.ok(l.every(b=>b.x<52&&ctx.butinsNes.has(b.id)),'aucune pièce derrière le mur');
  let min=1e9;l.forEach((a,i)=>l.slice(i+1).forEach(b=>{min=Math.min(min,Math.hypot(a.x-b.x,a.y-b.y)*10)}));assert.ok(min>=8,'les pièces ne se superposent pas : '+min);
- const [effets,couches]=ctx.K;[...C.RARETES.map(([k])=>k),'ressource'].forEach(k=>['halo','apparition','bulle',...couches[effets[k]]].forEach(c=>assert.ok(fs.existsSync('img/ui/butin/'+effets[k]+'-'+c+'.webp'),'image de butin '+k+' '+c)));
+ const [effets,couches]=ctx.K;[...C.RARETES.map(([k])=>k),'ressource'].forEach(k=>['halo','apparition',...couches[effets[k]]].forEach(c=>assert.ok(fs.existsSync('img/ui/butin/'+effets[k]+'-'+c+'.webp'),'image de butin '+k+' '+c)));
  assert.ok(!/className='token objet butin'/.test(carto)&&fs.readFileSync('index.html','utf8').includes('<div id="butins"></div>'),'le butin sur sa couche, sous les socles')}
