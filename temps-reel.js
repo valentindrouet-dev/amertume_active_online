@@ -247,7 +247,7 @@ function trTemps(ts,dt){
  if(trM&&!enCombat())trVeille();
  // Un combat neuf part sans attendre la veille suivante.
  if(!trM&&enCombat()&&trCombatVu!==numeroCombat){trCombatVu=numeroCombat;trT300=-1e9}
- if(ts-trT300>300){trT300=ts;tente(trVeille,'temps réel, veille');tente(ramasseButins,'ramasseButins')}if(!trM)return;
+ if(ts-trT300>300){trT300=ts;tente(trVeille,'temps réel, veille');tente(ramasseButins,'ramasseButins');tente(porteRejointe,'porteRejointe')}if(!trM)return;
  if(trAttend&&!gesteAttend()&&!fermeFormesMur&&!choixCourse){const x=trAttend;trAttend=null;if(!x.paye)x.rend()}
  if(!trRetenu()&&trM.actif)tente(()=>trDans(()=>{
   trIds.forEach(id=>{const l=trM.lire(id);if(l&&l.enAttente&&trTalent(id,l.enAttente).fonce){const a=trActeur(id);trElan.set(id,{x:a.x,y:a.y})}});

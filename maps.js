@@ -1660,6 +1660,20 @@ function calqueFenetres(){let f=$('map-fenetres');if(!f){const doors=$('map-door
   fog.before(f)}return f}
 /* v0.976 : ce qui manœuvre chaque porte dessinée, pour le rond qui l'ouvre (renderBoutonsPortes). */
 const manoeuvresPorte=new Map();
+/* v1.663 — Une porte ou une fenêtre cliquée hors de portée : l'aventurier (chez le MJ, le sélectionné) y marche et la manœuvre dès qu'il la touche ;
+   ouverte, il va où l'on a cliqué, sans la fermer. Un autre ordre en chemin y renonce. Rend faux si personne n'a à marcher. */
+let porteVoulue=null;
+function vaALaPorte(d,e){const i=view==='mj'?selected:owner,a=actors[i],size=mapSize();if(!a||!a.hero||!alive(a)||a.horsCarte||!size.width||porteAtteinte(a,d))return false;
+ if(selected!==i){selected=i;markOnly(i);render()}
+ const avant=trButs.get(a.id);clicSol(d.open?mapPct(e):devantPorte(a,d,size));const but=trButs.get(a.id),part=!!but&&but!==avant;
+ porteVoulue=part&&!d.open?{x:d.x,y:d.y,id:a.id,but}:null;return part}
+// Devant la porte, du côté où il est : son milieu, close, est dans un mur, et le plus près de lui serait aussi bien l'autre côté.
+function devantPorte(a,d,size){const f=doorFrame(d,size.width/size.height),long=f.hw>=f.hh,nx=long?f.vx:f.ux,ny=long?f.vy:f.uy,
+ k=(Math.min(f.hw,f.hh)+tokenOf(a)*.6/size.height*100)*((a.x*f.r-f.cx)*nx+(a.y-f.cy)*ny<0?-1:1);return {x:(f.cx+nx*k)/f.r,y:f.cy+ny*k}}
+// Trois fois par seconde (temps-reel.js).
+function porteRejointe(){const v=porteVoulue;if(!v)return;const m=currentMap(),a=actors.find(x=>x&&x.id===v.id),d=m&&(m.doors||[]).find(x=>x.x===v.x&&x.y===v.y),but=trButs.get(v.id);
+ if(!a||!d||d.open||but&&but!==v.but){porteVoulue=null;return}
+ if(porteAtteinte(a,d)){porteVoulue=null;const f=manoeuvresPorte.get(d);if(f)f()}else if(!but)porteVoulue=null}
 function renderPortes(){manoeuvresPorte.clear();const portes=$('map-doors'),fenetres=calqueFenetres(),m=currentMap();portes.replaceChildren();if(fenetres&&fenetres!==portes)fenetres.replaceChildren();if(!m)return;
  (m.doors||[]).forEach((d,i)=>{
   const mj=view==='mj';
@@ -1672,11 +1686,11 @@ function renderPortes(){manoeuvresPorte.clear();const portes=$('map-doors'),fene
   /* La clé de la porte, dans l'inventaire de l'aventurier choisi : elle ouvre ce que seul le MJ ouvrait —
      une porte verrouillée, un passage secret découvert et verrouillé. Elle n'est pas consommée. */
   const parCle=!mj&&d.keyLocked&&!!d.cleId&&aLaCle(heroActif(),d.cleId)&&(!d.secret||d.open||d.decouvert);
-  const ouvrable=mj||((!doorLockedFor(d,mj)||parCle)&&doorInReach(d));
+  const ouvrable=mj||!doorLockedFor(d,mj)||parCle;
   const el=svgPorte(d,m.ratio,'door'+(d.open?' open':'')+(d.keyLocked?' keyed':'')
-   +(d.secret?' secret':'')+(d.fenetre?' fenetre':'')+(ouvrable?' can-open':'')+(!mj&&!doorInReach(d)?' loin':''));
+   +(d.secret?' secret':'')+(d.fenetre?' fenetre':'')+(ouvrable?' can-open':''));
   el.style.pointerEvents='all';
-  el.onclick=()=>{
+  const manoeuvre=()=>{
    if(doorLockedFor(d,mj)&&!parCle){log(d.secret&&!d.open
     ?'Rien ici qu’un mur : ce passage n’existe pas pour la troupe.'
     :d.fenetre?'Cette fenêtre est verrouillée : seul le MJ peut l’ouvrir.':'Cette porte est verrouillée : seul le MJ peut l’ouvrir.');return}
@@ -1686,7 +1700,8 @@ function renderPortes(){manoeuvresPorte.clear();const portes=$('map-doors'),fene
     if(o&&h&&typeof retirerInventaire==='function'){retirerInventaire(h,o);if(typeof renderHeroes==='function')renderHeroes()}}
    d.open=!d.open;
    render();saveMaps();scheduleSave()};
-  manoeuvresPorte.set(d,el.onclick);
+  el.onclick=e=>{if(!vaALaPorte(d,e))manoeuvre()};
+  manoeuvresPorte.set(d,manoeuvre);
   // v0.996 : les portes aussi se peignent sous le brouillard, comme les fenêtres.
   (fenetres||portes).append(el);
   if(!d.open&&!d.fenetre&&!d.secret){el.classList.add('pleine');el.after(fondPorte(d,m.ratio))}});(fenetres||portes).append(grainPortes(m));portesBoutonsCle='';if($('map-view'))renderBoutonsPortes()}
