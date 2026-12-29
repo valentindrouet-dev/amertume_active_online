@@ -94,16 +94,18 @@ function creer(pont, reglages) {
   const mini = (a, b) => pont.traverse && pont.traverse(a.id, b.id) ? -Infinity : a.r + b.r + R.jeu;
   const gene = (e, x, y) => U.find(u => { if (u === e || !vivant(u)) return false; const d = Math.hypot(u.x - x, u.y - y); return d < mini(e, u) && d < dist(e, u) - 1e-9; }) || null;
   const murOK = (e, x, y) => { const c = degage(x, y); return c >= e.r - .05 || c > degage(e.x, e.y); };
+  // AAO v1.660 : une place ne se prend jamais derrière un mur. « carte.barre(a, b) », facultatif : un mur entre deux points.
+  const barre = (a, x, y) => !!carte.barre && carte.barre(a, { x, y });
   const passe = (e, x, y) => murOK(e, x, y) && !gene(e, x, y);
   const libre = (e, x, y, sauf) => degage(x, y) >= e.r - .05 && !U.some(u => u !== e && u !== sauf && vivant(u) && Math.hypot(u.x - x, u.y - y) < mini(e, u));
   function place(e, c, garde) {              // une place libre au contact de c, la plus proche de e
-    const ok = (x, y) => libre(e, x, y, c) && !U.some(u => u !== e && u.camp === e.camp && u.but && u.but.type === "attaque" && u.siege && u.siege.id === c.id && Math.hypot(c.x + u.siege.dx - x, c.y + u.siege.dy - y) < mini(e, u) && Math.hypot(c.x + u.siege.dx - u.x, c.y + u.siege.dy - u.y) < Math.hypot(x - e.x, y - e.y));
+    const ok = (x, y) => libre(e, x, y, c) && !barre(c, x, y) && !U.some(u => u !== e && u.camp === e.camp && u.but && u.but.type === "attaque" && u.siege && u.siege.id === c.id && Math.hypot(c.x + u.siege.dx - x, c.y + u.siege.dy - y) < mini(e, u) && Math.hypot(c.x + u.siege.dx - u.x, c.y + u.siege.dy - u.y) < Math.hypot(x - e.x, y - e.y));
     const S = e.siege; if (S && S.id === c.id) { const x = c.x + S.dx, y = c.y + S.dy; if (ok(x, y) && Math.hypot(x - e.x, y - e.y) < 3) return { x, y }; }
     const a0 = Math.atan2(e.y - c.y, e.x - c.x);
     for (let k = 0; k <= 10; k++) for (const s of k ? [1, -1] : [1]) for (const g of [.1, .32]) { const a = a0 + s * k * Math.PI / 10, L = e.r + c.r + g, x = c.x + Math.cos(a) * L, y = c.y + Math.sin(a) * L; if (ok(x, y)) { if (garde) e.siege = { id: c.id, dx: x - c.x, dy: y - c.y }; return { x, y }; } }
     return null;
   }
-  const libreAutour = (e, x, y) => { for (let L = 0; L < 8; L += .3) for (let k = 0; k < 12; k++) { const X = x + Math.cos(k * .5236) * L, Y = y + Math.sin(k * .5236) * L; if (libre(e, X, Y)) return { x: X, y: Y }; } return { x, y }; };
+  const libreAutour = (e, x, y) => { for (const mur of [true, false]) for (let L = 0; L < 8; L += .3) for (let k = 0; k < 12; k++) { const X = x + Math.cos(k * .5236) * L, Y = y + Math.sin(k * .5236) * L; if (libre(e, X, Y) && !(mur && barre({ x, y }, X, Y))) return { x: X, y: Y }; } return { x, y }; };
 
   /* ----- Chemins ----- */
   function chemin(e, but) { e.attend = false; let c = trace(e, but, e.r - .02, true); if (c.length) return c; e.attend = true; for (const m of [.95, .7, .5]) { c = trace(e, but, e.r * m, false); if (c.length) return c; }
@@ -161,7 +163,8 @@ function creer(pont, reglages) {
     a.opp[v.id] = t + R.tour; emet("opportunite", { id: a.id, cible: v.id }); frappe(a, v, "opportunite");
   }
   function frappe(a, c, genre) { emet("attaque", { id: a.id, cible: c.id, genre }); pont.attaque(a.id, c.id, { genre, bonus: genre !== "continue" && genre !== "opportunite" ? true : R.bonusSurAttaqueContinue }); F.delete(a.id); F.delete(c.id); if (!vivant(c)) tombe(c); if (!vivant(a)) tombe(a); }
-  function tombe(u) { if (u.mort) return; u.mort = true; Object.assign(u, { charge: null, but: null, path: [], glisse: null, fonce: null, cible: null, attente: null, etats: {} }); for (const k of [...contacts]) if (k.split("|").includes(String(u.id))) contacts.delete(k); emet("mort", { id: u.id }); }
+  // AAO v1.660 : tué en pleine course, il ne court plus ; sinon l'affichage le ferait trembler sur place.
+  function tombe(u) { if (u.mort) return; u.mort = true; Object.assign(u, { bouge: false, vx: 0, vy: 0, charge: null, but: null, path: [], glisse: null, fonce: null, cible: null, attente: null, etats: {} }); for (const k of [...contacts]) if (k.split("|").includes(String(u.id))) contacts.delete(k); emet("mort", { id: u.id }); }
 
   /* ----- États ----- */
   function etat(id, nom, secondes, details) {

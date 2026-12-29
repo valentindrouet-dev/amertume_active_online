@@ -1142,6 +1142,16 @@ function trouPorte(d,map){if(!d||!(d.w>0&&d.h>0))return null;
  const lo=-(demi+sonde(-1)),hi=demi+sonde(1);
  const pt=(k,o)=>[(f.cx+kx*k+lx*o)/f.r,f.cy+ky*k+ly*o];
  return [pt(lo,-autre),pt(hi,-autre),pt(hi,autre),pt(lo,autre)]}
+/* v1.660 : ouverte, une porte ne perce que son mur. Celui qui longe un de ses bouts (le mur d'un couloir, là où la porte le barre) reste debout, sinon on
+   sortirait par le côté. Sur 24 lignes d'un bout à l'autre du trou : la matière qui commence dans la porte et finit avant le cinquième de sa largeur, sans
+   rien au-delà du bout, est ce mur ; celle qui vient de plus loin est le mur percé. */
+function jouesPorte(trou,map){const [A,B,,D]=trou,ux=B[0]-A[0],uy=B[1]-A[1],vx=D[0]-A[0],vy=D[1]-A[1],det=ux*vy-uy*vx,n=24,joues=[];if(!det)return joues;
+ const uv=([x,y])=>[((x-A[0])*vy-(y-A[1])*vx)/det,((y-A[1])*ux-(x-A[0])*uy)/det],pt=(u,v)=>[A[0]+u*ux+v*vx,A[1]+u*uy+v*vy];
+ const polys=matiereDe(map).map(p=>p.anneaux.flatMap(r=>{const q=r.map(uv);return q.map((a,k)=>[a,q[(k+1)%q.length]])}).filter(([a,b])=>Math.max(a[0],b[0])>0&&Math.min(a[0],b[0])<1));
+ for(let i=0;i<n;i++){const u=(i+.5)/n;polys.forEach(aretes=>{const l=aretes.filter(([a,b])=>a[0]>u!==b[0]>u).map(([a,b])=>a[1]+(u-a[0])/(b[0]-a[0])*(b[1]-a[1])).sort((a,b)=>a-b);
+  for(let k=0;k+1<l.length;k+=2){const bout=l[k]>=0&&l[k+1]<=.2?[0,l[k+1]]:l[k]>=.8&&l[k+1]<=1?[l[k],1]:null;if(!bout)continue;
+   const u0=Math.max(0,u-1.5/n),u1=Math.min(1,u+1.5/n);joues.push([anneauFerme([pt(u0,bout[0]),pt(u1,bout[0]),pt(u1,bout[1]),pt(u0,bout[1])])])}})}
+ return joues}
 // Une porte close rebouche exactement le trou qu'elle avait percé, prolongement compris.
 function doorBlocks(map){const l=(map&&map.doors||[]).filter(d=>d&&d.w>0&&d.h>0);
  return [...l.filter(d=>d.fenetre&&d.open).map(d=>trouPorte(d,map)),...l.filter(d=>!d.fenetre&&!d.open&&(porteCouvre(d)||!porteSurMatiere(d,map))).map(d=>doorPolygon(d,map.ratio))].filter(Boolean)}
@@ -1154,7 +1164,7 @@ function doorBlocksVue(map){return (map&&map.doors||[]).filter(d=>d&&!d.fenetre&
 function wallShape(map){const polys=matiereDe(map);
  const trous=(map&&map.doors||[]).filter(d=>doorPierces(d)&&d.w>0&&d.h>0).map(d=>trouPorte(d,map)).filter(Boolean);
  let mp=versClip(polys);
- if(mp.length&&trous.length)mp=Clipper.difference(mp,...trous.map(t=>[[anneauFerme(t)]]));
+ if(mp.length&&trous.length)mp=Clipper.difference(mp,...trous.map(t=>{const joues=jouesPorte(t,map),trou=[[anneauFerme(t)]];return joues.length?Clipper.difference(trou,...joues):trou}));
  return {contours:depuisClip(mp).flatMap(p=>p.anneaux)}}
 // Le mur tel qu'il se peint à la table : sans ce que ses portes closes recouvrent.
 function murPeint(map,murs){const l=(map&&map.doors||[]).filter(porteCouvre);if(!l.length||!murs.contours.length)return murs;

@@ -8,7 +8,7 @@ function rgEl(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.clas
 const rgHtml=html=>({html});
 // Un dé, à la couleur du jeu : sa face, ou son nom en bulle.
 function rgDe(c,v){const s=document.createElement('span');s.className='j-de rg-de'+(typeof DARK_DIE!=='undefined'&&DARK_DIE.includes(c)?' dark':'');
- s.style.setProperty('--die',(typeof colors!=='undefined'&&colors[c])||'#ccc');s.textContent=v===undefined?'':v;s.title=(typeof types!=='undefined'&&types[c])||'';return s}
+ s.style.setProperty('--face',dieFace(c,v===undefined));s.textContent=v===undefined?'':v;s.title=(typeof types!=='undefined'&&types[c])||'';return s}
 // Une carte teintée : un titre, un glyphe, et ce qu'elle explique.
 function rgCarte(teinte,titre,...kids){const c=rgEl('div','rg-carte',titre?rgEl('h4','rg-carte-titre',titre):null,...kids);if(teinte)c.style.setProperty('--teinte',teinte);return c}
 // Une ligne de calcul : des morceaux posés côte à côte, les dés en dés, les opérateurs en gros.
@@ -34,7 +34,7 @@ function rgClasses(){const l=(typeof catalog!=='undefined'&&Array.isArray(catalo
  if(!l.length)return rgEl('p','rg-note','Aucune classe au catalogue.');
  return rgEl('div','rg-classes',...l.map(k=>{const comps=(typeof COMPETENCES_CLASSE!=='undefined'&&COMPETENCES_CLASSE[k.name])||k.comps||[];
   const c=rgEl('div','rg-classe',rgEl('h4','',k.name),rgEl('p','',(k.pv?'PV de départ '+k.pv+'. ':'')+(comps.length?'Compétences : '+comps.join(', ')+'.':'')));c.style.setProperty('--teinte',k.tint||'#8a8474');return c}))}
-function rgDes(){const l=typeof types!=='undefined'?types:[];return rgEl('div','rg-des',...l.map((n,c)=>rgEl('div','rg-de-ligne',rgDe(c,6),rgEl('div','',rgEl('b','',n),rgEl('p','',rgHtml(REGLES_DES[c]||''))))))}
+function rgDes(){const l=typeof types!=='undefined'?types:[];return rgEl('div','rg-des',...l.map((n,c)=>rgEl('div','rg-de-ligne',rgDe(c),rgEl('div','',rgEl('b','',n),rgEl('p','',rgHtml(REGLES_DES[c]||''))))))}
 /* Le sommaire : la section lue est sur la plaque d'or. Un clic y mène ; même trop près de la fin pour venir en haut, il garde la plaque. */
 function rgSommaire(sections,contenu){const liens=sections.map(s=>{const a=rgEl('button','livre-ligne',s.dataset.titre);a.type='button';
   a.onclick=()=>{clic=true;ouvre(a);s.scrollIntoView({block:'start'});requestAnimationFrame(()=>requestAnimationFrame(()=>{clic=false}))};return a});

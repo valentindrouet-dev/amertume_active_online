@@ -671,6 +671,16 @@ try{
     [...document.querySelectorAll('#journal li')].forEach(x=>{if(/Essai des dés/.test(x.textContent))x.remove()});return o});
    dit(r.eteint&&r.allume&&r.pendant.join()==='false,false,true'&&r.faces==='66,55'&&r.apres.join()==='true,true,false'&&r.touche.join()==='true,true,false'&&r.off,
     'Dés en relief : rien ne dit le résultat avant l’arrêt des dés ; une touche les arrête ; éteints, tout paraît aussitôt',JSON.stringify(r))}
+  // v1.660 : un dé par couleur, son nombre au coin ; la munition de même couleur l'augmente ; chaque image existe ; un mur fin à cheval sur deux cases de la grille arrête.
+  {const r=await p.evaluate(async()=>{const o={},lit=x=>[...x.querySelectorAll('.die-sq')].map(d=>d.dataset.de+(d.textContent&&'x'+d.textContent)).join(),mu={id:'mun-essai',category:'ammo',name:'Essai'};catalog.items.push(mu);
+    o.des=lit(dicePips({red:2,black:1,white:3}));o.vide=dicePips({red:1},'',true).querySelectorAll('.die-munition').length;
+    {const tir=c=>{mu.munDe=c;const x=document.createElement('p');x.append(dicePips({red:1},'',true));return lit(remplitMunition(x,{munitionId:mu.id},{category:'weapon',ranged:true}))};o.mun=[tir('red'),tir('blue')].join(' ');catalog.items.splice(catalog.items.indexOf(mu),1)}
+    o.images=(await Promise.all([0,1,2,3,4,5,6,7,8].flatMap(c=>[true,false].map(async m=>{const i=new Image();i.src=dieFace(c,m).slice(5,-2);try{await i.decode();return i.naturalWidth===128}catch(e){return false}})))).filter(Boolean).length;
+    const m=currentMap(),garde=[m.matiere,m.doors],att=()=>new Promise(k=>setTimeout(k,20)),dim=trDim;trMesure();const {l,h}=trDim,X=Math.round(l/2*4)/4;
+    try{m.doors=[];o.murs=[];for(const dx of [0,.06,.125]){const a=(X+dx-.02)/l*100,b=(X+dx+.02)/l*100;m.matiere=[{anneaux:[[[a,10],[b,10],[b,90],[a,90]]]}];await att();trMesure();const c=trCarte();let trous=0;for(let y=.12*h;y<.88*h;y+=.1){let vu=false;for(let x=X-.4;x<X+.5;x+=.05)vu=vu||c.mur(x,y);if(!vu)trous++}o.murs.push(trous)}}
+    finally{[m.matiere,m.doors]=garde;await att();if(dim)trMesure()}
+    return o});
+   dit(r.des==='5,2x2,0x3'&&r.vide===1&&r.mun==='2x2 2,3'&&r.images===18&&r.murs.join()==='0,0,0','Dés de la planche : un par couleur, son nombre au coin ; un mur fin n’a pas de trou',JSON.stringify(r))}
   // v1.645 : plus de sphères ni d'Éclats : une fiche, un catalogue et une sauvegarde d'avant se relisent sans elles ; l'Inventaire en deux panneaux, sa recherche filtre.
   {const r=await p.evaluate(()=>{const o={},a=structuredClone(actors.find(x=>x.hero));a.id=crypto.randomUUID();a.richesses={or:3,'brisure-rubis':2,'eclat-rubis':1};a.talents=[...(a.talents||[]),'t-ecl'];normalizeActor(a);
     const c={items:[],monsters:[],gemmesBonus:{pv:'rubis'},gemmesRegles:{},iconesGemmes:{},talents:[{id:'t-ecl',name:'Essai',spherier:true,sphere:{x:1,y:1},effet:'bonus',type:'pass',params:{carac:'def',valeur:9}}]};normalizeCatalog(c);

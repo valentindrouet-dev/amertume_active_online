@@ -2642,7 +2642,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.ok(!src.includes("ligne('Débloque : '"),'plus de « Débloque » dans la description d’un talent');}
 /* v0.274 — Le dernier anneau se centre sous la main gauche ; la munition portée remplit la place vide du dé de l'arme à distance. */
 {assert.ok(src.includes("function remplitMunition(p,a,o){")&&src.includes(" if(portes(o))remplitMunition(p,a,o);")&&src.includes("const p=remplitMunition(gearCarre(o.deux,1,1),a,o.deux);")
-  &&src.includes("place.classList.remove('die-munition');place.classList.add('die-charge');place.style.setProperty('--face',dieFace(k));"),'la munition remplit la place vide');}
+  &&src.includes("if(meme)place.remove();else{place.classList.remove('die-munition');place.classList.add('die-charge')}"),'la munition remplit la place vide');}
 /* v0.275 — Une pièce d'équipement à effet peut être passive : elle agit tant qu'elle est portée, sans bouton. */
 {const items=[{id:'an',name:'Anneau d’Argent',category:'armor',slot:'anneau',effet:'invulnerabilite',mode:'passif',params:{contre:'etat',etat:'Gel'}},
   {id:'bo',name:'Bouclier béni',category:'armor',slot:'shield',effet:'invulnerabilite',mode:'passif',params:{contre:'des',des:'red'}},
@@ -4736,7 +4736,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
  assert.ok(feuille.includes("@media(min-width:701px){.actions-rangee{grid-template-columns:minmax(0,1fr) minmax(max-content,1fr)}}")
   &&page.includes("for(let taille=42;taille>=18&&!plan;taille-=2)plan=essai(taille,false);")&&page.includes("for(let taille=42;taille>=14&&!plan;taille-=2)plan=essai(taille,true);")
   &&page.includes("if(e.bonus&&r.length>1)suit.unshift(r.pop());")&&page.includes("const fx=e.bonus?bordD-e.w/2:curseur+e.w/2;")
-  &&page.includes("el.style.borderRadius=Math.round(taille*.26)+'px'")&&page.includes("tray.style.minHeight='';const size=tray.getBoundingClientRect();"),'la piste de dés en ordre');}
+  &&page.includes("tray.style.minHeight='';const size=tray.getBoundingClientRect();"),'la piste de dés en ordre');}
 /* v0.589 — Orbe statique, une Action du Mystique : un de ses orbes posé sur un point qu'il voit, 1 PV, DEF 0, du camp de son
    porteur ; au début de chaque tour, son état à tous les adversaires de sa zone de contact. Un seul à la fois. Améliorations :
    il lance des orbes, autant que le porteur en possède au palier 2 ; il rampe du niveau du porteur en mètres vers
@@ -5568,7 +5568,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes('.talent-detail.bulle-pl
 /* v0.871 — Le Plasma inflige toujours ses dégâts, comme un dé Mortel ; la pastille des dés posés existe bel et bien. */
 {const page=fs.readFileSync('index.html','utf8');assert.ok(page.includes("let total=double?r.damage*2:r.damage;if(plasmaSomme&&!r.failed)total+=plasmaSomme;")&&page.includes("rayonne.\n  const p=document.createElement('span');p.className='plasma-pose';"),'v0.871 : Plasma toujours, pastille');}
 /* v0.870 — Le dé de Plasma de la Cellule : survol et bulle. */
-assert.ok(fs.readFileSync('index.html','utf8').includes("n.textContent='Dé de Plasma'")&&fs.readFileSync('editor.css','utf8').includes('.de-plasma:hover{transform:scale(1.18)'),'v0.870 : bulle du dé de Plasma');
+assert.ok(fs.readFileSync('index.html','utf8').includes("n.textContent='Dé de Plasma'")&&fs.readFileSync('editor.css','utf8').includes('.de-plasma:not(.vide):hover{transform:scale(1.18)'),'v0.870 : bulle du dé de Plasma');
 /* v0.869 — Les fenêtres de la Table restent sur la Table. */
 assert.ok(fs.readFileSync('editor.css','utf8').includes('body[class*="page-"] .fenetres-debut,body[class*="page-"] .choix-intervention{display:none!important}'),'v0.869 : fenêtres de la Table seulement');
 /* v0.868 — « Plasma » sous le rond des talents qui l'acceptent, dans le panneau de l'arbre. */
@@ -6464,6 +6464,14 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  assert.ok(r1.damage===7&&r1.hit&&r2.damage===0&&r2.hit&&r2.poison===0&&r3.damage===14,'Éthéré : dés non physiques seuls, bonus avec eux, ni saignée ni Poison');
  const mp=fs.readFileSync('maps.js','utf8'),rg=fs.readFileSync('regles.js','utf8');assert.ok(mp.includes("STATES.push('Éthéré')")&&mp.includes("const ETATS_PHYSIQUES=['Au sol','Saignée','Poison','Entravé','Immobilisé'];")&&rg.includes("'Éthéré':"),'Éthéré : l’état, ses états physiques, la page Règles');}
 
+/* v1.660 — Une porte ouverte ne perce que son mur : le mur du couloir qui longe son bout tient, pour le corps comme pour la vue. Une salle, un couloir
+   dessous, des murs de 0,2 ; la porte les barre et déborde de 0,2 de chaque côté. */
+{const r=(x,y,x2,y2)=>[[x,y],[x2,y],[x2,y2],[x,y2]],m={ratio:1,matiere:[{anneaux:[[[0,60],[30.2,60],[30.2,100],[30,100],[30,60.2],[0,60.2]]]},{anneaux:[[[100,60],[69.8,60],[69.8,100],[70,100],[70,60.2],[100,60.2]]]}],doors:[{x:29.8,y:58,w:40.4,h:12,open:true}]},
+  mur=(x,y,X,Y)=>C.wallsBetween({x,y},{x:X,y:Y},C.obstaclesFrom(m));
+ for(let y=60.5;y<80;y+=.5)assert.ok(mur(40,y,20,y)&&mur(60,y,80,y),'le mur du couloir tient à y='+y);assert.ok(!mur(50,40,50,90),'la porte passe toujours');
+ // Une porte dans un mur épais, qui le déborde ou non, s'ouvre sur toute sa largeur.
+ for(const w of [10,30]){const e={ratio:1,matiere:[{anneaux:[r(0,48,40,52)]},{anneaux:[r(60,48,100,52)]}],doors:[{x:50-w/2,y:48,w,h:4,open:true}]},b=x=>C.wallsBetween({x,y:40},{x,y:60},C.obstaclesFrom(e));for(let x=50-w/2+.5;x<50+w/2;x+=1)assert.ok(!b(x),'la porte s’ouvre à x='+x)}}
+
 // v1.618 — Le combat en temps réel : une arme à une main frappe toutes les 1,5 s ; la pause fige l'horloge ; les réglages du pont.
 {const M=require('./moteur-temps-reel.js'),coups=[],m=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:9,rayon:.39,arme:id==='h'?{mains:1}:null}),carte:()=>({largeur:10,hauteur:10,mur:()=>false}),
   attaque:(id,c,o)=>coups.push([m.temps,o.genre]),talent:()=>({}),joueTalent(){}},{jeu:.28,contactEntree:.62,contactSortie:.92,variabilite:0});
@@ -6474,6 +6482,11 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  {const va=traverse=>{const x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:id==='h'?9:0,rayon:.39,arme:null,mode:'manuel'}),carte:()=>({largeur:10,hauteur:10,mur:()=>false}),attaque(){},talent:()=>({}),joueTalent(){},traverse},{jeu:.28});
    x.entre('h',3,5);x.entre('a',6,5);x.demarre();x.ordre({type:'marche',id:'h',x:6,y:5});for(let i=0;i<240;i++)x.avance(1/60);return x.distance('h','a')};
   assert.ok(va(i=>i==='h')<.15&&va(()=>false)>1,'temps réel : Nuée et Glissant laissent passer, les autres non')}
+/* v1.660 — Tué en pleine course, il ne court plus (la carcasse tremblait) ; à l'entrée comme autour d'une cible, la place se prend du même côté du mur. */
+ {let pv=9;const x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:id==='a'?pv:9,def:0,mouvement:9,rayon:.24,arme:null,mode:'manuel'}),carte:()=>({largeur:10,hauteur:10,mur:x=>Math.floor(x*4)===20,barre:(a,b)=>(a.x-5.02)*(b.x-5.02)<0}),attaque(){},talent:()=>({}),joueTalent(){}},{jeu:.28});
+   for(const X of [4.9,4.95,5.1,5.2]){const q=x.entre('m',X,5);assert.ok((q.x-5.02)*(X-5.02)>0,'entré du même côté du mur : '+X+' → '+q.x);x.sort('m')}
+   x.entre('h',4.6,5);x.entre('t',9,5);x.teleporte('t','h');assert.ok(x.lire('t').x<5,'la place au contact est du côté de la cible');x.sort('t');
+   x.entre('a',2,8);x.demarre();x.ordre({type:'marche',id:'a',x:2,y:2});for(let i=0;i<20;i++)x.avance(1/60);assert.ok(x.lire('a').enMouvement);pv=0;x.avance(1/60);assert.ok(!x.lire('a').enMouvement,'mort, il ne bouge plus')}
 /* v1.657 — En Auto, le talent proposé part, encore et encore ; en Manuel, jamais ; l'Action d'un adversaire se charge 2 s, et personne n'attend au départ. */
  {const essai=(mode,type)=>{const joue=[],charge=[],x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:0,rayon:.39,arme:null,mode:id==='h'?mode:undefined}),carte:()=>({largeur:20,hauteur:10,mur:()=>false}),attaque(){},
     talent:()=>({type,portee:'soi',vise:'soi',recharge:2}),joueTalent:(id,k)=>joue.push([id,k,+x.temps.toFixed(1)]),choisitTalent:id=>x.reste(id,'t-'+id)>0?null:{talent:'t-'+id,cible:id==='h'?'a':'h'}},{});

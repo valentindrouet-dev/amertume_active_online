@@ -41,8 +41,7 @@ dialog.demande .combien-champ{display:flex;align-items:center;gap:8px;margin:12p
 /* Les dés à fond clair — blanc, os, vert, jaune — portent une encre sombre, comme les
    chiffres lancés sur le plateau : c'est la même règle, au même endroit. */
 .die-pick.clair input{color:#1b2124}
-.die-pick.clair button{background:#ffffffc4;color:#1b2124}
-.die-pick.clair button:hover{background:#fff}/* Cadrer un socle : l'aperçu est rond comme le socle, et se manie à la main. */
+/* Cadrer un socle : l'aperçu est rond comme le socle, et se manie à la main. */
 #token-frame{display:grid;justify-items:center;gap:10px;margin-bottom:16px}
 #token-frame p{margin:0}
 #token-frame[hidden]{display:none}
@@ -457,7 +456,7 @@ body.page-bestiary .intro,body.page-bestiary .mj-tools,body.page-bestiary main.l
 .pips .etat-inflige img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .pips .etat-inflige.sans-jeton{background:var(--panel-2);border:1px solid var(--line);
  font:700 12px/1 AaoTexte,system-ui;color:var(--muted)}
-.die-sq,.pips .etat-inflige{box-sizing:border-box;flex:0 0 22px;width:22px;height:22px;aspect-ratio:1;border:0;background:var(--face) center/100% 100% no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}/* Un dé qui parle : la valeur remplace la pastille, en clair sur les faces sombres. */.die-sq.valeur{display:grid;place-items:center;font:800 12px/1 AaoTexte,system-ui;color:rgba(0,0,0,.6)}.die-sq.valeur.clair{color:rgba(255,255,255,.8)}/* Carte d'attaque : les dés de l'arme, le bonus, le bouton. Rien d'autre à l'écran. */.attack-card{display:flex;flex-direction:column;gap:9px}.attack-pool{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:30px}/* Dans la carte d'attaque, les dés sont plus gros : c'est ce qu'on regarde avant de frapper. */.attack-card .pips{gap:7px}.attack-card .die-sq,.attack-card .pips .etat-inflige{flex-basis:30px;width:30px;height:30px;font-size:16px}.attack-dmg{font:700 17px AaoTexte,system-ui;color:var(--red-mat)}/* Un bouton court et de largeur fixe, quelle que soit l'arme équipée. *//* Ce qui coûte l'Action porte le bleu de l'attaque : frapper et se dégeler dépensent la
+.die-sq,.pips .etat-inflige{box-sizing:border-box;flex:0 0 22px;width:22px;height:22px;aspect-ratio:1;border:0;background:var(--face) center/100% 100% no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}/* v1.660 — Plusieurs dés d'une couleur : un seul, son nombre à cheval sur son coin bas droit, écrit comme le niveau d'un aventurier. Le dé qui en porte un laisse la place du chiffre. */.die-sq{position:relative;container-type:size}.die-sq:has(>.de-nombre){margin-right:4px}.die-sq>.de-nombre{position:absolute;right:-22cqw;bottom:-20cqw;font:italic 900 max(12px,68cqw)/1 'Frappe AAO',Georgia,serif;color:#fff;-webkit-text-stroke:max(3px,14cqw) #091328;paint-order:stroke fill;pointer-events:none}/* Carte d'attaque : les dés de l'arme, le bonus, le bouton. Rien d'autre à l'écran. */.attack-card{display:flex;flex-direction:column;gap:9px}.attack-pool{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:30px}/* Dans la carte d'attaque, les dés sont plus gros : c'est ce qu'on regarde avant de frapper. */.attack-card .pips{gap:7px}.attack-card .die-sq,.attack-card .pips .etat-inflige{flex-basis:30px;width:30px;height:30px;font-size:16px}.attack-dmg{font:700 17px AaoTexte,system-ui;color:var(--red-mat)}/* Un bouton court et de largeur fixe, quelle que soit l'arme équipée. *//* Ce qui coûte l'Action porte le bleu de l'attaque : frapper et se dégeler dépensent la
    même activation, et se ressemblent donc. Ce qui coûte le Mouvement — se relever —
    garde le bouton neutre, pour qu'on lise le coût sur la forme du bouton. */
 /* Tous les boutons d'Action ont la même hauteur, l'émoji de l'Analyse compris :
@@ -627,7 +626,7 @@ button.comp-rond{cursor:pointer}button.comp-rond:hover{background:rgba(var(--tin
    ronds des talents et des adversaires, à part. */
 .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){height:73px}
 .cat-pill.gear-carre .glyphe{font-size:27px;line-height:1}
-.cat-pill.gear-carre .pips{gap:2px;justify-content:center;flex-wrap:nowrap}
+.cat-pill.gear-carre .die-sq:has(>.de-nombre){margin-right:1px}.cat-pill.gear-carre .pips{gap:2px;justify-content:center;flex-wrap:nowrap}
 .cat-pill.gear-carre .die-sq,.cat-pill.gear-carre .pips .etat-inflige{flex-basis:19px;width:19px;height:19px}
 .cat-pill.gear-carre .ecu{width:16px;height:19px}.cat-pill.gear-carre .ecu b{font-size:9px}
 .cat-pill.gear-carre .exemplaires{position:absolute;top:2px;right:5px;font:700 10px AaoTexte,system-ui;letter-spacing:0;color:var(--muted)}
@@ -2908,13 +2907,12 @@ body.sombre .arbres-v2 .arbres-detail{background:var(--panel);border-color:var(-
 .barre-actions>.cellule-plasma,.map-panel>.cellule-plasma{position:absolute;display:flex;gap:7px;padding:6px 9px;border-radius:14px;
  background:linear-gradient(#3a1f3dee,#25142aee);border:1px solid #d966d688;box-shadow:0 0 12px #d966d655,inset 0 0 8px #d966d633;z-index:7}
 .cellule-plasma[hidden]{display:none}
-.de-plasma{width:30px;height:30px;border-radius:7px;background:#d966d6;border:2px solid #f7c2f5;box-shadow:0 0 8px #e57ae2aa;position:relative}
-.de-plasma::after{content:'';position:absolute;inset:9px;border-radius:50%;background:#fff6;box-shadow:0 0 6px #fff}
-.de-plasma.libre{cursor:grab}.de-plasma.pose{opacity:.55;background:#b450b2}
-.de-plasma.vide{background:#3b2a3c;border-color:#6b4f6c;box-shadow:none}.de-plasma.vide::after{display:none}
-/* v1.562 : les Arcanes du Magicien, les billes du Plasma au bleu verre ; armé pour le prochain sort, il rayonne. */
-.de-plasma.de-arcane{background:#1ea8e0;border-color:#8fd3f7;box-shadow:none;cursor:pointer}
-.de-plasma.de-arcane.arme,.de-plasma.de-arcane:hover{box-shadow:0 0 12px #8fd3f7,0 0 4px #fff}.de-plasma.de-arcane.arme{transform:scale(1.18)}
+.de-plasma{width:30px;height:30px;background:url(img/ui/des/pink.webp) center/100% 100% no-repeat;filter:drop-shadow(0 0 4px #fb82a7aa);position:relative}
+.de-plasma.libre{cursor:grab}.de-plasma.pose{opacity:.55}
+.de-plasma.vide{filter:grayscale(1) brightness(.45)}
+/* v1.562 : les Arcanes du Magicien, des dés bleus ; armé pour le prochain sort, il rayonne. */
+.de-plasma.de-arcane{background-image:url(img/ui/des/blue.webp);filter:none;cursor:pointer}
+.de-plasma.de-arcane.arme,.de-plasma.de-arcane:hover{filter:drop-shadow(0 0 5px #8fd3f7) drop-shadow(0 0 2px #fff)}.de-plasma.de-arcane.arme{transform:scale(1.18)}
 /* v1.562 : le Grimoire du Magicien — une ligne par emplacement, puis par sort connu ; la charge de 3 s court sous la ligne. */
 .grimoire-corps{display:flex;flex-direction:column;gap:12px;min-width:280px}
 .grimoire-places,.grimoire-sorts{display:flex;flex-direction:column;gap:6px}
@@ -2936,8 +2934,7 @@ body.plasma-en-main .barre-actions button.accepte-plasma{box-shadow:0 0 0 3px #d
 .etat-texte{display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;vertical-align:-.28em;margin:0 .05em}
 .etat-texte>img{width:100%;height:100%;object-fit:contain}.etat-texte>.glyphe-etat{font-size:.95em;line-height:1}
 .etat-texte.sans-image{width:auto;height:auto;font-weight:700}
-.de-plasma-texte{display:inline-block;position:relative;width:.95em;height:.95em;border-radius:.2em;background:#d966d6;border:.1em solid #f7c2f5;box-shadow:0 0 .3em #e57ae2aa;vertical-align:-.12em;margin:0 .05em;box-sizing:border-box}
-.de-plasma-texte::after{content:'';position:absolute;inset:28%;border-radius:50%;background:#fff8;box-shadow:0 0 .2em #fff}
+.de-plasma-texte{display:inline-block;width:1.15em;height:1.15em;background:url(img/ui/des/pink.webp) center/100% 100% no-repeat;vertical-align:-.2em;margin:0 .1em}
 /* v0.858 : l'Incident d'un talent, dans sa bulle ; sa case dans l'éditeur ; l'air autour des tirets des noms. */
 .talent-incident{font-style:italic;margin-top:6px!important}.talent-incident .mot-incident{color:light-dark(#b03a48,#fe9fa3);font-weight:700}
 .field-check:has(input[name=incidentOn]:not(:checked))+.incident-champ{display:none}
@@ -2952,10 +2949,8 @@ body.plasma-en-main .barre-actions button.accepte-plasma{box-shadow:0 0 0 3px #d
 .barre-actions button.charge-plasma{background:radial-gradient(circle at 50% 35%,#f6a8f3,#d966d6 60%,#a83ea6)!important;border-color:#f7c2f5!important;animation:charge-plasma 1.2s ease-in-out infinite}
 @keyframes charge-plasma{0%,100%{box-shadow:0 0 0 2px #f2a3ef,0 0 10px 3px #d966d6aa}50%{box-shadow:0 0 0 3px #ffd2fd,0 0 22px 8px #e57ae2}}
 @media (prefers-reduced-motion:reduce){.barre-actions button.charge-plasma{animation:none}}
-.board-die.plasma{color:#fff;border-color:#f7c2f5!important;box-shadow:0 0 10px #e57ae2}
-/* v0.867 : une Invention au journal, pièce rose ; un dé de Plasma dans la bulle des dégâts. */
+/* v0.867 : une Invention au journal, pièce rose. */
 .j-objet.j-objet-invention{background:linear-gradient(#fbe9fa,#efc8ed)!important;border-color:#d58ad3!important}
-.j-de.plasma{color:#fff;border-color:#f7c2f5!important}
 /* v0.868 : « Plasma » sous le rond d'un talent qui l'accepte. */
 .arbres-detail .detail-plasma{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:6px;font-size:13px;line-height:1}
 .arbres-detail .detail-plasma>b{color:light-dark(#c23fbe,#e9a1e4);font-weight:800;letter-spacing:.2px}
@@ -2963,8 +2958,8 @@ body.plasma-en-main .barre-actions button.accepte-plasma{box-shadow:0 0 0 3px #d
 /* v0.869 : les fenêtres de début de combat et d'Intervention n'appartiennent qu'à la Table de jeu : sur un autre onglet, elles se taisent. */
 body[class*="page-"] .fenetres-debut,body[class*="page-"] .choix-intervention{display:none!important}
 /* v0.870 : un dé de Plasma réagit au survol. */
-.de-plasma{transition:transform .14s ease,box-shadow .14s ease}
-.de-plasma:hover{transform:scale(1.18);box-shadow:0 0 14px #f29bf0,0 0 4px #fff}
+.de-plasma{transition:transform .14s ease,filter .14s ease}
+.de-plasma:not(.vide):hover{transform:scale(1.18);filter:drop-shadow(0 0 6px #ffb3cd)}
 .bulle-plasma .talent-bulle-nom b{color:light-dark(#c23fbe,#e9a1e4)}
 /* v0.872 : la bulle du dé de Plasma, au rose pâle du Plasma ; pendant qu'on tient un dé, le slot carré où l'enchâsser, au centre des
    talents qui le reçoivent. */
@@ -4595,8 +4590,8 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-
 .des-relief>*{position:absolute}
 .de-relief{transform-style:preserve-3d;font-family:'Killam',Georgia,serif;font-weight:900;line-height:1;color:#1b2124}
 .de-relief.dark{color:#f4f6f2}
-.de-relief>b{position:absolute;inset:0;display:grid;place-items:center;border-radius:14%;backface-visibility:hidden;background:linear-gradient(158deg,#ffffff66,#ffffff00 42%,#0000002e) var(--die);box-shadow:inset 0 0 0 1px #0000002e}
-.de-relief>b.cote{background-image:linear-gradient(#0000002e,#0000005e)}
+.de-relief>b{position:absolute;inset:0;display:grid;place-items:center;border-radius:14%;backface-visibility:hidden;background:var(--face) center/100% 100% no-repeat #000}
+.de-relief>b.cote{background-image:linear-gradient(#0000002e,#0000005e),var(--face)}
 .des-relief>i{border-radius:30%;background:#0000005e;filter:blur(5px)}
 .des-attend{visibility:hidden}
 /* v1.584 — Importer un masque de collision : l'aperçu garde les proportions de la carte. v1.585 : réglages à droite, zoom, cadre à poignées. */

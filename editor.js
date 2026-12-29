@@ -2269,31 +2269,15 @@ function openIconesCompetences(){if(view!=='mj')return;const l=iconesCompetences
    sl.insertAdjacentHTML('beforeend',liste);if(choisi&&v&&sl.querySelectorAll('option[value="'+CSS.escape(v)+'"]').length>1)choisi.remove();sl.value=v};
   ['mousedown','focus','keydown'].forEach(t=>sl.addEventListener(t,sl._remplir,{once:true}))});
  competencesDialog.showModal()}
-/* Une pastille par dé de la réserve, dans l’ordre officiel d’affichage : noir, rouge,
-   bleu, vert, jaune, blanc, os. Le Mortel porte un liseré clair, et Lourd, Mystique et
-   Mortel une pastille centrale claire — leur face est trop sombre pour l’inverse.
-   Le dé est dessiné d'un seul tenant, dans un repère de 22 × 22 : liseré, relief et
-   pastille sont mis à l'échelle ensemble. Empilés en boîtes CSS, ils tombaient chacun
-   sur une fraction de pixel différente dès que la page n'était pas à 100 %, et l'un
-   sortait écrasé, sa pastille avec. Là, quel que soit le zoom, tous sont identiques. */
-const DIE_ORDER=[5,2,7,3,4,6,0,1],DIE_PALE=[5],DIE_LIGHT_PIP=[2,3,5,7];
-const dieCache=new Map();
-// Le dé muet porte sa pastille ; le dé qui affiche une valeur s'en passe.
-function dieFace(c,muet=true){const cle=c+(muet?'p':'v');if(dieCache.has(cle))return dieCache.get(cle);
- const liseré=DIE_PALE.includes(c)?'rgba(255,255,255,.32)':'rgba(0,0,0,.55)';
- const point=DIE_LIGHT_PIP.includes(c)?'rgba(255,255,255,.6)':'rgba(0,0,0,.45)';
- const svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'>"
-  +"<defs><linearGradient id='r' x1='0' y1='0' x2='0' y2='1'>"
-  +"<stop offset='0' stop-color='#fff' stop-opacity='.18'/>"
-  +"<stop offset='.4' stop-color='#fff' stop-opacity='0'/>"
-  +"<stop offset='.66' stop-color='#000' stop-opacity='0'/>"
-  +"<stop offset='1' stop-color='#000' stop-opacity='.28'/></linearGradient></defs>"
-  +"<rect width='22' height='22' rx='5' fill='"+colors[c]+"'/>"
-  +"<rect width='22' height='22' rx='5' fill='url(#r)'/>"
-  +"<rect x='.75' y='.75' width='20.5' height='20.5' rx='4.25' fill='none' stroke='"+liseré+"' stroke-width='1.5'/>"
-  +(muet?"<circle cx='11' cy='11' r='3' fill='"+point+"'/>":"")+"</svg>";
- const url="url(\"data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g,'%27')+"\")";
- dieCache.set(cle,url);return url}
+/* Un dé par couleur de la réserve, dans l’ordre officiel d’affichage : noir, rouge, violet, bleu, vert, jaune, blanc, os.
+   v1.660 : la planche fournie, une image par couleur (img/ui/des/) ; le rose sert à la Faille et au Plasma. « muet=false » : le même dé sans ses points,
+   pour porter la valeur lancée. */
+const DIE_ORDER=[5,2,7,3,4,6,0,1],IMAGES_DES=['white','bone','red','blue','green','black','yellow','purple'];
+const dieFace=(c,muet=true)=>'url("'+new URL('img/ui/des/'+(IMAGES_DES[c]||'pink')+(muet?'':'-v')+'.webp',document.baseURI).href+'")';
+addEventListener('load',()=>[0,1,2,3,4,5,6,7,8].forEach(c=>[true,false].forEach(m=>{new Image().src=dieFace(c,m).slice(5,-2)})));
+// Une couleur, un dé : son nombre au coin, comme le niveau d'un aventurier, dès qu'il y en a deux.
+function habilleDe(d,c,n){d.dataset.de=c;d.dataset.n=n;d.style.setProperty('--face',dieFace(c));d.title=types[c]+(n>1?' × '+n:'');
+ d.replaceChildren(...(n>1?[Object.assign(document.createElement('b'),{className:'de-nombre',textContent:n})]:[]));return d}
 /* L'état qu'une arme inflige se lit à gauche de ses dés, à la même taille et sur la même
    ligne : on voit d'un coup ce que le coup pose, sans ouvrir la fiche. Trois états n'ont
    pas de jeton peint — ils se contentent alors de leur initiale, au même gabarit. */
@@ -2308,9 +2292,8 @@ function etatPastille(etat){if(!etat)return null;
    de même taille — la place qu'une munition peut remplir. */
 function dicePips(dice,etat,place){const out=document.createElement('span');out.className='pips';
  const e=etatPastille(etat);if(e)out.append(e);let n0=0;
- DIE_ORDER.forEach(c=>{for(let n=0;n<(dice&&dice[keys[c]]||0);n++){
-  const d=document.createElement('i');d.className='die-sq';n0++;
-  d.style.setProperty('--face',dieFace(c));d.title=types[c];out.append(d)}});
+ DIE_ORDER.forEach(c=>{const n=dice&&dice[keys[c]]||0;if(!(n>0))return;n0+=n;
+  const d=document.createElement('i');d.className='die-sq';out.append(habilleDe(d,c,n))});
  if(place&&n0>=1&&n0<=2){const v=document.createElement('i');v.className='die-sq die-munition';v.title='Place d’une munition';out.append(v)}
  return out}
 function itemColumn(a){return a.category==='recette'?'recette':a.category==='cle'?'cle':a.category==='restes'?'restes':a.category==='herbe'?'herbe':a.category==='potion'?'potion':a.category==='ressource'?'ressource':a.category==='treasure'?'treasure':a.category==='armor'?'armor'
@@ -2744,7 +2727,8 @@ function appliquerObjet(a,o,vise,q){
    munition — ce que le tir lancera vraiment. */
 function remplitMunition(p,a,o){if(!p||!a||!a.munitionId||!o||o.category!=='weapon'||o.ranged!==true)return p;
  const mun=objetDe(a.munitionId),k=mun&&mun.category==='ammo'?keys.indexOf(mun.munDe):-1,place=p.querySelector('.die-munition');
- if(place&&k>=0){place.classList.remove('die-munition');place.classList.add('die-charge');place.style.setProperty('--face',dieFace(k));place.title=types[k]+' — '+mun.name}
+ if(place&&k>=0){const meme=p.querySelector('.pips>[data-de="'+k+'"]');if(meme)place.remove();else{place.classList.remove('die-munition');place.classList.add('die-charge')}
+  const d=habilleDe(meme||place,k,meme?Number(meme.dataset.n)+1:1);d.title+=' — '+mun.name}
  return p}
 function carreDeFiche(a,o,n,tout,portes,peutEquiper,corps){const p=gearCarre(o,n,portes(o)),detail=gearDetail(o,a,!tout);
  // v0.852 : une Invention du Mécaniste, au rose du Plasma ; hors service, grisée.

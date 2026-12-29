@@ -75,7 +75,12 @@ function trCarte(){const l=trDim.l,h=trDim.h,NX=Math.ceil(l*4),NY=Math.ceil(h*4)
  g.lineWidth=.35;const trace=l=>{g.beginPath();l.forEach(r=>{r.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](trX(x)*4,trY(y)*4));g.closePath()});g.fill('evenodd');g.stroke()};
  walls().forEach(s=>trace(s.contours||[s]));if(m)impraticableDe(m).forEach(p=>trace(p.anneaux));trPieges().forEach(p=>trace([polyPiege(p)]));
  trNeutres().forEach(a=>{g.beginPath();g.arc(trX(a.x)*4,trY(a.y)*4,tokenOf(a)/tokenPx()*2,0,7);g.fill()});
- const d=g.getImageData(0,0,NX,NY).data;return {largeur:l,hauteur:h,mur:(x,y)=>d[(Math.floor(y*4)*NX+Math.floor(x*4))*4+3]>100}}
+ const d=g.getImageData(0,0,NX,NY).data,plein=new Uint8Array(NX*NY).map((_,k)=>d[k*4+3]>100?1:0),k=(x,y)=>x<0||y<0||x>=NX||y>=NY?-1:Math.floor(y)*NX+Math.floor(x);
+ // v1.660 : un mur plus fin qu'une case, à cheval sur deux, n'en remplissait aucune, et on le traversait. À chaque rangée qu'il croise, une case est à lui.
+ walls().forEach(s=>(s.contours||[s]).forEach(r=>r.forEach((p,i)=>{const q=r[(i+1)%r.length],a=[trX(p[0])*4,trY(p[1])*4],b=[trX(q[0])*4,trY(q[1])*4],v=Math.abs(b[1]-a[1])>=Math.abs(b[0]-a[0])?1:0;
+  if(a[v]===b[v])return;const [o,f]=a[v]<b[v]?[a,b]:[b,a];
+  for(let n=Math.ceil(o[v]-.5);n+.5<f[v];n++){const w=o[1-v]+(n+.5-o[v])/(f[v]-o[v])*(f[1-v]-o[1-v]),c=e=>v?k(w+e,n+.5):k(n+.5,w+e);if(!plein[c(-.5)]&&!plein[c(.5)])plein[c(0)]=1}})));
+ return {largeur:l,hauteur:h,mur:(x,y)=>plein[k(x*4,y*4)]>0,barre:(a,b)=>wallsBetween({x:trPx(a.x),y:trPy(a.y)},{x:trPx(b.x),y:trPy(b.y)},trMurs)}}
 const trCleCarte=()=>JSON.stringify([trNeutres().map(a=>[a.x,a.y]),trPieges().map(p=>p.id),(currentMap()||{}).impraticable?.length]);
 function trVue(a,b){const A=trActeur(a.id),B=trActeur(b.id);if(!A||!B)return !wallsBetween({x:trPx(a.x),y:trPy(a.y)},{x:trPx(b.x),y:trPy(b.y)},walls());
  const k=a.id+'|'+b.id,t=performance.now(),v=trVues.get(k);if(v&&t-v.t<200)return v.v;const j=actors.indexOf(B);
