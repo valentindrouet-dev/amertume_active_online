@@ -306,6 +306,7 @@ body.vue-joueur .troupe-bas{display:none}
 .tal-heros em{padding:.45em 1.1em;background:var(--ao-img-ressource) center/100% 100% no-repeat;font-style:normal;font-weight:500;color:#FFE4A9;white-space:nowrap}
 #arbres .arbres-v2:has(>.arbres-v2-arbre>:is(.tal-page,.tirage-page)){grid-template-columns:minmax(0,1fr)!important;min-height:0}
 #arbres .arbres-v2-arbre:has(>:is(.tal-page,.tirage-page)){box-sizing:border-box;height:100%;min-height:0;overflow:auto}
+#arbres .arbres-v2-arbre>:is(.tal-page,.tirage-page){flex:1;min-width:0}
 /* L'Inventaire (v1.645, maquette de Valentin) : l'équipement et le sac, à peu près la moitié chacun ; dans le titre, la bourse et l'ajout d'un objet. */
 #arbres .corps-sac.inv-fenetre{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(12px,1.2vw,22px);box-sizing:border-box;padding:2px 4px 4px}
 #arbres .inv-fenetre>.ao-panneau{display:flex;flex-direction:column;min-width:0;min-height:0;padding:clamp(12px,1.35vw,26px)}
@@ -348,7 +349,7 @@ body.vue-joueur .troupe-bas{display:none}
 .inv-bourse .bourse-ajout:hover{color:#F6CB73}
 .inv-bourse .bourse-saisie-or{width:5.5em;height:28px;min-height:0;margin:0;padding:2px 6px;font:500 var(--ac-note)/1.2 var(--ac-police)}
 #arbres .inv-tete .inv-plus.ao-btn{min-height:42px;padding:1px 1em;font:500 var(--ac-note,15px)/1.2 var(--ac-police);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
-.tal-page{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:clamp(12px,1.2vw,22px);box-sizing:border-box;height:100%;min-height:470px;padding:2px 4px 4px}
+.tal-page{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:clamp(12px,1.2vw,22px);box-sizing:border-box;height:100%;min-height:470px;padding:2px 6px 6px}
 :is(.tal-gauche,.tal-droite){display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(10px,1vw,18px);min-width:0;min-height:0}
 .tal-droite{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
 .tal-outils{display:flex;flex-wrap:wrap;align-items:center;gap:10px}

@@ -1035,6 +1035,15 @@ try{
   {const vp=p.viewportSize(),mes=()=>p.evaluate(()=>arbresDialog.scrollHeight-arbresDialog.clientHeight);await p.evaluate(()=>{const a=actors.find(x=>x.hero);showPage('table');arbresOnglet='classe';openArbres(a)});await p.waitForTimeout(400);const r=[await mes()];
    await p.setViewportSize({width:vp.width,height:Math.max(560,vp.height-220)});await p.waitForTimeout(400);r.push(await mes());await p.evaluate(()=>arbresDialog.close());await p.setViewportSize(vp);await p.waitForTimeout(200);
    dit(r.every(n=>n<=1),'onglet Talents : la fenêtre ne défile pas, même rétrécie',JSON.stringify(r))}
+  // v1.647 : la page des talents et celle des tirages prennent toute leur place à pleine taille, même avec un talent très amélioré.
+  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero),av={talents:a.talents,tirages:a.tirages,rosace:a.rosace},n=catalog.talents.length,famille=a.className+' · 1',o=[];
+    catalog.talents.push({id:'essai-base',name:'Essai',type:'actif',famille,effects:'Un talent.',couts:[1],paliers:{}});
+    for(let i=0;i<8;i++)catalog.talents.push({id:'essai-ame-'+i,name:'Essai '+i,type:'ame',famille,effects:'Un texte assez long pour prendre deux ou trois lignes dans la fiche du talent choisi. '.repeat(3),couts:[1],paliers:{},chemin:{de:'essai-base',dir:'so',rang:i+1}});
+    a.talents=[...catalog.talents.slice(n).map(t=>t.id)];a.tirages={faits:[{cartes:[0,1,2,3].map(i=>({id:'essai-ame-'+i,bonus:[]})),pris:[0,1]}]};talentVu='essai-base';showPage('table');arbresOnglet='classe';openArbres(a);
+    for(const vu of [null,{id:a.id,k:0}]){tirageVu=vu;tirageRemis=a.id;renderArbres();await new Promise(f=>setTimeout(f,250));const g=arbresDialog.querySelector('.tal-page,.tirage-page');if(!g){o.push('absente');continue}
+     const q=g.getBoundingClientRect(),z=g.parentElement;o.push([g.className,g.querySelectorAll('.tal-amelioration').length,g.style.transform,Math.round(q.width-z.clientWidth),Math.round(q.height-z.clientHeight)].join(' '))}
+    arbresDialog.close();catalog.talents.length=n;Object.assign(a,av);talentVu='';tirageVu=null;tirageRemis='';render();return o});
+   dit(r[0]==='tal-page 8  0 0'&&r[1]==='tirage-page 0  0 0','pages des talents et des tirages : pleine taille, jamais réduites',JSON.stringify(r))}
   // v1.480 : le cercle de l'adversaire ciblé, dans la barre d'action, à la couleur de son type.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x));if(!h||!e)return {absent:true};const t0=e.type,v0=e.vu,c0=h.cibles,o={};showPage('table');e.vu=true;
     ['solitaire','boss','alpha','standard'].forEach(t=>{e.type=t;h.cibles=[e.id];pick(actors.indexOf(h));render();const f=document.querySelector('.map-panel>.barre-actions .pa-focus');o[t]=f?getComputedStyle(f).backgroundImage.replace(/.*kit-focus-?/,'').replace(/\.webp.*/,''):'absent'});
