@@ -3330,7 +3330,8 @@ const BOUTONS_CARTE={
  'zoom-reset':()=>['Ajuster','Ajuste la carte entière au cadre.'],
  'zoom-centre':()=>['Centrer','Centre la vue sur le token sélectionné, sans changer le zoom.']};
 function bulleBouton(b){let nom='',dit=texteBouton(b);if(BOUTONS_CARTE[b.id])try{[nom,dit]=BOUTONS_CARTE[b.id]()}catch(e){signaleErreur(e,'règle')}
- if((!nom&&!dit)||b.hidden||typeof ouvrirBulle!=='function'||bulleEpinglee)return;
+ bulleTitre(b,nom,dit)}
+function bulleTitre(b,nom,dit){if((!nom&&!dit)||b.hidden||typeof ouvrirBulle!=='function'||bulleEpinglee)return;
  const d=document.createElement('div');d.className='talent-detail large bulle-etat bulle-bouton-texte';
  if(nom){const t=document.createElement('p');t.className='talent-bulle-nom';const n=document.createElement('b');n.textContent=nom;t.append(n);d.append(t)}
  if(dit){const p=document.createElement('p');p.className='palier-effet';p.textContent=dit;d.append(p)}
@@ -3344,6 +3345,23 @@ barreCarte.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;
 barreCarte.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b===boutonSurvole)requestAnimationFrame(()=>{if(b===boutonSurvole)bulleBouton(b)})});
 barreCarte.addEventListener('pointerout',e=>{const b=e.target.closest('button');if(!b||b!==boutonSurvole||b.contains(e.relatedTarget))return;
  boutonSurvole=null;if(bulleAncre===b&&!bulleEpinglee)fermerBulle()});
+/* v1.650 : ailleurs aussi, l'infobulle du navigateur, dont la taille ne se règle pas, cède la place à une bulle du site, après un court arrêt.
+   Le titre revient dès que la souris s'en va : le code qui le relit le retrouve. */
+let titreSurvole=null;
+const veilleTitre=new MutationObserver(()=>{const s=titreSurvole;if(s&&s.el.title){s.dit=s.el.title;s.el.removeAttribute('title');if(s.ouverte&&bulleAncre===s.el)bulleTitre(s.el,'',s.dit)}});
+function rendTitre(){const s=titreSurvole;if(!s)return;titreSurvole=null;veilleTitre.disconnect();clearTimeout(s.pause);
+ if(!s.el.title)s.el.title=s.dit;if(s.nom)s.el.removeAttribute('aria-label');if(s.ouverte&&bulleAncre===s.el&&!bulleEpinglee)fermerBulle()}
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch'||!e.target.closest)return;const s=titreSurvole,b=e.target.closest('[title]');
+ if(s&&s.el.contains(e.target)&&(!b||b.contains(s.el)))return;
+ // Redessiné sous la souris (les vignettes, en plein combat), l'élément garde le temps déjà attendu, et sa bulle.
+ const debut=s&&!s.el.isConnected?s.debut:performance.now();rendTitre();
+ if(!b||!b.title||barreCarte.contains(b))return;
+ const n=titreSurvole={el:b,debut,dit:b.title,nom:!b.hasAttribute('aria-label'),ouverte:false};if(n.nom)b.setAttribute('aria-label',n.dit);b.removeAttribute('title');
+ veilleTitre.observe(b,{attributes:true,attributeFilter:['title']});
+ const ouvre=()=>{if(!bulleEl&&b.isConnected){n.ouverte=true;bulleTitre(b,'',n.dit)}},reste=debut+400-performance.now();
+ if(reste>0)n.pause=setTimeout(ouvre,reste);else ouvre()});
+document.addEventListener('pointerdown',()=>{const s=titreSurvole;if(!s)return;clearTimeout(s.pause);if(s.ouverte&&bulleAncre===s.el&&!bulleEpinglee)fermerBulle()},true);
+document.documentElement.addEventListener('pointerleave',rendTitre);
 const zonesCanvas=document.createElement('canvas');zonesCanvas.id='map-zones';zonesCanvas.setAttribute('aria-hidden','true');
 const zonesNoms=document.createElement('div');zonesNoms.id='map-zones-noms';zonesNoms.setAttribute('aria-hidden','true');
 $('fog').before(zonesCanvas,zonesNoms);

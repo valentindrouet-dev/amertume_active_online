@@ -180,14 +180,20 @@ function ouvreAmeliorations(t){if(view!=='mj'||!t)return;amsDlg??=dialog('talent
    Écrites une fois, par rareté, au bas de l'onglet Talents ; lâchée sur l'icône d'un talent, l'amélioration s'y copie. */
 let banqueTenue=null;
 function ajouteDeLaBanque(t,m){const k=structuredClone(m);k.id=crypto.randomUUID();delete k.banque;k.famille=talentFamily(t);k.voie=t.voie||'';k.chemin=prochainChemin(t);catalog.talents.push(k);return k}
+/* v1.650 : une générique se lit d'un coup d'œil — son logo, sinon l'image de ce qu'elle règle (état, dé, recharge, dégâts), et son chiffre au coin. */
+const ICONE_RECHARGE='<svg viewBox="0 0 24 24" fill="none" stroke="#FFE4A9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5M12 8v4.4l2.8 1.7"/></svg>';
+function tuileGenerique(x){const p=x.params||{},b=talEl('button','banque-tuile'),dit=p.degats?'+'+p.degats:p.pourcent?'−'+p.pourcent+' %':p.recharge?'−'+p.recharge+' s':p.de?'+':'';
+ let i=x.logo&&logoTalent(x)||p.etat&&imageEtat(p.etat)||p.de&&deDansTexte(DICE_KEYS.indexOf(p.de));
+ if(!i&&(p.pourcent||p.recharge)){i=talEl('span');i.innerHTML=ICONE_RECHARGE}
+ b.type='button';b.append(i||p.degats&&iconeDegats()||talEl('span','',GLYPHES_TALENT.ame||'✦'));if(dit)b.append(talEl('b','',dit));b.setAttribute('aria-label',nomEnClair(x.name));return b}
 function poseBanque(cartes,cachee){let b=talentsPage.querySelector('.banque');if(!b){b=talEl('div','banque');talentsPage.querySelector('.livre-corps').after(b)}
  b.hidden=cachee||view!=='mj';if(b.hidden)return;
  const neuve=rarete=>openTalent(null,null,{name:'Amélioration',type:'ame',rarete,famille:GENERIQUES,banque:true,effet:'ajuste'});
- b.replaceChildren(titreFilet('Améliorations génériques',talEl('span','tal-aide','À glisser sur un talent.'),talBouton('+ Amélioration',()=>neuve('normal'),true)),talEl('div','banque-raretes',...RARETES_TALENT.map(([k,nom])=>{const plus=talEl('button','livre-plus','+');plus.type='button';plus.title='Ajouter : '+nom;plus.setAttribute('aria-label',plus.title);
+ b.replaceChildren(titreFilet('Améliorations génériques',talEl('span','tal-aide','À glisser sur un talent.')),talEl('div','banque-raretes',...RARETES_TALENT.map(([k,nom])=>{const plus=talEl('button','livre-plus','+');plus.type='button';plus.title='Ajouter : '+nom;plus.setAttribute('aria-label',plus.title);
   plus.onclick=()=>neuve(k);
-  const c=talEl('section','',talEl('p','',nom,plus),...catalog.talents.filter(x=>x&&x.banque===true&&rareteTalent(x)===k).map(x=>{const e=talEl('button','',nomEnClair(x.name));e.type='button';e.draggable=true;
+  const c=talEl('section','',talEl('p','',nom,talEl('i',''),plus),talEl('div','',...catalog.talents.filter(x=>x&&x.banque===true&&rareteTalent(x)===k).map(x=>{const e=tuileGenerique(x);e.draggable=true;
    surveille(e,()=>bulleTalentSur(e,x,{}));e.onclick=()=>openTalent(catalog.talents.indexOf(x));
-   e.addEventListener('dragstart',ev=>{banqueTenue=x;fermerBulle();talentsPage.classList.add('banque-tenue');try{ev.dataTransfer.setData('text/plain',x.id);ev.dataTransfer.effectAllowed='copy'}catch(_){}});e.addEventListener('dragend',()=>{banqueTenue=null;talentsPage.classList.remove('banque-tenue')});return e}));
+   e.addEventListener('dragstart',ev=>{banqueTenue=x;fermerBulle();talentsPage.classList.add('banque-tenue');try{ev.dataTransfer.setData('text/plain',x.id);ev.dataTransfer.effectAllowed='copy'}catch(_){}});e.addEventListener('dragend',()=>{banqueTenue=null;talentsPage.classList.remove('banque-tenue')});return e})));
   c.dataset.rarete=k;return c})));
  cartes.forEach(([t,carte])=>{if(!prendAmeliorations(t)){carte.classList.add('hors-banque');return}
   carte.addEventListener('dragover',e=>{if(!banqueTenue)return;e.preventDefault();carte.classList.add('cible-place')});carte.addEventListener('dragleave',()=>carte.classList.remove('cible-place'));

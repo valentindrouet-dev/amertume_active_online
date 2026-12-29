@@ -1903,7 +1903,7 @@ assert.ok(src.includes('const BULLES=true;')&&src.includes('function ouvrirBulle
  &&!src.includes("chev.textContent='⌄'")&&src.includes('surveille(pill,montre);(deux?(estGrand(t)?grands:moyens):MOYENS.includes(talentType(t)[0])?moyens:grands).append(carte)});')
  &&src.includes('function fermerBulle()')&&src.includes("document.addEventListener('pointerdown',bulleDehors,true);")
  &&src.includes("document.addEventListener('keydown',bulleEchap,true);")&&src.includes(" e.preventDefault();e.stopPropagation();fermerBulle()}")&&src.includes("window.addEventListener('scroll',fermerBulle,true);window.addEventListener('resize',fermerBulle)")
- &&src.includes("if(!bulleAncre.isConnected||(!r.width&&!r.height)){fermerBulle();return}")&&src.includes("function ancreVisible(el){return !!el&&el.isConnected&&(!!el.offsetParent||(el instanceof SVGElement&&el.getClientRects().length>0))}")&&src.includes('const dessous=r.top-b.height-12<sommet;')
+ &&src.includes("if(!bulleAncre.isConnected||(!r.width&&!r.height)){fermerBulle();return}")&&src.includes("function ancreVisible(el){return !!el&&el.isConnected&&(!!el.offsetParent||(el instanceof SVGElement&&el.getClientRects().length>0))}")&&src.includes('dessous=r.top-b.height-12*e<sommet;')
  &&src.includes("bulleEl.style.setProperty('--fleche',")
  // Les deux chemins cohabitent : la bulle, et le dépliant d'avant si l'on repasse BULLES à faux.
  &&src.includes("if(BULLES&&ouvert)requestAnimationFrame(()=>{if(bulleEl&&gearOuvert===cle&&ancreVisible(p))reposeBulle(montre)});")
@@ -3055,6 +3055,9 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  // v1.649 : un menu de logos naît avec son seul choix ; sa liste vient à l'usage, sinon chaque ouverture de l'éditeur crée des dizaines de milliers d'options.
  const menu=new Function('esc','nomLogo','BOUTON_GRILLE','return '+src.match(/function selLogos[\s\S]*?<\/label>'\}/)[0])(x=>x,x=>x,'');
  assert.equal((menu('Logo','logo','a.png').match(/<option/g)||[]).length,2,'menu de logos : le choix seul');
+ // v1.650 : l'échelle d'une bulle — une fois et demie, ce qui tient dans la fenêtre, jamais moins que sa taille.
+ const echelle=(l,h,L=1366,H=768)=>new Function('innerWidth','innerHeight',src.match(/const BULLE_ECHELLE[\s\S]*?return e\}/)[0]+';return agranditBulle')(L,H)({offsetWidth:l,offsetHeight:h,style:{}},80);
+ assert.deepEqual([echelle(400,200),echelle(400,600)<1.5&&echelle(400,600)>1,echelle(400,900)],[1.5,true,1],'infobulles : × 1,5, bornée par la fenêtre');
  assert.ok(src.includes("matches('select[data-logos]'))remplitLogos(x.target)")&&fs.readFileSync('planches.js','utf8').includes('if(select)remplitLogos(select);'),'menu de logos : rempli à l’usage et par la grille');}
 /* v0.312 — L'aperçu du logo dans le formulaire de l'Armurerie ajoutait « .png » au nom : une
    icône de img/equipement, qui porte déjà son extension, devenait « x.png.png », introuvable.
@@ -4763,7 +4766,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
  assert.ok(page.includes("rev.dataset.refus=refus;")&&page.includes("dit:'Révèle à toute la table les PV, la DEF et les dégâts de l’adversaire visé.',riche:rev.dataset.riche||'',note:rev.dataset.refus||'',")
   ,'la bulle d’Analyser');
  assert.ok(feuille.includes(".bulle-cibles{position:absolute;top:50%;left:100%;transform:translateY(-50%);margin-left:8px;")&&feuille.includes(".bulle-cibles::before{content:'';")
-  &&src.includes("deborde=j?j.getBoundingClientRect().width+10:0;"),'les jetons à droite de la bulle, derrière la flèche');}
+  &&src.includes("deborde=j?j.getBoundingClientRect().width+10:0,large=b.width+deborde;"),'les jetons à droite de la bulle, derrière la flèche');}
 /* v0.587 — Le bouton du Mouvement prend un brun plus vif, qu'on ne confond plus avec un bouton grisé. */
 {const feuille=fs.readFileSync('editor.css','utf8'),page=fs.readFileSync('index.html','utf8');
  assert.ok(feuille.includes("button.btn-analyse,button.btn-analyse.on,button.btn-mvt{--fond:#cf9152;")&&feuille.includes("button.btn-talent.t-mvt{--fond:light-dark(#cf9152,#4a3527)}")

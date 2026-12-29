@@ -470,7 +470,7 @@ try{
   // v1.643 : l'éditeur — la banque des améliorations génériques se glisse sur un talent ; la fenêtre « Améliorations de ce talent » ; le formulaire garde rareté, niveau et bonus.
   {const pose=await p.evaluate(()=>{window.__nt=catalog.talents.length;const cl=catalog.classes[0].name;catalog.talents.push({id:'ec-t',famille:cl,name:'Cible',type:'act',effet:'',params:{},effects:'Essai.',couts:[0,0,0],paliers:{}},{id:'ec-b',famille:GENERIQUES,name:'Renfort',type:'ame',banque:true,rarete:'peu',effet:'ajuste',params:{degats:2,pa:0,pm:0,recharge:0},effects:'',couts:[0,0,0],paliers:{}});
     showPage('talents');livreChoix.talent=cl;renderTalents();return true});await p.waitForTimeout(400);
-   await p.locator('.banque button[draggable]',{hasText:'Renfort'}).dragTo(p.locator('#talents-page .cat-carte',{hasText:'Cible'}));await p.waitForTimeout(300);
+   await p.locator('.banque button[aria-label="Renfort"]').dragTo(p.locator('#talents-page .cat-carte',{hasText:'Cible'}));await p.waitForTimeout(300);
    const r=await p.evaluate(async()=>{const o={},att=()=>new Promise(ok=>setTimeout(ok,80)),de=()=>catalog.talents.filter(x=>(lisChemin(x)||{}).de==='ec-t');const k=de()[0];
     o.copie=!!k&&k.name==='Renfort'&&k.rarete==='peu'&&!k.banque&&k.famille===catalog.classes[0].name&&!!talent('ec-b').banque;
     openTalent(catalog.talents.indexOf(talent('ec-t')));await att();[...talentDialog.querySelectorAll('.onglets-talent button')][1].click();await att();o.fenetre=!talentDialog.open&&document.getElementById('talent-ameliorations').open&&document.querySelectorAll('#talent-ameliorations .ams-ligne').length===1;
@@ -1062,8 +1062,8 @@ try{
     o.fiche=!!f&&f.querySelector('.tal-texte').innerText.trim()==='Ligne un.\nLigne deux.'&&am.length===2&&am.every(x=>x.firstChild.classList.contains('am-marque')&&!/g-1|g-2|Peu commune|Épique/i.test(x.textContent))&&am[0].dataset.rarete==='peu';arbresDialog.close();
     showPage('talents');livreChoix.talent=fam;renderTalents();await attend(150);const plus=document.querySelector('#talent-cols .livre-plus[title^="Ajouter un talent"]');plus.click();o.plus=talentDialog.open&&$('talent-form').elements.famille.value===fam;talentDialog.close();
     const c0=document.querySelector('#talent-cols .cat-pill');c0.dispatchEvent(new PointerEvent('pointerenter'));await attend(200);const bu=document.querySelector('.bulle');o.bulle=!!bu&&bu.getBoundingClientRect().top>=document.querySelector('body>header').getBoundingClientRect().bottom;fermerBulle();
-    [...document.querySelectorAll('.banque .ao-btn')].pop().click();const F=$('talent-form').elements;F.rarete.value='rare';F.p_degats.value='3';F.p_de.value='blue';$('talent-form').requestSubmit();await attend(150);const neuf=catalog.talents.at(-1);
-    o.cree=neuf.banque===true&&neuf.rarete==='rare'&&neuf.name==='+3 Dégâts. +Bleu Dégâts'&&!!document.querySelector('.banque [data-rarete=rare]').textContent.includes(neuf.name);
+    document.querySelector('.banque .livre-plus').click();const F=$('talent-form').elements;F.rarete.value='rare';F.p_degats.value='3';F.p_de.value='blue';$('talent-form').requestSubmit();await attend(150);const neuf=catalog.talents.at(-1);
+    o.cree=neuf.banque===true&&neuf.rarete==='rare'&&neuf.name==='+3 Dégâts. +Bleu Dégâts'&&!!document.querySelector('.banque [data-rarete=rare] [aria-label="'+neuf.name+'"]');
     catalog.talents.length=n;[a,b,e].forEach((x,i)=>{Object.keys(x).forEach(k=>delete x[k]);Object.assign(x,av[i])});livreChoix.talent='';talentVu='';tirageRemis='';showPage('table');render();return o});
    dit(Object.values(r).every(Boolean),'v1.648 : Garde, améliorations génériques, fiche d’un talent, « + » d’une classe, bulle sous le bandeau',JSON.stringify(r))}
   // v1.649 : l'éditeur s'ouvre léger, ses menus de logos se remplissent à l'usage sans perdre leur choix ; la fiche d'un talent.
@@ -1076,6 +1076,17 @@ try{
     const y=[...f.querySelectorAll('.livre-boutons button')].map(x=>Math.round(x.getBoundingClientRect().top));o.ligne=y.length===2&&y[0]===y[1];
     catalog.talents.length=n;livreChoix.talent='';livreVu.talent=null;showPage('table');render();return o});
    dit(Object.values(r).every(Boolean),'v1.649 : éditeur de talent léger, menus de logos à la demande, fiche d’un talent',JSON.stringify(r))}
+  // v1.650 : une classe par niveaux ; les bulles à une fois et demie, dans la fenêtre ; la banque en tuiles ; un titre du navigateur en bulle, puis rendu.
+  {await p.evaluate(()=>{window.__nt=catalog.talents.length;const cl=catalog.classes[0].name;[['n-1',1],['n-5',5],['n-5b',5],['n-10',10]].forEach(([id,niveauTirage])=>catalog.talents.push({id,famille:cl,name:'Essai '+id,type:'act',niveauTirage,effects:'Texte.',couts:[0,0,0],paliers:{}}));livreChoix.talent=cl;showPage('talents');renderTalents()});
+   await p.locator('#talents-page .cat-pill').first().hover();
+   const r=await p.evaluate(()=>{const o={},t=[...document.querySelectorAll('#talent-cols .livre-niveau')].map(x=>+x.textContent.replace('Niveau ',''));o.niveaux=[1,5,10].every(n=>t.includes(n))&&t.every((n,i)=>!i||n>t[i-1]);
+    const b=bulleEl&&bulleEl.getBoundingClientRect();o.bulle=!!b&&Math.abs(b.width/bulleEl.offsetWidth-1.5)<.02&&b.left>=0&&b.right<=innerWidth&&b.bottom<=innerHeight;fermerBulle();
+    o.tuiles=document.querySelectorAll('.banque-tuile[draggable=true][aria-label]').length===catalog.talents.filter(x=>x.banque===true).length&&document.querySelector('.banque-raretes').offsetHeight<innerHeight*.33;
+    catalog.talents.length=__nt;livreChoix.talent='';livreVu.talent=null;showPage('bestiary');return o});
+   const t=p.locator('#bestiary-page button[title]').first(),nom=await t.getAttribute('title'),k=await t.elementHandle();await k.hover();
+   r.titre=await p.waitForFunction(d=>!!bulleEl&&bulleEl.textContent===d,nom,{timeout:2000}).then(()=>true,()=>false);await p.mouse.move(2,2);await p.waitForTimeout(80);
+   r.rendu=await k.evaluate((e,d)=>e.title===d&&!bulleEl,nom);await p.evaluate(()=>{showPage('table');render()});
+   dit(Object.values(r).every(Boolean),'v1.650 : talents par niveau, bulles agrandies, banque en tuiles, titres en bulles',JSON.stringify(r))}
   // v1.480 : le cercle de l'adversaire ciblé, dans la barre d'action, à la couleur de son type.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x));if(!h||!e)return {absent:true};const t0=e.type,v0=e.vu,c0=h.cibles,o={};showPage('table');e.vu=true;
     ['solitaire','boss','alpha','standard'].forEach(t=>{e.type=t;h.cibles=[e.id];pick(actors.indexOf(h));render();const f=document.querySelector('.map-panel>.barre-actions .pa-focus');o[t]=f?getComputedStyle(f).backgroundImage.replace(/.*kit-focus-?/,'').replace(/\.webp.*/,''):'absent'});

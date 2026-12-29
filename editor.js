@@ -2370,27 +2370,33 @@ function bulleDehors(e){if(bulleEl&&!bulleEl.contains(e.target)&&(!bulleAncre||!
    l'on perdait sa fiche en refermant une description. Un second Échap, elle. */
 function bulleEchap(e){if(e.key!=='Escape'||!bulleEl)return;
  e.preventDefault();e.stopPropagation();fermerBulle()}
+/* v1.650 : toute bulle se montre une fois et demie sa taille ; trop grande pour la fenêtre, juste ce qui y tient, jamais moins que sa taille.
+   Par « zoom » et non « scale », qui laisse des coutures dans le cadre : ses left et top se divisent donc par l'échelle. */
+const BULLE_ECHELLE=1.5;
+function agranditBulle(el,sommet=8){el.style.zoom='';const e=Math.max(1,Math.min(BULLE_ECHELLE,(innerHeight-sommet-8)/el.offsetHeight,(innerWidth-16)/el.offsetWidth));el.style.zoom=e;return e}
 /* Où la poser : au-dessus de la vignette si la place y est, dessous sinon ; centrée sur elle,
    sans jamais déborder de la fenêtre. La flèche vise le centre de la vignette. */
 function placerBulle(){if(!bulleEl||!bulleAncre)return;
- const r=bulleAncre.getBoundingClientRect(),b=bulleEl.getBoundingClientRect(),marge=8;
+ const r=bulleAncre.getBoundingClientRect(),marge=8;
  // Le bandeau du site couvre le haut de la page : la bulle s'arrête dessous, sauf dans une fenêtre, qui passe devant lui.
  const entete=document.querySelector('body>header'),sommet=entete&&!bulleEl.closest(':modal')?Math.max(marge,entete.getBoundingClientRect().bottom+4):marge;
  /* Une vignette sans place à l'écran — la fiche d'un onglet caché, la même qu'ailleurs —
     n'ancre rien : la bulle s'en irait se coller dans le coin. */
  if(!bulleAncre.isConnected||(!r.width&&!r.height)){fermerBulle();return}
- const dessous=r.top-b.height-12<sommet;
- const haut=dessous?r.bottom+10:r.top-b.height-10;
- let gauche=r.left+r.width/2-b.width/2;
+ const e=agranditBulle(bulleEl,sommet),b=bulleEl.getBoundingClientRect(),dessous=r.top-b.height-12*e<sommet;
+ // Les jetons des cibles flottent à droite de la bulle : la place qu'ils prennent se garde aussi au bord de la fenêtre.
+ const j=bulleEl.querySelector('.bulle-cibles'),deborde=j?j.getBoundingClientRect().width+10:0,large=b.width+deborde;
+ // Sans place ni au-dessus ni dessous : à droite, sinon à gauche, sans flèche.
+ const serre=dessous&&r.bottom+b.height+12*e>innerHeight,cote=!serre?null:r.right+8+large<=innerWidth-marge?r.right+8:r.left-8-large>=marge?r.left-8-large:null;
+ const haut=cote!==null?r.top+r.height/2-b.height/2:dessous?r.bottom+10*e:r.top-b.height-10*e;
+ let gauche=cote!==null?cote:r.left+r.width/2-b.width/2;
  // Les deux bulles d'un palier restent dans l'arbre : elles n'en débordent pas.
  const cadre=bulleEl.querySelector('.bulles-paliers')&&bulleEl.closest('#arbres'),c=cadre&&cadre.getBoundingClientRect();
- if(c&&b.width<=c.width-2*marge)gauche=Math.max(c.left+marge,Math.min(c.right-b.width-marge,gauche));
- // Les jetons des cibles flottent à droite de la bulle : la place qu'ils prennent se garde aussi au bord de la fenêtre.
- {const j=bulleEl.querySelector('.bulle-cibles'),deborde=j?j.getBoundingClientRect().width+10:0;
-  gauche=Math.max(marge,Math.min(innerWidth-b.width-marge-deborde,gauche))}
- bulleEl.style.top=Math.max(sommet,haut)+'px';bulleEl.style.left=gauche+'px';
- bulleEl.classList.toggle('dessous',dessous);
- bulleEl.style.setProperty('--fleche',Math.max(14,Math.min(b.width-14,r.left+r.width/2-gauche))+'px');placeComparaison()}
+ if(c&&cote===null&&b.width<=c.width-2*marge)gauche=Math.max(c.left+marge,Math.min(c.right-b.width-marge,gauche));
+ gauche=Math.max(marge,Math.min(innerWidth-large-marge,gauche));
+ bulleEl.style.top=Math.max(sommet,Math.min(innerHeight-b.height-marge,haut))/e+'px';bulleEl.style.left=gauche/e+'px';
+ bulleEl.classList.toggle('dessous',dessous);bulleEl.classList.toggle('cote',cote!==null);
+ bulleEl.style.setProperty('--fleche',Math.max(14,Math.min(b.width/e-14,(r.left+r.width/2-gauche)/e))+'px');placeComparaison()}
 /* MAJ tenue au survol d'une pièce d'équipement de l'inventaire : ce que l'aventurier porte au même endroit paraît à gauche
    de la bulle, pour comparer ; deux armes en main, l'une au-dessus de l'autre. */
 let majTenue=false,comparaisonEl=null,comparerAvec=null;
@@ -2406,9 +2412,9 @@ function montreComparaison(){retireComparaison();if(!majTenue||!bulleEl||!compar
  l.forEach(o=>{const b=document.createElement('div');b.className='bulle bulle-gear bulle-compare sans-entree';const d=comparerAvec.detail(o);d.hidden=false;d.classList.add('large');b.append(d);c.append(b)});
  bulleEl.after(c);comparaisonEl=c;placeComparaison()}
 // À gauche de la bulle, son haut au même niveau ; sans place à gauche, à droite.
-function placeComparaison(){if(!comparaisonEl||!bulleEl)return;const b=bulleEl.getBoundingClientRect(),c=comparaisonEl.getBoundingClientRect(),marge=8;
+function placeComparaison(){if(!comparaisonEl||!bulleEl)return;const e=agranditBulle(comparaisonEl),b=bulleEl.getBoundingClientRect(),c=comparaisonEl.getBoundingClientRect(),marge=8;
  let gauche=b.left-c.width-10;if(gauche<marge)gauche=Math.min(innerWidth-c.width-marge,b.right+10);
- comparaisonEl.style.left=Math.max(marge,gauche)+'px';comparaisonEl.style.top=Math.max(marge,Math.min(innerHeight-c.height-marge,b.top))+'px'}
+ comparaisonEl.style.left=Math.max(marge,gauche)/e+'px';comparaisonEl.style.top=Math.max(marge,Math.min(innerHeight-c.height-marge,b.top))/e+'px'}
 document.addEventListener('keydown',e=>{if(e.key!=='Shift'||majTenue)return;majTenue=true;montreComparaison()});
 document.addEventListener('keyup',e=>{if(e.key!=='Shift')return;majTenue=false;retireComparaison()});
 window.addEventListener('blur',()=>{majTenue=false;retireComparaison()});
@@ -2806,11 +2812,11 @@ let detailSacEl=null;
 function retireDetailSac(){if(detailSacEl){detailSacEl.remove();detailSacEl=null}}
 function montreDetailSac(carre,o){retireDetailSac();if(!bulleEl||!o||!carre.isConnected)return;
  const c=document.createElement('div');c.className='bulles-comparaison bulle-sac-detail';const b=document.createElement('div');b.className='bulle bulle-gear sans-entree';
- const d=gearDetail(o,actors[selected]||null,false);d.hidden=false;d.classList.add('large');b.append(d);c.append(b);bulleEl.after(c);detailSacEl=c;
+ const d=gearDetail(o,actors[selected]||null,false);d.hidden=false;d.classList.add('large');b.append(d);c.append(b);bulleEl.after(c);detailSacEl=c;const e=agranditBulle(c);
  const r=bulleEl.getBoundingClientRect(),q=carre.getBoundingClientRect(),t=c.getBoundingClientRect(),marge=8;
  let gauche=Math.max(marge,Math.min(innerWidth-t.width-marge,q.left+q.width/2-t.width/2)),haut=r.top-t.height-10;
  if(haut<marge){haut=Math.max(marge,Math.min(innerHeight-t.height-marge,r.top));gauche=r.left-t.width-10;if(gauche<marge)gauche=Math.min(innerWidth-t.width-marge,r.right+10)}
- c.style.left=gauche+'px';c.style.top=haut+'px'}
+ c.style.left=gauche/e+'px';c.style.top=haut/e+'px'}
 // L'emplacement où va une pièce : ses mains pour une arme ou un bouclier, le sien pour une armure.
 function placeDe(o){return o.category==='ammo'?'munitions':o.category==='weapon'||emplacementDe(o)==='shield'?'main':emplacementDe(o)}
 /* Équiper une pièce de plus, ou en reposer une : les deux moitiés du basculement, pour le
@@ -4184,6 +4190,8 @@ function filtreBiblio(){const boite=$('biblio-effets');if(!boite)return;
  boite.querySelectorAll('tbody.biblio-bloc').forEach(corps=>{let vus=0;
   corps.querySelectorAll('tr.effet-ligne').forEach(tr=>{const ok=!q||(tr.dataset.texte||tr.textContent.toLowerCase()).includes(q);tr.hidden=!ok;if(ok)vus++});
   corps.hidden=!vus;corps.classList.toggle('filtre',!!q)})}
+// Le niveau où un talent s'offre : 1 pour ceux du départ, sinon celui de ses tirages.
+const niveauTalent=t=>t.flottant===true||estTalentDepart(t)?1:niveauTirage(t,catalog.talents);
 function renderTalents(){const cols=$('talent-cols');if(!cols)return;cols.replaceChildren();
  const q=($('talent-search').value||'').trim().toLowerCase(),parNom=$('talent-sort').value==='nom',mj=view==='mj',cartes=[],lots=new Map(talentFamilies().map(f=>[f,[]]));
  // Les améliorations ne sont pas des vignettes : elles se lisent dans l'arbre et sur la fiche de leur talent.
@@ -4203,7 +4211,10 @@ function renderTalents(){const cols=$('talent-cols');if(!cols)return;cols.replac
   if(mj&&creation)tete.append(caseCreation(creation[0],creation[1],titre));
   if(mj&&arbre){const b=document.createElement('button');b.type='button';b.className='livre-plus';b.textContent='⚙';b.title='Arbre de talents : '+titre;b.setAttribute('aria-label',b.title);b.onclick=arbre;tete.append(b)}
   if(mj&&neuf){const b=document.createElement('button');b.type='button';b.className='livre-plus';b.textContent='+';b.title='Ajouter un talent : '+titre;b.setAttribute('aria-label',b.title);b.onclick=()=>openTalent(null,null,neuf);tete.append(b)}
-  range(lot).forEach(([t,i])=>{const c=talentRow(t,i);cartes.push([t,c]);bloc.append(c)});return bloc};
+  // v1.650 : une classe choisie se lit par niveau d'apparition, chacun sous son sous-titre.
+  const l=range(lot),niveaux=choisie&&l.length&&l.every(([t])=>talentTire(t))?[...new Set(l.map(([t])=>niveauTalent(t)))].sort((a,b)=>a-b):[0];
+  niveaux.forEach(n=>{if(n){const s=document.createElement('h4');s.className='livre-niveau';s.textContent='Niveau '+n;bloc.append(s)}
+   l.filter(([t])=>!n||niveauTalent(t)===n).forEach(([t,i])=>{const c=talentRow(t,i);cartes.push([t,c]);bloc.append(c)})});return bloc};
  for(const [f,lot] of lots){if(effets||choisie&&choisie!==f)continue;
   // Les espèces et les métiers, chacun leur section, deux par ligne ; un talent sans espèce ou sans métier ferme la marche.
   const groupes=f===FAMILLE_ESPECES?[...ESPECES.map(e=>[e.nom,t=>t.espece===e.id,{reglages:()=>openReglagesEspece(e.id),creation:['especes',e.id],neuf:{famille:f,espece:e.id}}]),['Sans espèce',t=>!especeDe(t.espece)]]
@@ -4218,7 +4229,7 @@ function ficheTalent(t){const f=talentFamily(t),metier=estFamilleMetier(f)?f.sli
  nature.className='livre-nature t-'+talentType(t)[0];nature.textContent=dit?dit.textContent.replace(/\.$/,'').replace(/ · Recharge [^·]*?(?= ·|$)/,''):talentType(t)[2];
  d.querySelectorAll('.talent-tete,.talent-trait').forEach(x=>x.remove());
  return ficheLivre('',talentRond(t,logoTalent({...vu(t),logo:remplaceElement(vu(t).logo||'',sous||ELEMENTS[0])})),nomEnClair(vu(t).name),
-  [talentSeJoue(t)&&['Recharge',texteSecondes(rechargeTalent(t))],marques&&['Prix',marques+(marques>1?' Marques':' Marque')],talentTire(t)&&(t.horsArbre?['Tirages','Écarté']:['Niveau',t.flottant===true||estTalentDepart(t)?1:niveauTirage(t,catalog.talents)])],[d],
+  [talentSeJoue(t)&&['Recharge',texteSecondes(rechargeTalent(t))],marques&&['Prix',marques+(marques>1?' Marques':' Marque')],talentTire(t)&&(t.horsArbre?['Tirages','Écarté']:['Niveau',niveauTalent(t)])],[d],
   view==='mj'?[metier&&['Ouvrir l’arbre',()=>openArbresMetier(metier),'or'],prendAmeliorations(t)&&['Améliorations',()=>ouvreAmeliorations(t),'or'],['Modifier',()=>openTalent(catalog.talents.indexOf(t))]].filter(Boolean):[],nature)}
 $('talent-search').oninput=()=>livreChoix.talent==='effets'?filtreBiblio():renderTalents();
 $('talent-sort').onchange=renderTalents;
