@@ -998,12 +998,40 @@ button.choix-attaque.on:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,2
 /* À la table : le même socle, doré ; caché, en pointillé — le MJ seul le voit. */
 .token.objet{background:#4a3d26;border-color:#e9c08a;color:#f6e8cf;z-index:1;cursor:pointer}
 .token.objet.cache{opacity:.62;border-style:dashed}
-/* v1.652 — Le butin tombé d'un vaincu : il saute de son corps et retombe à sa place. */
-.token.butin{z-index:2;padding:0;animation:butin-tombe .5s cubic-bezier(.3,.6,.4,1.35)}
-@keyframes butin-tombe{from{translate:0 calc(var(--token)*-1.3);opacity:0}45%{opacity:1}}
-@media(prefers-reduced-motion:reduce){.token.butin{animation:none}}
-.token.butin.or{border:0;background:none;box-shadow:none}.token.butin .piece-or{width:62%;height:62%;margin:auto;box-shadow:0 0 0 max(1px,calc(var(--token)*.04)) #8a6512,0 calc(var(--token)*.08) calc(var(--token)*.2) #000a}
-.token.butin .exemplaires{position:absolute;right:-12%;bottom:-12%;min-width:1.5em;padding:0 .2em;border-radius:999px;background:#0c1534;color:#fff8e9;font:700 calc(var(--token)*.36)/1.5 AaoTexte,system-ui}
+/* v1.654 — Le butin au sol, kit « AAO Butin 05 » : ses mesures, pour un socle de 100 px, en « --u » (un centième de socle). Les couches se rangent
+   entre toutes les pièces : halos, faisceaux, étincelles, icônes, losanges ; le tout sous les socles. Seule l'icône prend la souris. */
+#butins{position:absolute;inset:0;z-index:1;isolation:isolate;overflow:hidden;pointer-events:none}
+.butin{position:absolute;width:0;height:0}
+.butin :where(i:not(.piece-or)){position:absolute;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
+.butin .butin-halo{z-index:1;width:calc(192*var(--u));height:calc(160*var(--u));left:calc(-96*var(--u));top:calc(-80*var(--u))}
+/* Coupé au bord arrière de l'anneau : halo et faisceau séparés donnent alors l'image du socle complet. */
+.butin .butin-faisceau{z-index:2;width:calc(192*var(--u));height:calc(288*var(--u));left:calc(-96*var(--u));top:calc(-240*var(--u));clip-path:inset(0 0 19.8%);transform-origin:50% 83.3%;animation:butin-scintille calc(var(--duree)*1.3) ease-in-out var(--retard) infinite}
+.butin:has(.butin-faisceau) .butin-halo{animation:butin-respire var(--duree) ease-in-out var(--retard) infinite alternate}
+.butin .butin-etincelle{z-index:3;width:calc(var(--s)*var(--u));height:calc(var(--s)*var(--u));left:calc((var(--x) - var(--s)/2)*var(--u));top:calc((-5 - var(--s)/2)*var(--u));opacity:0;animation:butin-monte var(--duree) linear var(--retard) infinite}
+.butin .butin-apparition{z-index:3;width:calc(256*var(--u));height:calc(256*var(--u));left:calc(-128*var(--u));top:calc(-128*var(--u));background-size:400% 400%;animation:butin-eclate .64s steps(1,end) both}
+.butin .butin-repere{z-index:5;width:calc(32*var(--u));height:calc(20*var(--u));left:calc(-16*var(--u));top:calc(-10*var(--u))}
+#butins .butin-objet{all:unset;position:absolute;z-index:4;--cote:calc(38*var(--u));width:var(--cote);height:var(--cote);left:calc(var(--cote)/-2);bottom:calc(var(--cote)*-.07);display:grid;grid-template:100%/100%;place-items:center;pointer-events:auto;cursor:pointer;color:#fff8e9;font:700 calc(30*var(--u))/1 AaoTexte,system-ui}
+#butins [data-rarete=rare] .butin-objet{--cote:calc(52*var(--u))}#butins :is([data-rarete=epique],[data-rarete=legendaire]) .butin-objet{--cote:calc(63*var(--u))}
+.butin-objet>img:not([src]){visibility:hidden}
+#butins .butin-objet>*{width:100%;height:100%;margin:0;object-fit:contain;filter:drop-shadow(0 calc(2*var(--u)) calc(2*var(--u)) #090719af)}
+#butins .butin-objet:is(:hover,:focus-visible)>*{filter:drop-shadow(0 0 calc(3*var(--u)) #fff) drop-shadow(0 0 calc(6*var(--u)) var(--teinte)) brightness(1.09)}
+.butin,#butin-bulle{--teinte:#c4d2e6}:is(.butin,#butin-bulle)[data-rarete=peu-commun]{--teinte:#91eba2}:is(.butin,#butin-bulle)[data-rarete=rare]{--teinte:#7ecbff}:is(.butin,#butin-bulle)[data-rarete=epique]{--teinte:#dca1ff}:is(.butin,#butin-bulle)[data-rarete=legendaire]{--teinte:#fba774}
+.butin.hors i{animation-play-state:paused!important}.butin.hors .butin-etincelle,#butins.foule .butin-etincelle:nth-child(n+11){display:none}
+@keyframes butin-respire{to{opacity:.8}}
+@keyframes butin-scintille{23%{opacity:.86}41%{opacity:.97}62%{opacity:.8}80%{opacity:.94}}
+@keyframes butin-monte{0%{opacity:0;transform:translateY(0)}12%,72%{opacity:1}100%{opacity:0;transform:translateY(calc(var(--monte)*var(--u)))}}
+@keyframes butin-eclate{0%{background-position:0 0}6.25%{background-position:33.3333% 0}12.5%{background-position:66.6667% 0}18.75%{background-position:100% 0}
+25%{background-position:0 33.3333%}31.25%{background-position:33.3333% 33.3333%}37.5%{background-position:66.6667% 33.3333%}43.75%{background-position:100% 33.3333%}
+50%{background-position:0 66.6667%}56.25%{background-position:33.3333% 66.6667%}62.5%{background-position:66.6667% 66.6667%}68.75%{background-position:100% 66.6667%}
+75%{background-position:0 100%}81.25%{background-position:33.3333% 100%}87.5%{background-position:66.6667% 100%}93.75%{background-position:100% 100%}100%{background-position:100% 100%;opacity:0}}
+@media(prefers-reduced-motion:reduce){.butin i{animation:none!important}.butin .butin-etincelle{display:none}}
+/* L'infobulle du kit. AaoTexte est réduite de 5 % : 20 et 15,8 px donnent les 19 et 15 px d'Aspre. */
+#butin-bulle{position:fixed;z-index:10000;box-sizing:border-box;width:max-content;min-width:152px;max-width:350px;padding:0 6px;border:13px solid transparent;border-image-slice:39 fill;border-image-repeat:stretch;filter:drop-shadow(0 3px 4px #07102880);text-align:center;text-shadow:0 2px 2px #091328;pointer-events:none;user-select:none}
+#butin-bulle strong{display:block;margin-top:-5px;padding-bottom:7px;color:#fff8e9;font:700 20px/23px AaoTexte,system-ui;overflow-wrap:anywhere}
+#butin-bulle span{display:block;margin:2px 0 -5px;color:var(--teinte);font:500 15.8px/18px AaoTexte,system-ui}
+#butin-bulle span::before,#butin-bulle span::after{content:'';display:inline-block;width:5px;height:5px;margin:0 9px 3px;transform:rotate(45deg);background:var(--teinte)}
+#butin-bulle::after{content:'';position:absolute;box-sizing:border-box;left:var(--pointe,50%);bottom:-17px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#fffedb,#f6cb73 56%,#b48142);border:1px solid #78562a}
+#butin-bulle.dessous::after{bottom:auto;top:-17px}
 .token.objet:hover{box-shadow:0 calc(var(--token)*.055) calc(var(--token)*.17) #0008,0 0 0 max(1px,calc(var(--token)*.04)) #ffffffcc}
 .objet-liste{display:flex;flex-direction:column;gap:5px;max-height:38vh;overflow:auto;margin-top:8px}
 .objet-liste h3{margin:8px 0 2px;font:600 11px AaoTexte,system-ui;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}

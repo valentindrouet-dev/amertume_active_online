@@ -6520,7 +6520,17 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  assert.deepEqual(C.cleanButin({id:'a',x:120,y:3,or:'7',item:'m',de:{t:'t',n:'Rat'}}),{id:'a',x:100,y:3,de:{t:'t',n:'Rat'},or:7});assert.equal(C.cleanButin({id:'a',item:'m',n:500}).n,99);assert.equal(C.cleanButin({id:'a'}),null);
  assert.deepEqual(C.cleanMap({butins:[{id:'b',x:1,y:2,forge:{id:'forge-1',base:'m',affixes:['vif']}},null]}).butins,[{id:'b',x:1,y:2,de:{t:'',n:''},forge:{id:'forge-1',base:'m',affixes:['vif']}}]);assert.ok(!('butins' in C.cleanMap({})));
  const lv=fs.readFileSync('live.js','utf8'),b=vm.runInNewContext('('+lv.match(/function butinAuSol\(b\)\{.*\}/)[0]+')')({id:'z',x:1,y:2,de:{t:'t',n:'Rat'},or:4});assert.equal(Object.keys(b).join(),Object.keys(b).sort().join(),'clés en ordre alphabétique, comme la table les rend');
- assert.ok(carto.includes(".token.objet:not(.butin)")&&!/en Poursuite|'Poursuite'/.test(fs.readFileSync('temps-reel.js','utf8')+fs.readFileSync('regles.js','utf8')),'le butin reste en combat ; plus de Poursuite')}
+ assert.ok(carto.includes("querySelectorAll('.token.objet').forEach")&&!/en Poursuite|'Poursuite'/.test(fs.readFileSync('temps-reel.js','utf8')+fs.readFileSync('regles.js','utf8')),'le butin reste en combat ; plus de Poursuite')}
 /* v1.653 — Les dégâts d'un adversaire en rouge : son compte de coups garde sa teinte, celui d'un aventurier non. */
 {const c={window:{devicePixelRatio:1}};vm.createContext(c);vm.runInContext(fs.readFileSync('frappe.js','utf8'),c);const F=c.window.FrappeAAO;let d=F.push(null,{value:4,t:0,series:'loup',tone:'adversecrit'});d=F.push(d,{value:3,t:100,series:'loup',tone:'adverse'});assert.deepStrictEqual([d.count,d.tone],[2,'adverse']);
  d=F.push(d,{value:5,t:200,series:'brom'});assert.deepStrictEqual([d.count,d.tone],[1,'']);assert.ok(fs.readFileSync('index.html','utf8').includes("[ROUGE_ADVERSE]:'adverse'"),'le rouge des adversaires')}
+/* v1.654 — Le butin au sol du kit « AAO Butin 05 » : douze pièces autour d'un corps, à distance les unes des autres, jamais derrière le mur ; un effet
+   et ses images pour chaque rareté du jeu. */
+{const C=require('./combat.js'),carto=fs.readFileSync('maps.js','utf8'),mur=[{contours:[[[52,0],[54,0],[54,100],[52,100]]]}],carte={};let n=0;
+ const ctx={Math,Map,console,document:{addEventListener(){}},window:{},performance:{now:()=>5},crypto:{randomUUID:()=>'b'+n++},butinsNes:new Map(),currentMap:()=>carte,mapSize:()=>({width:1000,height:1000}),tokenPx:()=>50,tokenOf:()=>50,
+  walls:()=>mur,wallsBetween:C.wallsBetween,actors:[],cleanButin:C.cleanButin,saveMaps(){},imgUrl:f=>f};vm.createContext(ctx);
+ vm.runInContext(carto.slice(carto.indexOf('const EFFETS_BUTIN='),carto.indexOf('// Les effets d\'une pièce hors du cadre'))+';this.K=[EFFETS_BUTIN,COUCHES_BUTIN]',ctx);
+ ctx.poseButins({x:50,y:50,name:'Rat'},Array.from({length:12},()=>({item:'m'})));const l=carte.butins;assert.equal(l.length,12);assert.ok(l.every(b=>b.x<52&&ctx.butinsNes.has(b.id)),'aucune pièce derrière le mur');
+ let min=1e9;l.forEach((a,i)=>l.slice(i+1).forEach(b=>{min=Math.min(min,Math.hypot(a.x-b.x,a.y-b.y)*10)}));assert.ok(min>=8,'les pièces ne se superposent pas : '+min);
+ const [effets,couches]=ctx.K;[...C.RARETES.map(([k])=>k),'ressource'].forEach(k=>['halo','apparition','bulle',...couches[effets[k]]].forEach(c=>assert.ok(fs.existsSync('img/ui/butin/'+effets[k]+'-'+c+'.webp'),'image de butin '+k+' '+c)));
+ assert.ok(!/className='token objet butin'/.test(carto)&&fs.readFileSync('index.html','utf8').includes('<div id="butins"></div>'),'le butin sur sa couche, sous les socles')}

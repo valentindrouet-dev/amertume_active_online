@@ -514,7 +514,8 @@ function appliquerSalleSeule(d,complet){if(!d)return;const docAvantIci=docPreced
     m.lumieres=[...fixes,...recues.map(v=>Object.assign(avant.get(v.p)||{},cleanLumiere({id:v.p,nom:v.n,x:v.x,y:v.y,rayon:v.r,items:v.o?[v.o]:[],pose:true})))]}
    // Le butin au sol arrive en entier, comme ces lumières : ce qui revient tel qu'on l'a envoyé n'apprend rien.
    {const auSolB=x=>(Array.isArray(x)?x:[]).filter(v=>v&&typeof v==='object'&&typeof v.b==='string'),dit=l=>JSON.stringify(l),recusB=auSolB(d.doors),ici=dit((m.butins||[]).map(butinAuSol)),envoyesB=dernierPousse?dit(auSolB(dernierPousse.doors)):null;
-    if(ici!==dit(recusB)&&envoyesB!==dit(recusB))m.butins=recusB.map(v=>{let forge=null;try{forge=v.f?JSON.parse(v.f):null}catch(e){}return cleanButin({id:v.b,x:v.x,y:v.y,or:v.o,item:v.i,n:v.n,forge,de:{t:v.t,n:v.d}})}).filter(Boolean)}
+    if(ici!==dit(recusB)&&envoyesB!==dit(recusB)){const connus=dernierPousse&&!carteNeuve?(m.butins||[]).map(b=>b.id):null;m.butins=recusB.map(v=>{let forge=null;try{forge=v.f?JSON.parse(v.f):null}catch(e){}return cleanButin({id:v.b,x:v.x,y:v.y,or:v.o,item:v.i,n:v.n,forge,de:{t:v.t,n:v.d}})}).filter(Boolean);
+     if(connus)m.butins.forEach(b=>{if(!connus.includes(b.id))naitButin(b,actors.find(a=>!a.hero&&a.hp<=0&&a.name===b.de.n))})}}
    /* L'état des pièges, chacun retrouvé par son identifiant. Ce qui revient tel qu'on l'a envoyé n'apprend rien : un piège parti
       ou désamorcé ici depuis est plus récent ; il reste, et part au prochain envoi. */
    const envoyes=dernierPousse&&Array.isArray(dernierPousse.doors)?dernierPousse.doors:[];

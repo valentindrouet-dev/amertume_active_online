@@ -1606,8 +1606,13 @@ try{
  // v1.652 : un adversaire tombe, le groupe a son XP une fois ; son butin est au sol, l'objet se ramasse d'un clic, l'or au passage.
  {const r=await p.evaluate(async()=>{if(enCombat())basculerMode('exploration',false);const h=actors.findIndex(a=>prendPartAventure(a)&&!a.horsCarte&&alive(a)),a=actors[h],f=actors.find(x=>!x.hero&&!x.pnj&&!duCoteTroupe(x)),arme=catalog.items.find(x=>x.category==='weapon'&&!x.forge&&!inventairePlein(a,x)),v={};if(!f||!arme)return {absent:true};
    Object.assign(f,{vu:true,hidden:false,xp:30,x:a.x,y:a.y,inventaire:[arme.id],butin:{[arme.id]:100},bourse:[{k:'or',n:1,f:6}],familles:[],forge:{chance:0,min:0,max:0}});delete f.depouille;const xp=a.xp,or=orDe(a),sac=a.inventaire.length,m=currentMap();m.butins=[];
-   f.hp=0;render();v.xp=a.xp-xp>=30;v.sol=m.butins.length===2;render();v.vus=document.querySelectorAll('.token.butin').length===2;const xp1=a.xp;f.hp=5;render();f.hp=0;render();v.unefois=a.xp===xp1&&m.butins.length===2;
-   selected=h;markOnly(h);const p=m.butins.find(b=>!b.or);document.querySelector('.token.butin[data-butin="'+p.id+'"]').click();for(let k=0;k<80&&m.butins.length;k++)await new Promise(o=>setTimeout(o,100));
+   f.hp=0;render();v.xp=a.xp-xp>=30;v.sol=m.butins.length===2;render();v.vus=document.querySelectorAll('#butins>.butin').length===2;const xp1=a.xp;f.hp=5;render();f.hp=0;render();v.unefois=a.xp===xp1&&m.butins.length===2;
+   selected=h;markOnly(h);const p=m.butins.find(b=>!b.or);{const t=document.querySelector('.butin[data-butin="'+p.id+'"]'),o=t.querySelector('.butin-objet'),r=o.getBoundingClientRect(),bulle=()=>document.getElementById('butin-bulle');
+    v.saute=!!t.querySelector('.butin-apparition');v.effets=t.dataset.rarete in COUCHES_BUTIN&&getComputedStyle(t.querySelector('.butin-halo')).pointerEvents==='none'&&getComputedStyle(o).pointerEvents==='auto';
+    o.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));v.nom=bulle().firstChild.textContent===pieceButin(p).name&&bulle().lastChild.textContent===NOM_RARETE(rareteDe(pieceButin(p)));
+    await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));v.quitte=bulle().hidden;t.remove();renderButins();v.sansrejeu=!!document.querySelector('.butin[data-butin="'+p.id+'"]');
+    butinsNes.delete(p.id);document.querySelector('.butin[data-butin="'+p.id+'"]').remove();renderButins();v.sansrejeu=v.sansrejeu&&!document.querySelector('.butin[data-butin="'+p.id+'"] .butin-apparition');
+    document.querySelector('.butin[data-butin="'+p.id+'"] .butin-objet').click()}for(let k=0;k<80&&m.butins.length;k++)await new Promise(o=>setTimeout(o,100));
    v.pris=!m.butins.includes(p)&&actors.filter(x=>x.hero).some(x=>x.inventaire.includes((p.forge||{}).id||arme.id));v.or=!m.butins.length;v.sac=a.inventaire.length===sac+1;return v});
   dit(r.absent||Object.values(r).every(Boolean),'un adversaire vaincu donne son XP aussitôt, une fois ; son butin tombe et se ramasse',JSON.stringify(r))}
  await p.close();

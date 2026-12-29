@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.654","d":"2026-12-29","t":"Butin au sol : halos, faisceaux et infobulles"},
 {"v":"1.653","d":"2026-12-29","t":"Les dégâts des adversaires en rouge"},
 {"v":"1.652","d":"2026-12-29","t":"Butin au sol, XP à la mort, Auto ou Manuel par aventurier"},
 {"v":"1.651","d":"2026-12-29","t":"Un anneau rond autour des talents"},

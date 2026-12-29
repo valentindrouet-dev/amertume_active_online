@@ -733,7 +733,7 @@ function renderMapLayer(){const svg=$('map-shapes'),portes=$('map-doors'),m=curr
 const identitesObjets=new WeakMap();let identiteObjetN=0;
 const identiteObjet=o=>{if(!identitesObjets.has(o))identitesObjets.set(o,++identiteObjetN);return String(identitesObjets.get(o))};
 function renderObjets(){const vue=$('map-view'),m=currentMap();
- const anciens=new Map();vue.querySelectorAll('.token.objet:not(.butin)').forEach(t=>{if(anciens.has(t.dataset.objet))t.remove();else anciens.set(t.dataset.objet,t)});
+ const anciens=new Map();vue.querySelectorAll('.token.objet').forEach(t=>{if(anciens.has(t.dataset.objet))t.remove();else anciens.set(t.dataset.objet,t)});
  const restes=()=>anciens.forEach(t=>t.remove());
  if(!m||enCombat()){restes();return}
  (m.objets||[]).forEach((o,i)=>{if(o.pris||(!objetVu(o)&&view!=='mj'))return;
@@ -782,31 +782,74 @@ function renderObjets(){const vue=$('map-view'),m=currentMap();
   t.dataset.sig=identiteObjet(o);const v=anciens.get(t.dataset.objet);anciens.delete(t.dataset.objet);
   if(v&&v.outerHTML===t.outerHTML)v.onclick=t.onclick;else if(v)v.replaceWith(t);else vue.append(t)});
  restes()}
-/* v1.652 — Le butin tombé au sol, en combat comme en exploration : une pièce par rond, éparpillées autour du vaincu. Un clic envoie l'aventurier
-   sélectionné la ramasser ; l'or se ramasse seul, au passage. */
+/* v1.652 — Le butin tombé au sol, en combat comme en exploration, éparpillé autour du vaincu. Un clic envoie l'aventurier sélectionné ramasser
+   une pièce ; l'or se ramasse seul, au passage.
+   v1.654 — Kit « AAO Butin 05 » (img/ui/butin) : l'icône de la pièce posée à même le sol, l'effet de sa rareté, son nom au survol seulement. Les
+   mesures du kit valent pour un socle de 100 px : « --u », un centième de socle. Le kit s'arrête à Épique ; Légendaire en reprend les effets,
+   à l'orange d'AAO. */
 const butinsVoulus=new Map(),butinsNes=new Map(),prisesButin=new Map();let prisesTimer=0;
 const pieceButin=b=>b.or?null:(catalog.items||[]).find(o=>o&&o.id===(b.forge?b.forge.id:b.item))||null;
-function poseButins(f,l){const m=currentMap(),size=mapSize(),px=tokenPx();if(!m||!l.length)return;
- l.forEach((b,k)=>{const an=k*2.4+Math.random(),r=(tokenOf(f)/2+px*(.3+.22*Math.sqrt(k)));let p=size.width?{x:f.x+Math.cos(an)*r/size.width*100,y:f.y+Math.sin(an)*r/size.height*100}:f;
-  if(p.x<1||p.x>99||p.y<1||p.y>99||wallsBetween(f,p,walls()))p=f;
-  const o=cleanButin({...b,id:crypto.randomUUID(),x:p.x,y:p.y,de:{t:f.template,n:f.name}});if(o){(m.butins??=[]).push(o);butinsNes.set(o.id,performance.now())}});
+const EFFETS_BUTIN={commun:'commun',ressource:'commun',inhabituel:'peu-commun',rare:'rare',mystique:'epique',epique:'legendaire'};
+const COUCHES_BUTIN={commun:['repere'],'peu-commun':['repere'],rare:['faisceau','etoile','particule'],epique:['faisceau','etoile','particule'],legendaire:['faisceau','etoile','particule']};
+const imageButin=(r,couche)=>imgUrl('ui/butin/'+r+'-'+couche+'.webp'),texturesButin=[];
+document.addEventListener('amertume-partie-chargee',()=>(window.requestIdleCallback||setTimeout)(()=>Object.entries(COUCHES_BUTIN).forEach(([r,l])=>['halo','apparition','bulle',...l].forEach(c=>{
+ const im=new Image();im.src=imageButin(r,c);texturesButin.push(im)}))),{once:true});
+// Une naissance : l'heure, et le corps d'où la pièce saute. Une pièce déjà au sol quand la carte s'ouvre n'en a pas, et ne rejoue rien.
+const naitButin=(b,f)=>butinsNes.set(b.id,{t:performance.now(),x:f?f.x:b.x,y:f?f.y:b.y});
+/* Autour du corps, au hasard : jamais derrière un mur ni une porte fermée, ni sur une autre pièce ou un combattant debout. Si la place manque,
+   l'écart exigé se réduit d'un essai à l'autre. */
+function poseButins(f,l){const m=currentMap(),{width:W,height:H}=mapSize(),px=tokenPx();if(!m||!l.length)return;
+ const murs=walls(),pris=[...(m.butins||[]),...actors.filter(a=>a&&a!==f&&a.hp>0&&!a.horsCarte)].map(p=>[p.x*W/100,p.y*H/100]);
+ l.forEach(b=>{let p={x:f.x,y:f.y};
+  for(let e=0;W&&e<80;e++){const an=Math.random()*2*Math.PI,r=tokenOf(f)/2+px*(.4+.35*Math.random()+.025*e),a=d=>({x:f.x+Math.cos(an)*d/W*100,y:f.y+Math.sin(an)*d/H*100}),q=a(r);
+   if(q.x<2||q.x>98||q.y<2||q.y>98||wallsBetween(f,a(r+px*.3),murs)||pris.some(v=>Math.hypot(v[0]-q.x*W/100,v[1]-q.y*H/100)<px*.8*(1-e/80)))continue;p=q;break}
+  const o=cleanButin({...b,id:crypto.randomUUID(),x:p.x,y:p.y,de:{t:f.template,n:f.name}});if(o){(m.butins??=[]).push(o);pris.push([o.x*W/100,o.y*H/100]);naitButin(o,f)}});
  saveMaps()}
-function renderButins(){const vue=$('map-view'),m=currentMap(),anciens=new Map([...vue.querySelectorAll('.token.butin')].map(t=>[t.dataset.butin,t]));
- (m&&m.butins||[]).forEach(b=>{const o=pieceButin(b);if(!b.or&&!o||oeilJoueur()&&!centreVuTroupe(b.x,b.y))return;let t=anciens.get(b.id);anciens.delete(b.id);
-  if(!t){t=document.createElement('button');t.type='button';t.className='token objet butin';t.dataset.butin=b.id;const dit=b.or?b.or+' or':o.name+(b.n>1?' ×'+b.n:'');t.setAttribute('aria-label','Ramasser : '+dit);
-   if(b.or){t.classList.add('or');t.title=dit;t.append(Object.assign(document.createElement('i'),{className:'piece-or'}))}
-   else{const v={nom:o.name,items:Array(b.n||1).fill(o.id)};poseLogoObjet(t,v);if(b.n>1)t.append(Object.assign(document.createElement('span'),{className:'exemplaires',textContent:b.n}));
-    if(typeof surveille==='function')surveille(t,()=>ouvrirBulle(t,bulleObjetCarte(v),'bulle-gear'))}
-   t.onclick=e=>{e.stopPropagation();if(typeof fermerBulle==='function')fermerBulle();const c=currentMap(),x=c&&(c.butins||[]).find(y=>y.id===t.dataset.butin);if(x)vaRamasser(x)};vue.append(t)}
-  t.style.left=b.x+'%';t.style.top=b.y+'%';poseTailleToken(t,tokenPx()*.6)});
- anciens.forEach(t=>t.remove())}
+// Les effets d'une pièce hors du cadre s'arrêtent.
+const horsCadreButin=typeof IntersectionObserver==='function'?new IntersectionObserver(l=>l.forEach(e=>e.target.closest('.butin').classList.toggle('hors',!e.isIntersecting))):null;
+function renderButins(){const vue=$('butins'),m=currentMap(),anciens=new Map([...vue.children].map(t=>[t.dataset.butin,t])),px=tokenPx();vue.style.setProperty('--u',px/100+'px');let nes=0;
+ (m&&m.butins||[]).forEach(b=>{const o=pieceButin(b);if(!b.or&&!o||oeilJoueur()&&!centreVuTroupe(b.x,b.y))return;let t=anciens.get(b.id);anciens.delete(b.id);const neuf=!t;
+  if(neuf){t=dessineButin(b,o);vue.append(t)}t.style.left=b.x+'%';t.style.top=b.y+'%';
+  if(neuf){const n=butinsNes.get(b.id);if(n&&performance.now()-n.t<1500&&!calmeVfx())sauteButin(t,n,b,70*nes++)}});
+ anciens.forEach(t=>t.remove());
+ // Au-delà de six pièces à faisceau, huit étincelles chacune.
+ vue.classList.toggle('foule',vue.querySelectorAll('.butin-faisceau').length>6)}
+function dessineButin(b,o){const r=o?EFFETS_BUTIN[rareteDe(o)]:'commun',t=document.createElement('div'),sol=document.createElement('div'),bouton=document.createElement('button');
+ const couche=(nom,dans)=>{const i=document.createElement('i');i.className='butin-'+nom;i.style.backgroundImage='url("'+imageButin(r,nom)+'")';dans.append(i);return i};
+ t.className='butin';t.dataset.butin=b.id;t.dataset.rarete=r;t.style.setProperty('--duree',(2.6+Math.random()*1.4).toFixed(2)+'s');t.style.setProperty('--retard',(-Math.random()*4).toFixed(2)+'s');
+ sol.className='butin-sol';couche('halo',sol);
+ if(COUCHES_BUTIN[r].includes('faisceau')){const f=couche('faisceau',sol),fort=r!=='rare';if(horsCadreButin)horsCadreButin.observe(f);
+  for(let j=0,part=Math.random()*3;j<(fort?21:16);j++){const e=couche(j%5?'particule':'etoile',sol),s=j%5?10+j%4:22;e.classList.add('butin-etincelle');
+   e.style.cssText+=';--s:'+s+';--x:'+(Math.sin(j*13.97)*27+Math.random()*4-2).toFixed(1)+';--duree:'+((2.4+j%6*.25)*(.9+Math.random()*.25)).toFixed(2)+'s;--retard:'+(-j*1.371-part).toFixed(2)+'s;--monte:'+(-(fort?180:125)*(.78+j%5*.05)).toFixed(0)}}
+ bouton.type='button';bouton.className='butin-objet';const nom=b.or?b.or+' or':o.name+(b.n>1?' ×'+b.n:''),rarete=b.or?'Monnaie':NOM_RARETE(rareteDe(o));bouton.setAttribute('aria-label','Ramasser : '+nom+', '+rarete);
+ const im=b.or?Object.assign(document.createElement('i'),{className:'piece-or'}):logoEquipement(o);if(im)bouton.append(im);else bouton.textContent=o.name[0].toUpperCase();
+ t.append(sol,bouton);if(COUCHES_BUTIN[r].includes('repere'))couche('repere',t);
+ bouton.onpointerenter=bouton.onpointermove=e=>{if(e.pointerType==='mouse'&&bulleButin.sur!==bouton)bulleButin(bouton,r,nom,rarete)};
+ bouton.onpointerleave=()=>bulleButin(null);bouton.onpointerdown=e=>{if(e.button===0)e.stopPropagation()};
+ bouton.onclick=e=>{e.stopPropagation();const c=currentMap(),x=c&&(c.butins||[]).find(y=>y.id===b.id);if(x)vaRamasser(x)};
+ return t}
+// Du corps au sol en 480 ms : une cloche, un petit rebond ; l'éclat de sa rareté à l'impact, puis le halo et le faisceau s'installent.
+function sauteButin(t,de,b,retard){const {width:W,height:H}=mapSize(),dx=(de.x-b.x)*W/100,dy=(de.y-b.y)*H/100,haut=tokenPx()*.9,sol=retard+350,pas=[];
+ for(let i=0;i<=24;i++){const v=Math.min(1,i/24/.73),r=Math.max(0,(i/24-.73)/.27),y=dy*(1-v)-haut*4*v*(1-v)-haut*.16*4*r*(1-r);pas.push({transform:'translate('+(dx*(1-v)).toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+(.55+.45*Math.min(1,v*1.6)).toFixed(3)+')'})}
+ t.querySelector('.butin-objet').animate(pas,{duration:480,delay:retard,fill:'backwards'});
+ t.querySelectorAll('.butin-sol,.butin-repere').forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:420,delay:sol,fill:'backwards'}));
+ const f=t.querySelector('.butin-faisceau');if(f)f.animate([{transform:'scaleY(.1)'},{transform:'none'}],{duration:420,delay:sol,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'});
+ const e=document.createElement('i');e.className='butin-apparition';e.style.backgroundImage='url("'+imageButin(t.dataset.rarete,'apparition')+'")';e.style.animationDelay=sol+'ms';e.onanimationend=()=>e.remove();t.append(e)}
+/* Le nom et la rareté, au survol de l'icône seule : une infobulle à taille d'écran, qui suit la pièce si la caméra bouge et tombe dès que la souris
+   la quitte ou que la pièce est ramassée. */
+function bulleButin(sur,r,nom,rarete){let t=$('butin-bulle');bulleButin.sur=sur;if(!sur){if(t)t.hidden=true;return}
+ if(!t){t=document.createElement('div');t.id='butin-bulle';t.setAttribute('role','tooltip');t.append(document.createElement('strong'),document.createElement('span'));document.body.append(t)}
+ t.dataset.rarete=r;t.style.borderImageSource='url("'+imageButin(r,'bulle')+'")';t.firstChild.textContent=nom;t.lastChild.textContent=rarete;t.hidden=false;
+ const suit=()=>{if(bulleButin.sur!==sur)return;if(!sur.isConnected||!sur.matches(':hover')){bulleButin(null);return}
+  const c=sur.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,mx=c.left+c.width/2,x=Math.max(6,Math.min(innerWidth-w-6,mx-w/2)),dessous=c.top<h+20;
+  t.style.left=x+'px';t.style.top=(dessous?c.bottom+14:c.top-h-14)+'px';t.classList.toggle('dessous',dessous);t.style.setProperty('--pointe',Math.min(w-32,Math.max(6,mx-x-13))+'px');requestAnimationFrame(suit)};suit()}
 const butinAPortee=(a,b)=>objetAPortee(a,{x:b.x,y:b.y,taille:'small'});
 function vaRamasser(b){const peut=i=>{const a=actors[i];return !!a&&a.hero&&!a.horsCarte&&alive(a)&&controlled(i)},size=mapSize();
  if(!peut(selected)){const l=actors.map((a,i)=>i).filter(peut).sort((i,j)=>tokenDistance(actors[i],b,size)-tokenDistance(actors[j],b,size));if(!l.length)return;selected=l[0];markOnly(selected);render()}
  const a=actors[selected];butinsVoulus.set(b.id,a.id);if(butinAPortee(a,b))ramasseButins();else clicSol({x:b.x,y:b.y})}
 // Trois fois par seconde (temps-reel.js) : chacun prend la pièce qu'on lui a désignée, et l'or qu'il touche, une seconde après sa chute.
 function ramasseButins(){const m=currentMap();if(loading||!m||!(m.butins||[]).length||!mapSize().width)return;const t=performance.now(),l=actors.filter((a,i)=>a&&a.hero&&!a.horsCarte&&alive(a)&&trChoisit(i));
- [...m.butins].forEach(b=>{const voulu=butinsVoulus.get(b.id),a=l.find(h=>(h.id===voulu||b.or&&!(t-butinsNes.get(b.id)<1000))&&butinAPortee(h,b));if(a)ramasseButin(a,b)})}
+ [...m.butins].forEach(b=>{const voulu=butinsVoulus.get(b.id),a=l.find(h=>(h.id===voulu||b.or&&!(t-(butinsNes.get(b.id)||{}).t<1000))&&butinAPortee(h,b));if(a)ramasseButin(a,b)})}
 function ramasseButin(a,b){const m=currentMap(),o=pieceButin(b);butinsVoulus.delete(b.id);if(!b.or&&(!o||inventairePlein(a,o))){if(o)floatNumber(a,'Sac plein','nul');return}
  prisSurTable(arr=>{const k=arr.findIndex(v=>v&&typeof v==='object'&&v.b===b.id);if(k<0)return null;arr.splice(k,1);return arr},()=>{const k=m.butins.indexOf(b);if(k<0)return;m.butins.splice(k,1);
   const g=prisesButin.get(a)||{pieces:new Map(),src:new Map(),or:0};prisesButin.set(a,g);
