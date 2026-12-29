@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.664","d":"2026-12-29","t":"Le nombre d'un dé, plus près du centre"},
 {"v":"1.663","d":"2026-12-29","t":"Une porte cliquée de loin : l'aventurier y va et l'ouvre"},
 {"v":"1.662","d":"2026-12-29","t":"Dé os plus foncé, dé bleu plus doux"},
 {"v":"1.661","d":"2026-12-29","t":"Viser d'un clic, le groupe suit, XP du sélectionné"},
