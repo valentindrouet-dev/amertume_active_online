@@ -1290,7 +1290,7 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
   /* Un talent qui frappe montre aussi ses dés au-dessus de la piste, au survol. Les Orbes, eux,
      y sont déjà, à côté de l'arme, qui reste. */
   if(t.code.cle!=='orbes')survol(b,t.des,t.bonus||0,false,t.logo?[t.logo]:null,orbeux(t)?etatOrbes:'');
-  b.onclick=()=>{if(estInerte(b))return;t.agir()};b.reinit=t.reinit;if(t.code.cle==='orbes')boite.prepend(b);else boite.append(b)});
+  b.onclick=()=>{if(estInerte(b))return;if(TALENTS_ALLIE.includes(t.code.cle)&&duCoteTroupe(a))viseAllie(a,t);else t.agir()};b.reinit=t.reinit;if(t.code.cle==='orbes')boite.prepend(b);else boite.append(b)});
  /* v1.527 — Ce qui n'a pas de bouton de lui-même : un passif d'un aventurier, ou un objet à consommer, qu'il a glissé dans sa barre
     (sa place dans « barre ») ; chez un adversaire, tous ses talents, passifs compris. */
  if(a){const P=a.barre&&typeof a.barre==='object'?a.barre:{},deja=new Set(gros.map(x=>x.talent&&x.talent.id));
@@ -1451,6 +1451,7 @@ settingsPage.innerHTML='<section class="cat-panel panel">'
  +'<div class="reglage"><div><strong>Nouvel habillage</strong></div><button id="habillage-switch"></button></div>'
  +'<div class="reglage"><div><strong>Journal en transparence</strong></div><button id="journal-translucide-switch"></button></div>'
  +'<div class="reglage"><div><strong>Dés en relief</strong><p class="muted">Les dés roulent sur la Table ; le résultat ne paraît qu’à leur arrêt. Un clic les arrête.</p></div><button id="des-relief-switch"></button></div>'
+ +'<div class="reglage"><div><strong>Dégâts affichés</strong><p class="muted">Aventurier : ceux que l’aventurier sélectionné inflige et subit.</p></div><select id="degats-affiches" aria-label="Dégâts affichés">'+DEGATS_VUS.map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('')+'</select></div>'
  +'<div class="reglage"><div><strong>Afficher les raccourcis claviers</strong></div><button id="raccourcis-chiffres-switch"></button></div>'
  +'<div id="bloc-perf" class="reglage" hidden><div><strong>Indice de performance</strong><p class="muted">Dans l’en-tête, sauf sur l’Accueil : images par seconde et plus longue image.</p></div><button id="perf-switch"></button></div>'
  +'<div class="divider"></div><h3 class="reglage-titre">Raccourcis de la carte</h3>'
@@ -1968,12 +1969,21 @@ let ficheGlissee=null;
 function deplaceFiche(x,cible,apres){const l=trieHeros(actors.filter(a=>a&&a.hero)).filter(a=>a!==x),i=l.indexOf(cible);if(i<0)return;
  l.splice(apres?i+1:i,0,x);l.forEach((a,k)=>{a.rangFiche=k});scheduleSave();renderHeroes()}
 /* v1.624 — La page des Aventuriers : la troupe à gauche, la fiche de l'aventurier choisi au milieu, ses onglets à droite. La fiche est la fenêtre
-   des arbres, posée dans la page (logeFiche) ; ouverte d'ailleurs — la Table, le plan d'une classe —, elle reste une fenêtre. */
+   des arbres, posée dans la page (logeFiche). v1.659 : depuis la Table, la même fiche, telle quelle : « #heros-fiche » passe dans une fenêtre
+   (« fenetreFiche ») et revient à sa page quand elle se ferme. Seul le plan d'un métier reste la fenêtre nue des arbres. */
 let ficheId='',ficheVue='profil',filtreHeros='';
 const SANS_PANNEAU=['profil','groupe','stats','inventaire','statistiques'];
 const surPageHeros=()=>document.body.classList.contains('page-heroes');
 const fichePosee=()=>arbresDialog.classList.contains('posee');
-function logeFiche(page){const hote=page?$('heros-fiche'):document.body;if(arbresDialog.parentElement===hote)return;
+const fenetreFiche=document.createElement('dialog');fenetreFiche.id='fiche-fenetre';fenetreFiche.setAttribute('aria-label','Fiche de l’aventurier');
+fenetreFiche.innerHTML='<button type="button" class="fiche-ferme" aria-label="Fermer">✕</button>';document.body.append(fenetreFiche);
+function ouvreFenetreFiche(){if(surPageHeros()||fenetreFiche.open)return;fenetreFiche.append($('heros-fiche'));fenetreFiche.showModal()}
+function fermeFenetreFiche(){if(fenetreFiche.open)fenetreFiche.close();const f=$('heros-fiche');if(f.parentElement!==fenetreFiche)return;if(fichePosee()&&arbresDialog.open)arbresDialog.close();$('heroes-page').append(f)}
+fenetreFiche.addEventListener('close',()=>{if(!fenetreFiche.open)fermeFenetreFiche()});fenetreFiche.firstChild.onclick=()=>fermeFenetreFiche();
+fenetreFiche.addEventListener('click',e=>{if(e.target===fenetreFiche)fermeFenetreFiche()});
+// Échap : le navigateur laisse ouverte une fenêtre qui en contient une autre, simplement posée.
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&fenetreFiche.open&&[...document.querySelectorAll('dialog:modal')].pop()===fenetreFiche){e.preventDefault();fermeFenetreFiche()}});
+function logeFiche(page){if(!page)fermeFenetreFiche();const hote=page?$('heros-fiche'):document.body;if(arbresDialog.parentElement===hote)return;
  if(arbresDialog.open)arbresDialog.close();arbresDialog.classList.toggle('posee',page);if(!page)['width','height','min-height'].forEach(k=>arbresDialog.style.removeProperty(k));hote.append(arbresDialog)}
 function poseFiche(a,onglet){logeFiche(true);if(!arbresDialog.open)arbresDialog.show();ficheId=a.id;arbresActeur=a;arbresClasse=null;arbresEspece=false;
  noteArbres('');arbresOnglet=onglet;renderArbres()}
@@ -1981,7 +1991,7 @@ const troupeVisible=()=>trieHeros(actors.filter(a=>a&&a.hero&&herosDeLaPage(a)))
 // L'aventurier choisi ; sinon le sien, chez un joueur ; sinon le premier du groupe.
 function heroDeFiche(){const l=troupeVisible();return l.find(a=>a.id===ficheId)||(view!=='mj'&&l.find(tientAventurier))||l.find(a=>a.enAventure===true)||l[0]||null}
 function renderHeroes(){dessineTroupe();majFichePage();majIconeOr();if(litTalentsLibres)tente(litTalentsLibres,'litTalentsLibres')}
-function majFichePage(){if(!surPageHeros()){if(fichePosee()&&arbresDialog.open)arbresDialog.close();else suitFicheOuverte();return}
+function majFichePage(){if(!surPageHeros()){if(fichePosee()&&arbresDialog.open&&!fenetreFiche.open)arbresDialog.close();else suitFicheOuverte();return}
  const a=heroDeFiche();if(!a){if(fichePosee()&&arbresDialog.open)arbresDialog.close();return}
  if(fichePosee()&&arbresDialog.open&&arbresActeur&&arbresActeur.id===a.id&&arbresOnglet===ficheVue)suitFicheOuverte();else poseFiche(a,ficheVue)}
 function titreFilet(texte,...fin){const h=document.createElement('div'),t=document.createElement('h3');h.className='accueil-titre';t.textContent=texte;h.append(t,document.createElement('i'),...fin);return h}
@@ -3639,24 +3649,24 @@ function bestiaryRow(m,i){const carte=document.createElement('div');carte.classN
    fond : ses attaques, sans leur portée, ses talents en petits ronds, son inventaire en petits
    carrés. Type, famille et socle se lisent ailleurs. Rien à corriger ici : le
    formulaire s'ouvre d'un clic. */
-function bulleModele(m){const d=document.createElement('div');d.className='cat-detail bulle-modele-corps k-'+(m.type||'standard');
- // Chez les joueurs, seul ce que la troupe a analysé de l'espèce se lit ; le reste est un « ? ».
- const sait=k=>view==='mj'||!!(catalog.analyses&&(catalog.analyses[m.id]||[]).includes(k))||actors.some(a=>duModele(a,m)&&typeof connuDe==='function'&&connuDe(a).has(k));
- const ligne=(texte,cls)=>{if(!texte)return;const p=document.createElement('p');if(cls)p.className=cls;p.textContent=texte;d.append(p)};
- ligne(m.name,'best-bulle-nom');
+// Ce que la bulle et la fiche d'un modèle savent de lui. Chez les joueurs, seul ce que la troupe a analysé de l'espèce se lit ; le reste est un « ? ».
+function infosModele(m){const sait=k=>view==='mj'||!!(catalog.analyses&&(catalog.analyses[m.id]||[]).includes(k))||actors.some(a=>duModele(a,m)&&typeof connuDe==='function'&&connuDe(a).has(k));
  // Il porte tout ce qu'il possède, même un modèle enregistré avant ce choix.
- const eq=equipeAdversaire({...m,hero:false,inventaire:[...(m.inventaire||[])]});
- const defPortee=equippedDef(eq,catalog.items),chiffres=document.createElement('div');chiffres.className='stat-row en-icones';
+ const eq=equipeAdversaire({...m,hero:false,inventaire:[...(m.inventaire||[])]}),defPortee=equippedDef(eq,catalog.items);
+ // Sans arme ni attaque spéciale, il frappe de ses propres dés.
+ const propres=m.dice&&Object.values(m.dice).some(n=>n>0)?[{name:'Attaque',dice:m.dice,range:'contact',useOwnDamage:true}]:[],choix=attackChoices(eq,catalog.items||[]);
+ return {sait,eq,attaques:choix.length?choix:propres,def:sait('def')?(x=>combatV2?ecuTexte(x,defV2De(eq).couleur,defV2De(eq).blocage):x)(defPlafonnee(defPortee===null?m.def:defPortee)):'?'}}
+function bulleModele(m){const d=document.createElement('div');d.className='cat-detail bulle-modele-corps k-'+(m.type||'standard');
+ const {sait,attaques,def}=infosModele(m),ligne=(texte,cls)=>{if(!texte)return;const p=document.createElement('p');if(cls)p.className=cls;p.textContent=texte;d.append(p)};
+ ligne(m.name,'best-bulle-nom');
+ const chiffres=document.createElement('div');chiffres.className='stat-row en-icones';
  // v1.347 : au dessin des aventuriers — chaque chiffre posé sur son icône, la DEF sur son écu, les Marques sur la même ligne.
- const tuilesM=[['pv','PV',sait('pv')?m.pv||0:'?'],['def','DEF',sait('def')?(x=>combatV2?ecuTexte(x,defV2De(eq).couleur,defV2De(eq).blocage):x)(defPlafonnee(defPortee===null?m.def:defPortee)):'?',true],['dmg','Dég.',sait('dmg')?'+ '+(m.damage||0):'?'],['xp','XP',sait('xp')?m.xp||0:'?']].map(x=>statTile(...x));
+ const tuilesM=[['pv','PV',sait('pv')?m.pv||0:'?'],['def','DEF',def,true],['dmg','Dég.',sait('dmg')?'+ '+(m.damage||0):'?'],['xp','XP',sait('xp')?m.xp||0:'?']].map(x=>statTile(...x));
  [['pv',0],['dmg',2],['xp',3]].forEach(([c,k])=>iconeStat(tuilesM[k],c));chiffres.append(...tuilesM);
  // v1.540 : les adversaires ne donnent plus de Marques : la bulle ne les montre plus à côté de son XP.
  d.append(chiffres);
  /* Ses attaques, celles de son équipement comme ses attaques spéciales : le logo, le nom, puis
     les états qu'elles infligent, les dés et le bonus de dégâts, comme sur un bouton de table. */
- // Sans arme ni attaque spéciale, il frappe de ses propres dés.
- const propres=m.dice&&Object.values(m.dice).some(n=>n>0)?[{name:'Attaque',dice:m.dice,range:'contact',useOwnDamage:true}]:[];
- const choix=attackChoices(eq,catalog.items||[]),attaques=choix.length?choix:propres;
  if(sait('attaques'))rangAttaques(d,attaques,sait('dmg')?Number(m.damage)||0:0);else inconnuBulle(d,'Attaques spéciales');
  // Ses talents en petits ronds, comme leurs boutons ailleurs ; le nom au survol.
  if(sait('talents'))rangTalents(d,(m.talents||[]).map(talent).filter(Boolean));else inconnuBulle(d,'Talents');
@@ -3665,13 +3675,13 @@ function bulleModele(m){const d=document.createElement('div');d.className='cat-d
  if(view!=='mj'&&typeof INFOS_ANALYSE!=='undefined'&&INFOS_ANALYSE.some(([k])=>!sait(k)))noteAnalyse(d);
  return d}
 // Des attaques, une ligne chacune : le logo, le nom, les états qu'elles infligent, les dés et le bonus de dégâts.
-function rangAttaques(d,attaques,bonus){if(!attaques.length)return;const liste=document.createElement('div');liste.className='bulle-attaques';
+function rangAttaques(d,attaques,bonus,degats){if(!attaques.length)return;const liste=document.createElement('div');liste.className='bulle-attaques';
  attaques.forEach(at=>{const l=document.createElement('div');l.className='bulle-attaque';
   (at.logos||[]).slice(0,2).forEach(x=>{const im=logoAttaque(x,'mini');if(im)l.append(im)});
   const n=document.createElement('span');n.className='bulle-att-nom';n.textContent=at.name||'Attaque';
   const bas=desEtBonus(at.dice,at.useOwnDamage===false?0:bonus),pips=bas.querySelector('.pips');
   [...(at.etats||[])].reverse().forEach(e=>{const p=etatPastille(e);if(p)pips.prepend(p)});
-  l.append(n,bas);liste.append(l)});
+  l.append(n,bas);const t=degats&&degats(at);if(t)l.append(t);liste.append(l)});
  d.append(liste)}
 // Des talents en petits ronds, le nom au survol.
 function rangTalents(d,talents){if(!talents.length)return;const rang=document.createElement('div');rang.className='bulle-talents';
@@ -3754,9 +3764,20 @@ function renderBestiary(){const cols=$('bestiary-cols');if(!cols)return;cols.rep
   cols.append(bloc)}
  choisitLivre('bestiary',cartes,ficheModele);
  if(masse){barreMasseBestiaire(cols);tableMasseBestiaire(cols,tous);bulleOrpheline()}}
-/* La fiche d'une créature : son jeton en grand, ses familles, puis le corps de sa bulle — la troupe n'y lit que ce qu'elle a analysé. */
-function ficheModele(m){const titre=(BEST_COLS.find(([k])=>k===(m.pnj?'pnj':m.type||'standard'))||[])[1]||'',d=bulleModele(m),fam=normaliseFamillesMonstre(m.familles).map(nomFamilleMonstre).join(', ');d.querySelector('.best-bulle-nom').remove();
- return ficheLivre(titre,jetonRond(m.image,m.name,'plein',m.cadrage),m.name,[['Catégorie',titre],fam&&['Famille',fam],['Référence','N° '+(catalog.monsters.indexOf(m)+1)]],[d],
+/* La fiche d'une créature (v1.659) : son jeton en grand, sa famille, une ligne par caractéristique, puis par attaque (ce qu'elle inflige par coup et sa
+   cadence), par talent (sa recharge) et par objet qu'elle laisse. La troupe n'y lit que ce qu'elle a analysé. */
+function ficheModele(m){const {sait,eq,attaques,def}=infosModele(m),su=(k,v)=>sait(k)?v:'?',fam=normaliseFamillesMonstre(m.familles).map(nomFamilleMonstre).join(', '),bonus=sait('dmg')?Number(m.damage)||0:0;
+ const el=(tag,cls,...x)=>{const e=document.createElement(tag);e.className=cls;e.append(...x);return e},corps=[];
+ const groupe=(titre,k,rang)=>{const d=el('div','cat-detail livre-groupe',el('p','livre-rubrique',titre));if(sait(k))rang(d);else d.append(el('p','bulle-inconnu','?'));if(d.childNodes.length>1)corps.push(d)};
+ const lignes=(d,l)=>{if(l.length)d.append(el('div','livre-lignes',...l.map(([ico,nom,val])=>{const p=el('p','',ico,nom);if(val)p.append(el('b','',val));return p})))};
+ // Sa cadence est celle que le moteur lui donne au combat (trRef) : contact, distance ou lourde, sa Rapidité comprise.
+ groupe('Attaques','attaques',d=>rangAttaques(d,attaques,bonus,at=>lignesDegats(at.dice,at.useOwnDamage===false?0:bonus,MoteurTR.cadenceMoyenne({rapidite:rapiditeDe(eq),arme:{distance:trSorte(at)==='distance',lourde:Number(at.dice&&at.dice.red)>0}}))));
+ groupe('Talents','talents',d=>lignes(d,(m.talents||[]).map(talent).filter(Boolean).map(t=>{const r=talentRond(t);r.classList.add('mini');
+  return [r,el('span','',nomEnClair(t.name)),talentSeJoue(t)?texteSecondes(rechargeDe(eq,t)):talentType(t)[2]]})));
+ groupe('Butin','equip',d=>{const n=new Map();(m.inventaire||[]).map(objetDe).filter(Boolean).forEach(o=>n.set(o,(n.get(o)||0)+1));
+  lignes(d,[...n].map(([o,x])=>[el('span','inv-mini r-'+rareteDe(o),logoEquipement(o)||glyphePiece(itemColumn(o))),el('span','r-'+rareteDe(o),o.name),x>1?'×'+x:'']))});
+ if(view!=='mj'&&INFOS_ANALYSE.some(([k])=>!sait(k))){const d=el('div','cat-detail');noteAnalyse(d);corps.push(d)}
+ return ficheLivre('',jetonRond(m.image,m.name,'plein',m.cadrage),m.name,[fam&&['Famille',fam],['PV',su('pv',m.pv||0)],['DEF',def],['Dégâts',su('dmg','+\u202F'+(m.damage||0))],['XP',su('xp',m.xp||0)]],corps,
   view==='mj'?[['Sur la table',()=>poserAdversaire(catalog.monsters.indexOf(m),placeLibre(),false,1),'or'],['Modifier',()=>openActor(null,false,catalog.monsters.indexOf(m))]]:[])}
 /* ---------- Le Bestiaire en masse ----------
    Comme l'Armurerie : tous les adversaires affichés, recherche, famille et tri compris, en un
@@ -6359,7 +6380,7 @@ function tableMasseTalents(corps,classe){
  tb.append(tbody);corps.append(tb)}
 // Refermé, l'arbre ne retient ni fiche ni classe ni vue : la prochaine ouverture repart de zéro.
 // L'événement arrive après coup : un arbre rouvert entre-temps garde ce qu'on vient de lui donner.
-arbresDialog.addEventListener('close',()=>{if(arbresDialog.open)return;arbresActeur=null;arbresClasse=null;arbresVueJoueur=false;arbresEnMasse=false;masseAnnuleTal=null;lienDepuis=null});
+arbresDialog.addEventListener('close',()=>{if(arbresDialog.open)return;fermeFenetreFiche();arbresActeur=null;arbresClasse=null;arbresVueJoueur=false;arbresEnMasse=false;masseAnnuleTal=null;lienDepuis=null});
 // Échap, en plein tracé d'une ligne, y renonce sans refermer l'arbre.
 arbresDialog.addEventListener('cancel',e=>{if(!lienDepuis)return;e.preventDefault();lienDepuis=null;noteArbres('');renderArbres()});
 // Les chemins se mesurent sur l'écran : la fenêtre qui change de taille les retrace.
@@ -6379,8 +6400,7 @@ function acteurCourant(a){if(!a||actors.includes(a))return a;return actors.find(
 function peutVoirArbres(a){a=acteurCourant(a);return !!a&&!!a.hero&&(tientAventurier(a)||view!=='mj')}
 // Seule une classe du jeu a un arbre : ni les génériques, ni les familles d'adversaires.
 function aUnArbre(f){return !!f&&f!==GENERIQUES&&(catalog.classes||[]).some(c=>c&&c.name===f)}
-function openArbres(a){a=acteurCourant(a);if(!peutVoirArbres(a))return;if(surPageHeros()){poseFiche(a,arbresOnglet);return}logeFiche(false);arbresActeur=a;arbresClasse=null;arbresEspece=false;arbresDialog.style.removeProperty('width');arbresDialog.style.removeProperty('min-height');
- noteArbres('');renderArbres();arbresDialog.showModal()}
+function openArbres(a){a=acteurCourant(a);if(!peutVoirArbres(a))return;ouvreFenetreFiche();poseFiche(a,arbresOnglet);placeFlechesArbres()}
 /* Deux flèches au dehors des bords de la fenêtre : la fiche de l'aventurier voisin. Dans la fenêtre, pour rester cliquables. */
 const flechesArbres=[-1,1].map(sens=>{const b=document.createElement('button');b.type='button';b.className='arbres-fleche';b.hidden=true;
  b.textContent=sens<0?'‹':'›';b.onclick=()=>{
@@ -6389,7 +6409,7 @@ const flechesArbres=[-1,1].map(sens=>{const b=document.createElement('button');b
 // v1.218 : les flèches suivent l'ordre de la page Aventuriers — les Actifs, puis les Inactifs.
 // v1.509 : seul le MJ passe d'un aventurier à l'autre depuis la fiche ; un joueur reste sur la sienne.
 const herosVoisins=()=>{if(view!=='mj')return [];const l=trieHeros(actors.filter(a=>a&&a.hero&&herosDeLaPage(a)&&peutVoirArbres(a)));return [...l.filter(a=>a.enAventure===true),...l.filter(a=>a.enAventure!==true)]};
-function placeFlechesArbres(){const l=arbresDialog.open&&arbresActeur&&!fichePosee()?herosVoisins():[],i=l.indexOf(arbresActeur),cache=i<0||l.length<2;flechesArbres.forEach(b=>b.hidden=cache);if(cache)return;
+function placeFlechesArbres(){const l=arbresDialog.open&&arbresActeur&&(!fichePosee()||fenetreFiche.open)?herosVoisins():[],i=l.indexOf(arbresActeur),cache=i<0||l.length<2;flechesArbres.forEach(b=>b.hidden=cache);if(cache)return;
  const r=arbresDialog.getBoundingClientRect(),w=44;flechesArbres.forEach((b,k)=>{const v=l[(i+(k?1:-1)+l.length)%l.length];b.setAttribute('aria-label','Fiche de '+v.name);
   b.style.setProperty('--encre',(typeof actorTint==='function'&&actorTint(v))||'var(--ink)');b.style.top=(r.top+r.height/2)+'px';b.style.left=(k?Math.min(innerWidth-w-4,r.right+10):Math.max(4,r.left-w-10))+'px'})}
 window.addEventListener('resize',()=>{if(arbresDialog.open)placeFlechesArbres()});
@@ -7744,6 +7764,7 @@ function poseHabillage(){const on=habillageVoulu(),avant=document.body.classList
 poseHabillage();
 {const t=applyTheme;applyTheme=function(...x){const o=t.apply(this,x);poseHabillage();return o}}
 $('habillage-switch').onclick=()=>{try{localStorage.setItem(HABILLAGE_CLE,habillageVoulu()?'0':'1')}catch(e){}applyTheme();if(typeof renderSettings==='function')renderSettings()};
+$('degats-affiches').value=degatsMontres;$('degats-affiches').onchange=e=>{degatsMontres=e.target.value;try{localStorage.setItem(CLE_DEGATS,degatsMontres)}catch(x){}};
 $('raccourcis-chiffres-switch').onclick=()=>{try{localStorage.setItem(RACCOURCIS_CHIFFRES_CLE,raccourcisChiffres()?'0':'1')}catch(e){}poseRaccourcisChiffres()};
 $('journal-translucide-switch').onclick=()=>{try{localStorage.setItem(JOURNAL_TRANSLUCIDE_CLE,journalTranslucide()?'0':'1')}catch(e){}poseJournalTranslucide()};
 const poseDesRelief=()=>{$('des-relief-switch').textContent=desRelief()?'Désactiver':'Activer'};poseDesRelief();
@@ -9598,9 +9619,9 @@ function openInventaire(a){a=acteurCourant(a);if(!a)return;openArbres(a);if(!arb
 /* v1.658 — B : l'Inventaire de l'aventurier sélectionné, T : ses Talents, sur la Table et la page Aventuriers ; la même touche referme la fenêtre. */
 addEventListener('keydown',e=>{const k=String(e.key).toLowerCase(),onglet={b:'inventaire',t:'classe'}[k],page=[...document.body.classList].find(c=>c.startsWith('page-'));
  if(!onglet||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.defaultPrevented||page&&!surPageHeros()||[raccourcis.vue,raccourcis.decible,raccourcis.versions].includes(k))return;
- if(e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]')||[...document.querySelectorAll('dialog[open]')].some(d=>d!==arbresDialog))return;
- const fenetre=arbresDialog.open&&!fichePosee(),a=arbresDialog.open?arbresActeur:actors[selected];if(!a||!a.hero||!peutVoirArbres(a))return;e.preventDefault();
- if(typeof fermerBulle==='function')fermerBulle();if(fenetre&&arbresOnglet===onglet){arbresDialog.close();return}
+ if(e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]')||[...document.querySelectorAll('dialog[open]')].some(d=>d!==arbresDialog&&d!==fenetreFiche))return;
+ const fenetre=fenetreFiche.open,a=arbresDialog.open?arbresActeur:actors[selected];if(!a||!a.hero||!peutVoirArbres(a))return;e.preventDefault();
+ if(typeof fermerBulle==='function')fermerBulle();if(fenetre&&arbresOnglet===onglet){fermeFenetreFiche();return}
  if(!arbresDialog.open)openArbres(a);arbresOnglet=onglet;renderArbres()});
 /* Le schéma à l'échelle : tracé à 420 px de large, il grandit ou rapetisse d'un bloc — cases, dés et écus ensemble — jusqu'à remplir son
    cadre ; ce qui reste de place écarte ses colonnes et ses rangées. */

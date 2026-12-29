@@ -1561,7 +1561,7 @@ assert.ok(src.includes('let gearOuvert=null;')&&!src.includes('gearOuverts')&&sr
    avec la classe, elles se placent dans l'arbre comme tout talent. */
 assert.ok(src.includes("function sousTitre(texte,titre,fn,glyphe='+')")&&src.includes("mien?()=>openArbres(a):null,'⚙');")
  &&!src.includes("openPicker(a,'talents')")&&src.includes("const arbresDialog=dialog('arbres','Arbres de talents','<p class=\"muted\" id=\"arbres-note\"></p><div id=\"arbres-corps\"></div>');")
- &&src.includes('function openArbres(a){a=acteurCourant(a);if(!peutVoirArbres(a))return;if(surPageHeros()){poseFiche(a,arbresOnglet);return}logeFiche(false);arbresActeur=a;arbresClasse=null;')&&src.includes("const classe=classeDuHeros(a),toutes=talentFamilies();")
+ &&src.includes('function openArbres(a){a=acteurCourant(a);if(!peutVoirArbres(a))return;ouvreFenetreFiche();poseFiche(a,arbresOnglet);placeFlechesArbres()}')&&src.includes("const classe=classeDuHeros(a),toutes=talentFamilies();")
  &&!src.includes('assureMaitrises')&&!src.includes('maitrisesDe')&&!src.includes('arbre-maitrises')&&!feuille.includes('arbre-maitrises')
  &&src.includes("t.voie=typeof t.voie==='string'?t.voie.trim().slice(0,60):'';")&&!src.includes("+sel('Spécialisation','voie'")
  &&src.includes("else if(talentFamily(avant)!==talentFamily(t)){t.voie='';t.prerequis='';delete t.pos;delete t.liens}")
@@ -1762,7 +1762,7 @@ assert.ok(src.includes('function acteurCourant(a){if(!a||actors.includes(a))retu
  &&src.includes("function peutVoirArbres(a){a=acteurCourant(a);return !!a&&!!a.hero&&(tientAventurier(a)||view!=='mj')}")
  &&src.includes(' if(arbresActeur)arbresActeur=acteurCourant(arbresActeur);')
  &&fs.readFileSync('shared.js','utf8').includes("if(typeof renderCatalogPages==='function')renderCatalogPages();")
- &&src.includes('function openArbres(a){a=acteurCourant(a);if(!peutVoirArbres(a))return;if(surPageHeros()){poseFiche(a,arbresOnglet);return}logeFiche(false);arbresActeur=a;arbresClasse=null;')
+ &&src.includes('function openArbres(a){a=acteurCourant(a);if(!peutVoirArbres(a))return;ouvreFenetreFiche();poseFiche(a,arbresOnglet);placeFlechesArbres()}')
  &&src.includes("if(a){a.talents??=[];if(!peutVoirArbres(a)){arbresDialog.close();return}")
  &&src.includes("const mien=view==='mj'||actors.indexOf(a)===owner;")
  &&src.includes("const titreTal=sousTitre('Talents','Arbres de talents de '+a.name,mien?()=>openArbres(a):null,'⚙');")
@@ -3007,7 +3007,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
 /* v0.304 — La bulle d'un modèle montre ses attaques : états infligés, dés, bonus de dégâts ;
    sans arme ni attaque spéciale, ses propres dés. */
 {const src=fs.readFileSync('editor.js','utf8');
- assert.ok(src.includes("const choix=attackChoices(eq,catalog.items||[]),attaques=choix.length?choix:propres;")
+ assert.ok(src.includes("choix=attackChoices(eq,catalog.items||[]);\n return {sait,eq,attaques:choix.length?choix:propres,")
   &&src.includes("[...(at.etats||[])].reverse().forEach(e=>{const p=etatPastille(e);if(p)pips.prepend(p)});")
   &&src.includes("const bas=desEtBonus(at.dice,at.useOwnDamage===false?0:bonus),pips=bas.querySelector('.pips');")&&src.includes("if(sait('attaques'))rangAttaques(d,attaques,sait('dmg')?Number(m.damage)||0:0);")
   &&!src.includes("ligne('Attaques spéciales : '"),'les attaques de la bulle, avec dés et états');}
@@ -4156,7 +4156,7 @@ assert.ok(page.includes("if(!jamaisVu&&(view==='mj'||connait(a,'def')))b.querySe
  &&page.includes("+(gagne?'\\nLe groupe gagne '+gain+' XP.':'')"),'la DEF connue, l’XP dans la case de l’Analyse');
 /* v0.630 — La bulle d'un token aux chiffres de la fiche, la vie sur toute la largeur, les Attaques spéciales à découvrir à part. */
 {const src=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');
- assert.ok(src.includes("chiffres.className='stat-row en-icones';")&&src.includes("else inconnuBulle(d,'Attaques spéciales');")&&src.includes("function rangAttaques(d,attaques,bonus){")
+ assert.ok(src.includes("chiffres.className='stat-row en-icones';")&&src.includes("else inconnuBulle(d,'Attaques spéciales');")&&src.includes("function rangAttaques(d,attaques,bonus,degats){")
   &&css.includes('.bulle-comb-vie{margin:4px 0 2px;width:100%;flex:1 1 100%;align-self:stretch}')&&css.includes('.bulle-comb-vie .lifebar{display:flex;align-items:center;width:100%;height:18px;margin:0}'),'la bulle à la manière de la fiche');}
 /* v0.629 — L'Analyse : un test de Savoir, chaque réussite une chose au hasard parmi six, apprise pour tout le type ; la première
    fois, 10 % de l'XP de l'adversaire au groupe, au moins 1 ; un aventurier n'analyse un type qu'une fois par combat ; le Bestiaire
@@ -5666,7 +5666,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("rose:'#b04a8a',plasma:'#
  assert.ok(page.includes("base.split('Dégâts').forEach(")&&css.includes('#map-view .token.vise-survol{box-shadow:0 0 0 1.5px #ff7a4ad9'),'v0.837 : icône des dégâts au journal, survol rougeoyant');}
 /* v0.835 — Au survol d'une action de la barre, ses cibles automatiques s'allument sur la carte. */
 {const page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8');
- assert.ok(page.includes("function surbrillanceCibles(b,f){")&&page.includes("if(ciblesSurvolIds&&ciblesSurvolIds.has(a.id))t.classList.add('vise-survol');")
+ assert.ok(page.includes("function surbrillanceCibles(b,f){")&&page.includes("if(ciblesSurvolIds&&ciblesSurvolIds.has(a.id)){t.classList.add('vise-survol');")
   &&src.includes("surbrillanceCibles(b,()=>ciblesAttaque(a,")&&src.includes("surbrillanceCibles(b,()=>{const l=t.cibles?t.cibles():[]"),'cibles en surbrillance');}
 /* v0.834 — Arbre v2 : une ligne entre deux talents quelconques de la colonne, huit au plus par talent. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("const sx=Math.sign(q.x-p.x),sy=Math.sign(q.y-p.y);return Object.keys(DIRS).find(k=>DIRS[k][0]===sx&&DIRS[k][1]===sy)||''}"),'lignes libres');

@@ -23,6 +23,7 @@ const profil=fs.mkdtempSync(path.join(os.tmpdir(),'amertume-essai-'));
 // Un profil gardé d'une page à l'autre : c'est lui qui porte la partie enregistrée, comme le navigateur du MJ.
 const ctx=await chromium.launchPersistentContext(profil,{viewport:{width:1500,height:900}});
 // Le moteur de combat reste arrêté jusqu'à l'étape « Temps réel » : une scène posée à la main ne bouge pas toute seule.
+await ctx.addInitScript(()=>{try{localStorage.setItem('aao-degats-affiches','tous')}catch(e){}});   // Les chiffres de tous : sans quoi seuls ceux de l'aventurier choisi paraissent.
 await ctx.addInitScript(()=>addEventListener('DOMContentLoaded',()=>{window.__trDemarre=trDemarre;trDemarre=()=>{}}));
 const erreurs=[];
 const ouvre=async()=>{const p=await ctx.newPage();p.on('pageerror',e=>erreurs.push(etape+' : '+String(e.message).slice(0,200)));p.on('dialog',d=>d.accept().catch(()=>{}));
@@ -1007,7 +1008,7 @@ try{
   // v1.454 : flèche de visée au genre du bouton ; bulle d'une pièce à sa rareté, sans filet ; PV en symbole.
   {const r=await p.evaluate(()=>{const o={},m=document.getElementById('map-view'),t=document.querySelector('#map-view .token:not(.lumiere):not(.objet)');m.dataset.genreVise='reaction';t.classList.add('vise-survol');
     o.fleche=getComputedStyle(t,'::after').backgroundImage.includes('kit-vise-reaction');t.classList.remove('vise-survol');delete m.dataset.genreVise;
-    const d=document.createElement('div');d.className='gear-detail r-rare';d.textContent='Essai';ouvrirBulle(t,d,'');const B=document.querySelector('.bulle');o.rarete=!!B&&B.dataset.genre==='rare'&&(!document.body.classList.contains('ui-refonte')||getComputedStyle(B.firstElementChild).borderImageSource.includes('kit-bulle-rare'));o.dbg=B?B.dataset.genre+'|'+document.body.className.slice(0,80):'pas de bulle';fermerBulle();
+    const d=document.createElement('div');d.className='gear-detail r-rare';d.textContent='Essai';ouvrirBulle(t,d,'');const B=document.querySelector('.bulle');o.rarete=!!B&&B.dataset.genre==='rare'&&(!document.body.classList.contains('ui-refonte')||getComputedStyle(B).getPropertyValue('--b1').trim()==='#3A86D8');o.dbg=B?B.dataset.genre+'|'+document.body.className.slice(0,80):'pas de bulle';fermerBulle();
     const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));pick(actors.indexOf(h));render();o.pv=!!document.querySelector('.map-panel>.barre-actions .pa-pv .lifebar-text .pv-ico');return o});
    dit(r.fleche&&r.rarete&&r.pv,'flèche de visée au genre du bouton ; bulle d’une pièce à sa rareté ; PV en symbole',JSON.stringify(r))}
   // v1.455 : chez un joueur (Vue Joueur), son aventurier reste l'actif — rien ne le lâche, un clic sur un autre socle le vise.
@@ -1055,7 +1056,7 @@ try{
     const pose=(x,y)=>{for(let d=1;d<12&&!allieAuContact(y,x);d+=.5){x.x=y.x+d;x.y=y.y}};pose(b,a);selected=actors.indexOf(a);
     const bt=id=>boutonsTalents(a).find(x=>x.talent.id===id),sans=bt('g-a');a.talents.push('g-1','g-2');const avec=bt('g-a'),g=bt('g-g');
     o.ajuste=[avec.recharge/sans.recharge,avec.bonus-sans.bonus,(avec.des.black||0)-(sans.des.black||0)].join()==='0.5,5,1';o.garde=!!g&&g.peut&&g.recharge===15;
-    render();document.querySelector('#attack-choices [data-talent="g-g"]').click();o.pose=hasState(b,'Gardé')&&a.garde===b.id;b.hp=b.max;o.moitie=b.max>=5&&encaisse(b,5,null).perdu===3;setState(b,'Gardé',false);b.hp=b.max;o.leve=a.garde===null&&encaisse(b,5,null).perdu===5;
+    render();document.querySelector('#attack-choices [data-talent="g-g"]').click();{const q=document.querySelector('.token[data-id="'+CSS.escape(b.id)+'"]').getBoundingClientRect();placementEnCours.poser({preventDefault(){},stopPropagation(){},button:0,clientX:q.x+q.width/2,clientY:q.y+q.height/2})}o.pose=hasState(b,'Gardé')&&a.garde===b.id;b.hp=b.max;o.moitie=b.max>=5&&encaisse(b,5,null).perdu===3;setState(b,'Gardé',false);b.hp=b.max;o.leve=a.garde===null&&encaisse(b,5,null).perdu===5;
     a.x>50?e.x=a.x-2:e.x=a.x+2;e.y=a.y;a.targets=[actors.indexOf(e)];a.target=actors.indexOf(e);selected=actors.indexOf(a);
     for(let i=0;i<3&&!hasState(e,'Feu');i++){const c={a,talent:talent('g-a'),code:TALENTS_CODES.frappefurieuse,pris:false};attaqueSeule({vises:[actors.indexOf(e)],talentCtx:c});await attend(900)}o.feu=hasState(e,'Feu');
     basculerMode(mode?'combat':'exploration',true);
@@ -1123,7 +1124,7 @@ try{
    dit(r.absent||(r.depart&&r.dus===2&&r.badge&&r.sansBadge),'talent de départ tenu d’office ; tirages à faire sur l’onglet Talents, rien sans tirage',JSON.stringify(r))}
   // v1.494 : l'habillage des bulles et des boutons est chargé d'avance ; sur la page Caractéristiques, les talents sont des boutons carrés.
   {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const o={};
-    o.habillage=PRECHARGEES.length>20&&PRECHARGEES.some(im=>/kit-bulle-action\.webp/.test(im.src));
+    o.habillage=PRECHARGEES.length>20&&PRECHARGEES.some(im=>/img\/ui\/kit-/.test(im.src));
     openArbres(a);arbresOnglet='stats';renderArbres();await new Promise(ok=>setTimeout(ok,300));
     const l=[...document.querySelectorAll('#arbres .fiche-livre>.fiche-talents .talent-carre:not(.bonus-rond)')];o.n=l.length;o.carres=l.every(e=>getComputedStyle(e).borderRadius!=='50%');
     arbresOnglet='classe';arbresDialog.close();return o});
@@ -1270,9 +1271,8 @@ try{
    openItem(0);v.push(getComputedStyle(document.getElementById('item-editor')).borderImageSource.includes('kit-panneau'));document.getElementById('item-editor').close();
    showPage('table');document.getElementById('habillage-switch').click();v.push(getComputedStyle(document.querySelector('#settings-page>.panel')).borderImageSource==='none');document.getElementById('habillage-switch').click();return v});
   dit(r.every(Boolean),'phase 2 : les pages et les fenêtres prennent le cadre commun ; le réglage l’enlève partout',JSON.stringify(r))}
- {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero);if(!h)return null;openArbres(h);const D=document.getElementById('arbres'),fond=()=>getComputedStyle(D).borderImageSource.includes('kit-panneau');
-   const v={fiche:D.classList.contains('fiche-aventurier'),on:fond()};document.getElementById('habillage-switch').click();v.off=fond();document.getElementById('habillage-switch').click();D.close();return v});
-  dit(!!r&&r.fiche&&r.on===true&&r.off===false,'la fiche Aventurier au cadre du kit ; le réglage la rend comme avant',JSON.stringify(r))}
+ {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero);if(!h)return null;openArbres(h);const fond=()=>getComputedStyle(fenetreFiche).backgroundImage.startsWith('radial-gradient'),v={on:fond()};document.getElementById('habillage-switch').click();v.off=fond();document.getElementById('habillage-switch').click();fermeFenetreFiche();return v});
+  dit(!!r&&r.on&&r.off,'la fiche ouverte de la Table garde son fond, avec ou sans l’habillage',JSON.stringify(r))}
  // v1.624 : la page Aventuriers sans fenêtre — un clic sur une case montre sa fiche, l'onglet reste ; « Le groupe » met en réserve ; la Table garde la fenêtre.
  {const r=await p.evaluate(()=>{const H=actors.filter(x=>x.hero),a=H[0],o={},g={v:view,n:actors.length,av:a.enAventure,hc:a.horsCarte},D=document.getElementById('arbres'),onglet=k=>D.querySelector('.arbres-onglets [data-onglet="'+k+'"]'),caseDe=x=>document.querySelector('#hero-grid [data-heros="'+x.id+'"]');
    const b=structuredClone(a);b.id='ep-second';b.name='Second';delete b.enAventure;a.enAventure=true;actors.push(b);
@@ -1281,7 +1281,7 @@ try{
     onglet('stats').click();const v=()=>D.querySelector('.page-droite .vignette-val'),n=+v().textContent;v().click();o.regle=+v().textContent===n+1&&b.skills.some((x,k)=>x!==(a.skills[k]));
     document.getElementById('hero-groupe').click();const l=[...D.querySelectorAll('.groupe-ligne')].find(x=>x.dataset.heros===b.id);l.querySelector('button').click();o.active=b.enAventure===true&&ficheVue==='groupe';[...D.querySelectorAll('.groupe-ligne')].find(x=>x.dataset.heros===b.id).querySelector('button').click();o.reserve=!b.enAventure;
     const c=document.getElementById('hero-search');c.value='second';c.dispatchEvent(new Event('input'));o.cherche=document.querySelectorAll('.hero-vignette').length===1;c.value='';c.dispatchEvent(new Event('input'));
-    view='player';renderHeroes();o.joueur=ficheVue!=='groupe'&&!D.querySelector('.profil-outils');view='mj';showPage('table');o.quitte=!D.open;openArbres(a);o.table=D.matches(':modal')&&!onglet('profil');D.close()}
+    view='player';renderHeroes();o.joueur=ficheVue!=='groupe'&&!D.querySelector('.profil-outils');view='mj';showPage('table');o.quitte=!D.open;openArbres(a);o.table=fenetreFiche.matches(':modal')&&!!D.closest('#fiche-fenetre')&&!!onglet('profil');fermeFenetreFiche();o.rendue=!D.open&&!fenetreFiche.open&&!!D.closest('#heroes-page')}
    finally{if(D.open)D.close();view=g.v;actors.splice(g.n);a.enAventure=g.av;if(!g.av)delete a.enAventure;a.horsCarte=g.hc;ficheVue='profil';ficheId='';showPage('table');render()}return o});
   dit(Object.values(r).every(Boolean),'page Aventuriers : la fiche dans la page, ses onglets à droite, l’onglet gardé d’un aventurier à l’autre, « Le groupe », rien du MJ chez un joueur ; à la Table, la fenêtre',JSON.stringify(r))}
  {const r=await p.evaluate(()=>{showPage('table');const m=document.querySelector('.map-panel>.mapbar'),o=m.querySelector('button.icon-btn'),t=document.getElementById('zoom-reset');
@@ -1336,17 +1336,17 @@ try{
    const ip=document.getElementById('indice-perf');if(ip){const q=ip.getBoundingClientRect(),n=document.querySelector('header>nav.tabs').getBoundingClientRect(),d=document.getElementById('view').getBoundingClientRect();v.indice=q.top>=n.top&&q.bottom<=n.bottom&&q.left>=n.right&&q.right<=d.left}else v.indice=true;return v});
   dit(r.huit&&r.place&&r.bas&&r.rendu,'barre d’action : huit places principales, deux grands boutons ; un bouton déplacé garde sa place, son raccourci suit',JSON.stringify(r));
   dit(r.focus&&r.indice,'le focus dans sa sphère, sur le médaillon ; l’indice de performance dans la bande du menu',JSON.stringify(r))}
- // v1.438 : toutes les infobulles dans le cadre de la planche, la pointe raccordée ; la teinte en filet ; sans l'habillage, la bulle d'avant.
+ // v1.659 : toutes les infobulles dans le même dégradé, la pointe raccordée ; sans l'habillage, la bulle d'avant.
  {const r=await p.evaluate(()=>{showPage('table');const b=document.getElementById('crier')||document.querySelector('#attack-row button');const lit=()=>{const d=document.createElement('div');d.className='talent-detail large bulle-action';d.textContent='Essai';
-    ouvrirBulle(b,d,'bulle-talent');const B=document.querySelector('.bulle'),c=B&&B.firstElementChild,v={cadre:!!c&&getComputedStyle(c).borderImageSource.includes('kit-bulle.webp'),pointe:!!B&&getComputedStyle(B,'::after').backgroundImage.includes('kit-bulle-pointe'),filet:!!c&&getComputedStyle(c,'::before').width==='3px'};fermerBulle();return v};
+    ouvrirBulle(b,d,'bulle-talent');const B=document.querySelector('.bulle'),c=B&&B.firstElementChild,v={cadre:!!c&&getComputedStyle(c).backgroundImage.startsWith('linear-gradient(152deg'),pointe:!!B&&getComputedStyle(B,'::after').rotate==='45deg'||getComputedStyle(B,'::after').rotate==='225deg'};fermerBulle();return v};
    const on=lit();document.getElementById('habillage-switch').click();const off=lit();document.getElementById('habillage-switch').click();return {on,off}});
-  dit(r.on.cadre&&r.on.pointe&&r.on.filet&&!r.off.cadre&&!r.off.pointe,'infobulles : le cadre et la pointe de la planche, la teinte en filet ; le réglage rend celles d’avant',JSON.stringify(r))}
+  dit(r.on.cadre&&r.on.pointe&&!r.off.cadre&&!r.off.pointe,'infobulles : leur dégradé et leur pointe ; le réglage rend celles d’avant',JSON.stringify(r))}
  {const r=await p.evaluate(()=>{showPage('table');const B=document.querySelector('.map-panel>.barre-actions'),b=B.querySelector('#attack-choices button[data-genre]');if(!b)return null;const g0=b.dataset.genre,v={};
-   const ouvre=()=>{const d=document.createElement('div');d.className='talent-detail large bulle-action';d.textContent='Essai';ouvrirBulle(b,d,'bulle-talent');const L=document.querySelector('.bulle'),c=L.firstElementChild,o={g:L.dataset.genre,cadre:getComputedStyle(c).borderImageSource,pointe:getComputedStyle(L,'::after').backgroundImage,filet:getComputedStyle(c,'::before').display};fermerBulle();return o};
+   const ouvre=()=>{const d=document.createElement('div');d.className='talent-detail large bulle-action';d.textContent='Essai';ouvrirBulle(b,d,'bulle-talent');const L=document.querySelector('.bulle'),c=L.firstElementChild,o={g:L.dataset.genre,cadre:getComputedStyle(c).backgroundImage};fermerBulle();return o};
    b.dataset.genre='reaction';v.rea=ouvre();b.dataset.genre=g0;
    const t=document.createElement('div');t.className='talent-detail large t-mvt';t.textContent='Essai';ouvrirBulle(document.getElementById('round'),t,'bulle-talent');v.type=document.querySelector('.bulle').dataset.genre;fermerBulle();
    const f=B.querySelector('.pa-focus');v.focus=f?Math.round(parseFloat(getComputedStyle(f).width)):'—';return v});
-  dit(!!r&&r.rea.g==='reaction'&&r.rea.cadre.includes('kit-bulle-reaction')&&r.rea.pointe.includes('kit-bulle-pointe-reaction')&&r.rea.filet==='none'&&r.type==='mouvement','infobulles teintées : la couleur du bouton survolé, sinon celle du type du talent',JSON.stringify(r))}
+  dit(!!r&&r.rea.g==='reaction'&&r.rea.cadre.includes('rgb(143, 93, 214)')&&r.type==='mouvement','infobulles teintées : la couleur du bouton survolé, sinon celle du type du talent',JSON.stringify(r))}
  // v1.441 : combattants quatre par ligne, adversaires dans l'ordre de leurs numéros, cachés en grille sans pointillés.
  {const r=await p.evaluate(()=>{showPage('table');const m=actors.find(a=>!a.hero&&!a.pnj&&alive(a)),ids=[],v={};if(!m)return null;const n0=m.numero;m.numero=3;
    [2,1].forEach(n=>{const c=structuredClone(m);c.id=crypto.randomUUID();c.numero=n;c.vu=true;actors.push(c);ids.push(c.id)});
@@ -1637,6 +1637,20 @@ try{
     document.querySelector('.butin[data-butin="'+p.id+'"] .butin-objet').click()}for(let k=0;k<80&&m.butins.length;k++)await new Promise(o=>setTimeout(o,100));
    v.pris=!m.butins.includes(p)&&actors.filter(x=>x.hero).some(x=>x.inventaire.includes((p.forge||{}).id||arme.id));v.or=!m.butins.length&&v.dore;v.sac=a.inventaire.length===sac+1;a.manuel=manuel;return v});
   dit(r.absent||Object.values(r).every(Boolean),'un adversaire vaincu donne son XP aussitôt, une fois ; son butin tombe et se ramasse',JSON.stringify(r))}
+ // v1.659 : les dégâts affichés, la carcasse, la fiche ouverte de la Table, le talent qui vise un allié, la fiche d'une créature.
+ {const r=await p.evaluate(async()=>{const h=actors.filter(a=>a.hero&&!a.horsCarte&&alive(a)),e=actors.find(a=>!a.hero&&!a.pnj&&!duCoteTroupe(a)),a=h[0],b=h[1],v={},vu=degatsMontres,se=selected;if(!a||!b||!e)return {absent:true};
+   selected=actors.indexOf(a);const m=k=>{degatsMontres=k;return [montreDegats(e,a),montreDegats(e,b),montreDegats(a,e),montreDegats(b,e)].map(Number).join('')};
+   v.degats=m('aventurier')==='1010'&&m('infliges')==='1100'&&m('subis')==='0011'&&m('tous')==='1111';degatsMontres=vu;
+   v.carcasse=['small','medium','large','huge'].every((socle,i)=>[...Array(60)].every((_,k)=>{const n=carcasseDe({id:'c'+k,socle}).n;return n>=[1,1,4,7][i]&&n<=[3,6,9,9][i]}));
+   const t0=chutes.get(e.id);chutes.set(e.id,performance.now()-5e3);v.la=cadavreLa(e);chutes.set(e.id,performance.now()-64e3);v.partie=!cadavreLa(e);chutes.set(e.id,t0);
+   showPage('table');openInventaire(a);const f=document.getElementById('heros-fiche');v.fenetre=fenetreFiche.open&&f.parentElement===fenetreFiche&&fichePosee()&&arbresOnglet==='inventaire'&&!!f.querySelector('.inv-schema');
+   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));v.ferme=!fenetreFiche.open&&!arbresDialog.open&&f.parentElement===document.getElementById('heroes-page');
+   selected=actors.indexOf(a);render();await new Promise(o=>setTimeout(o,200));let vise=null,n=0;const T={talent:{id:'essai-garde',name:'Garde',type:'mait',effet:'gardien'},code:{cle:'gardien',nom:'Garde'},agir(){vise=allieVise;montreTalent(a,T.talent);n=document.querySelectorAll('#floaters .talent-joue').length}};
+   viseAllie(a,T);v.allume=!!document.querySelector('.token.vise-allie[data-id="'+CSS.escape(b.id)+'"]');viseAllie(a,T);v.renonce=!placementEnCours&&!document.querySelector('.token.vise-allie');
+   viseAllie(a,T);const q=document.querySelector('.token[data-id="'+CSS.escape(b.id)+'"]').getBoundingClientRect(),M=document.getElementById('map');M.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,clientX:q.x+q.width/2,clientY:q.y+q.height/2,pointerType:'mouse'}));v.vise=vise===b.id&&allieVise===null&&!placementEnCours&&n>=3;
+   const x=ficheModele(catalog.monsters.find(m=>(m.attacks||[]).length)||catalog.monsters[0]).map(e=>e.textContent).join(' ');v.fiche=/PV\d/.test(x)&&/XP\d/.test(x)&&/ dps \(\d/.test(x)&&!/Référence|Catégorie/.test(x);
+   if(placementEnCours)annulerPlacement();selected=se;render();return v});
+  dit(r.absent||Object.values(r).every(Boolean),'dégâts affichés au choix ; carcasse d’une minute ; la fiche à jour depuis la Table ; un talent vise l’allié cliqué ; la créature en lignes',JSON.stringify(r))}
  await p.close();
 }catch(e){soucis.push(etape+' : l’essai s’est arrêté — '+String(e.message).split('\n')[0])}
 finally{await ctx.close().catch(()=>{});serveur.close();try{fs.rmSync(profil,{recursive:true,force:true})}catch(e){}}

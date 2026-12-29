@@ -187,7 +187,15 @@ function creer(pont, reglages) {
     const o = u.attente;
     const a = infos(u, o.talent); if (u.charge || u.glisse || u.fonce || u.entre > 0 || u.bloqueT > 0 || bloque(u) || reste(u, o.talent) > 0) return false;
     let c = null;
-    if (a.vise === "allie") c = par(o.cible);                    // sans cible précise, l'appli choisit l'allié
+    if (a.vise === "allie") {                                    // sans cible précise, l'appli choisit l'allié
+      c = par(o.cible);
+      // AAO v1.659 : un allié désigné hors de contact est d'abord rejoint.
+      if (o.ordre && c && c !== u && c.camp === u.camp) {
+        if (!vivant(c)) return true;
+        if (ecart(u, c) > R.contactEntree - .04 || !vue(u, c)) { if (!(u.but && u.but.vers > t)) { const p = place(u, c); if (p) { u.but = { type: "marche", x: p.x, y: p.y, blo: 0, vers: t + .4 }; u.pathT = 0; } } return false; }
+        if (u.but && u.but.vers) { u.but = null; u.path = []; }
+      }
+    }
     else if (a.portee === "contact" || a.portee === "distance") {
       c = par(o.cible) || par(u.cible); if (!vivant(c)) c = adverses(u).filter(x => vue(u, x)).sort((p, q) => dist(u, p) - dist(u, q))[0]; if (!c) return true;
       if (c.camp !== u.camp) u.cible = c.id;
@@ -223,7 +231,7 @@ function creer(pont, reglages) {
     const u = par(o.id); if (!u || !vivant(u)) return false;
     if (o.type === "marche") { if (u.charge) interrompt(u.id); u.attente = null; u.but = { type: "marche", x: o.x, y: o.y, blo: 0 }; u.pathT = 0; }
     else if (o.type === "attaque") { u.ordre = u.cible = o.cible; vise(u, o.cible); }
-    else if (o.type === "talent") u.attente = { talent: o.talent, cible: o.cible ?? null, x: o.x, y: o.y };
+    else if (o.type === "talent") u.attente = { talent: o.talent, cible: o.cible ?? null, x: o.x, y: o.y, ordre: true };
     else if (o.type === "annule") u.attente = null;
     else if (o.type === "stop") { u.but = null; u.path = []; u.attente = null; u.tenir = 1.5; }
     else if (o.type === "mode") { u.mode = o.mode; if (o.mode === "manuel") u.but = null; }

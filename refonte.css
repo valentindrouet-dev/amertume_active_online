@@ -58,7 +58,7 @@ body.ui-refonte :is(.planche-panneau,.planche-panneau .planche-bloc>summary,.zon
 body.ui-refonte .arbres-v2 .arbres-detail{background-color:var(--panel-2)}
 
 /* ---------- L'en-tête (v1.611, maquette « Amertume-Refonte ») : la marque et sa version, sept onglets, la vue et « ••• » ---------- */
-#accueil-page,#heroes-page,.livre,body>header{--ac-police:'Aspre AO',Georgia,serif}
+#accueil-page,#heroes-page,#fiche-fenetre,.livre,body>header{--ac-police:'Aspre AO',Georgia,serif}
 body.ui-refonte{--ac-corps:clamp(16px,1.16vw,22px);--ac-note:clamp(13px,.97vw,17px);--ac-pad:clamp(18px,2.4vw,48px)}
 body.ui-refonte>header{position:relative;z-index:290;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;height:77px;padding:0 max(var(--ac-pad),calc(50vw - 1000px + var(--ac-pad)));
  background:linear-gradient(180deg,#091731f5,#122953e6);border-bottom:1px solid #F4D2968C;box-shadow:0 6px 24px #020D233B;font-family:var(--ac-police);text-shadow:var(--ao-ombre)}
@@ -91,19 +91,19 @@ body>header:has(#open-share.has-news:not([hidden]),#open-joueurs.attente:not([hi
 /* ---------- L'Accueil (v1.611, même maquette) ---------- */
 #accueil-page{--ac-corps:clamp(16px,1.16vw,22px);--ac-note:clamp(13px,.97vw,17px);box-sizing:border-box;max-width:2000px;margin:auto;padding:clamp(16px,2.3vh,32px) clamp(18px,2.4vw,48px) 24px;font:400 var(--ac-corps)/1.24 var(--ac-police)}
 /* Sans l'habillage, la page garde sa nuit : ses textes sont clairs. */
-body:not(.ui-refonte) :is(#accueil-page,#heroes-page,.livre){max-width:none;background:#16285A;color:#FFF8E9}
-body:not(.ui-refonte) :is(#accueil-page,#heroes-page,.livre) .ao-btn{color:#462D15}
+body:not(.ui-refonte) :is(#accueil-page,#heroes-page,#fiche-fenetre,.livre){max-width:none;background:#16285A;color:#FFF8E9}
+body:not(.ui-refonte) :is(#accueil-page,#heroes-page,#fiche-fenetre,.livre) .ao-btn{color:#462D15}
 #accueil-page .accueil-filtres :is(select,input){color:#FFF8E9}
 #accueil-page>.accueil{max-width:1740px;margin:auto}
 #accueil-page .accueil-tete{display:flex;align-items:center;justify-content:space-between;padding:0 0 10px}
 #accueil-page .accueil-tete h2{margin:0;font:500 clamp(45px,4vw,82px)/1.13 var(--ac-police);letter-spacing:0}
 #accueil-page .accueil-creer[hidden]{display:none}
-:is(#accueil-page,#heroes-page,.livre) .ao-btn{box-sizing:border-box;min-width:0;min-height:42px;padding:1px .52em;border-width:9px;border-radius:0;font-size:clamp(14px,1.13vw,20px);cursor:pointer}
+:is(#accueil-page,#heroes-page,#fiche-fenetre,.livre) .ao-btn{box-sizing:border-box;min-width:0;min-height:42px;padding:1px .52em;border-width:9px;border-radius:0;font-size:clamp(14px,1.13vw,20px);cursor:pointer}
 #accueil-page #accueil-creer{min-height:52px;padding-inline:1.2em}
-:is(#accueil-page,#heroes-page,.livre,.inv-fenetre) .accueil-titre{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-:is(#accueil-page,#heroes-page,.livre,.inv-fenetre) .accueil-titre :is(h2,h3){margin:0;font:500 1em/1.1 var(--ac-police);letter-spacing:.04em;text-transform:uppercase;color:#FFE7B0}
-:is(#accueil-page,#heroes-page,.livre,.inv-fenetre) .accueil-titre i{position:relative;flex:1;height:1px;background:linear-gradient(90deg,#FBD8949E,#ECDBB645 50%,transparent)}
-:is(#accueil-page,#heroes-page,.livre,.inv-fenetre) .accueil-titre i::before{content:'';position:absolute;left:2px;top:-2px;width:5px;height:5px;transform:rotate(45deg);background:#FFE4A8}
+:is(#accueil-page,#heroes-page,#fiche-fenetre,.livre,.inv-fenetre) .accueil-titre{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+:is(#accueil-page,#heroes-page,#fiche-fenetre,.livre,.inv-fenetre) .accueil-titre :is(h2,h3){margin:0;font:500 1em/1.1 var(--ac-police);letter-spacing:.04em;text-transform:uppercase;color:#FFE7B0}
+:is(#accueil-page,#heroes-page,#fiche-fenetre,.livre,.inv-fenetre) .accueil-titre i{position:relative;flex:1;height:1px;background:linear-gradient(90deg,#FBD8949E,#ECDBB645 50%,transparent)}
+:is(#accueil-page,#heroes-page,#fiche-fenetre,.livre,.inv-fenetre) .accueil-titre i::before{content:'';position:absolute;left:2px;top:-2px;width:5px;height:5px;transform:rotate(45deg);background:#FFE4A8}
 #accueil-page .accueil-filtres{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 #accueil-page .accueil-filtres .accueil-titre{flex:1;margin:0}
 #accueil-page .accueil-compte{padding:7px 17px;background:var(--ao-img-ressource) center/100% 100% no-repeat;font:500 16px/1.2 var(--ac-police);color:#FFE4A9}
@@ -140,12 +140,13 @@ body:not(.ui-refonte) :is(#accueil-page,#heroes-page,.livre) .ao-btn{color:#462D
 #accueil-page .accueil-tuile:last-child:nth-child(odd){grid-column:1/-1}
 
 /* ---------- La page Aventuriers (v1.624, maquette « Amertume-Refonte ») : la troupe à gauche, la fiche au milieu, ses onglets à droite ---------- */
-#heroes-page{--ac-corps:clamp(16px,1.16vw,22px);--ac-note:clamp(13px,.97vw,17px);--rail:clamp(136px,10.5vw,182px);--clair:#FFE7B0;box-sizing:border-box;height:calc(100dvh - 77px);min-height:560px;padding:0;font:400 var(--ac-corps)/1.24 var(--ac-police);color:#FFF8E9}
+#heroes-page,#fiche-fenetre{--ac-corps:clamp(16px,1.16vw,22px);--ac-note:clamp(13px,.97vw,17px);--rail:clamp(136px,10.5vw,182px);--clair:#FFE7B0;box-sizing:border-box;font:400 var(--ac-corps)/1.24 var(--ac-police);color:#FFF8E9}
+#heroes-page{height:calc(100dvh - 77px);min-height:560px;padding:0}
 body.page-heroes #heroes-page{display:grid;grid-template-columns:clamp(245px,19.5vw,350px) minmax(0,1fr)}
-#heroes-page h2{margin:0;font:500 1.28em/1.13 var(--ac-police);letter-spacing:0}
-#heroes-page .accueil-titre{margin:1.16em 0 .7em}
-#heroes-page .accueil-titre .lien-fiche{padding:0;border:0;background:none;box-shadow:none;color:inherit;font:400 .86em/1.2 var(--ac-police);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#F6CB73;cursor:pointer}
-#heroes-page .accueil-titre .lien-fiche:hover{color:var(--clair)}
+:is(#heroes-page,#fiche-fenetre) h2{margin:0;font:500 1.28em/1.13 var(--ac-police);letter-spacing:0}
+:is(#heroes-page,#fiche-fenetre) .accueil-titre{margin:1.16em 0 .7em}
+:is(#heroes-page,#fiche-fenetre) .accueil-titre .lien-fiche{padding:0;border:0;background:none;box-shadow:none;color:inherit;font:400 .86em/1.2 var(--ac-police);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#F6CB73;cursor:pointer}
+:is(#heroes-page,#fiche-fenetre) .accueil-titre .lien-fiche:hover{color:var(--clair)}
 .troupe{display:flex;flex-direction:column;gap:10px;min-height:0;box-sizing:border-box;padding:clamp(13px,1.22vw,22px);border-right:1px solid #AFCCF54A;background:linear-gradient(90deg,#091936BC,#1020445C)}
 .troupe-tete{display:flex;align-items:center;justify-content:space-between}
 #heroes-page #hero-add{width:38px;height:38px;min-height:0;padding:0;border:0;border-radius:0;background:var(--ao-img-losange-or) center/contain no-repeat;box-shadow:none;color:#402919;font:500 23px/1 var(--ac-police);text-shadow:none;cursor:pointer}
@@ -182,6 +183,12 @@ body.page-heroes #heroes-page{display:grid;grid-template-columns:clamp(245px,19.
 body.vue-joueur .troupe-bas{display:none}
 /* La fiche posée : la fenêtre des arbres sans cadre ni en-tête ; ses onglets en colonne, dans la marge de droite. */
 #heros-fiche{position:relative;min-width:0;min-height:0}
+/* v1.659 — La même fiche, ouverte depuis la Table. */
+dialog#fiche-fenetre:not(#x){width:min(1640px,100vw - 116px);max-width:none;height:min(940px,93dvh);max-height:none;padding:0;overflow:hidden;border:1px solid #C8D9F48C;border-image:none;border-radius:14px;background:#16285A radial-gradient(ellipse 72% 66% at 50% 28%,#345DAA 0,#23407F 44%,transparent 78%);box-shadow:0 18px 60px #050A1CB3}
+#fiche-fenetre>#heros-fiche{height:100%}
+#fiche-fenetre #arbres.posee>.arbres-fleche:not([hidden]){position:fixed;display:grid!important}
+#fiche-fenetre>.fiche-ferme{position:absolute;z-index:3;top:9px;right:9px;display:grid;place-items:center;width:34px;height:34px;min-height:0;padding:0;border:0;border-radius:0;background:var(--ao-img-losange-or) center/contain no-repeat;box-shadow:none;color:#402919;font:500 15px/1 var(--ac-police);text-shadow:none;cursor:pointer}
+#fiche-fenetre>.fiche-ferme:hover{filter:brightness(1.13)}
 #heros-fiche>dialog#arbres.posee{position:relative;inset:auto;box-sizing:border-box;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:clamp(16px,1.9vw,36px) calc(var(--rail) + clamp(16px,2vw,40px)) 8px clamp(18px,2.2vw,44px);overflow:hidden;border:0;border-image:none;border-radius:0;outline:0;background:none;box-shadow:none;color:#FFF8E9;font-size:var(--ac-corps)}
 #arbres.posee>:is(.dialog-head,.arbres-fleche,.poignee-fenetre-arbres){display:none!important}
 #arbres.posee::before{content:'';position:absolute;inset:0 var(--rail) 0 0;pointer-events:none;background:radial-gradient(ellipse at 29% 42%,#449FF94D,transparent 58%),linear-gradient(90deg,transparent 27%,#09142B3D 58%,#0716319E)}
@@ -218,7 +225,7 @@ body.vue-joueur .troupe-bas{display:none}
 .profil p{margin:0}
 .profil-classe{display:flex;align-items:center;gap:18px;color:var(--vif);font-size:.95em;letter-spacing:.12em;text-transform:uppercase}
 .profil-classe i{width:7px;height:7px;transform:rotate(45deg);background:currentColor}
-#heroes-page .profil h2{max-width:100%;font-size:clamp(38px,4vw,76px);line-height:1.2;overflow-wrap:anywhere;text-shadow:0 2px 8px #13214B}
+:is(#heroes-page,#fiche-fenetre) .profil h2{max-width:100%;font-size:clamp(38px,4vw,76px);line-height:1.2;overflow-wrap:anywhere;text-shadow:0 2px 8px #13214B}
 .profil-origine{color:#E8F4FF;font-size:1.04em;white-space:pre}
 .profil-boutons{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:clamp(14px,3vh,32px)}
 .profil-boutons .ao-btn{padding-inline:.8em!important}
@@ -319,7 +326,7 @@ body.vue-joueur .troupe-bas{display:none}
 .inv-cadre{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:4px}
 .inv-cadre.survol{box-shadow:inset 0 0 0 2px var(--green)}
 .inv-schema{position:absolute;left:0;top:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:space-between;gap:9px 6px;box-sizing:border-box;width:420px;padding:3px 3px 8px;transform-origin:0 0}
-.inv-schema .silhouette{position:absolute;grid-area:1/1/4/4;inset:0;width:100%;height:100%;object-fit:contain;opacity:.38;filter:sepia(1) hue-rotate(185deg) saturate(1.7) brightness(.85);pointer-events:none;user-select:none}
+.inv-schema .silhouette{position:absolute;inset:0;width:100%;height:100%;scale:1.16;object-fit:contain;opacity:.38;filter:sepia(1) hue-rotate(185deg) saturate(1.7) brightness(.85);pointer-events:none;user-select:none}
 .inv-schema .place{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .inv-schema .nom-place{font:500 11px/1.2 var(--ac-police);color:#FFF8E9;white-space:nowrap}
 .inv-schema .place:has(>.vide)>.nom-place{color:#A9C4EA}
@@ -562,6 +569,20 @@ body.ui-refonte .livre :is(.cat-carte,.livre-image) .cat-pill.gear-carre{width:v
 .livre-lignes>p:nth-child(odd){background:#0D1B3B70}
 .livre-lignes b{font-weight:500;color:#FFE9B2;text-align:right}
 .livre-lignes b p{font:inherit;color:inherit}
+/* La fiche d'une créature (v1.659) : ses attaques, ses talents et son butin en lignes, comme ses caractéristiques. */
+#bestiary-page .livre-image{margin:0 0 10px}
+#bestiary-page .livre-fiche .ao-separateur{margin:12px auto}
+#bestiary-page .livre-fiche .livre-lignes>p{padding-block:.3em}
+.livre-groupe>.livre-rubrique{margin:0 0 6px}
+.livre-groupe .bulle-attaques{gap:0}
+.livre-groupe .bulle-attaque,.livre-groupe .livre-lignes>p{min-height:2em;box-sizing:border-box;padding:.3em .6em}
+.livre-groupe .bulle-attaque{gap:4px 8px}
+.livre-groupe .bulle-attaque:nth-child(odd){background:#0D1B3B70}
+.livre-groupe .bulle-att-nom{flex:1 1 0;min-width:0;font:inherit;color:inherit}
+.livre-groupe .bulle-degats{flex:0 0 100%;margin:0;text-align:right;font-size:.9em}
+.livre-groupe .livre-lignes>p{justify-content:flex-start}
+.livre-groupe .livre-lignes b{margin-left:auto;white-space:nowrap}
+.livre-groupe .livre-lignes .r-commun{color:inherit}
 /* La fiche d'un talent (v1.649) : plus large, un corps plus petit, l'icône en grand. */
 #talents-page{--fiche:clamp(354px,29.4vw,518px)}
 #talents-page .livre-fiche{font-size:.92em}
@@ -970,47 +991,38 @@ body.ui-refonte.page-accueil .indice-perf{display:none}
 @media (max-width:1500px){body.ui-refonte .indice-perf span{display:none}}
 body.ui-refonte .indice-perf .indice-perf-fermer{width:17px;height:17px;font:700 12px/17px AaoTexte,system-ui}
 
-/* ---------- v1.438 — Infobulles : toutes dans le cadre de la planche (img/ui/kit-bulle.webp, neuf zones 34 → 17 px), sa pointe prise sur une bulle de la
-   même planche (kit-bulle-pointe.webp, 40 × 23 px, le morceau de bord compris), posée sur le bord bas — retournée sur le bord haut quand la bulle passe sous ce
-   qu'elle décrit — et toujours face au centre de ce qu'on survole. Le cadre habille la carte de la bulle : la bulle elle-même pour la liste des joueurs, chacune
-   des deux bulles d'un palier, le cadre d'un satellite. La teinte de la bulle (type du talent, rareté de l'objet, nature de l'action) se lit dans un filet de
-   3 px le long du bord gauche, à l'intérieur du cadre. Les bulles de comparaison (Maj) gardent le même cadre, sans pointe. ---------- */
+/* ---------- v1.659 — Infobulles : un aplat qui se dégrade en biais, clair en haut à gauche, à la couleur de ce qu'elle décrit — le type d'un talent, la rareté
+   d'un objet, le genre d'un bouton (data-genre, posé par ouvrirBulle) ; un liseré clair, un filet fin à l'intérieur, une pointe qui prolonge le liseré, face
+   au centre de ce qu'on survole. --b1 : la teinte claire ; --b2 : la profonde ; --bl : le liseré. Le cadre habille la carte de la bulle : la bulle elle-même pour la
+   liste des joueurs, chacune des deux bulles d'un palier, le cadre d'un satellite. Les bulles de comparaison (Maj) n'ont pas de pointe. ---------- */
+body.ui-refonte :is(.bulle,.bulles-comparaison){--b1:#4767BE;--b2:#1A2C6B;--bl:#DCE6FF}
+body.ui-refonte .bulle:is([data-genre=action],[data-genre=savoir]){--b1:#3D8EDD;--b2:#12387C;--bl:#D3E8FF}
+body.ui-refonte .bulle[data-genre=bonus]{--b1:#22A58D;--b2:#0C4B49;--bl:#CBFFF2}
+body.ui-refonte .bulle[data-genre=maitrise]{--b1:#C28A1E;--b2:#5A3A0B;--bl:#FFECB4}
+body.ui-refonte .bulle[data-genre=mouvement]{--b1:#AC7044;--b2:#4F2F1A;--bl:#FBE0C8}
+body.ui-refonte .bulle[data-genre=reaction]{--b1:#8F5DD6;--b2:#3C2275;--bl:#ECDDFF}
+body.ui-refonte .bulle[data-genre=passif]{--b1:#7485AB;--b2:#303B5C;--bl:#E6ECF8}
+body.ui-refonte .bulle[data-genre=commun]{--b1:#7F8BA6;--b2:#39435E;--bl:#EEF2FA}
+body.ui-refonte .bulle[data-genre=inhabituel]{--b1:#47A049;--b2:#184E26;--bl:#D6FFCB}
+body.ui-refonte .bulle[data-genre=rare]{--b1:#3A86D8;--b2:#143F86;--bl:#CFE5FF}
+body.ui-refonte .bulle[data-genre=mystique]{--b1:#955BD8;--b2:#432278;--bl:#EEDDFF}
+body.ui-refonte .bulle[data-genre=epique]{--b1:#D57F2B;--b2:#6B330B;--bl:#FFE4BE}
+body.ui-refonte .bulle[data-genre=ressource]{--b1:#A17F55;--b2:#4B3823;--bl:#F6E3C8}
 body.ui-refonte .bulle.cote::after{display:none}
 body.ui-refonte .bulle{filter:drop-shadow(0 5px 12px #060C2459)}
 body.ui-refonte :is(.bulle:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),.bulle>.bulles-paliers>.talent-detail,.bulle.bulle-joueurs,.bulle.bulle-satellite .bulle-satellite-cadre){
- position:relative;box-sizing:border-box;padding:12px 17px;border:1px solid transparent!important;border-image:url(img/ui/kit-bulle.webp) 68 fill/17px stretch!important;border-radius:14px!important;
- background:none!important;box-shadow:none!important;color:#f4ecdc}
-body.ui-refonte :is(.bulle:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),.bulle>.bulles-paliers>.talent-detail,.bulle.bulle-satellite .bulle-satellite-cadre)::before{
- content:'';position:absolute;left:8px;top:13px;bottom:13px;width:3px;border-radius:2px;background:var(--teinte,var(--rarete,#B8935A));pointer-events:none;
- /* v1.454 : plus de filet à gauche — la teinte est celle de toute la bulle (genre du bouton, rareté de l'objet). */
- display:none}
+ position:relative;box-sizing:border-box;padding:14px 18px;border:2px solid var(--bl)!important;border-radius:12px!important;outline:1px solid color-mix(in srgb,var(--bl) 42%,transparent);outline-offset:-6px;
+ background:linear-gradient(152deg,var(--b1),color-mix(in srgb,var(--b1) 38%,var(--b2)) 34%,var(--b2) 68%) var(--b2)!important;box-shadow:0 0 0 1px #050A1C8C!important;color:#FFF8EA;text-shadow:0 1px 2px #0009}
+/* Sous l'en-tête, un filet d'or et son losange. */
+body.ui-refonte .bulle :is(.talent-trait,.gear-trait){position:relative;height:1px;margin:2px 0 10px;border:0;background:linear-gradient(90deg,transparent,#F6CB73 30%,#F6CB73 70%,transparent)}
+body.ui-refonte .bulle :is(.talent-trait,.gear-trait)::before{content:'';position:absolute;left:50%;top:-3px;width:7px;height:7px;margin-left:-3.5px;rotate:45deg;background:#F6CB73;box-shadow:0 0 0 2px var(--b2)}
+body.ui-refonte .bulle .talent-bulle-nom b:not([data-rarete]){color:#FFF6DF}
+body.ui-refonte .bulle :is(.talent-sous,.gear-sous){font-style:normal;color:#F2F0FF}
 body.ui-refonte .bulle.bulle-joueurs>*{background:none;border:0;box-shadow:none}
 body.ui-refonte .bulle>.bulles-paliers>.talent-detail.grisee{filter:grayscale(.6);opacity:.8}
-/* La pointe (kit.mjs) : son filet, à 4 px du haut de l'image, prolonge celui du cadre, à 3 px du bas de la bulle. */
-body.ui-refonte .bulle::after{width:40px;height:23px;margin-left:-20px;top:calc(100% - 6.75px);border:0;background:url(img/ui/kit-bulle-pointe.webp) 0 0/100% 100% no-repeat}
-body.ui-refonte .bulle.dessous::after{top:auto;bottom:calc(100% - 6.75px);transform:scaleY(-1)}
-/* v1.439 — Teintées : la bulle d'un bouton de la barre d'action prend la couleur de son support (Action, Maîtrise, Mouvement, Réaction, Bonus, Passif) ; ailleurs, celle
-   du type du talent qu'elle décrit (data-genre, posé par ouvrirBulle). Cadres et pointes générés depuis ceux de la planche (kit-bulle-<genre>.webp,
-   kit-bulle-pointe-<genre>.webp) : bord à la couleur du bord du bouton, fond à celle de son centre éclaircie de moitié, reliefs gardés. Une bulle teintée n'a plus
-   de filet ; les objets et les bulles sans genre gardent le parchemin et leur filet. */
-body.ui-refonte .bulle[data-genre=action]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=action]>.bulles-paliers>.talent-detail,body.ui-refonte .bulle[data-genre=action].bulle-satellite .bulle-satellite-cadre{border-image-source:url(img/ui/kit-bulle-action.webp)!important}
-body.ui-refonte .bulle[data-genre=action]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite)::before,body.ui-refonte .bulle[data-genre=action]>.bulles-paliers>.talent-detail::before,body.ui-refonte .bulle[data-genre=action].bulle-satellite .bulle-satellite-cadre::before{display:none}
-body.ui-refonte .bulle[data-genre=action]::after{background-image:url(img/ui/kit-bulle-pointe-action.webp)}
-body.ui-refonte .bulle[data-genre=maitrise]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=maitrise]>.bulles-paliers>.talent-detail,body.ui-refonte .bulle[data-genre=maitrise].bulle-satellite .bulle-satellite-cadre{border-image-source:url(img/ui/kit-bulle-maitrise.webp)!important}
-body.ui-refonte .bulle[data-genre=maitrise]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite)::before,body.ui-refonte .bulle[data-genre=maitrise]>.bulles-paliers>.talent-detail::before,body.ui-refonte .bulle[data-genre=maitrise].bulle-satellite .bulle-satellite-cadre::before{display:none}
-body.ui-refonte .bulle[data-genre=maitrise]::after{background-image:url(img/ui/kit-bulle-pointe-maitrise.webp)}
-body.ui-refonte .bulle[data-genre=mouvement]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=mouvement]>.bulles-paliers>.talent-detail,body.ui-refonte .bulle[data-genre=mouvement].bulle-satellite .bulle-satellite-cadre{border-image-source:url(img/ui/kit-bulle-mouvement.webp)!important}
-body.ui-refonte .bulle[data-genre=mouvement]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite)::before,body.ui-refonte .bulle[data-genre=mouvement]>.bulles-paliers>.talent-detail::before,body.ui-refonte .bulle[data-genre=mouvement].bulle-satellite .bulle-satellite-cadre::before{display:none}
-body.ui-refonte .bulle[data-genre=mouvement]::after{background-image:url(img/ui/kit-bulle-pointe-mouvement.webp)}
-body.ui-refonte .bulle[data-genre=reaction]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=reaction]>.bulles-paliers>.talent-detail,body.ui-refonte .bulle[data-genre=reaction].bulle-satellite .bulle-satellite-cadre{border-image-source:url(img/ui/kit-bulle-reaction.webp)!important}
-body.ui-refonte .bulle[data-genre=reaction]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite)::before,body.ui-refonte .bulle[data-genre=reaction]>.bulles-paliers>.talent-detail::before,body.ui-refonte .bulle[data-genre=reaction].bulle-satellite .bulle-satellite-cadre::before{display:none}
-body.ui-refonte .bulle[data-genre=reaction]::after{background-image:url(img/ui/kit-bulle-pointe-reaction.webp)}
-body.ui-refonte .bulle[data-genre=bonus]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=bonus]>.bulles-paliers>.talent-detail,body.ui-refonte .bulle[data-genre=bonus].bulle-satellite .bulle-satellite-cadre{border-image-source:url(img/ui/kit-bulle-bonus.webp)!important}
-body.ui-refonte .bulle[data-genre=bonus]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite)::before,body.ui-refonte .bulle[data-genre=bonus]>.bulles-paliers>.talent-detail::before,body.ui-refonte .bulle[data-genre=bonus].bulle-satellite .bulle-satellite-cadre::before{display:none}
-body.ui-refonte .bulle[data-genre=bonus]::after{background-image:url(img/ui/kit-bulle-pointe-bonus.webp)}
-body.ui-refonte .bulle[data-genre=passif]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=passif]>.bulles-paliers>.talent-detail,body.ui-refonte .bulle[data-genre=passif].bulle-satellite .bulle-satellite-cadre{border-image-source:url(img/ui/kit-bulle-passif.webp)!important}
-body.ui-refonte .bulle[data-genre=passif]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite)::before,body.ui-refonte .bulle[data-genre=passif]>.bulles-paliers>.talent-detail::before,body.ui-refonte .bulle[data-genre=passif].bulle-satellite .bulle-satellite-cadre::before{display:none}
-body.ui-refonte .bulle[data-genre=passif]::after{background-image:url(img/ui/kit-bulle-pointe-passif.webp)}
+/* La pointe : le coin bas d'un carré tourné, posé sur le liseré qu'il ouvre. */
+body.ui-refonte .bulle::after{box-sizing:border-box;width:18px;height:18px;margin:-10px 0 0 -9px;top:100%;border:solid var(--bl);border-width:0 2px 2px 0;background:var(--b2);rotate:45deg;clip-path:polygon(100% 0,100% 100%,0 100%)}
+body.ui-refonte .bulle.dessous::after{top:auto;bottom:100%;margin:0 0 -10px -9px;rotate:225deg;background:color-mix(in srgb,var(--b1) 45%,var(--b2))}
 
 /* ---------- v1.446 — Onglet Talents (v1.534 : et le choix des talents d'une fiche, `.pick-grille`) : chaque talent en bouton carré, sur le support de son genre, comme dans la barre d'action
    (img/ui/kit-btn-*.webp). Pour revenir aux ronds : retirer ce bloc. ---------- */
@@ -1038,17 +1050,6 @@ body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.verrou .arbre-rond{filter:g
 body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.remplissage .arbre-rond{background-image:url(img/ui/kit-btn-autre.webp)!important;filter:none;opacity:.5}
 body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.choisi::after{border-radius:14%}
 
-/* v1.454 — Une pièce : sa bulle à la couleur de sa rareté (kit-bulle-<rareté>, kit-bulle-pointe-<rareté>) ; commune, le beige. */
-body.ui-refonte .bulle[data-genre=inhabituel]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=inhabituel]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-inhabituel.webp)!important}
-body.ui-refonte .bulle[data-genre=inhabituel]::after{background-image:url(img/ui/kit-bulle-pointe-inhabituel.webp)}
-body.ui-refonte .bulle[data-genre=rare]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=rare]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-rare.webp)!important}
-body.ui-refonte .bulle[data-genre=rare]::after{background-image:url(img/ui/kit-bulle-pointe-rare.webp)}
-body.ui-refonte .bulle[data-genre=mystique]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=mystique]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-mystique.webp)!important}
-body.ui-refonte .bulle[data-genre=mystique]::after{background-image:url(img/ui/kit-bulle-pointe-mystique.webp)}
-body.ui-refonte .bulle[data-genre=epique]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=epique]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-epique.webp)!important}
-body.ui-refonte .bulle[data-genre=epique]::after{background-image:url(img/ui/kit-bulle-pointe-epique.webp)}
-body.ui-refonte .bulle[data-genre=ressource]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=ressource]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-ressource.webp)!important}
-body.ui-refonte .bulle[data-genre=ressource]::after{background-image:url(img/ui/kit-bulle-pointe-ressource.webp)}
 
 /* ---------- v1.454 — Barre d'action : les états des onglets sans rien derrière (ni rond, ni fond de groupe, ni halo) ; le compte d'un état en petite
    pastille nette au coin haut droit de son icône (en bas, la barre la couvrait). ---------- */
@@ -1061,9 +1062,6 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ti
 body.ui-refonte #arbres.fiche-aventurier .dialog-head .sheet-class.avec-extension{overflow:visible}
 /* v1.456 : Analyser, au bleu de la compétence Savoir (kit-btn-savoir). */
 
-/* v1.458 : la bulle d'Analyser au bleu de Savoir, comme son bouton ; plus de jetons des cibles au bout des bulles. */
-body.ui-refonte .bulle[data-genre=savoir]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=savoir]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-savoir.webp)!important}
-body.ui-refonte .bulle[data-genre=savoir]::after{background-image:url(img/ui/kit-bulle-pointe-savoir.webp)}
 /* v1.462 : dans la frise, le repère « ? » d'une place masquée garde le carré — plus de disque rond derrière. */
 body.ui-refonte .arbre-roue.arbre-frise>.arbre-noeud.remplissage.masque-limite .arbre-rond::before{border-radius:11%;background:none}
 /* v1.467 : le bandeau dessiné a son intérieur de 47,5 à 94,5 px (milieu 71) ; la bande du portrait (41 + 54, milieu 68) le centrait sur son cadre : Dégâts, DEF et PV descendent de 3 px. */
@@ -1102,8 +1100,6 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .lifebar-text{
 body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .lifebar-text .pv-ico{translate:0 -2px}
 body.ui-refonte main.layout .barre-actions>.portrait-actif .pa-pv .lifebar-text .pv-sep{font-size:.56em;translate:0 -1px;margin:0 3px}
 /* v1.474 — La bulle d'une pièce à la couleur exacte de son bouton (kit-objet-*) : fond et bord pris au bouton, commune comprise, en gris. */
-body.ui-refonte .bulle[data-genre=commun]:not(.bulle-joueurs):not(.bulle-satellite)>:not(.bulles-paliers):not(.palier-suite),body.ui-refonte .bulle[data-genre=commun]>.bulles-paliers>.talent-detail{border-image-source:url(img/ui/kit-bulle-commun.webp)!important}
-body.ui-refonte .bulle[data-genre=commun]::after{background-image:url(img/ui/kit-bulle-pointe-commun.webp)}
 /* v1.475 — La Cellule à Plasma sur le quart bas gauche du médaillon (placeCellule). */
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.cellule-plasma{position:absolute;left:-98.5px;top:55px;width:0;height:0;display:block;padding:0;margin:0;border:0;background:none;box-shadow:none;z-index:2}
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.cellule-plasma[hidden]{display:none}
@@ -1445,13 +1441,14 @@ body.vue-joueurs .tr-reserve{display:none}
 .token.avec-sprite.al-allie::before{border-color:#8fb6e0}.token.avec-sprite.al-neutre::before{border-color:#dcc074}
 .token.avec-sprite.selected::before{border-color:#fff;box-shadow:0 0 calc(var(--token)*.22) calc(var(--token)*.07) #d29180d9}
 .token.avec-sprite.vise-survol::before{border-color:#ff7a4a;box-shadow:0 0 10px 3px #e2463c8c}
-/* v1.657 — Le cadavre d'un adversaire (index.html, habilleCadavre) : le corps s'efface, les os restent, sous les vivants et sous le butin. */
-#map-view .token.cadavre{z-index:0;background:none;border-color:#0000;box-shadow:none;color:#0000;opacity:1;filter:none}
+/* v1.657, v1.659 — Le cadavre d'un adversaire (index.html, habilleCadavre) : le corps s'efface, la carcasse reste une minute, sous les vivants et sous le butin, puis s'efface en 3 s. */
+#map-view .token.cadavre{z-index:0;background:none;border-color:#0000;box-shadow:none;color:#0000;opacity:1;filter:none;animation:cadavre-fin 3s linear calc(var(--chute) + 60s) forwards}
 #map-view .token.cadavre:is(.veiled,.cachemj){opacity:.5}
 .token.cadavre::before,.token.cadavre>:is(.numero,.etats){display:none}
-.token.cadavre>.restes{position:absolute;inset:-16%;background:url(img/ui/kit-cadavre.webp) center/contain no-repeat;animation:cadavre-vient .4s var(--chute) backwards}
+.token.cadavre>.restes{position:absolute;inset:-28%;background:center/contain no-repeat;animation:cadavre-vient .4s var(--chute) backwards}
 .token.cadavre>:is(.portrait,.sprite){opacity:0;animation:cadavre-part .4s ease-in var(--chute) backwards}
 @keyframes cadavre-vient{from{opacity:0}}
+@keyframes cadavre-fin{to{opacity:0;visibility:hidden}}
 @keyframes cadavre-part{from{opacity:1}}
 .sprite-choix{display:flex;align-items:flex-end;gap:18px;margin-top:12px}.sprite-choix>label{flex:0 1 280px}
 .sprite-essai{--token:44px;position:relative;width:88px;height:74px;flex:none}.sprite-essai>.sprite{top:auto!important;bottom:0}
@@ -1463,3 +1460,12 @@ body.vue-joueurs .tr-reserve{display:none}
 .gear-valeurs{display:flex;gap:6px;flex:none;align-self:flex-start;margin:0 0 0 8px}
 .gear-detail .gear-valeurs>:is(.gear-prix,.gear-des){margin:0;align-self:flex-end}
 .gear-valeurs .pips{flex-wrap:wrap;justify-content:flex-end;max-width:160px}
+/* v1.659 — Un talent joué sur quelqu'un se voit sur la carte (index.html, montreTalent) : un trait du lanceur à sa cible, un cercle sur elle, son logo au-dessus. */
+.talent-joue{--t:#7FB6FF;position:absolute;pointer-events:none;animation:talent-joue 1.5s ease-out forwards}
+.talent-joue[data-genre=action]{--t:#5FA8FF}.talent-joue[data-genre=bonus]{--t:#5BE0D0}.talent-joue[data-genre=maitrise]{--t:#F6CB73}
+.talent-joue[data-genre=mouvement]{--t:#F3A25C}.talent-joue[data-genre=reaction]{--t:#B98CF5}.talent-joue[data-genre=passif]{--t:#C6D0E6}
+.talent-joue.lien{height:4px;margin-top:-2px;border-radius:2px;transform-origin:0 50%;background:linear-gradient(90deg,transparent,var(--t));box-shadow:0 0 9px var(--t)}
+.talent-joue.cercle{aspect-ratio:1;box-sizing:border-box;translate:-50% -50%;border:3px solid var(--t);border-radius:50%;box-shadow:0 0 14px var(--t),inset 0 0 14px var(--t)}
+.talent-joue.icone{aspect-ratio:1;translate:-50% calc(-50% - var(--u)*.95)}
+.talent-joue.icone>*{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 5px #000A)}
+@keyframes talent-joue{0%{opacity:0}14%,62%{opacity:1}100%{opacity:0}}
