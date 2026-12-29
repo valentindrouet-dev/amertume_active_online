@@ -4135,7 +4135,7 @@ assert.ok(page.includes("transform:translate(-50%,-50%) scale(var(--echelle,1));
   &&page.includes(" t.onkeydown=e=>pasClavier(selected===null?i:selected,e);")&&page.includes("const a=actors[selected];if(!a||!document.querySelector('#map-view .token[data-id=\"'+CSS.escape(a.id)+'\"]'))return;pasClavier(selected,e)});"),'les flèches : un mètre par appui, même sans focus');
  assert.ok(page.includes('id="echanger" hidden>')&&page.includes('id="changer-armes" hidden>')&&page.includes("function cibleEchange(a){")&&src.includes("['echanger','Échanger un objet'],['armes','Changer d’armes'],['porte','Ouvrir une porte'],['indice','Indice'],['ouvrircoffre','Ouvrir un coffre'],['inspecter','Inspecter un objet']];")
   &&src.includes("function verrouEquip(a,o){")&&src.includes("&&tout&&peutEquiper&&!verrouEquip(a,o);"),'Échanger un objet, Changer d’armes, et le verrou des armes en combat');
- assert.ok(src.includes("objetGlisse={de:a.id,id:o.id}")&&src.includes("retirerInventaire(de,o);if(!ajouterInventaire(a,o)){ajouterInventaire(de,o);return}"),'un objet glissé d’une fiche à l’autre');
+ assert.ok(src.includes("objetGlisse=o?{de:a.id,id:o.id,porte}:null")&&src.includes("retirerInventaire(de,o);if(!ajouterInventaire(a,o)){ajouterInventaire(de,o);break}"),'un objet glissé d’une fiche à l’autre');
  assert.ok(carto.includes("function renderEnjamber(){")&&carto.includes("testPiege(a,p,'enjambement')};(dansBarre?barre:calque).append(b)}))}")&&page.includes("if(typeof renderEnjamber==='function')renderEnjamber();"),'Enjamber, au-dessus du piège');
  assert.ok(carto.includes("const bruitBtn=icone('bruit-bascule','🔊','Désactiver le bruit');")&&carto.includes("||(typeof bruitCoupe!=='undefined'&&bruitCoupe))return 0;")
   &&vif.includes("bruitCoupe=d.fogReset.bruitOff===true;")&&page.includes("localStorage.getItem('aao-bruit-coupe')==='1'"),'le bruit coupé pour toute la table');}
@@ -6482,6 +6482,19 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  {const va=traverse=>{const x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:id==='h'?9:0,rayon:.39,arme:null,mode:'manuel'}),carte:()=>({largeur:10,hauteur:10,mur:()=>false}),attaque(){},talent:()=>({}),joueTalent(){},traverse},{jeu:.28});
    x.entre('h',3,5);x.entre('a',6,5);x.demarre();x.ordre({type:'marche',id:'h',x:6,y:5});for(let i=0;i<240;i++)x.avance(1/60);return x.distance('h','a')};
   assert.ok(va(i=>i==='h')<.15&&va(()=>false)>1,'temps réel : Nuée et Glissant laissent passer, les autres non')}
+/* v1.667 — Un Ogre, deux gobelins, une porte étroite qu'un aventurier bouche : le combat ne se fige plus, et personne ne reste posé sur un allié. */
+ {const alea=Math.random;let g=0;Math.random=()=>(g=(g*1103515245+12345)%2147483648)/2147483648;
+  const croise=(a,b,[c,d])=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
+  const D=.55,murs=[[[0,4.67],[8-D,4.67]],[[0,5.33],[8-D,5.33]],[[8-D,4.67],[8-D,5.33]],[[8+D,4.67],[16,4.67]],[[8+D,5.33],[16,5.33]],[[8+D,4.67],[8+D,5.33]]],barre=(a,b)=>murs.some(s=>croise([a.x,a.y],[b.x,b.y],s));
+  const R={h:.39,a:.39,o:.64,p:.24,q:.24},heros=id=>id==='h'||id==='a';
+  for(let s=4;s<12;s++){g=s*7919;const r=Math.random,lieux={o:[7+r()*2,3.6+r()*.6],p:[6.3+r(),3+r()*1.3],q:[8.6+r(),3+r()*1.3],h:[7.7+r()*.6,5.6+r()*.6],a:[6.4+r()*3,7+r()*1.5]};let der=0,pire=0,murale=0;
+   const x=M.creer({fiche:id=>({camp:heros(id)?'heros':'adversaire',pv:99,def:0,mouvement:9,rayon:R[id],arme:{mains:1},mode:id==='h'?'manuel':'auto'}),carte:()=>({largeur:16,hauteur:10,mur:(X,Y)=>Y>4.67&&Y<5.33&&Math.abs(X-8)>D,barre}),vue:(a,b)=>!barre(a,b),
+    attaque(id,c){const u=x.lire(id),v=x.lire(c);if(barre(u,v))murale++;if(!heros(id)){pire=Math.max(pire,x.temps-der);der=x.temps}},talent:()=>({}),joueTalent(){}},{jeu:.28,contactEntree:.62,contactSortie:.92});
+   for(const id in lieux)x.entre(id,...lieux[id]);x.demarre();let avant={},poses=0;
+   for(let i=1;i<=720;i++){x.avance(1/60);if(i%60)continue;const U=Object.keys(R).map(x.lire),fixe=u=>avant[u.id]&&Math.hypot(u.x-avant[u.id].x,u.y-avant[u.id].y)<.02;
+    U.forEach((u,k)=>U.slice(k+1).forEach(v=>{if(fixe(u)&&fixe(v)&&Math.hypot(u.x-v.x,u.y-v.y)<R[u.id]+R[v.id])poses++}));avant=Object.fromEntries(U.map(u=>[u.id,u]))}
+   pire=Math.max(pire,x.temps-der);assert.ok(pire<8&&!murale&&poses<3,'la porte étroite, combat '+s+' : '+pire.toFixed(1)+' s sans attaque, '+murale+' coup(s) à travers le mur, '+poses+' socle(s) posé(s) sur un allié')}
+  Math.random=alea}
 /* v1.660 — Tué en pleine course, il ne court plus (la carcasse tremblait) ; à l'entrée comme autour d'une cible, la place se prend du même côté du mur. */
  {let pv=9;const x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:id==='a'?pv:9,def:0,mouvement:9,rayon:.24,arme:null,mode:'manuel'}),carte:()=>({largeur:10,hauteur:10,mur:x=>Math.floor(x*4)===20,barre:(a,b)=>(a.x-5.02)*(b.x-5.02)<0}),attaque(){},talent:()=>({}),joueTalent(){}},{jeu:.28});
    for(const X of [4.9,4.95,5.1,5.2]){const q=x.entre('m',X,5);assert.ok((q.x-5.02)*(X-5.02)>0,'entré du même côté du mur : '+X+' → '+q.x);x.sort('m')}

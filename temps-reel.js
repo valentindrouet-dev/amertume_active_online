@@ -165,7 +165,7 @@ const trPont={fiche:trFiche,carte:trCarte,vue:trVue,talent:trTalent,meneur:trMen
  choisitCible(id,ids){const bal=trBalises.get(id);if(bal)return bal;const o=trOrdres.get(id);if(o&&ids.includes(o))return o;trOrdres.delete(id);
   const a=trActeur(id),k=a?triaCible(a):null,c=k===null?null:actors[k].id,v=trVises.get(id),n=v&&v.c===c&&!trM.auContact(id,c)?v.n+1:0;trVises.set(id,{c,n});
   const autres=ids.filter(x=>x!==c&&!trEstBalise(x)).sort((x,y)=>trM.distance(id,x)-trM.distance(id,y));
-  return (c===null||n>2&&!trFiche(id).arme?.distance)&&autres.length?autres[0]:c},
+  return (c===null||!ids.includes(c)||n>2&&!trFiche(id).arme?.distance)&&autres.length?autres[0]:c},
 /* Pour qui n'est pas mené à la main : le premier de ses talents (trRang) parmi ceux qui servent maintenant, et qui il vise. Celui que le MJ force passe devant. */
  choisitTalent(id,cible){const a=trActeur(id);if(!a)return null;if(trChoix.has(id))return {talent:trChoix.get(id),cible};if(!trAutonome(a)||trBalises.has(id)||estMannequin(a))return null;
   const t=Date.now(),c=trAdverse(a,cible),l=trBoutons(a).filter(b=>b.peut&&!(trM.reste(id,b.talent.id)>0)&&!((triaBoude.get(id+'|'+b.talent.id)||0)>t)).map(b=>[b.talent.id,trUtile(a,b,c),b]).filter(x=>x[1]);

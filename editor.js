@@ -2764,10 +2764,10 @@ function carreDeFiche(a,o,n,tout,portes,peutEquiper,corps){const p=gearCarre(o,n
  /* Sur le corps de l'aventurier, la pièce se tire : du sac vers le corps pour l'équiper,
     du corps vers le sac pour la reposer. */
  if(corps!==undefined&&equipable){p.draggable=true;
-  p.addEventListener('dragstart',e=>{gearGlisse={id:o.id,porte:!!corps};p.classList.add('tire');fermerBulle();
+  p.addEventListener('dragstart',e=>{gearGlisse={id:o.id,porte:!!corps};p.classList.add('tire');fermerBulle();if(corps&&a.hero&&actors.includes(a))tireObjet(a,o,true);
    try{e.dataTransfer.setData('text/plain',o.id);e.dataTransfer.effectAllowed='move'}catch(_){}
    const boite=p.closest('.corps-sac');if(boite)boite.classList.add('glisse-'+placeDe(o))});
-  p.addEventListener('dragend',()=>{gearGlisse=null;p.classList.remove('tire');
+  p.addEventListener('dragend',()=>{gearGlisse=null;p.classList.remove('tire');if(corps)tireObjet();
    const boite=p.closest('.corps-sac');if(boite)[...boite.classList].forEach(x=>{if(x.startsWith('glisse-'))boite.classList.remove(x)})})}
  // v1.194 : au survol d'une pièce du sac, la place où elle s'équipe brille.
  if(corps===false&&['weapon','armor','ammo'].includes(o.category)){p.addEventListener('mouseenter',()=>{const boite=p.closest('.corps-sac');if(boite)boite.dataset.brille=placeDe(o)});p.addEventListener('mouseleave',()=>{const boite=p.closest('.corps-sac');if(boite)delete boite.dataset.brille})}
@@ -2781,6 +2781,13 @@ function carreDeFiche(a,o,n,tout,portes,peutEquiper,corps){const p=gearCarre(o,n
   p.addEventListener('click',e=>{if(long){long=false;e.stopImmediatePropagation();e.preventDefault()}},true)}}
  p.detailPlie=detail;return p}
 let gearGlisse=null,objetGlisse=null;
+/* v1.667 — Un objet de l'Inventaire, porté ou non, se donne en le lâchant sur la case d'un autre aventurier : tous deux actifs, tous deux hors
+   combat, pour le MJ comme pour les joueurs. Tiré, il allume les cases qui peuvent le recevoir. */
+function peutDonner(de,a){return !!de&&!!a&&de!==a&&[de,a].every(x=>x.hero===true&&x.enAventure===true&&x.enAttente!==true&&!aventurierEnCombat(x))}
+function offreA(a){const g=objetGlisse,de=g&&actors.find(x=>x&&x.id===g.de),o=g&&objetDe(g.id);return o&&peutDonner(de,a)&&!inventairePlein(a,o)?{de,o,porte:g.porte}:null}
+function tireObjet(a,o,porte){objetGlisse=o?{de:a.id,id:o.id,porte}:null;document.querySelectorAll('.hero-vignette').forEach(v=>v.classList.toggle('receveur',!!offreA(actors.find(x=>x&&x.id===v.dataset.heros))))}
+function donneObjet(de,a,o,n){for(;n>0&&(de.inventaire||[]).includes(o.id)&&!inventairePlein(a,o);n--){retirerInventaire(de,o);if(!ajouterInventaire(a,o)){ajouterInventaire(de,o);break}}
+ syncEquipped(de);syncEquipped(a);render();if(typeof renderHeroes==='function')renderHeroes();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))}
 /* Un aventurier pris dans le combat : un combat en cours, et lui sur la carte. Au domaine, hors de la table ou resté hors de la
    carte, il n'y est pas, même si d'autres se battent. */
 function aventurierEnCombat(a){return !!a&&a.hero===true&&typeof enCombat==='function'&&enCombat()&&actors.includes(a)&&!a.horsCarte&&!(typeof sortiDuCombat==='function'&&sortiDuCombat(a))}
@@ -2927,10 +2934,10 @@ function corpsEtSac(a){const out=document.createElement('div');out.className='co
    x.onpointerdown=ev=>ev.stopPropagation();p.append(x)}
   // Son nom dessous, sur la page des Aventuriers, quand le bouton « Noms » est allumé.
   const w=document.createElement('div');w.className='sac-carte';w.dataset.nom=o.name.toLowerCase();const nomSac=document.createElement('span');nomSac.className='nom-carte nom-sac';nomSac.textContent=o.name;
-  // Le carré se tire aussi vers la fiche d'un autre aventurier : un exemplaire passe dans son inventaire.
+  // Le carré se tire aussi vers la case ou la fiche d'un autre aventurier : il passe dans son inventaire.
   if(peutEquiper&&a.hero&&actors.includes(a)){p.draggable=true;
-   p.addEventListener('dragstart',e=>{objetGlisse={de:a.id,id:o.id};try{if(!e.dataTransfer.getData('text/plain'))e.dataTransfer.setData('text/plain',o.id);e.dataTransfer.effectAllowed='move'}catch(_){}});
-   p.addEventListener('dragend',()=>{objetGlisse=null;document.querySelectorAll('.corps-sac.recoit').forEach(x=>x.classList.remove('recoit'))})}
+   p.addEventListener('dragstart',e=>{fermerBulle();tireObjet(a,o,false);try{if(!e.dataTransfer.getData('text/plain'))e.dataTransfer.setData('text/plain',o.id);e.dataTransfer.effectAllowed='move'}catch(_){}});
+   p.addEventListener('dragend',()=>{tireObjet();document.querySelectorAll('.corps-sac.recoit').forEach(x=>x.classList.remove('recoit'))})}
   w.append(p,nomSac);ligneDe(o).append(w)});
  lignes.forEach(l=>{if(l.childElementCount>1)sac.append(l)});
  const pieces=[...sac.querySelectorAll('.sac-carte')],rien=talEl('span','muted');sac.append(rien);piles.textContent=pieces.length+(pieces.length>1?' piles':' pile');
@@ -2957,9 +2964,7 @@ function corpsEtSac(a){const out=document.createElement('div');out.className='co
   out.addEventListener('dragover',e=>{if(!vient())return;e.preventDefault();out.classList.add('recoit');try{e.dataTransfer.dropEffect='move'}catch(_){}});
   out.addEventListener('dragleave',e=>{if(!out.contains(e.relatedTarget))out.classList.remove('recoit')});
   out.addEventListener('drop',e=>{const g=vient();out.classList.remove('recoit');if(!g)return;e.preventDefault();objetGlisse=null;gearGlisse=null;
-   const de=actors.find(x=>x&&x.id===g.de),o=objetDe(g.id);if(!de||!o||!(de.inventaire||[]).includes(o.id))return;
-   retirerInventaire(de,o);if(!ajouterInventaire(a,o)){ajouterInventaire(de,o);return}
-   syncEquipped(de);syncEquipped(a);render();if(typeof renderHeroes==='function')renderHeroes();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))})}
+   const de=actors.find(x=>x&&x.id===g.de),o=objetDe(g.id);if(de&&o)donneObjet(de,a,o,1)})}
  bulleOrpheline();return out}
 /* Équiper un emplacement vide. Ce qui lui va : une arme pour la main droite ; une arme à une
    main ou un bouclier pour la gauche ; des munitions ; sinon une armure de cet emplacement. Le
@@ -9723,8 +9728,11 @@ function vignetteHeros(a,choisi){const c=document.createElement('div');c.classNa
  // Dans l'ordre du groupe, la case se glisse avant ou après une autre.
  if(triHeros()==='libre'){c.draggable=true;c.addEventListener('dragstart',e=>{ficheGlissee=a;c.classList.add('fiche-glissee');fermerBulle();try{e.dataTransfer.setData('text/plain',a.id);e.dataTransfer.effectAllowed='move'}catch(_){}});
   c.addEventListener('dragend',()=>{ficheGlissee=null;c.classList.remove('fiche-glissee');document.querySelectorAll('.hero-vignette.cible-avant,.hero-vignette.cible-apres').forEach(x=>x.classList.remove('cible-avant','cible-apres'))})}
- c.addEventListener('dragover',e=>{if(!ficheGlissee||ficheGlissee===a)return;e.preventDefault();const r=c.getBoundingClientRect(),apres=e.clientX>r.left+r.width/2;c.classList.toggle('cible-apres',apres);c.classList.toggle('cible-avant',!apres)});
- c.addEventListener('dragleave',e=>{if(!c.contains(e.relatedTarget))c.classList.remove('cible-avant','cible-apres')});
+ c.addEventListener('dragover',e=>{if(offreA(a)){e.preventDefault();c.classList.add('recoit');try{e.dataTransfer.dropEffect='move'}catch(_){}return}if(!ficheGlissee||ficheGlissee===a)return;e.preventDefault();const r=c.getBoundingClientRect(),apres=e.clientX>r.left+r.width/2;c.classList.toggle('cible-apres',apres);c.classList.toggle('cible-avant',!apres)});
+ c.addEventListener('dragleave',e=>{if(!c.contains(e.relatedTarget))c.classList.remove('cible-avant','cible-apres','recoit')});
+ // Plusieurs exemplaires dans le sac : on demande combien.
+ c.addEventListener('drop',async e=>{const d=offreA(a);if(!d)return;e.preventDefault();e.stopPropagation();c.classList.remove('recoit');gearGlisse=null;tireObjet();
+  const reste=d.porte?1:(sacDonnable(d.de).find(x=>x[0]===d.o)||[0,1])[1],n=reste>1?await demanderNombre('Donner « '+d.o.name+' » à '+a.name+' ?',reste,'Donner'):1;if(n&&peutDonner(d.de,a))donneObjet(d.de,a,d.o,n)});
  c.addEventListener('drop',e=>{if(!ficheGlissee||ficheGlissee===a)return;e.preventDefault();e.stopPropagation();const apres=c.classList.contains('cible-apres');c.classList.remove('cible-avant','cible-apres');deplaceFiche(ficheGlissee,a,apres)});
  /* v1.551 — Chez le MJ, un aventurier mort se ressuscite d'ici : un cœur au coin de sa case (l'icône des planches nommée « Vie », sinon ❤). */
  if(view==='mj'&&estMort(a)&&a.poussiere!==true){const r=document.createElement('button'),l=iconeNommee('Vie');r.type='button';r.className='ico vignette-rez';

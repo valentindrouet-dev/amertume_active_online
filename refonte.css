@@ -176,6 +176,8 @@ body.page-heroes #heroes-page{display:grid;grid-template-columns:clamp(245px,19.
 .hero-vignette[aria-current]>strong{color:#86FFE3}
 .hero-vignette.cible-avant{box-shadow:-4px 0 0 var(--accent)}.hero-vignette.cible-apres{box-shadow:4px 0 0 var(--accent)}
 .hero-vignette.fiche-glissee{opacity:.5}
+.hero-vignette.receveur .vignette-portrait{outline:2px solid #FFE4A9;outline-offset:2px}
+.hero-vignette.recoit .vignette-portrait{box-shadow:0 0 15px 4px #FFE4A9;filter:brightness(1.13)}
 .hero-vignette>.vignette-rez{position:absolute;z-index:2;top:3px;right:3px;min-height:0;padding:3px;font-size:18px;line-height:1;color:var(--red-mat)}
 .vignette-rez img{display:block;width:24px;height:24px;object-fit:contain}
 .troupe-bas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
