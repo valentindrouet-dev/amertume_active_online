@@ -824,8 +824,8 @@ function dessineButin(b,o){const r=o?EFFETS_BUTIN[rareteDe(o)]:'commun',t=docume
  bouton.type='button';bouton.className='butin-objet';const nom=b.or?b.or+' or':o.name+(b.n>1?' ×'+b.n:'');bouton.setAttribute('aria-label','Ramasser : '+nom+(o?', '+NOM_RARETE(rareteDe(o)):''));
  const im=b.or?Object.assign(document.createElement('i'),{className:'piece-or'}):logoEquipement(o);if(im)bouton.append(im);else bouton.textContent=o.name[0].toUpperCase();
  t.append(sol,bouton);if(COUCHES_BUTIN[r].includes('repere'))couche('repere',t);
- // v1.655 : l'infobulle du site, au cadre et au nom de la couleur de sa rareté.
- surveille(bouton,()=>{bulleTitre(bouton,nom,'');if(!o||bulleAncre!==bouton)return;bulleEl.dataset.genre=rareteDe(o);bulleEl.querySelector('.talent-bulle-nom b').dataset.rarete=r});
+ // v1.655 : l'infobulle du site, au cadre et au nom de la couleur de sa rareté ; l'or, dans le cadre or.
+ surveille(bouton,()=>{bulleTitre(bouton,nom,'');if(bulleAncre!==bouton)return;bulleEl.dataset.genre=o?rareteDe(o):'maitrise';bulleEl.querySelector('.talent-bulle-nom b').dataset.rarete=o?r:'or'});
  bouton.onpointerdown=e=>{if(e.button===0)e.stopPropagation()};
  bouton.onclick=e=>{e.stopPropagation();const c=currentMap(),x=c&&(c.butins||[]).find(y=>y.id===b.id);if(x)vaRamasser(x)};
  return t}
