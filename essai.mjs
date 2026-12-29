@@ -688,8 +688,12 @@ try{
     const h=actors.find(x=>x.hero&&!x.horsCarte),g=h.inventaire;h.inventaire=[...new Set([...(h.inventaire||[]),...catalog.items.slice(0,12).map(x=>x.id)])];openArbres(h);arbresOnglet='inventaire';renderArbres();const D=arbresDialog;
     o.onglets=![...D.querySelectorAll('.arbres-onglets button')].some(b=>/Bonus|Sphères/.test(b.textContent));o.places=D.querySelectorAll('.inv-equipement .place').length;o.piles=D.querySelectorAll('.inv-sac .sac-carte').length;
     const q=D.querySelector('.sac-cherche');q.value='zzzz';q.oninput();o.rien=[...D.querySelectorAll('.inv-sac .sac-ligne')].every(l=>l.hidden);q.value='';q.oninput();o.tout=[...D.querySelectorAll('.inv-sac .sac-ligne')].every(l=>!l.hidden);
+    // v1.665 : les dés d'une arme du sac, même de toutes les couleurs, restent en dedans du liseré de son carré ; son nombre est dans un rond.
+    {const w=catalog.items.find(x=>x.category==='weapon'),des=w.dice;w.dice={white:3,black:2,blue:1,red:4,bone:1};h.inventaire=[...h.inventaire,...Array(14).fill(w.id)];renderArbres();
+     const c=[...D.querySelectorAll('.inv-sac .gear-carre')].find(x=>x.querySelectorAll('.die-sq').length===5),b=c&&c.getBoundingClientRect(),e=c&&c.querySelector('.exemplaires');
+     o.des=!!c&&[...c.querySelectorAll('.die-sq,.de-nombre')].every(x=>{const q=x.getBoundingClientRect();return q.width>5&&Math.min(q.left-b.left,b.right-q.right,b.bottom-q.bottom,q.top-b.top)>b.width*.035});o.rond=!!e&&e.offsetWidth===e.offsetHeight;w.dice=des}
     h.inventaire=g;D.close();return o});
-   dit(r.bourse==='{"or":3}'&&r.catalogue&&r.onglet&&r.onglets&&r.places===12&&r.piles>0&&r.rien&&r.tout,'Plus de sphères ni d’Éclats, même venus d’avant ; l’Inventaire : douze places, un sac qui se cherche',JSON.stringify(r))}
+   dit(r.des&&r.rond&&r.bourse==='{"or":3}'&&r.catalogue&&r.onglet&&r.onglets&&r.places===12&&r.piles>0&&r.rien&&r.tout,'Plus de sphères ni d’Éclats, même venus d’avant ; l’Inventaire : douze places, un sac qui se cherche',JSON.stringify(r))}
   // v1.562 : l'Arcaniste (d'abord « Magicien ») — seuls les sorts inscrits au Grimoire dans la barre ; un dé Bleu qui double vaut 1 Arcane ; Faille Permanente ; Trait amélioré en Rouge.
   {const r=await p.evaluate(()=>{const T=catalog.talents.filter(t=>t.famille==='Arcaniste');if(T.length<6||typeof grimoireDe!=='function')return {absent:true};
     const a=structuredClone(actors.find(x=>x.hero));a.id=crypto.randomUUID();a.role='Arcaniste';a.talents=T.filter(t=>t.effet!=='traitarcaniquerouge').map(t=>t.id);a.grimoire=['talent-magicien-trame','x','talent-magicien-trame'];a.arcanes=5000;a.arcanesPrets=9999;

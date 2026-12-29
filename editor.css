@@ -668,11 +668,13 @@ button.comp-rond{cursor:pointer}button.comp-rond:hover{background:rgba(var(--tin
 .cat-pill.gear-carre:not(.talent-carre,.best-carre)>.glyphe{display:grid;place-items:center;font-size:38px}
 .cat-pill.gear-carre.petit:not(.talent-carre,.best-carre)>.glyphe{font-size:27px}
 /* v1.571 : toute pièce (arme, composant, reste, ressource…) comme une armure : son logo à 86 % du carré, derrière ; les dés d'une arme dans le coin inférieur droit, comme l'écu. */
-.cat-pill.gear-carre:not(.talent-carre,.best-carre)>.pips{position:absolute;right:2px;bottom:2px;z-index:1}
+/* v1.665 : ils se mesurent au carré, jamais en pixels : trois dés de front le remplissent d'un bord à l'autre, les suivants montent d'un rang ; rien ne touche son liseré de couleur (3,2 % de l'image). */
+.cat-pill.gear-carre:not(.talent-carre,.best-carre)>.pips{position:absolute;inset:auto 8% 8%;justify-content:flex-end;flex-wrap:wrap-reverse;gap:2px 2%;z-index:1}
+.cat-pill.gear-carre:not(.talent-carre,.best-carre)>.pips>*{flex:0 0 31.9%;width:auto;height:auto;margin:0}
 .cat-pill.gear-carre.k-armor>.gear-bas{display:contents}
 /* v2.007 : l'écu garde sa forme (229 × 277) et n'a plus d'ombre portée — un filtre faisait flouter l'image sur Safari. */
-.cat-pill.gear-carre.k-armor>.gear-bas>.ecu{position:absolute;right:2px;bottom:2px;width:46%;height:auto;aspect-ratio:229/277;z-index:1}
-.cat-pill.gear-carre.k-armor>.gear-bas>.effet-pastille{position:absolute;left:3px;bottom:3px;z-index:1}
+.cat-pill.gear-carre.k-armor>.gear-bas>.ecu{position:absolute;right:7%;bottom:7%;width:36%;height:auto;aspect-ratio:229/277;z-index:1}
+.cat-pill.gear-carre.k-armor>.gear-bas>.effet-pastille{position:absolute;left:8%;bottom:8%;z-index:1}
 .cat-pill.gear-carre.inv-pioche:hover{box-shadow:0 0 0 2px var(--ink) inset}
 .inv-adv .gear-carre{position:relative}
 .inv-adv .retirer-sac{position:absolute;top:-7px;right:-7px;width:18px;height:18px;padding:0;margin:0;border-radius:50%;border:2px solid var(--panel);background:#c0392b;color:#fff;font:700 10px/1 AaoTexte,system-ui;display:grid;place-items:center;opacity:0;transform:scale(.8);transition:opacity .12s,transform .12s;z-index:3;cursor:pointer;box-shadow:0 1px 3px #0006}
@@ -1541,16 +1543,14 @@ body.sans-noms :is(#armory-page,#talents-page,#bestiary-page) .nom-carte{display
 #gear .cat-pill.gear-carre .exemplaires{position:absolute;top:auto;right:-6px;bottom:-6px;left:auto;width:auto;min-width:0;height:auto;min-height:0;padding:0 3px;
  font:700 9px/13px AaoTexte,system-ui;color:var(--ink);border-radius:6px;background:var(--panel);border:1px solid var(--line)}
 /* Le sac en trois lignes — équipement, objets, ressources et restes — de petites icônes seules :
-   ni dés, ni DEF, ni nom ; le nombre d'exemplaires reste, la bulle au survol dit le reste. */
+   ni nom ; le nombre d'exemplaires reste, la bulle au survol dit le reste. */
 .sac .sac-ligne{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-height:0}
 .sac .sac-ligne-titre{flex-basis:100%;font:600 9.5px AaoTexte,system-ui;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:2px 0 -1px}
 .sac .cat-pill.gear-carre,.sac .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){width:36px;min-width:36px;height:36px;min-height:36px;padding:2px;gap:0;border-radius:8px;justify-content:center}
 .sac .cat-pill.gear-carre,.sac .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){display:inline-flex;flex-direction:column;align-items:center}
 .sac .cat-pill.gear-carre .logo-equip,.sac .cat-pill.gear-carre .glyphe{width:26px;height:26px;margin:0;flex:none}
 .sac .cat-pill.gear-carre .glyphe{display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
-.sac .cat-pill.gear-carre .gear-bas,.sac .cat-pill.gear-carre .pips,.sac .cat-pill.gear-carre .marque-porte{display:none}
-.sac .cat-pill.gear-carre .exemplaires{position:absolute;top:auto;right:-6px;bottom:-6px;left:auto;width:auto;min-width:0;height:auto;min-height:0;padding:0 3px;
- font:700 9px/13px AaoTexte,system-ui;color:var(--ink);border-radius:6px;background:var(--panel);border:1px solid var(--line)}
+.sac .cat-pill.gear-carre .gear-bas,.sac .cat-pill.gear-carre .marque-porte{display:none}
 .sac .sac-carte .nom-sac{display:none}
 .sac .retirer-sac{width:16px;height:16px;top:-6px;right:-6px;font-size:9px}
 /* Les talents d'une fiche d'aventurier : six par ligne sur toute la largeur, dans une boîte claire. */
@@ -3449,7 +3449,7 @@ h3.cg-qui{display:flex;align-items:center;gap:8px;flex:0 1 auto;cursor:default}h
 .gear-detail .gear-ico{flex:0 0 64px;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
 .gear-detail .gear-ico img{width:100%;height:100%;object-fit:contain}
 /* v2.007 : la DEF d'une armure dans sa bulle, comme sur son bouton : l'écu devant l'icône, en bas à droite. */
-.gear-detail .gear-ico{position:relative}.gear-detail .gear-ico>.ecu{position:absolute;right:-4px;bottom:-4px;width:46%;height:auto;aspect-ratio:229/277;z-index:1}.gear-detail .gear-ico .glyphe{font-size:30px;line-height:1}
+.gear-detail .gear-ico{position:relative}.gear-detail .gear-ico>.ecu{position:absolute;right:-4px;bottom:-4px;width:36%;height:auto;aspect-ratio:229/277;z-index:1}.gear-detail .gear-ico .glyphe{font-size:30px;line-height:1}
 .gear-detail .gear-titres{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .gear-detail .gear-titres .gear-nom{margin:0;font:700 20px/1.2 'Killam',Georgia,serif}
 .gear-detail .gear-titres .gear-sous{margin:0;font:italic 14.5px/1.3 AaoTexte,system-ui;color:var(--muted)}
@@ -4573,9 +4573,10 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-
    un mot dessous ; la couleur de DEF en trois écus, le choisi cerclé d'or. */
 /* v2.008 — Une armure dans le sac, comme portée : son logo à 86 % du carré, centré, l'écu de DEF devant. */
 .sac .cat-pill.gear-carre>:is(.logo-equip,.glyphe),.corps-sac .sac .sac-carte .cat-pill.gear-carre>:is(.logo-equip,.glyphe),.corps-sac.inv-fenetre .sac .sac-carte .cat-pill.gear-carre>:is(.logo-equip,.glyphe){width:86%;height:86%;margin:auto}
-/* v2.008 — Le nombre d'exemplaires dans l'inventaire (sac, objets de la fiche, pièces portées) : en haut à gauche, en gros
-   chiffres blancs cernés de sombre, comme ceux de l'écu ; plus de petite étiquette dans le coin, sous l'écu. */
-:is(.sac,#gear) .cat-pill.gear-carre .exemplaires{top:1px;left:3px;right:auto;bottom:auto;padding:0;border:0;border-radius:0;background:none;font:900 16px/1 'Killam',AaoTexte,system-ui;letter-spacing:0;color:#fff;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill;z-index:2;pointer-events:none}
+/* v1.665 — Le nombre d'exemplaires dans l'inventaire (sac, objets de la fiche, pièces portées) : un rond d'or à cheval sur le coin,
+   à gauche comme la coche d'une pièce portée, à droite quand elle y est déjà. */
+:is(.sac,#gear,.inv-schema) .cat-pill.gear-carre .exemplaires{position:absolute;inset:-7px auto auto -7px;box-sizing:border-box;min-width:21px;height:21px;padding:0 2px;border:1px solid #462D15;border-radius:11px;background:linear-gradient(#FFE7B0,#E2A94B);box-shadow:0 1px 3px #0006,inset 0 0 0 1px #FFF8E9;font:700 12.5px/19px 'Aspre AO',Georgia,serif;letter-spacing:0;text-align:center;color:#462D15;z-index:2;pointer-events:none}
+:is(.sac,#gear,.inv-schema) .cat-pill.gear-carre.porte .exemplaires{inset:-4px -7px auto auto}
 
 /* v1.576 — La section VFX de l'onglet Icônes : une carte par effet, une image de sa planche sur le noir de la planche d'origine. */
 .vfx-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:12px}

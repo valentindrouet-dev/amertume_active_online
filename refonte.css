@@ -332,7 +332,6 @@ dialog#fiche-fenetre:not(#x){width:min(1640px,100vw - 116px);max-width:none;heig
 .inv-schema .place:has(>.vide)>.nom-place{color:#A9C4EA}
 .inv-schema .p-anneau>.nom-place{display:none}
 .inv-schema .place>:is(.vide,.cat-pill.gear-carre,.cat-pill.gear-carre:not(.talent-carre):not(.best-carre)){box-sizing:border-box;width:70px;min-width:70px;height:70px;min-height:70px}
-.inv-schema .place>.cat-pill.gear-carre .exemplaires{position:absolute;top:2px;left:4px;font:900 15px/1 'Killam',AaoTexte,system-ui;color:#fff;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill}
 .inv-schema .deux-mains{opacity:.45;pointer-events:none}
 .inv-schema .tire{opacity:.35}
 .inv-schema .vide{position:relative;display:grid;place-items:center;border:1px solid #7FA3D880;border-radius:6px;background:#0D1B3B70;color:#8FB1E0}
@@ -351,7 +350,7 @@ dialog#fiche-fenetre:not(#x){width:min(1640px,100vw - 116px);max-width:none;heig
 .inv-bilan b{font-weight:500;color:#FFF8E9}.inv-bilan b.avec-bonus{color:#F6CB73}.inv-bilan small{font-size:.88em;color:#BEDAFD}
 #arbres .inv-sac>.tal-outils{margin-bottom:.4em}
 #arbres .inv-sac>.tal-outils select{padding-right:2.4em}
-.inv-sac>.sac{flex:1;flex-wrap:nowrap;min-height:0;overflow:auto;margin:0 -4px;padding:4px}
+.inv-sac>.sac{flex:1;flex-wrap:nowrap;min-height:0;overflow:auto;margin:0 -8px;padding:4px 8px}
 .inv-sac>.sac .sac-ligne{flex:none;padding-bottom:4px;border:0}
 #arbres .inv-sac>.sac .accueil-titre{grid-column:1/-1;margin:0 0 3px;font-size:var(--ac-note)}
 .inv-tete{display:inline-flex;align-items:center;gap:clamp(12px,1.6vw,30px)}
@@ -1139,7 +1138,7 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-ti
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.pa-chiffres .stat-tile.t-endu{translate:-8px 0}
 
 /* v1.530 — Le coffre de groupe au dessin de l'inventaire de l'aventurier : ses cadres, ses rangées, ses carrés sans nom (règles partagées ci-dessus). */
-#coffre-groupe .cg-inv.corps-sac.inv-fenetre{display:block;height:auto;max-height:52vh;overflow:auto;margin:0;padding:2px}
+#coffre-groupe .cg-inv.corps-sac.inv-fenetre{display:block;height:auto;max-height:52vh;overflow:auto;margin:0;padding:8px}
 #coffre-groupe .cg-panneau.inv-droite{overflow:visible}
 #coffre-groupe .cg-inv .sac{background:none;border:0;padding:0;border-radius:0}
 /* v1.538 — Au Laboratoire, les pièces en boutons d'inventaire (règles partagées ci-dessus) : la case n'est plus une carte, seulement le bouton et son prix. */
