@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.658","d":"2026-12-29","t":"Auto : la troupe suit et se bat ; améliorations cumulables, touches B et T, tas d’or"},
 {"v":"1.657","d":"2026-12-29","t":"Mode Auto : les talents se jouent seuls ; Garde réparé ; cadavres, or doré, XP orange, combat sans attente"},
 {"v":"1.656","d":"2026-12-29","t":"Butin au sol : l'infobulle de l'or est dorée"},
 {"v":"1.655","d":"2026-12-29","t":"Infobulles : nouveau cadre, pointe recalée, butin au nom seul"},

@@ -1073,8 +1073,15 @@ assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),25
   assert.deepEqual(C.ajustements([{talent:de('am'),code:{cle:'ajuste'},params:de('am').params}],de('a1')),{degats:2,recharge:-1,part:1,des:{},etats:[]});
   // v1.648 : recharges en % multipliées, dés et états ajoutés ; la banque de départ et ses noms.
   const aj=params=>({talent:{chemin:{de:'x'}},code:{cle:'ajuste'},params});
-  assert.deepEqual(C.ajustements([aj({degats:5,de:'red'}),aj({pourcent:50,de:'red'}),aj({pourcent:10,etat:'Feu'}),aj({etat:'Feu'})],{id:'x'}),{degats:5,recharge:0,part:.45,des:{red:2},etats:['Feu']});
-  assert.deepEqual(C.AMELIORATIONS_GENERIQUES.map(([r,p])=>r[0]+' '+C.nomAjuste(p)).filter(n=>!/Inflige/.test(n)),['n +1 Dégâts','p +2 Dégâts','p Recharge −10 %','p +Blanc Dégâts','r +5 Dégâts','r Recharge −25 %','r +Rouge Dégâts','r +Bleu Dégâts','e +10 Dégâts','e Recharge −50 %','e +Noir Dégâts']);}
+  assert.deepEqual(C.ajustements([aj({degats:5,de:'red'}),aj({pourcent:50,de:'red'}),aj({pourcent:10,etat:'Feu'}),aj({etat:'Feu'})],{id:'x'}),{degats:5,recharge:0,part:.45,des:{red:2},etats:['Feu','Feu']});
+  assert.deepEqual(C.AMELIORATIONS_GENERIQUES.map(([r,p])=>r[0]+' '+C.nomAjuste(p)).filter(n=>!/Inflige/.test(n)),['n +1 Dégâts','p +2 Dégâts','p Recharge −10 %','p +Blanc Dégâts','r +5 Dégâts','r Recharge −25 %','r +Rouge Dégâts','r +Bleu Dégâts','e +10 Dégâts','e Recharge −50 %','e +Noir Dégâts']);
+  // v1.658 : une générique qui se cumule se tire, se prend et compte autant de fois ; défaire un tirage ne retire pas ce qu'un autre a donné.
+  const gen=params=>({type:'ame',effet:'ajuste',params});assert.deepEqual([{degats:2},{de:'red'},{etat:'Feu'},{etat:'Aveugle'},{etat:'Au sol'},{etat:'Nécrose'},{pourcent:10},{recharge:2}].map(p=>C.seCumule(gen(p))),[true,true,true,false,false,false,false,false]);
+  const carte=id=>({id,bonus:[]}),h={hero:true,role:'Gardien',talents:['a1','am'],tirages:{faits:[1,2].map(()=>({cartes:[carte('am'),carte('p')],pris:[0]}))}};
+  assert.equal(C.ajustements([{talent:de('am'),code:{cle:'ajuste'},params:de('am').params}],de('a1'),h).degats,4,'+2 Dégâts deux fois : +4');assert.ok(C.talentsTirables(h,2,T).ames.some(t=>t.id==='am'),'elle peut encore sortir');
+  assert.deepEqual(C.ameliorationsCumulees(h,[de('aM'),de('am')]).map(t=>[t.id,t.fois]),[['am',2],['aM',1]],'une ligne, la plus commune d’abord');
+  assert.deepEqual([C.texteAjuste({degats:2},2),C.texteAjuste({etat:'Feu'},2),C.texteAjuste({de:'red'},2),C.texteAjuste({degats:2})],['+4 Dégâts','Inflige Feu 2','+{rouge}{rouge} Dégâts','+2 Dégâts']);
+  C.poseTirage(h,0,h.tirages.faits[0].cartes,[1],T);assert.deepEqual(h.talents,['a1','am','p']);C.poseTirage(h,1,h.tirages.faits[1].cartes,[],T);assert.deepEqual(h.talents,['a1','p']);}
  finally{delete global.catalog}}
 /* Un aventurier dont le centre mord sur la matière ne voit pas à travers elle : un donjon d'un seul
    tenant, ses salles en creux, ne s'ouvre pas d'un coup. Il regarde depuis le point libre le plus proche. */
@@ -3950,7 +3957,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(ty
   &&sh.includes("catalog:(c=>{c.items=(c.items||[]).filter(o=>!(o&&o.forge));(c.monsters||[]).forEach(m=>{if(m&&m.notes)m.notes=''});return c})(structuredClone(catalog)),")&&fs.readFileSync('live.js','utf8').includes("'forges',"),'la Forge câblée');}
 /* v0.676 — Les dés qu'un talent ajoute à une attaque, Coup de Bouclier, se lisent dans ses bulles, comme ils partent au jet. */
 {const idx=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8');
- assert.ok(idx.includes("function poolOf(a){return diceToPool(desAttaque(a,activeAttack(a).dice))")&&ed.includes("const des=ajouteDes(desAttaque(a,at.dice),ap.dice),")&&ed.includes("survol(b,desAttaque(a,at.dice),"),'les dés des talents dans les bulles');}
+ assert.ok(idx.includes("function poolOf(a){return diceToPool(desAttaque(a,activeAttack(a).dice))")&&ed.includes(",des=ajouteDes(desAttaque(a,at.dice),ap.dice),bonus=bonusAttaque(a,at)")&&ed.includes("survol(b,desAttaque(a,at.dice),"),'les dés des talents dans les bulles');}
 /* v0.675 — La planche GARDIEN et sa catégorie. */
 assert.ok(fs.existsSync('img/planches/GARDIEN.webp')&&fs.readFileSync('planches.js','utf8').includes("['gardien','Gardien'],['artisanat','Artisanat'],['mecaniste','Mécaniste'],['especes','Espèces'],['etats','États'],['herboristerie','Herboristerie'],['destructeur','Destructeur'],['arcaniste','Arcaniste']]"),'la planche GARDIEN');
 /* v0.674 — Gardien : Boutoir et Coup de Bouclier, avec leurs améliorations. */
@@ -4827,7 +4834,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
 {const src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8');
  assert.ok(src.includes("const VARIABLES_TALENT={")&&src.includes(" orbes:{teinte:'#3f7bc0',val:a=>orbesDuTour(a)},")&&src.includes(" endu:{stat:'endu',val:a=>enduAffichee(a)},")
   &&src.includes(" degats:{stat:'dmg',val:a=>degatsDe(a)},")&&src.includes("function texteEnrichi(el,texte,noms,a=null){")
-  &&src.includes("el.append(c>=0?deDansTexte(c):et?etatDansTexte(et):pl?plasmaDansTexte():motVariable(k,v,a));")&&src.includes("if(dit)texteEnrichi(e,dit,noms,a);")&&src.includes("texteEnrichi(e,tx,noms,a);if(cls)marqueAmelioration(e);g.append(e)};")
+  &&src.includes("el.append(c>=0?deDansTexte(c):et?etatDansTexte(et):pl?plasmaDansTexte():motVariable(k,v,a));")&&src.includes("if(dit)texteEnrichi(e,dit,noms,a);")&&src.includes("texteEnrichi(e,tx,x.fois>1?nomsDeLArbre(t,tx):noms,a);if(cls)marqueAmelioration(e);g.append(e)}")
   &&feuille.includes(".mot-variable.sans-valeur{text-decoration:underline dotted;"),'les variables des descriptions');}
 /* v0.576 — Un nouveau type de talent : Mouvement. */
 {const page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8'),vivant=fs.readFileSync('live.js','utf8'),partage=fs.readFileSync('shared.js','utf8');
@@ -6473,6 +6480,13 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
    x.sur('chargement',e=>charge.push([e.id,e.duree]));x.entre('h',4,5);x.entre('a',7,5);x.demarre();for(let i=0;i<360;i++)x.avance(1/60);return {h:joue.filter(l=>l[0]==='h'),a:joue.filter(l=>l[0]==='a'),charge}};
   const u=essai('auto','action'),v=essai('manuel','bonus');assert.ok(u.h.length>=2&&u.h[0][2]<=.6&&u.a.length>=1&&u.a[0][2]>=2,'temps réel : en Auto, les talents partent d’eux-mêmes');
   assert.ok(u.charge.length&&u.charge.every(c=>c[0]==='a'&&c[1]===2),'l’Action d’un adversaire se charge 2 s');assert.ok(!v.h.length&&v.a.length>=2&&!v.charge.length,'en Manuel, rien ne part seul')}
+/* v1.658 — En Manuel, l'arme frappe seule qui touche, sans cible donnée. En Auto, on suit le meneur à distance, on se bat près de lui, et sans meneur on va au combat. */
+ {const essai=(mode,meneur,ax,s,suite)=>{const coups=[],x=M.creer({fiche:id=>({camp:id==='a'?'adversaire':'heros',pv:9,def:0,mouvement:id==='a'?0:9,rayon:.39,arme:id==='h'?{mains:1}:null,mode:id==='m'?'manuel':id==='h'?mode:undefined}),carte:()=>({largeur:40,hauteur:10,mur:()=>false}),
+    attaque:(id,c)=>coups.push(id+c),talent:()=>({}),joueTalent(){},meneur:()=>meneur?'m':null},{jeu:.28,contactEntree:.62,contactSortie:.92,variabilite:0});
+   x.entre('h',4,5);if(meneur)x.entre('m',5,3);x.entre('a',ax,5);x.demarre();if(suite)x.ordre({type:'marche',id:'m',x:suite,y:3});for(let i=0;i<s*60;i++)x.avance(1/60);return {coups:coups.filter(c=>c==='ha').length,d:x.distance('h','a'),m:meneur?x.distance('h','m'):0}};
+  assert.ok(essai('manuel',false,5.2,4).coups>=2,'en Manuel, l’attaque part seule au contact');assert.equal(essai('manuel',false,9,4).coups,0,'en Manuel, il ne court après personne');
+  assert.ok(essai('auto',false,14,8).coups>=1,'en Auto, sans meneur, il va au combat');
+  const loin=essai('auto',true,38,8,20);assert.ok(!loin.coups&&loin.m<=4&&loin.m>.8,'en Auto, il suit le meneur à distance ('+loin.m+')');assert.ok(essai('auto',true,9,6).coups>=1,'et combat près de lui')}
 /* v1.627 — Rapidité : 100 points doublent la cadence et la recharge ; une marche vers un point muré mène au plus près, et « lire » dit quand elle finit. */
  {const essai=(rapidite,mur)=>{const c=[],x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:9,rayon:.39,rapidite:id==='h'?rapidite:0,mode:mur?'manuel':'auto',arme:id==='h'&&!mur?{mains:1}:null}),carte:()=>({largeur:20,hauteur:10,mur:x=>!!mur&&x>=8}),
     attaque:()=>c.push(x.temps),talent:()=>({}),joueTalent(){}},{jeu:.28,contactEntree:.62,contactSortie:.92,variabilite:0});x.entre('h',4,5);x.entre('a',mur?1:5.2,mur?1:5);x.demarre();return {x,c,va:s=>{for(let i=0;i<s*60;i++)x.avance(1/60)}}};
@@ -6530,6 +6544,9 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 /* v1.653 — Les dégâts d'un adversaire en rouge : son compte de coups garde sa teinte, celui d'un aventurier non. */
 {const c={window:{devicePixelRatio:1}};vm.createContext(c);vm.runInContext(fs.readFileSync('frappe.js','utf8'),c);const F=c.window.FrappeAAO;let d=F.push(null,{value:4,t:0,series:'loup',tone:'adversecrit'});d=F.push(d,{value:3,t:100,series:'loup',tone:'adverse'});assert.deepStrictEqual([d.count,d.tone],[2,'adverse']);
  d=F.push(d,{value:5,t:200,series:'brom'});assert.deepStrictEqual([d.count,d.tone],[1,'']);assert.ok(fs.readFileSync('index.html','utf8').includes("[ROUGE_ADVERSE]:'adverse'"),'le rouge des adversaires')}
+/* v1.658 — L'or au sol : neuf tas, du plus maigre au plus gros. */
+{const carto=fs.readFileSync('maps.js','utf8'),tas=vm.runInNewContext(carto.match(/const SEUILS_OR=.*/)[0]+';tasDOr');
+ assert.deepEqual([1,2,3,5,10,39,40,150,9999].map(n=>tas(n)),[1,2,3,4,5,6,7,9,9]);for(let i=1;i<=9;i++)assert.ok(fs.existsSync('img/ui/butin/or-'+i+'.webp'),'le tas d’or '+i)}
 /* v1.654 — Le butin au sol du kit « AAO Butin 05 » : douze pièces autour d'un corps, à distance les unes des autres, jamais derrière le mur ; un effet
    et ses images pour chaque rareté du jeu. */
 {const C=require('./combat.js'),carto=fs.readFileSync('maps.js','utf8'),mur=[{contours:[[[52,0],[54,0],[54,100],[52,100]]]}],carte={};let n=0;

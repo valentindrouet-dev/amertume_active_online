@@ -791,8 +791,10 @@ const butinsVoulus=new Map(),butinsNes=new Map(),prisesButin=new Map();let prise
 const pieceButin=b=>b.or?null:(catalog.items||[]).find(o=>o&&o.id===(b.forge?b.forge.id:b.item))||null;
 const EFFETS_BUTIN={commun:'commun',ressource:'commun',inhabituel:'peu-commun',rare:'rare',mystique:'epique',epique:'legendaire'};
 const COUCHES_BUTIN={commun:[],'peu-commun':[],or:[],rare:['faisceau','etoile','particule'],epique:['faisceau','etoile','particule'],legendaire:['faisceau','etoile','particule']};
+// v1.658 : l'or se lit d'un coup d'œil — neuf tas, de la pièce seule à la montagne ; ici, le montant où commence le suivant, et la part du socle qu'occupe chacun.
+const SEUILS_OR=[2,3,5,10,20,40,80,150],COTES_OR=[26,38,42,38,44,52,46,58,62],tasDOr=n=>1+SEUILS_OR.filter(s=>n>=s).length;
 const imageButin=(r,couche)=>imgUrl('ui/butin/'+r+'-'+couche+'.webp'),texturesButin=[];
-document.addEventListener('amertume-partie-chargee',()=>(window.requestIdleCallback||setTimeout)(()=>Object.entries(COUCHES_BUTIN).forEach(([r,l])=>['halo','apparition',...l].forEach(c=>{
+document.addEventListener('amertume-partie-chargee',()=>(window.requestIdleCallback||setTimeout)(()=>Object.entries({...COUCHES_BUTIN,or:[1,2,3,4,5,6,7,8,9]}).forEach(([r,l])=>['halo','apparition',...l].forEach(c=>{
  const im=new Image();im.src=imageButin(r,c);texturesButin.push(im)}))),{once:true});
 // Une naissance : l'heure, et le corps d'où la pièce saute. Une pièce déjà au sol quand la carte s'ouvre n'en a pas, et ne rejoue rien.
 const naitButin=(b,f)=>butinsNes.set(b.id,{t:performance.now(),x:f?f.x:b.x,y:f?f.y:b.y});
@@ -822,7 +824,7 @@ function dessineButin(b,o){const r=o?EFFETS_BUTIN[rareteDe(o)]:'or',t=document.c
   for(let j=0,part=Math.random()*3;j<(fort?21:16);j++){const e=couche(j%5?'particule':'etoile',sol),s=j%5?10+j%4:22;e.classList.add('butin-etincelle');
    e.style.cssText+=';--s:'+s+';--x:'+(Math.sin(j*13.97)*27+Math.random()*4-2).toFixed(1)+';--duree:'+((2.4+j%6*.25)*(.9+Math.random()*.25)).toFixed(2)+'s;--retard:'+(-j*1.371-part).toFixed(2)+'s;--monte:'+(-(fort?180:125)*(.78+j%5*.05)).toFixed(0)}}
  bouton.type='button';bouton.className='butin-objet';const nom=b.or?b.or+' or':o.name+(b.n>1?' ×'+b.n:'');bouton.setAttribute('aria-label','Ramasser : '+nom+(o?', '+NOM_RARETE(rareteDe(o)):''));
- const im=b.or?Object.assign(document.createElement('i'),{className:'piece-or'}):logoEquipement(o);if(im)bouton.append(im);else bouton.textContent=o.name[0].toUpperCase();
+ const im=b.or?Object.assign(document.createElement('img'),{src:imageButin('or',tasDOr(b.or)),alt:'',draggable:false}):logoEquipement(o);if(b.or)bouton.style.setProperty('--cote','calc('+COTES_OR[tasDOr(b.or)-1]+'*var(--u))');if(im)bouton.append(im);else bouton.textContent=o.name[0].toUpperCase();
  t.append(sol,bouton);
  // v1.655 : l'infobulle du site, au cadre et au nom de la couleur de sa rareté ; l'or, dans le cadre or.
  surveille(bouton,()=>{bulleTitre(bouton,nom,'');if(bulleAncre!==bouton)return;bulleEl.dataset.genre=o?rareteDe(o):'maitrise';bulleEl.querySelector('.talent-bulle-nom b').dataset.rarete=r});

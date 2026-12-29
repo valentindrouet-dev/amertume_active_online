@@ -8,15 +8,16 @@ const parentDe=t=>{const c=lisChemin(t);return c?talent(c.de):null};
 const infoRarete=k=>RARETES_TALENT.find(([c])=>c===k)||RARETES_TALENT[0];
 function talRond(t,a){const v=talVu(t,a),r=talEl('span','tal-rond t-'+talentType(estAmelioration(t)?parentDe(t)||t:t)[0],logoTalent(v)||GLYPHES_TALENT[t.type]||'✦');r.setAttribute('aria-hidden','true');return r}
 // Son texte, écrit par le MJ ; un Ajustement sans texte dit ses chiffres.
-const texteDuTalent=t=>String(t.effects||'').trim()||(t.effet==='ajuste'?texteBrut(phraseTalent('ajuste',t.params)):'');
-function talTexte(t,a,cls='tal-texte'){const p=talEl('p',cls);texteEnrichi(p,texteDuTalent(talentAuPalier(talVu(t,a),a?palierDe(a,t)||1:1))||'Effet à préciser.',nomsDeLArbre(parentDe(t)||t),a);return p}
+// « fois » : combien de fois il l'a prise (ameliorationsCumulees).
+const texteDuTalent=t=>{const dit=String(t.effects||'').trim();return dit?dit+(t.fois>1?' (×'+t.fois+')':''):t.effet==='ajuste'?texteAjuste(t.params,t.fois):''};
+function talTexte(t,a,cls='tal-texte'){const p=talEl('p',cls),dit=texteDuTalent(talentAuPalier(talVu(t,a),a?palierDe(a,t)||1:1));texteEnrichi(p,dit||'Effet à préciser.',nomsDeLArbre(parentDe(t)||t,t.fois>1?dit:''),a);return p}
 const ameliorationsAcquises=(a,t)=>(a.talents||[]).map(talent).filter(x=>x&&estAmelioration(x)&&!estBonus(x)&&(lisChemin(x)||{}).de===t.id);
 
 let tirageVu=null,tirageCle='',tiragePris=new Set(),tirageRemis='',talentVu='',talentTri='nature',talentsEquipes=false,talentCherche='',rosaceTenu='';
 const peutTirer=a=>!arbresEnLecture()&&!figeEnCombat(a);
 function apresTirage(){renderArbres();renderHeroes();render();scheduleSave();if(typeof pousserBientot==='function')pousserBientot()}
 // Sans ce qu'un tirage passé lui avait donné : le refaire part de là.
-const sansTirage=(a,k)=>{const l=cartesPrises(faitsTirages(a)[k]).map(c=>c.id);return {...a,talents:(a.talents||[]).filter(id=>!l.includes(id))}};
+const sansTirage=(a,k)=>{const l=cartesPrises(faitsTirages(a)[k]).map(c=>c.id),ailleurs=donnesAilleurs(a,k);return {...a,talents:(a.talents||[]).filter(id=>!l.includes(id)||ailleurs.has(id))}};
 const tiragesAFaire=a=>tiragesDus(a)+(a&&a.tirages&&a.tirages.departDu?1:0);
 
 /* ---------- L'onglet ---------- */
@@ -29,19 +30,22 @@ const enteteHeros=a=>talEl('span','tal-heros',talEl('b','',a.name),talEl('i'),cl
 /* ---------- La page de tirage ---------- */
 // Le bonus de stats d'une carte, dans un cartouche à la couleur de sa caractéristique.
 function bonusCarte(p){const e=talEl('span','',logoBonus(p),libelleBonusEl(p)),pose=t=>e.style.setProperty('--tint',t);if(p.carac==='comp')teinteCompetence(p.comp|0,pose);else pose(STAT_TINTS[p.carac]);return e}
-const natureTirage=(t,a)=>talentType(t)[2]+(talentSeJoue(t)?' · '+('Recharge '+texteSecondes(rechargeDe(a,t))).replace(/ /g,'\u00a0'):'');
 function carteTirage(c,k,niveau,a,choix,choisit){const t=talent(c.id);if(!t)return null;
- const ame=estAmelioration(t),r=rareteTalent(t),p=ame&&parentDe(t),nom=nomEnClair(talVu(t,a).name),[cls]=talentType(t),on=choix.has(k),b=talEl('button','tirage-carte'+(on?' choisie':''));
+ const ame=estAmelioration(t),r=rareteTalent(t),p=ame&&parentDe(t),nom=nomEnClair(talVu(t,a).name),[cls]=talentType(t),on=choix.has(k),b=talEl('button','tirage-carte'+(on?' choisie':'')),rond=talRond(t,a),base=p||t;
+ // v1.658 : au survol du rond, la bulle du talent, avec ce que l'aventurier y a déjà ajouté.
+ surveille(rond,()=>bulleTalentSur(rond,base,{a,vu:x=>talVu(x,a)}));
  b.type='button';b.dataset.rarete=r;b.setAttribute('role','checkbox');b.setAttribute('aria-checked',String(on));
- b.append(talEl('span','tirage-rarete',ame?infoRarete(r)[3]:'Nouveau talent'),talRond(t,a),talEl('strong','',p?nomEnClair(talVu(p,a).name):nom),p?talEl('span','tirage-quoi',nom):talEl('span','tirage-quoi t-'+cls,natureTirage(t,a)),talEl('i','tirage-filet'),talTexte(t,a));
+ b.append(talEl('span','tirage-rarete',ame?infoRarete(r)[3]:'Nouveau talent'),rond,talEl('strong','',p?nomEnClair(talVu(p,a).name):nom),p?talEl('span','tirage-quoi',nom):talEl('span','tirage-quoi t-'+cls,...natureDeFiche(t,bulleTalent(t,{a}))),talEl('i','tirage-filet'),talTexte(t,a));
  if(c.bonus&&c.bonus.length)b.append(talEl('span','tirage-bonus',...c.bonus.map(bonusCarte)));
  b.append(talEl('span','tirage-coche',on?'✓':''));b.onclick=()=>choisit(k);return b}
 function pageCartes(a,{titre,sous,cartes,niveau,n,valide,outils=[],pied=true}){const cle=a.id+':'+niveau;if(tirageCle!==cle){tirageCle=cle;tiragePris=new Set(tirageVu?(faitsTirages(a)[tirageVu.k]||{}).pris:[])}
+ // De gauche à droite : les nouveaux talents, puis les améliorations.
+ const ordre=c=>estAmelioration(talent(c.id))?1:0;
  tiragePris=new Set([...tiragePris].filter(i=>cartes[i]));const combien=Math.min(n,cartes.length),plein=tiragePris.size===combien;
  // Une carte de trop chasse la première choisie.
  const choisit=k=>{if(!peutTirer(a))return;if(!tiragePris.delete(k)){if(tiragePris.size>=combien)tiragePris.delete([...tiragePris][0]);tiragePris.add(k)}renderArbres()};
  const ok=talBouton('Valider mes choix',()=>{if(!peutTirer(a)||tiragePris.size!==combien)return;const l=[...tiragePris].sort((x,y)=>x-y);tiragePris=new Set();tirageCle='';valide(l);apresTirage()},true);ok.disabled=!plein||!peutTirer(a);
- const g=talEl('div','tirage-cartes',...cartes.map((c,k)=>carteTirage(c,k,niveau,a,tiragePris,choisit)));if(cartes.length>CARTES_TIRAGE)g.classList.add('beaucoup');
+ const g=talEl('div','tirage-cartes',...cartes.map((c,k)=>[c,k]).sort(([x],[y])=>ordre(x)-ordre(y)).map(([c,k])=>carteTirage(c,k,niveau,a,tiragePris,choisit)));if(cartes.length>CARTES_TIRAGE)g.classList.add('beaucoup');
  return talEl('div','tirage-page',talEl('h4','',titre),sous&&talEl('p','tirage-sous',sous),talEl('i','tirage-filet'),g,
   talEl('div','tirage-valide',talEl('span','',tiragePris.size+' / '+combien+(combien>1?' sélectionnées':' sélectionnée')),ok),
   talEl('div','tirage-outils',...outils),
@@ -102,20 +106,28 @@ function pageTalents(a){const libre=peutTirer(a)&&Array.isArray(a.rosace),tenus=
  const page=talEl('div','tal-page',talEl('div','tal-gauche',outils,listes),talEl('div','tal-droite',ficheTalentAcquis(a,choisi,choisi&&place(choisi)&&libre&&{on:pose(choisi),fait:()=>equipe(choisi),plein:!a.rosace.includes(null)}),rosaceEl(a,{libre,choisi,tenus,equipe,choisit,tirable})));
  filtre();return page}
 // Le talent choisi : ce qu'il fait, et ce que ses tirages lui ont ajouté.
-function ficheTalentAcquis(a,t,bouton){const s=talEl('section','ao-panneau tal-fiche');if(!t)return s;const ams=ameliorationsAcquises(a,t);let b=null;
+function ficheTalentAcquis(a,t,bouton){const s=talEl('section','ao-panneau tal-fiche');if(!t)return s;const ams=ameliorationsCumulees(a,ameliorationsAcquises(a,t));let b=null;
  if(bouton){b=talBouton(bouton.on?'Déséquiper':'Équiper',bouton.fait);b.disabled=!bouton.on&&bouton.plein}
- s.append(talEl('div','tal-fiche-tete',talRond(t,a),talEl('div','',talEl('h4','',nomEnClair(talVu(t,a).name)),talEl('small','t-'+talentType(t)[0],'● '+natureTirage(t,a))),b),talTexte(t,a));
- if(ams.length){s.append(titreFilet('Améliorations acquises',talEl('b','',ams.length)));
-  ams.forEach(x=>{const c=marqueAmelioration(talTexte(x,a,'tal-texte tal-amelioration'));c.dataset.rarete=rareteTalent(x);s.append(c)})}
+ s.append(talEl('div','tal-fiche-tete',talRond(t,a),talEl('div','',talEl('h4','',nomEnClair(talVu(t,a).name)),talEl('small','t-'+talentType(t)[0],...natureDeFiche(t,bulleTalent(t,{a})))),b),talTexte(t,a));
+ if(ams.length)s.append(ongletsAmeliorations(ams,a,'Améliorations acquises'));
  return s}
+/* v1.658 — Sous la description d'un talent, ses améliorations en deux onglets, Génériques et Spécifiques, chacun son compte. L'onglet ouvert
+   reste celui qu'on a choisi ; d'ici là, le premier qui n'est pas vide. */
+let amsOnglet='';
+function ongletsAmeliorations(l,a,titre){const lots=[['generiques','Génériques',l.filter(estGenerique)],['specifiques','Spécifiques',l.filter(x=>!estGenerique(x))]],
+  boite=talEl('div','ams-onglets'),barre=talEl('div','vit-onglets'),liste=talEl('div','ams-liste'),fois=x=>x.reduce((s,t)=>s+(t.fois||1),0);barre.setAttribute('role','tablist');
+ const montre=k=>{[...barre.children].forEach((b,i)=>{const on=lots[i][0]===k;b.classList.toggle('actif',on);b.setAttribute('aria-selected',String(on))});const lot=lots.find(([c])=>c===k)[2];
+  liste.replaceChildren(...(lot.length?lot.map(x=>{const c=marqueAmelioration(talTexte(x,a,'tal-texte tal-amelioration'));c.dataset.rarete=rareteTalent(x);return c}):[talEl('p','tal-aide','Aucune.')]))};
+ lots.forEach(([k,nom,lot])=>{const b=talEl('button','vit-onglet lien-fiche',nom,talEl('b','',lot.length?fois(lot):'0'));b.type='button';b.setAttribute('role','tab');b.onclick=()=>{amsOnglet=k;montre(k)};barre.append(b)});
+ boite.append(titreFilet(titre),barre,liste);montre(amsOnglet||(lots[0][2].length?'generiques':'specifiques'));return boite}
 /* La rosace : les sept places à la disposition de la Table (refonte.css, data-rang), l'Attaque au milieu, fixe. */
 function rosaceEl(a,{libre,choisi,equipe,choisit,tirable}){const R=Array.isArray(a.rosace)?a.rosace:Array(ROSACE_PLACES).fill(null),z=talEl('div','tal-rosace');
  R.forEach((id,k)=>{const t=id&&talent(id),b=t?talRond(t,a):talEl('span','tal-rond libre',libre?'+':'');b.dataset.rang=k+1;b.setAttribute('role','button');b.removeAttribute('aria-hidden');b.tabIndex=0;b.setAttribute('aria-label',t?nomEnClair(talVu(t,a).name):'Place libre');if(t&&t===choisi)b.classList.add('choisie');
   // Une place libre prend le talent choisi, s'il attend dehors.
-  const clic=()=>t?choisit(t):choisi&&!R.includes(choisi.id)&&equipe(choisi,k);b.onclick=clic;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clic()}};if(t){tirable(b,t);surveille(b,()=>bulleTalentSur(b,t,{a}))}
+  const clic=()=>t?choisit(t):choisi&&!R.includes(choisi.id)&&equipe(choisi,k);b.onclick=clic;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clic()}};if(t){tirable(b,t);surveille(b,()=>bulleTalentSur(b,t,{a,vu:x=>talVu(x,a)}))}
   b.addEventListener('dragover',e=>{if(!libre||!rosaceTenu)return;e.preventDefault();e.stopPropagation();b.classList.add('cible-place')});b.addEventListener('dragleave',()=>b.classList.remove('cible-place'));
   b.addEventListener('drop',e=>{const x=talent(rosaceTenu);rosaceTenu='';b.classList.remove('cible-place');if(!x)return;e.preventDefault();e.stopPropagation();equipe(x,k)});z.append(b)});
- const at=talEl('span','tal-rond tal-attaque',logoArmeEquipee(a)||'⚔');at.dataset.rang=0;z.append(at,talEl('span','tal-fixe','🔒 Attaque fixe'));
+ const at=talEl('span','tal-rond tal-attaque',logoArmeEquipee(a)||'⚔');at.dataset.rang=0;at.dataset.genre='action';at.tabIndex=0;at.setAttribute('aria-label','Attaque');surveille(at,()=>bulleAttaqueSur(at,a,activeAttack(a)));z.append(at,talEl('span','tal-fixe','🔒 Attaque fixe'));
  return talEl('section','ao-panneau tal-combat',talEl('div','tal-tete',talEl('h4','','Rosace de combat'),talEl('b','',R.filter(Boolean).length+' / '+ROSACE_PLACES)),z,libre&&talEl('p','tal-aide','Glissez un talent actif sur un emplacement.'))}
 
 /* ================= Au MJ : les talents et leurs améliorations ================= */

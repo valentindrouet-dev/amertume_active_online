@@ -390,13 +390,25 @@ body.vue-joueur .troupe-bas{display:none}
 #arbres .tal-pose:disabled{opacity:.5}
 .tal-fiche{gap:.7em}
 #arbres .tal-page>div>.tal-fiche{overflow:auto}
-.tal-fiche-tete{display:flex;align-items:center;gap:.9em}
-.tal-fiche-tete .tal-rond{--t:clamp(56px,4.6vw,84px)}
-.tal-fiche-tete>div{flex:1;min-width:0}
-.tal-fiche-tete small{display:flex;align-items:center;gap:.5em;font-size:.88em}
+.tal-fiche-tete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.1em .9em}
+.tal-fiche-tete>div{display:contents}
+.tal-fiche-tete h4{align-self:end}.tal-fiche-tete>.ao-btn{grid-area:1/3}
+.tal-fiche-tete small{grid-area:2/2/3/-1;align-self:start}
+.tal-fiche-tete .tal-rond{--t:clamp(56px,4.6vw,84px);grid-row:1/3}
+.tal-fiche-tete small{display:block;font-size:.88em}
 .tal-texte{white-space:pre-line;margin:0;font-size:.94em;line-height:1.35;color:#E3EFFF}
-:is(#arbres,#heroes-page) .tal-fiche>.accueil-titre{display:flex;align-items:center;gap:12px;margin:.2em 0 0}
-.tal-fiche .accueil-titre>h3{margin:0}
+/* v1.658 — Les améliorations d'un talent, sous sa description : un filet titré, deux onglets, une liste ; dans sa bulle, le filet seul. */
+.ams-onglets{--ac-police:'Aspre AO',Georgia,serif;display:grid;gap:.7em;margin-top:.5em;text-align:left}
+:is(#arbres,#heroes-page,#talents-page) .ams-onglets>.accueil-titre{display:flex;align-items:center;gap:12px;margin:.2em 0 0}
+.ams-onglets>.accueil-titre>h3{margin:0}
+.ams-onglets .vit-onglets{flex-wrap:nowrap}
+.ams-onglets .vit-onglet{display:flex;align-items:center;justify-content:center;gap:.6em;flex:1 1 0;min-width:0;min-height:0;padding:.5em .6em;font:500 .9em/1.1 var(--ac-police)}
+.ams-onglets .vit-onglet b{font-weight:500;opacity:.75}
+.ams-liste{display:grid;gap:.45em}
+.ams-liste>.tal-amelioration+.tal-amelioration{margin-top:0}
+.talent-detail .talent-separe{display:flex;align-items:center;gap:8px;margin:3px 0 0;font-size:12px;line-height:1.1;color:var(--muted)}
+.talent-separe::before,.talent-separe::after{content:'';flex:1;height:1px;background:currentColor;opacity:.45}
+.recharge{white-space:nowrap}.recharge.amelioree{color:#7BE07F;font-weight:700}
 .tal-texte.tal-amelioration{position:relative;padding-left:1.6em}
 .tal-amelioration+.tal-amelioration{margin-top:-.35em}
 .tal-amelioration>.am-marque{position:absolute;left:0;top:.15em;width:1.1em;height:1.1em}

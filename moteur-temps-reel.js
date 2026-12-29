@@ -33,6 +33,7 @@ const REGLAGES = {
   vitesseFonce: 13,                         // m/s pendant une Charge
   revueCible: 4,                            // un adversaire réévalue sa cible toutes les 4 s
   talentAuto: .5,                           // AAO v1.657 : deux fois par seconde, qui n'est pas mené à la main cherche un talent à jouer
+  suite: { combat: 7, garde: 9, loin: 3, pres: 2, rappel: 9 },   // AAO v1.658, en mètres (cibleAuto) : jusqu'où du meneur il se bat, puis reste au combat ; quand il se remet à le suivre, où il s'arrête, d'où il rompt pour le rejoindre
   courroux: { depart: 2, max: 10 },         // réserve du MJ, +1 par tour
   // états gérés par le moteur ; duree en secondes, immunite = temps de protection ensuite
   etats: {
@@ -231,7 +232,30 @@ function creer(pont, reglages) {
   }
 
   /* ----- Choix de cible ----- */
-  function cibleHeros(u) {
+  /* AAO v1.658 — En Auto, un aventurier va au combat : qui le touche, sinon la cible du meneur (pont.meneur : l'aventurier en Manuel), sinon le plus proche
+     en vue. Avec un meneur, il se bat près de lui, et le suit à distance quand il n'y a personne à combattre ou que le meneur s'éloigne. */
+  function cibleAuto(u, dt) {
+    if (u.but && u.but.type === "marche" && !u.but.suit) return;
+    const S = R.suite, loin = (fiche(u).arme || {}).distance, id = pont.meneur && pont.meneur(u.id), m = id && id !== u.id ? par(id) : null, chef = vivant(m) ? m : null, d = chef ? dist(u, chef) : 0;
+    let c = par(u.cible); if (!vivant(c) || c.etats.invisible) c = null;
+    if (!(c && (u.ordre === c.id || u.etats.provoque))) {
+      const touche = autour(u).filter(o => !o.etats.invisible); u.revue -= dt;
+      if (d > S.rappel * (touche.length ? 1.4 : 1) || (u.but && u.but.rappel && d > S.loin)) c = null, u.revue = 0;
+      else if (!c || u.revue <= 0 || u.plein > 1) {
+        const n = o => dist(u, o) - (c === o ? 1 : 0) - (chef && chef.cible === o.id ? 3 : 0), L = (touche.length && !loin ? touche : adverses(u).filter(o => !o.etats.invisible && (vue(u, o) || (chef && vue(chef, o))) && (!chef || (loin && vue(u, o)) || dist(o, chef) <= (o === c ? S.garde : S.combat)))).sort((a, b) => n(a) - n(b));
+        u.revue = R.revueCible / 4; u.plein = 0; c = (loin ? null : L.find(o => auContact(u, o) || place(u, o))) || L[0] || null;
+      }
+      u.cible = c ? c.id : null;
+    }
+    if (c) { if (!(u.tenir > 0) && (!u.but || u.but.id !== c.id)) vise(u, c.id); return; }
+    if (u.but && u.but.type === "attaque") { u.but = null; u.path = []; }
+    if (!chef || u.tenir > 0) return;
+    if (u.but) { if (d <= S.pres) { u.but = null; u.path = []; } else { u.but.x = chef.x; u.but.y = chef.y; } }
+    // Un chemin fermé ne se cherche pas à chaque image.
+    else if (d > S.loin && !(u.suitT > t)) { u.suitT = t + 1.5; u.but = { type: "marche", suit: true, rappel: d > S.rappel, x: chef.x, y: chef.y, blo: 0 }; u.pathT = 0; }
+  }
+  function cibleHeros(u, dt) {
+    if (u.mode === "auto") return cibleAuto(u, dt);
     const loin = (fiche(u).arme || {}).distance; let c = par(u.cible); if (!vivant(c) || c.etats.invisible) { u.cible = c = null; if (u.but && u.but.type === "attaque") { u.but = null; u.path = []; } }
     if (!c && u.mode !== "manuel") {
       const L = adverses(u).filter(o => !o.etats.invisible), a = L.filter(o => loin ? vue(u, o) : auContact(u, o)), l = (a.length ? a : u.mode === "poursuite" ? L : []).sort((p, q) => dist(u, p) - dist(u, q)); c = (loin ? null : l.find(o => auContact(u, o) || place(u, o))) || l[0]; if (c) u.cible = c.id;
@@ -253,7 +277,7 @@ function creer(pont, reglages) {
   /* AAO v1.657 — Aventurier en Auto, allié, adversaire : l'appli propose un talent prêt et utile ici et maintenant, et qui il vise ; un déplacement ordonné
      passe d'abord. L'Action d'un adversaire se charge à la vue de tous : elle s'interrompt. */
   function talentAuto(u, dt) {
-    u.talT -= dt; if (u.talT > 0 || u.mode === "manuel" || !pont.choisitTalent || u.attente || u.charge || u.glisse || u.fonce || u.entre > 0 || u.bloqueT > 0 || bloque(u) || (u.but && u.but.type === "marche")) return;
+    u.talT -= dt; if (u.talT > 0 || u.mode === "manuel" || !pont.choisitTalent || u.attente || u.charge || u.glisse || u.fonce || u.entre > 0 || u.bloqueT > 0 || bloque(u) || (u.but && u.but.type === "marche" && !u.but.suit)) return;
     u.talT = R.talentAuto; const k = pont.choisitTalent(u.id, u.cible); if (!k) return;
     const a = infos(u, k.talent), c = par(k.cible) || par(u.cible);
     if (u.camp !== "heros" && a.type === "action" && c) {
@@ -310,7 +334,7 @@ function creer(pont, reglages) {
       const f = fiche(u); for (const k in u.recharges) relance(u, k, u.recharges[k] - dt * hate(f));
       if (u.charge) u.charge.t = Math.min(u.charge.duree, u.charge.t + dt);
       if (role === "joueur") { if (u.path.length && !u.charge && !bloque(u)) { u.bouge = true; suit(u, (f.mouvement ?? 9) / R.diviseurMouvement * dt, dt); if (pont.position) pont.position(u.id, u.x, u.y); } u.atk = Math.min(cadence(u), u.atk + dt); continue; }
-      if (u.camp === "heros") { cibleHeros(u); if (u.attente && tente(u)) u.attente = null; } else if (!bloque(u)) iaAdversaire(u, dt);
+      if (u.camp === "heros") { cibleHeros(u, dt); if (u.attente && tente(u)) u.attente = null; } else if (!bloque(u)) iaAdversaire(u, dt);
       talentAuto(u, dt);
       if (u.charge && u.charge.t >= u.charge.duree) {
         const c = u.charge, a = infos(u, c.talent), k = par(c.cible); u.charge = null;
@@ -324,7 +348,8 @@ function creer(pont, reglages) {
     for (const u of U) {
       if (u.mort || bloque(u) || u.charge || u.fonce) continue; const f = fiche(u), W = f.arme; if (!W) continue; const c = cadence(u);
       if (W.distance && (u.bouge || u.glisse)) continue; u.atk = Math.min(c, u.atk + dt); if (u.atk < c) continue;
-      let k = par(u.cible); if (vivant(k) && !W.distance && !auContact(u, k) && u.mode !== "manuel" && !u.etats.provoque) k = autour(u).find(o => !o.etats.invisible) || k;
+      // AAO v1.658 : l'attaque de l'arme part d'elle-même, en Manuel aussi : sur sa cible s'il l'atteint, sinon sur le plus proche de ceux qui le touchent.
+      let k = par(u.cible); if (!(vivant(k) && (W.distance ? vue(u, k) : auContact(u, k))) && !u.etats.provoque) k = autour(u).filter(o => !o.etats.invisible).sort((a, b) => dist(u, a) - dist(u, b))[0] || k;
       if (!vivant(k) || k.etats.invisible || !(W.distance ? vue(u, k) : auContact(u, k))) continue;
       u.atk = 0; u.alea = ecartCoup(); if (W.distance) for (const o of autour(u)) opportunite(o, u); if (u.mort) continue; frappe(u, k, "continue");
     }
@@ -335,7 +360,7 @@ function creer(pont, reglages) {
   /* ----- Pour l'affichage et le réseau ----- */
   function lire(id) {
     const u = par(id); if (!u) return null; const f = fiche(u);
-    return { id, x: u.x, y: u.y, recharges: { ...u.recharges }, cadence: cadence(u), cadenceProgres: u.atk / cadence(u), bloqueReste: u.bloqueT, chargement: u.charge && { talent: u.charge.talent, progres: u.charge.t / u.charge.duree, x: u.charge.x, y: u.charge.y, rayon: u.charge.rayon }, enAttente: u.attente && u.attente.talent, mode: u.mode, cible: u.cible, enMouvement: u.bouge, marche: !!u.but && u.but.type === "marche", chemin: u.path.map(p => ({ ...p })), etats: Object.fromEntries(Object.entries(u.etats).map(([k, v]) => [k, v.reste])) };
+    return { id, x: u.x, y: u.y, recharges: { ...u.recharges }, cadence: cadence(u), cadenceProgres: u.atk / cadence(u), bloqueReste: u.bloqueT, chargement: u.charge && { talent: u.charge.talent, progres: u.charge.t / u.charge.duree, x: u.charge.x, y: u.charge.y, rayon: u.charge.rayon }, enAttente: u.attente && u.attente.talent, mode: u.mode, cible: u.cible, enMouvement: u.bouge, marche: !!u.but && u.but.type === "marche" && !u.but.suit, suit: !!u.but && !!u.but.suit, chemin: u.path.map(p => ({ ...p })), etats: Object.fromEntries(Object.entries(u.etats).map(([k, v]) => [k, v.reste])) };
   }
   const a2 = n => Math.round(n * 100) / 100;
   // une photo légère, à envoyer par le MJ ; les écrans des joueurs animent entre deux photos
