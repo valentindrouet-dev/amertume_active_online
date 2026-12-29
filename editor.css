@@ -3114,9 +3114,6 @@ button.danger:not(.ico):hover:not(:disabled){background:color-mix(in srgb,var(--
 #arbres-espece:hover{background:color-mix(in srgb,var(--teinte) 26%,transparent)}
 #arbres-espece.on,#arbres-espece.on:hover{background:var(--teinte);color:#fff}
 /* v0.895 : l'arbre d'espèce occupe toute la largeur de l'arbre ; ses talents, resserrés, s'y centrent. */
-.arbres-cols-espece{display:flex}
-.arbres-cols-espece>.arbre-col{flex:1 1 auto;width:100%}
-.arbres-cols-espece .arbre-plan{margin-left:auto;margin-right:auto}
 /* v0.896 : le terrain difficile — hachures ocre (#a2691f), visibles de tous à la table, et dans l'éditeur de carte. */
 #difficiles-carte{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
 #difficiles-carte .diffi-carte{fill:url(#hachures-difficile);fill-rule:evenodd;stroke:#a2691f;stroke-width:1.5px;stroke-dasharray:2 3;vector-effect:non-scaling-stroke;opacity:.85}
@@ -4420,43 +4417,29 @@ li>span.puce-ico.marque-glyphe{width:auto;height:auto;vertical-align:baseline}
 .sphere-noeud:is(.acquis,.depart,.selec) .sphere-rond,.sphere-noeud.acquis.depart .sphere-rond,.sphere-noeud.selec:is(.depart,.acquis) .sphere-rond{box-shadow:0 2px 6px rgba(0,0,0,.2)!important}
 .sphere-noeud.acquis.dispo .sphere-rond,.sphere-noeud.dispo:not(.acquis):not(.cher) .sphere-rond{box-shadow:0 0 10px 3px color-mix(in srgb,#c99a3c 50%,transparent)!important}
 /* v1.264 — Onglet Talents : le bloc Espèce au bas du panneau de droite, au dessin du bloc Sphères ; ses quatre ronds centrés, sans compteur. */
-#arbres .arbres-detail>.especes-detail{margin-top:auto;position:static;display:block;width:100%;height:auto;background:none;border:0;padding:0;box-shadow:none;min-height:0}
-#arbres .arbres-detail>.especes-detail>.especes-place{position:static;width:100%;margin:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center}
-#arbres .especes-detail .arbres-cols-espece{display:flex;justify-content:center;width:100%;margin:0;padding:0;overflow:visible}
-#arbres .especes-detail .arbre-col{width:auto;min-width:0;margin:0;padding:0;border:0;background:none;box-shadow:none}
-#arbres .especes-detail .arbre-col>.arbre-titre{display:none}
-#arbres .especes-detail .arbre-col>svg{display:none}
-#arbres .especes-detail .arbre-titre{display:none!important}
 /* v1.264 — Bonus : le bloc Sphères centré dans le panneau de droite. */
 #arbres .arbres-detail>.spheres-detail>.place.p-bourse{margin-left:auto!important;margin-right:auto!important}
 /* v1.264 — Le coût d'un talent trop cher : le rose de la pastille D&D (son rouge #d32f2f éclairci), plus le brun-rouge. */
 :is(#arbres,body) .detail-prix.cout-marque.trop-cher b,:is(#arbres,body) .detail-am-nom .detail-prix.cout-marque.trop-cher b{color:color-mix(in srgb,#d32f2f 30%,#fff)!important}
 /* v1.265 — Le bloc Espèce : un contour, détaché de la description au-dessus ; son titre à la taille de celui de l'arbre. */
-#arbres .arbres-detail>.especes-detail>.especes-place{border:1px solid var(--line);border-radius:14px;padding:12px 14px 18px;background:var(--panel-2);gap:6px}
-#arbres .arbres-detail>:has(+.especes-detail){margin-bottom:18px}
-#arbres .especes-detail .fiche-tete-arbre.especes-titre{margin:0 0 6px}
-#arbres .arbres-detail>.especes-detail{margin:auto 0 0!important;width:auto!important;align-self:stretch;padding:0 20px 20px!important;box-sizing:border-box;flex:none}
 /* v1.267 — Panneau de droite (Talents, Bonus) : la description ne couvre plus toute la colonne ; elle prend la place au-dessus du bloc
    du bas (Espèce, Sphères) et défile s'il le faut. Le bloc reste aligné en bas, à 14 px d'elle. */
-#arbres .arbres-detail:has(>.spheres-detail,>.especes-detail){display:flex;flex-direction:column;gap:14px}
-#arbres .arbres-detail:has(>.spheres-detail,>.especes-detail)>.detail-defile{position:static;inset:auto;flex:1 1 0;min-height:0}
+#arbres .arbres-detail:has(>.spheres-detail){display:flex;flex-direction:column;gap:14px}
+#arbres .arbres-detail:has(>.spheres-detail)>.detail-defile{position:static;inset:auto;flex:1 1 0;min-height:0}
 #arbres .arbres-detail>.spheres-detail{flex:none;margin-top:auto}
 /* v1.267 — Arbre des Bonus : un bonus inaccessible à 60 % de transparence, comme les liens ; son rond reste couvrant, les liens ne passent pas dessous. */
 .sphere-noeud.verrou .sphere-rond{background:color-mix(in srgb,color-mix(in srgb,#7d7a74 24%,var(--panel)) 40%,var(--panel-2))}
 .sphere-noeud.verrou .sphere-rond>*,.sphere-noeud.verrou>:not(.sphere-rond){opacity:.4!important}
-#arbres .arbres-detail:has(>.spheres-detail,>.especes-detail)>.detail-defile{margin-bottom:0}
+#arbres .arbres-detail:has(>.spheres-detail)>.detail-defile{margin-bottom:0}
 /* v1.268 — Les blocs Sphères (Bonus) et Espèce (Talents) quittent le panneau de la description : une rangée à eux sous ce panneau,
    à 14 px, leur bas aligné sur celui de l'arbre ; le panneau s'arrête au-dessus. Les valeurs des bonus inaccessibles restent pleines. */
-#arbres .arbres-v2:has(>.spheres-detail,>.especes-detail){grid-template-rows:auto minmax(0,1fr) auto;row-gap:0}
-#arbres .arbres-v2:has(>.spheres-detail,>.especes-detail)>.arbres-v2-arbre{grid-row:2/4;grid-column:1}
-#arbres .arbres-v2:has(>.spheres-detail,>.especes-detail)>.arbres-detail{grid-row:2;grid-column:2;align-self:stretch}
-#arbres .arbres-v2>:is(.spheres-detail,.especes-detail){grid-row:3;grid-column:2;margin:14px 0 0!important;padding:0!important;align-self:end;width:auto!important}
-#arbres .arbres-v2>.especes-detail>.especes-place{margin:0}
+#arbres .arbres-v2:has(>.spheres-detail){grid-template-rows:auto minmax(0,1fr) auto;row-gap:0}
+#arbres .arbres-v2:has(>.spheres-detail)>.arbres-v2-arbre{grid-row:2/4;grid-column:1}
+#arbres .arbres-v2:has(>.spheres-detail)>.arbres-detail{grid-row:2;grid-column:2;align-self:stretch}
+#arbres .arbres-v2>.spheres-detail{grid-row:3;grid-column:2;margin:14px 0 0!important;padding:0!important;align-self:end;width:auto!important}
 .sphere-noeud.verrou .sphere-rond>.bonus-valeur{opacity:1!important}
 #arbres .arbres-v2>.spheres-detail>.place.p-bourse{margin-left:auto!important;margin-right:auto!important}
 #arbres .arbres-v2>.spheres-detail{position:static;display:block;height:auto;min-height:0;border:0;background:none;box-shadow:none}
-#arbres .arbres-v2>.especes-detail{position:static;display:block;height:auto;min-height:0;border:0;background:none;box-shadow:none}
-#arbres .arbres-v2>.especes-detail>.especes-place{position:static;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;min-height:0;height:auto;border:1px solid var(--line);border-radius:14px;padding:12px 14px 18px;background:var(--panel-2);gap:6px}
 /* v1.270 — Arbre des Bonus : le fond du rond dit son état. Acquis, vert pâle (celui d'une amélioration acquise) ; achetable, or jaune ;
    atteignable mais trop cher, le rose des PV éclairci ; inaccessible, inchangé (gris, pâli). */
 .sphere-noeud.acquis .sphere-rond{background:light-dark(#d3e5cd,#293f22)!important}
@@ -4600,17 +4583,12 @@ img.espece-ico[src$="ressuscite.webp"]{filter:drop-shadow(0 0 .6px rgb(60 45 20 
 .depart-v2 .depart-groupe-tete input{flex:1;min-width:0}
 .depart-v2 .depart-lots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;align-items:stretch}
 .depart-v2 .depart-ajout{justify-self:start;align-self:center}
-/* v1.314 : dans le créateur, les ronds de l'aperçu d'une classe gardent les proportions de l'arbre — l'initial, les gros, les moyens. */
-#creation-aventurier .creation-talents{align-items:center}
-#creation-aventurier .creation-talents .talent-carre.apercu-centre{width:64px;height:64px}
-#creation-aventurier .creation-talents .talent-carre.apercu-gros{width:54px;height:54px}
-#creation-aventurier .creation-talents .talent-carre.apercu-moyen{width:40px;height:40px}
 /* v1.314 : Rancune — sous le talent, le token de chaque adversaire qui lui vaut un bonus, son « +x » en bas à droite comme un bonus. */
 .arbres-v2 .arbres-detail .detail-gages .detail-gage .rond-bonus>.detail-gage-n{background:none;padding:0;min-width:0;height:auto;right:-6px;bottom:-6px;color:#fff;font:900 15px/1 AaoTexte,system-ui;letter-spacing:-.5px;-webkit-text-stroke:3px #1d1a16;paint-order:stroke fill}
-/* v1.316 : l'icône d'un talent de l'aperçu suit la taille de son rond. */
-#creation-aventurier .creation-talents .talent-carre:is(.apercu-centre,.apercu-gros,.apercu-moyen){box-sizing:border-box;overflow:hidden}
-#creation-aventurier .creation-talents .talent-carre:is(.apercu-centre,.apercu-gros,.apercu-moyen)>:is(img,svg,.logo-equip,.glyphe){width:72%;height:72%;max-width:72%;max-height:72%;margin:0;object-fit:contain;flex:none}
-#creation-aventurier .creation-talents .talent-carre:is(.apercu-centre,.apercu-gros,.apercu-moyen)>* :is(img,svg){width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+/* v1.643 : les talents de départ d'une classe ; celui qu'on choisit s'encadre d'or. */
+#creation-aventurier .creation-depart{display:flex;align-items:center;gap:10px;width:auto;min-height:0;padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);font:600 14px AaoTexte,system-ui;letter-spacing:0;text-transform:none;text-align:left}
+#creation-aventurier button.creation-depart{cursor:pointer}
+#creation-aventurier button.creation-depart.on{border-color:#F6CB73;box-shadow:0 0 0 1px #F6CB73}
 /* v1.326 — Modifier en masse : la fenêtre large, le tableau qui défile, la ligne des cochés en tête. */
 #masse-editor{width:min(1280px,96vw);max-width:96vw}
 #masse-editor .vit-onglets{margin:0 0 10px}
@@ -4965,10 +4943,6 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
 #arbres .arbres-v2 .arbres-detail>.detail-defile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
 #arbres .arbres-v2 .arbres-detail>.detail-defile>:not(.detail-amelioration){grid-column:1/-1}
 /* v1.476 — Bloc d'espèce : un cadre bas, son titre, et ses quatre talents en carrés de 52 px, deux par deux, centrés. */
-#arbres .arbres-v2>.especes-detail>.especes-place{padding:10px 14px 14px;gap:8px}
-#arbres .especes-detail .arbre-plan{position:relative;display:grid!important;grid-template-columns:repeat(2,var(--taille-talent,52px));gap:calc(var(--taille-talent,52px)*.31);justify-content:center;width:auto!important;height:auto!important;min-height:0!important;margin:0 auto}
-#arbres .especes-detail .arbre-plan>.arbre-noeud{position:relative!important;left:auto!important;top:auto!important;margin:0!important;transform:none!important;width:var(--taille-talent,52px)!important;height:var(--taille-talent,52px)!important}
-#arbres .especes-detail .arbre-plan>.arbre-noeud>.arbre-rond{width:var(--taille-talent,52px)!important;height:var(--taille-talent,52px)!important}
 #arbres .arbres-v2 .arbres-detail .detail-amelioration{position:relative}
 #arbres .arbres-v2 .arbres-detail .detail-amelioration>.detail-am-nom{padding-right:30px}
 #arbres .arbres-v2 .arbres-detail .detail-amelioration>.detail-am-nom>.detail-prix{position:absolute;top:6px;right:8px}
@@ -4979,7 +4953,6 @@ body.vue-joueurs main.layout>.stack>.panel:is(:has(#round),:has(#actors)){displa
 /* v1.478 — Le cadre de l'arbre ne dépasse jamais sa zone (son bord bas reste visible) ; le bloc d'espèce respire : titre moins serré, talents
    écartés comme ceux d'un palier de l'arbre (26 px pour 84). */
 #arbres.fiche-aventurier .arbres-v2-arbre:has(.arbre-frise) :is(.arbres-cols,.arbre-col-groupes){max-height:100%;box-sizing:border-box;overflow:hidden}
-#arbres .arbres-v2>.especes-detail>.especes-place{padding:16px 14px 20px;gap:12px}
 /* v1.479 — Chez le MJ qui édite une classe, les améliorations restent une par ligne (nom, bascule mineure / majeure, ✕). */
 #arbres:not(.fiche-aventurier) .arbres-v2 .arbres-detail>.detail-defile{grid-template-columns:minmax(0,1fr)}
 /* v1.481 — Le prix d'un talent ou d'une amélioration de classe, en Marques : une, ou deux pour une majeure. Dans la fiche du talent, au coin ;

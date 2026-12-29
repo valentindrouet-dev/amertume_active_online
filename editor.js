@@ -33,6 +33,8 @@ function normalizeActor(a){a.id??=crypto.randomUUID();
  if(a.enAventure!==true)delete a.enAventure;
  // v1.368 : les talents libres, ouverts par le MJ : vrai, ou rien.
  if(a.talentsLibres!==true)delete a.talentsLibres;
+ // v1.643 : ses tirages, et sa rosace.
+ normaliseTirages(a);normaliseRosace(a);
  // L'image qu'un joueur a donnée à son aventurier : une image en ligne, légère.
  if(typeof a.imageJeton!=='string'||!/^data:image\/(webp|png|jpeg);base64,/.test(a.imageJeton)||a.imageJeton.length>200000)delete a.imageJeton;
 a.role=arcaniste(ombrelame(a.role));a.munitionId??='';a.depots=normaliseDepots(a.depots);a.coffreOps=normaliseOpsCoffre(a.coffreOps);if(!a.coffreOps.length)delete a.coffreOps;a.forges=normaliseForges(a.forges);
@@ -1322,7 +1324,9 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
     (sa place dans « barre ») ; chez un adversaire, tous ses talents, passifs compris. */
  if(a){const P=a.barre&&typeof a.barre==='object'?a.barre:{},deja=new Set(gros.map(x=>x.talent&&x.talent.id));
   boite.querySelectorAll('[data-talent]').forEach(x=>deja.add(x.dataset.talent));
-  const ids=a.hero?Object.keys(P).filter(k=>k.startsWith('t:')&&Number.isInteger(P[k])&&P[k]>=0&&(a.talents||[]).includes(k.slice(2))).map(k=>k.slice(2)):(a.talents||[]);
+  // v1.643 : les talents de sa rosace y sont tous, même ceux qu'aucun clic ne joue.
+  const R=a.hero&&Array.isArray(a.rosace)?a.rosace.filter(Boolean):[],tenus=talentsTenus(a.talents,catalog.talents);
+  const ids=a.hero?[...new Set([...R,...Object.keys(P).filter(k=>k.startsWith('t:')&&Number.isInteger(P[k])&&P[k]>=0).map(k=>k.slice(2))])].filter(id=>(a.talents||[]).includes(id)&&!horsRosace(a,talent(id),tenus)):(a.talents||[]);
   ids.filter(id=>!deja.has(id)).map(talent).filter(t=>t&&t.effet!=='bonus').forEach(t=>{const b=document.createElement('button');b.type='button';
    b.className='btn-action btn-talent choix-attaque rond ajout-barre';b.dataset.talent=t.id;b.dataset.genre=({act:'action',abon:'bonus',mvt:'mouvement',reac:'reaction',pass:'passif',mait:'maitrise'})[t.type]||'passif';
    const tv=talentPourElement(t,elementDe(a)),im=logoTalent(tv,'bouton');
@@ -1946,7 +1950,7 @@ function heroCard(a,i){const c=document.createElement('article');c.className='he
  /* Au survol, la classe se présente : son nom, ce qu'elle apporte aux PV, sa description. Au
     clic, son arbre de talents s'ouvre — celui de l'aventurier, ou celui de la classe pour le MJ. */
  {const cl=classeDe(catalog.classes,a.role),nomCl=cl&&cl.name||(a.role||'Aventurier').split('·')[0].trim();
-  classe.classList.add('cliquable');classe.setAttribute('role','button');classe.tabIndex=0;classe.setAttribute('aria-label','Arbre de talents de '+nomCl);
+  classe.classList.add('cliquable');classe.setAttribute('role','button');classe.tabIndex=0;classe.setAttribute('aria-label','Talents de '+nomCl);
   const ouvre=()=>{if(typeof peutVoirArbres==='function'&&peutVoirArbres(a))openArbres(a);else if(view==='mj')openArbresClasse(nomCl)};
   classe.onclick=ev=>{ev.stopPropagation();fermerBulle();ouvre()};classe.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ouvre()}};
   const montre=()=>{const d=document.createElement('div');d.className='calcul-bulle classe-bulle';
@@ -1955,7 +1959,7 @@ function heroCard(a,i){const c=document.createElement('article');c.className='he
    // Et les compétences qu'elle donne, une ligne chacune.
    competencesDeClasse(nomCl).forEach((n,i)=>{if(!n)return;const lc=document.createElement('div');lc.className='calcul-ligne';const kc=document.createElement('span');kc.textContent=skillNames[i];const vc=document.createElement('b');vc.textContent='+ '+n;lc.append(kc,vc);d.append(lc)});
    const texte=cl&&(cl.description||cl.notes);if(texte){const p=document.createElement('p');p.className='classe-texte';p.textContent=texte;d.append(p)}
-   const aide=document.createElement('p');aide.className='classe-aide';aide.textContent='Clique pour ouvrir l’arbre de talents.';d.append(aide);
+   const aide=document.createElement('p');aide.className='classe-aide';aide.textContent='Clique pour ouvrir ses talents.';d.append(aide);
    ouvrirBulle(classe,d,'bulle-calcul')};
   if(BULLES)surveille(classe,montre);else classe.title=nomCl+' — bonus de PV max '+(cl?cl.pv:0)}
  const outils=document.createElement('span');outils.className='cat-tools';
@@ -4068,16 +4072,11 @@ function tableMasseBestiaire(boite,liste){
 /* Une colonne par classe, les Génériques en tête : c'est ainsi qu'on lit un arbre de
    talents, la souche commune d'abord et les branches ensuite. */
 function talentFamilies(){
- /* Les classes du jeu d'abord, dans l'ordre alphabétique — chacune a sa colonne même
-    vide — puis les familles d'adversaires. Il n'y a plus de famille « Génériques » : un talent
-    resté sans classe se range sous « Sans classe », qui ne paraît que s'il en reste un. */
+ // Les classes du jeu d'abord, dans l'ordre alphabétique, chacune a sa colonne même vide ; puis les Génériques, que toutes les classes tirent (v1.643) ; puis le reste.
  const classes=[...new Set((catalog.classes||[]).map(c=>c&&c.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
  const autres=[...new Set((catalog.talents||[]).map(talentFamily))]
   .filter(f=>f!==GENERIQUES&&f!=='Espèces'&&!classes.includes(f)).sort((a,b)=>a.localeCompare(b,'fr'));
- const orphelins=(catalog.talents||[]).some(t=>t&&t.effet!=='bonus'&&!estVide(t)&&talentFamily(t)===GENERIQUES);
- return [...classes,'Espèces',...autres,...(orphelins?[GENERIQUES]:[])]}
-// Le nom qu'on lit : « Sans classe » pour ce qui était la famille Génériques.
-const nomFamille=f=>f===GENERIQUES?'Sans classe':f;
+ return [...classes,GENERIQUES,'Espèces',...autres]}
 // L'encre d'une classe, pour un intitulé de colonne ou une languette.
 function teinteClasse(nom){const c=classeDe(catalog.classes,nom);return c&&c.tint||''}
 /* Un talent se montre en rond, partout : bibliothèque, fiche, table, choix. La couleur de sa
@@ -4364,7 +4363,7 @@ function renderTalents(){const cols=$('talent-cols');if(!cols)return;cols.replac
  // Les améliorations ne sont pas des vignettes : elles se lisent dans l'arbre et sur la fiche de leur talent.
  (catalog.talents||[]).forEach((t,i)=>{if(!t||estBonus(t)||estVide(t)||t.type==='ame')return;const f=talentFamily(t),l=lots.get(estFamilleMetier(f)?FAMILLE_METIERS:f);
   if(l&&(!q||t.name.toLowerCase().includes(q)||(t.effects||'').toLowerCase().includes(q)))l.push([t,i])});
- const choisie=listeLivre('talent','Classes',[...lots].map(([f,l])=>[f,nomFamille(f),l.length]),renderTalents,[['effets','Banque des effets',Object.values(TALENTS_CODES).filter(c=>c.cle!=='bonus'&&!c.retire).length]]);
+ const choisie=listeLivre('talent','Classes',[...lots].map(([f,l])=>[f,f,l.length]),renderTalents,[['effets','Banque des effets',Object.values(TALENTS_CODES).filter(c=>c.cle!=='bonus'&&!c.retire).length]]);
  const effets=choisie==='effets';$('biblio-effets').hidden=!effets;cols.hidden=effets;if(effets)renderBiblioEffets();
  // Par nature — Maîtrise, Actions, Réactions, Passifs… —, et dans une nature l'ordre de l'arbre ; ou par nom.
  const rang=t=>ORDRE_TYPES_TALENTS.indexOf(talentType(t)[0]);
@@ -4372,35 +4371,35 @@ function renderTalents(){const cols=$('talent-cols');if(!cols)return;cols.replac
   return l.sort(parNom?(a,b)=>a[0].name.localeCompare(b[0].name,'fr'):(a,b)=>rang(a[0])-rang(b[0]))};
  /* Une classe, une espèce ou un métier : au MJ, son nom ouvre ses réglages, ⚙ son arbre, la case l'ouvre à la création d'aventurier.
     Vide, elle ne paraît qu'une fois choisie à gauche. */
- const section=(titre,lot,{reglages,arbre,creation}={})=>{if(!lot.length&&!(mj&&choisie))return null;
+ const section=(titre,lot,{reglages,arbre,titreArbre='Arbre de talents : ',creation}={})=>{if(!lot.length&&!(mj&&choisie))return null;
   const bloc=sectionLivre('cat-col armurerie-grille',titre,lot.length),tete=bloc.firstChild,h=tete.firstChild;
   if(mj&&reglages){const b=document.createElement('button');b.type='button';b.className='livre-reglages';b.textContent=titre;b.title='Réglages de '+titre;b.onclick=reglages;h.replaceChildren(b)}
   if(mj&&creation)tete.append(caseCreation(creation[0],creation[1],titre));
-  if(mj&&arbre){const b=document.createElement('button');b.type='button';b.className='livre-plus';b.textContent='⚙';b.title='Arbre de talents : '+titre;b.setAttribute('aria-label',b.title);b.onclick=arbre;tete.append(b)}
+  if(mj&&arbre){const b=document.createElement('button');b.type='button';b.className='livre-plus';b.textContent='⚙';b.title=titreArbre+titre;b.setAttribute('aria-label',b.title);b.onclick=arbre;tete.append(b)}
   range(lot).forEach(([t,i])=>{const c=talentRow(t,i);cartes.push([t,c]);bloc.append(c)});return bloc};
  for(const [f,lot] of lots){if(effets||choisie&&choisie!==f)continue;
   // Les espèces et les métiers, chacun leur section, deux par ligne ; un talent sans espèce ou sans métier ferme la marche.
   const groupes=f===FAMILLE_ESPECES?[...ESPECES.map(e=>[e.nom,t=>t.espece===e.id,{reglages:()=>openReglagesEspece(e.id),creation:['especes',e.id]}]),['Sans espèce',t=>!especeDe(t.espece)]]
    :f===FAMILLE_METIERS?[...metiersJeu().map(m=>[m.nom,t=>talentFamily(t)===familleMetier(m.nom),{arbre:()=>openArbresMetier(m.nom)}]),['Sans métier',t=>!metiersJeu().some(m=>talentFamily(t)===familleMetier(m.nom))]]:null;
   if(groupes){const g=document.createElement('div');g.className='livre-groupes';g.append(...groupes.map(([nom,est,outils])=>{const l=lot.filter(([t])=>est(t));return l.length||outils?section(nom,l,outils):null}).filter(Boolean));cols.append(g);continue}
-  const bloc=section(nomFamille(f),lot,{reglages:classeDe(catalog.classes,f)&&(()=>openReglagesClasse(f)),arbre:aUnArbre(f)&&(()=>openArbresClasse(f)),creation:classeDe(catalog.classes,f)&&['classes',f]});
+  const bloc=section(f,lot,{reglages:classeDe(catalog.classes,f)&&(()=>openReglagesClasse(f)),arbre:aUnArbre(f)&&(()=>openArbresClasse(f)),titreArbre:'Arbre des Bonus : ',creation:classeDe(catalog.classes,f)&&['classes',f]});
   if(bloc)cols.append(bloc)}
- choisitLivre('talent',cartes,ficheTalent);bulleOrpheline()}
+ poseBanque(cartes,effets);choisitLivre('talent',cartes,ficheTalent);bulleOrpheline()}
 /* La fiche d'un talent : son bouton en grand, sa classe, sa nature, ce qu'il coûte ; puis sa bulle, sans son nom, avec ses améliorations. */
 function ficheTalent(t){const f=talentFamily(t),metier=estFamilleMetier(f)?f.slice(PREFIXE_METIER.length):'',espece=especeDe(t.espece),sous=elementMontre(t),vu=x=>sous?talentPourElement(x,sous):x;
- const d=bulleTalent(t,{vu,cout:true}),points=pointsDeCout(coutTalent(t)),marques=coutPalier(t,1),ou=metier||(espece?espece.nom:nomFamille(f)),nature=d.querySelector('.talent-sous');
+ const d=bulleTalent(t,{vu,cout:true}),points=pointsDeCout(coutTalent(t)),marques=coutPalier(t,1),ou=metier||(espece?espece.nom:f),nature=d.querySelector('.talent-sous');
  d.querySelectorAll('.talent-tete,.talent-trait').forEach(x=>x.remove());
- const arbre=metier?()=>openArbresMetier(metier):aUnArbre(f)?()=>openArbresClasse(f):null;
+ const arbre=metier?()=>openArbresMetier(metier):null;
  return ficheLivre(ou,talentRond(t,logoTalent({...vu(t),logo:remplaceElement(vu(t).logo||'',sous||ELEMENTS[0])})),nomEnClair(vu(t).name),
-  [[metier?'Métier':espece?'Espèce':'Classe',ou],['Nature',nature?nature.textContent.replace(/\.$/,''):talentType(t)[2]],points&&['Coût',points],marques&&['Prix',marques+(marques>1?' Marques':' Marque')]],[d],
-  view==='mj'?[arbre&&['Ouvrir l’arbre',arbre,'or'],['Modifier',()=>openTalent(catalog.talents.indexOf(t))]].filter(Boolean):[])}
+  [[metier?'Métier':espece?'Espèce':'Classe',ou],['Nature',nature?nature.textContent.replace(/\.$/,''):talentType(t)[2]],points&&['Coût',points],marques&&['Prix',marques+(marques>1?' Marques':' Marque')],talentTire(t)&&['Tirages',t.flottant===true||estTalentDepart(t)?'Offert':t.horsArbre?'Écarté':'Dès le niveau '+niveauTirage(t,catalog.talents)]],[d],
+  view==='mj'?[arbre&&['Ouvrir l’arbre',arbre,'or'],prendAmeliorations(t)&&['Améliorations',()=>ouvreAmeliorations(t),'or'],['Modifier',()=>openTalent(catalog.talents.indexOf(t))]].filter(Boolean):[])}
 $('talent-search').oninput=()=>livreChoix.talent==='effets'?filtreBiblio():renderTalents();
 $('talent-sort').onchange=renderTalents;
 $('talent-add').onclick=()=>openTalent(null);
 /* ---------- Sauvegarder, importer, imprimer les arbres ----------
    Un fichier à part pour les talents : tous, arbres compris — places, lignes, chemins, coûts, textes,
    logos —, avec les noms des colonnes, la classe de chaque mécanique et les mots clés. */
-function sauvegardeTalents(){return {app:'amertume_online',type:'talents',version:1,exporte:new Date().toISOString(),
+function sauvegardeTalents(){return {app:'amertume_online',type:'talents',version:1,tirages:1,exporte:new Date().toISOString(),
  talents:structuredClone(catalog.talents||[]),voies:structuredClone(catalog.voies||{}),nbArbres:structuredClone(catalog.nbArbres||{}),classesEffets:structuredClone(catalog.classesEffets||{}),nomsEffets:structuredClone(catalog.nomsEffets||{}),ordreEffets:[...(catalog.ordreEffets||[])],reglagesEffets:structuredClone(catalog.reglagesEffets||{}),logosBonus:structuredClone(catalog.logosBonus||{}),motsCles:[...(catalog.motsCles||[])],
  // v1.173 : tous les onglets de l'arbre — les couleurs de sphère des Bonus, les métiers, les réglages des espèces, les arbres agencés à la main, leurs limites, la taille de la fenêtre.
  gemmesBonus:structuredClone(catalog.gemmesBonus||{}),metiers:structuredClone(catalog.metiers||[]),especesReglages:structuredClone(catalog.especesReglages||{}),extensionsEspeces:structuredClone(catalog.extensionsEspeces||{}),
@@ -4413,6 +4412,8 @@ $('talent-fichier').onchange=async()=>{const f=$('talent-fichier').files[0];if(!
  if(!d||d.app!=='amertume_online'||d.type!=='talents'||!Array.isArray(d.talents)){alert('Ce fichier n’est pas une sauvegarde de talents d’Amertume Online.');return}
  if(!confirm('Remplacer les '+(catalog.talents||[]).length+' talents actuels par les '+d.talents.length+' du fichier ?'))return;
  catalog.talents=d.talents;
+ // Un fichier d'avant les tirages : ses niveaux se lisent dans ses arbres, comme à la première fois.
+ if(!d.tirages)catalog.semisForge=(catalog.semisForge||[]).filter(k=>k!=='tirages-1');
  if(d.voies&&typeof d.voies==='object')catalog.voies={...(catalog.voies||{}),...d.voies};
  if(d.nbArbres&&typeof d.nbArbres==='object')catalog.nbArbres={...(catalog.nbArbres||{}),...d.nbArbres};
  if(d.classesEffets&&typeof d.classesEffets==='object')catalog.classesEffets={...(catalog.classesEffets||{}),...d.classesEffets};
@@ -4504,7 +4505,7 @@ function lireReglagesTalent(prefixe='p_'){const f=$('talent-form').elements,out=
 // Ce que le formulaire tient des paliers, relu avant de le redessiner : rien de tapé ne se perd.
 function lisBrouillonTalent(){const f=$('talent-form').elements;if(!f.c_1)return;
  talentDraft.effects=f.effects?f.effects.value:talentDraft.effects;
- talentDraft.couts=[1,2,3].map(n=>num(f['c_'+n].value,0,999999));if(f.majeure){if(f.majeure.value)talentDraft.majeure=true;else delete talentDraft.majeure}
+ talentDraft.couts=[1,2,3].map(n=>num(f['c_'+n].value,0,999999));
  talentDraft.params=lireReglagesTalent('p_');
  [2,3].forEach(n=>{const q=lireReglagesTalent('p'+n+'_');talentDraft.paliers[n]={effects:f['pe_'+n]?f['pe_'+n].value:'',params:Object.keys(q).length?{...talentDraft.params,...q}:{}}})}
 /* Les réglages communs d'un talent (l'état, le chiffre d'un volet), tels qu'écrits au palier 1. */
@@ -4553,9 +4554,8 @@ function dessineReglagesTalent(){const boite=$('talent-reglages');if(!boite)retu
  // Une amélioration à paliers en montre deux : la troisième reste au formulaire, cachée.
  const trois=PALIERS.actifs,deux=!trois&&!!(f.type&&f.type.value==='ame'&&f.paliersActifs&&f.paliersActifs.checked);
  let html='<table class="paliers-table'+(trois?'':deux?' deux-paliers':' un-palier')+'"><thead><tr><td></td>'+[1,2,3].map(n=>'<th scope="col" class="p'+n+'">Palier '+n+'</th>').join('')+'</tr></thead><tbody>'
-  /* v1.481 : une amélioration de l'arbre d'une classe est mineure (1 Marque) ou majeure (2) — au choix, ici ; son prix écrit reste au formulaire, caché. */
-  +(f.type&&f.type.value==='ame'&&talentDeClasse({famille:f.famille?f.famille.value:d.famille})
-   ?ligne('Coût (Marques)','<td><select name="majeure" aria-label="Amélioration mineure ou majeure"><option value="">Mineure — 1 Marque</option><option value="1"'+(d.majeure===true?' selected':'')+'>Majeure — 2 Marques</option></select><input type="hidden" name="c_1" value="'+(d.couts[0]||0)+'"></td>'+[2,3].map(n=>'<td><input type="hidden" name="c_'+n+'" value="'+(d.couts[n-1]||0)+'"></td>').join(''))
+  // Un talent qui se tire ne se paie pas : son prix écrit reste au formulaire, caché.
+  +(talentTire({famille:f.famille?f.famille.value:d.famille})?ligne('Coût (Marques)',[1,2,3].map(n=>'<td><input type="hidden" name="c_'+n+'" value="'+(d.couts[n-1]||0)+'"></td>').join(''),'cache')
    :ligne('Coût (Marques)',[1,2,3].map(n=>'<td><input type="number" name="c_'+n+'" min="0" max="999999" step="1" value="'+(d.couts[n-1]||0)+'" aria-label="Coût en Marques — palier '+n+'"></td>').join('')))
   +ligne('Texte de l’effet',[1,2,3].map(n=>'<td>'+texte(n)+'</td>').join(''));
  if(code){const params=code.params||[],volets=Array.isArray(code.volets)?code.volets:[],ouverts=voletsDe({effet:code.cle,volets:d.volets});
@@ -4594,7 +4594,7 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
  const premiere=[...(catalog.classes||[])].map(c=>c&&c.name).filter(Boolean).sort((x,y)=>x.localeCompare(y,'fr'))[0]||'';
  const t=i===null?{name:'Nouveau talent',famille:premiere,type:'act',level:1,effect:'',effets:'',effects:'',notes:'',effet:'',params:{},...(defauts||{})}:catalog.talents[i];
  if(i!==null&&!t)return;
- talentDraft={effet:t.effet||'',params:{...(t.params||{})},journal:{...(t.journal||{})},effects:t.effects||'',couts:[1,2,3].map(n=>coutPalier(t,n)),paliers:structuredClone(t.paliers||{}),volets:{...(t.volets||{})},...(t.majeure===true?{majeure:true}:{})};
+ talentDraft={effet:t.effet||'',params:{...(t.params||{})},journal:{...(t.journal||{})},effects:t.effects||'',couts:[1,2,3].map(n=>coutPalier(t,n)),paliers:structuredClone(t.paliers||{}),volets:{...(t.volets||{})}};
  // Ce que l'arbre sait d'un talent qu'on y crée : sa voie, son prérequis, sa place.
  talentDefauts=i===null?(defauts||{}):null;
  /* Les classes offertes : celles du jeu, celles déjà portées par un talent, et celles que
@@ -4616,7 +4616,7 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
      qui ressemble à ce qui est déjà écrit, et le champ arrivant rempli de « Génériques »,
      il n'offrait que « Génériques ». Une classe inédite reste possible, par la dernière
      entrée du menu, qui ouvre un champ libre. */
-  +sel('Classe','famille',famille,[...familles.filter(f=>f!==GENERIQUES).map(f=>[f,f]),...(famille===GENERIQUES?[[GENERIQUES,'— sans classe —']]:[]),[AUTRE_CLASSE,'✎ Autre classe…']])
+  +sel('Classe','famille',famille,[...familles.filter(f=>f!==GENERIQUES).map(f=>[f,f]),[GENERIQUES,GENERIQUES],[AUTRE_CLASSE,'✎ Autre classe…']])
   +sel('Type','type',t.type||'act',TALENT_TYPES.map(([k,,nom])=>[k,nom]))
   +(NIVEAUX_TALENTS?field('Niveau','level',t.level||1,'number','min="1" max="20"'):'<input type="hidden" name="level" value="'+(Number(t.level)||1)+'">')
   +selLogos('Logo','logo',t.logo||'')
@@ -4634,8 +4634,8 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
   +'<div class="edit-grid logos-elements t-seul" id="logos-elements" hidden>'+ELEMENTS.map(e=>selLogos('Logo · '+e.nom,'logo_'+e.cle,(t.logos||{})[e.cle]||'',true)).join('')+'</div>'
   // Un nom à accolades se lit ici sous chaque élément.
   +'<p class="nom-apercu" id="nom-apercu" hidden></p></section>'
-  /* La spécialisation, la place dans l'arbre et le prérequis ne se règlent pas ici : c'est
-     l'assemblage de l'arbre, fait ensuite, au glisser-déposer. */
+  // v1.643 : sa rareté, son niveau d'apparition, le bonus de sa carte.
+  +champsTirage(t)
   /* On choisit l'effet dans la liste de ce que le moteur sait faire ; puis, palier par palier,
      le texte qui se lit à la table, les valeurs qui agissent, et ce que coûte le palier. */
   +'<section class="talent-boite b-moteur t-seul"><h2 class="sous-titre">Mécanique du moteur</h2>'
@@ -4653,8 +4653,8 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
   +'<div id="talent-reglages"></div>'
   +'<label class="field-check" id="remplace-texte"'+((t.type||'act')==='ame'?'':' hidden')+'><input type="checkbox" name="remplaceTexte" '+(t.remplaceTexte===true?'checked':'')+'>Remplace le texte du talent</label>'
   +'<label class="field-check" id="remplace-precedente"'+((t.type||'act')==='ame'?'':' hidden')+'><input type="checkbox" name="remplacePrecedente" '+(t.remplacePrecedente===true?'checked':'')+'>Remplace le texte de l’amélioration précédente</label>'
-  // v1.485 : le talent de départ — gratuit au niveau 1 (0 Marque) ; tout autre talent coûte 1 Marque.
-  +'<label class="field-check" id="talent-depart"'+((t.type||'act')==='ame'||t.flottant===true?' hidden':'')+'><input type="checkbox" name="depart" '+(t.depart===true?'checked':'')+'>Talent de départ (gratuit, 0 Marque)</label>'
+  // v1.485 : le talent de départ — offert au niveau 1.
+  +'<label class="field-check" id="talent-depart"'+((t.type||'act')==='ame'||t.flottant===true?' hidden':'')+'><input type="checkbox" name="depart" '+(t.depart===true?'checked':'')+'>Talent de départ</label>'
   +'<label class="field-check" id="debut-combat"'+((t.type||'act')==='ame'?' hidden':'')+'><input type="checkbox" name="debutCombat" '+(talentDebut(t)?'checked':'')+'>Début de combat</label>'
   // v1.090 : un talent de début de tour se joue à chaque tour, tant qu'aucun adversaire n'a agi.
   +'<label class="field-check" id="debut-tour"'+((t.type||'act')==='ame'?' hidden':'')+'><input type="checkbox" name="debutTour" '+(t.debutTour===true?'checked':'')+'>Début de tour</label>'
@@ -4723,7 +4723,7 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
  const fam=$('talent-form').elements.famille;
  // La catégorie d'icônes qui porte le nom de la classe passe en tête des menus de logos.
  const tetes=()=>$('talent-form').querySelectorAll('select[name="logo"],select[name="b_logo"]').forEach(s=>iconesClasseEnTete(s,fam.value));tetes();
- fam.onchange=()=>{const autre=fam.value===AUTRE_CLASSE;$('famille-autre').hidden=!autre;if($('soustype-champ'))$('soustype-champ').hidden=!classeAvecSousTypes(fam.value);$('famille-espece').hidden=fam.value!==FAMILLE_ESPECES;tetes();
+ fam.onchange=()=>{lisBrouillonTalent();dessineReglagesTalent();const autre=fam.value===AUTRE_CLASSE;$('famille-autre').hidden=!autre;if($('soustype-champ'))$('soustype-champ').hidden=!classeAvecSousTypes(fam.value);$('famille-espece').hidden=fam.value!==FAMILLE_ESPECES;tetes();
   if(autre){const champ=$('talent-form').elements.familleLibre;champ.value='';champ.focus()}};
  const menu=$('talent-form').elements.effet;
  menu.onchange=()=>{lisBrouillonTalent();talentDraft.effet=menu.value;dessineReglagesTalent()};
@@ -4749,7 +4749,7 @@ function openTalent(i=null,apres=null,defauts=null){if(view!=='mj')return;talent
    const vu=talentPourElement({name:'',logo:menuLogo.value,elementaire:true},e).logo;if(logoValide(vu))m.value=vu;apercus[k]()});
   apercus.forEach(v=>v())};
  poseLogosElements();
- dessineReglagesTalent();
+ dessineReglagesTalent();poseTirageEditeur(t,i!==null);
  // v0.862 : une Invention règle l'objet qu'elle fabrique, dans l'éditeur d'objets.
  {const s=$('talent-form').elements.effet,b=$('modele-invention');if(s&&b){const inv=()=>{const c=TALENTS_CODES[s.value];return c&&c.invention||''};
   const maj=()=>{b.hidden=!inv()};s.addEventListener('change',maj);maj();b.onclick=()=>{const m=inv();if(m&&typeof openModeleInvention==='function')openModeleInvention(m)}}}
@@ -4765,7 +4765,7 @@ $('talent-form').onsubmit=e=>{e.preventDefault();if(view!=='mj')return;
  if(t.famille===FAMILLE_ESPECES&&f.espece&&especeDe(f.espece.value))t.espece=f.espece.value;else delete t.espece;
  /* La voie, le prérequis et la place viennent de l'arbre : ceux qu'il a donnés à un talent
     créé chez lui, ceux qu'il tient déjà sinon. Changer de classe les remet à zéro. */
- if(!avant){const d=talentDefauts||{};t.voie=d.voie||'';t.prerequis='';if(d.chemin)t.chemin=d.chemin;
+ if(!avant){const d=talentDefauts||{};t.voie=d.voie||'';t.prerequis='';if(d.chemin)t.chemin=d.chemin;if(d.banque)t.banque=true;
   // v0.990 : créé sur une place de la roue, il en prend le groupe, le rang et, au centre, la place du talent initial.
   if(typeof GROUPES_ARBRE!=='undefined'&&GROUPES_ARBRE.includes(Number(d.groupe))){t.groupe=Number(d.groupe);if(Number.isFinite(Number(d.ordreArbre)))t.ordreArbre=Number(d.ordreArbre);if(d.centreGroupe)t.centreGroupe=true}
   if(d.pos&&Number.isInteger(d.pos.x)&&Number.isInteger(d.pos.y))t.pos={x:d.pos.x,y:d.pos.y}}
@@ -4810,7 +4810,6 @@ $('talent-form').onsubmit=e=>{e.preventDefault();if(view!=='mj')return;
  /* Les paliers : leur coût ; pour le 2 et le 3, leur texte s'il en a un, leurs réglages s'ils
     diffèrent de ceux d'en dessous — sinon ils en héritent, et suivront s'ils changent. */
  t.couts=[1,2,3].map(n=>f['c_'+n]?num(f['c_'+n].value,0,999999):0);
- if(f.majeure){if(f.majeure.value&&t.type==='ame')t.majeure=true;else delete t.majeure}
  t.paliers={};{let avant=t.params;
   [2,3].forEach(n=>{const e=f['pe_'+n]?f['pe_'+n].value.trim().slice(0,600):'';
    // Les réglages communs ne s'écrivent qu'au palier 1 : les paliers suivants les reprennent.
@@ -4833,6 +4832,7 @@ $('talent-form').onsubmit=e=>{e.preventDefault();if(view!=='mj')return;
   if(pal){t.paliersActifs=true;[2,3].forEach(n=>{const v=f['b_valeur_'+n]&&f['b_valeur_'+n].value.trim();if(v)t.paliers[n]={effects:'',params:paramsTalent({effet:'bonus',params:{...t.params,valeur:v}})}})}
   else delete t.paliersActifs;delete t.elementaire;delete t.volets;
   if(t.spherier===true){t.couts=[0,0,0];t.prixGemmes={n:f.b_gemme_n?num(f.b_gemme_n.value,1,999):1,...(t.prixGemmes&&Array.isArray(t.prixGemmes.plus)?{plus:t.prixGemmes.plus}:{})}}}
+ litTirage(t,f);
  // Seul un bonus se pose sur un chemin : redevenu talent, il le quitte.
  if(!(t.effet==='bonus'||t.type==='ame'))delete t.chemin;
  // Le coût : gardé s'il diffère de celui par défaut, en PA pour une Action, en PM pour un Mouvement.
@@ -5199,7 +5199,7 @@ const DESCRIPTIONS_CLASSES={Destructeur:'L’ivresse des batailles vous habite, 
  Mystique:'Maître des arts mystiques, vous manipulez des puissances qui, bien souvent, vous dépassent. Vos Orbes annihilent des hordes d’adversaires — et vous choisissez l’élément qui les anime.'};
 const descriptionClasse=cl=>!cl?'':String(cl.description||'').trim()||DESCRIPTIONS_CLASSES[cl.name]||'';
 // Trois points de caractéristique : +2 Endurance ou +1 Vie chacun (v1.642 : plus de Dégâts, ils viennent de l'arme et des compétences) ; trois points de compétence, +2 au plus dans une même.
-const POINTS_CARACS=3,POINTS_COMPS=3,COMP_MAX_CREATION=2,XP_CREATION=100,COMP_BASE=1;
+const POINTS_CARACS=3,POINTS_COMPS=3,COMP_MAX_CREATION=2,COMP_BASE=1;
 const CARACS_CREATION=[['endu','Endurance',2],['vie','Vie',1]];
 // Ce que disent les bulles des caractéristiques et des compétences : les règles telles que la table les joue.
 const TEXTES_CARACS={vie:'PV max = Endurance × Vie + bonus de classe.',endu:'PV max = Endurance × Vie + bonus de classe. Un repos court rend 1d6 + Endurance PV.',
@@ -5317,22 +5317,8 @@ function tirePieceDepart(role,tirage=Math.random){const bases=(catalog.items||[]
  const genres=genresAleatoires(role).map(g=>bases.filter(GENRES_OBJET_ALEATOIRE[g])).filter(l=>l.length);if(!genres.length)return null;
  const l=genres[Math.floor(tirage()*genres.length)],b=l[Math.floor(tirage()*l.length)],affixes=tireAffixes(b,1,catalog.affixes,1,tirage);
  return affixes.length?{id:'forge-'+crypto.randomUUID(),base:b.id,affixes}:null}
-/* Les premiers talents d'une classe, pour la choisir en connaissance de cause : dans chaque arbre, de haut en bas, ni
-   amélioration ni bonus, rien de ce que le MJ cache aux joueurs ; les arbres pris tour à tour, six au plus. */
-const TALENTS_APERCU=6;
-/* v0.825 : dans l'ordre de l'arbre — le talent initial, puis ceux de sa ligne à sa gauche, puis à sa droite, du plus proche au plus
-   loin ; puis chaque ligne suivante, de gauche à droite. Le premier arbre d'abord, les autres ensuite. */
-function talentsApercuClasse(classe){if(!classe||typeof colonnesArbre!=='function')return [];
- /* v1.314 : en paliers, l'aperçu du créateur ne montre que les cinq premiers talents de l'arbre — l'initial, les deux gros ronds et les
-    deux moyens du premier palier —, à la taille de leurs ronds dans l'arbre. */
- if(typeof ARBRE_V3!=='undefined'&&ARBRE_V3){for(const c of colonnesArbre(classe)){const caches=talentsCaches(c.liste),L=c.liste.filter(t=>t&&!estVide(t)&&!estBonus(t)&&t.type!=='ame'&&!caches.has(t.id)),ini=L.find(t=>t.flottant===true);if(!ini)continue;
-   const an=ligne=>L.filter(t=>t!==ini&&!t.centreGroupe&&groupeArbre(t,c.liste)===GROUPES_ARBRE[0]&&ligneArbreDe(t)===ligne).sort((u,v)=>ordreArbre(u)-ordreArbre(v)).slice(0,2);
-   return [ini,...an('gros'),...an('moyen')]}}
- const cols=colonnesArbre(classe).map(c=>{const caches=talentsCaches(c.liste);return c.liste.filter(t=>!estBonus(t)&&t.type!=='ame'&&!caches.has(t.id)&&!estVide(t)&&posDe(t))}).filter(l=>l.length);
- const out=[];cols.forEach(l=>{const dep=departsDe(l),racine=l.find(t=>t.flottant===true)||l.filter(t=>dep.has(t.id)).sort((x,y)=>posDe(x).y-posDe(y).y)[0]||l[0];
-  const r=posDe(racine),cle=t=>{const p=posDe(t);if(t===racine)return [p.y,0,0];if(p.y===r.y)return [p.y,p.x<r.x?1:2,Math.abs(p.x-r.x)];return [p.y,3,p.x]};
-  [...l].sort((x,y)=>{const a=cle(x),b=cle(y);return a[0]-b[0]||a[1]-b[1]||a[2]-b[2]}).forEach(t=>out.push(t))});
- return out.slice(0,TALENTS_APERCU)}
+// v1.643 : ce qu'une classe donne au niveau 1 — la Maîtrise et l'Action offertes —, et ceux parmi lesquels se choisit le troisième talent.
+function departDeClasse(role){const a={hero:true,role,talents:[]};passeAuxTirages(a,catalog.talents);return {offerts:a.talents.map(talent).filter(Boolean),choix:talentsDeDepart(a,catalog.talents)}}
 const creationDialog=dialog('creation-aventurier','Créer un aventurier','<nav id="creation-etapes" class="creation-etapes"></nav><div id="creation-corps" class="creation-corps"></div><div class="form-actions"><button type="button" id="creation-prec">Précédent</button><button type="button" id="creation-suiv" class="primary">Suivant</button></div>');
 let creation=null;
 /* Un compte joueur crée un seul aventurier : des Éclats d'Âme en ouvriront d'autres. Le MJ n'a pas de limite. */
@@ -5360,7 +5346,7 @@ function caseCreation(genre,cle,nom){const l=document.createElement('label');l.c
  l.onclick=e=>e.stopPropagation();cb.onchange=()=>{const f={classes:[],especes:[],...(catalog.creationFermee||{})},s=new Set(f[genre]||[]);if(cb.checked)s.delete(cle);else s.add(cle);f[genre]=[...s];
   if(!f.classes.length&&!f.especes.length)delete catalog.creationFermee;else catalog.creationFermee=f;renderTalents();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))};
  l.append(cb);return l}
-const etapeManque=k=>k==='identite'&&!creation.name.trim()?'Le nom manque.':k==='espece'&&!especeCreation(creation)?'Choisis une espèce.':k==='espece'&&fermeeCreation('especes',creation.espece)?'Cette espèce n’est pas encore ouverte.':k==='classe'&&creation.role&&fermeeCreation('classes',creation.role)?'Cette classe n’est pas encore ouverte.':k==='espece'&&especeAvecAscendance(creation)&&!creation.ascendance?'Choisis ton Ascendance.':k==='espece'&&especeAvecHeritage(creation)&&!creation.heritage?'Choisis ton Héritage.':k==='espece'&&especeAvecSavoir(creation)&&!Number.isInteger(creation[champSavoir(creation)])?(champSavoir(creation)==='competent'?'Choisis ta compétence.':'Choisis la compétence de ta vie antérieure.'):k==='classe'&&!creation.role?'Choisis une classe.'
+const etapeManque=k=>k==='identite'&&!creation.name.trim()?'Le nom manque.':k==='espece'&&!especeCreation(creation)?'Choisis une espèce.':k==='espece'&&fermeeCreation('especes',creation.espece)?'Cette espèce n’est pas encore ouverte.':k==='classe'&&creation.role&&fermeeCreation('classes',creation.role)?'Cette classe n’est pas encore ouverte.':k==='espece'&&especeAvecAscendance(creation)&&!creation.ascendance?'Choisis ton Ascendance.':k==='espece'&&especeAvecHeritage(creation)&&!creation.heritage?'Choisis ton Héritage.':k==='espece'&&especeAvecSavoir(creation)&&!Number.isInteger(creation[champSavoir(creation)])?(champSavoir(creation)==='competent'?'Choisis ta compétence.':'Choisis la compétence de ta vie antérieure.'):k==='classe'&&!creation.role?'Choisis une classe.':k==='classe'&&!creation.depart&&departDeClasse(creation.role).choix.length?'Choisis ton troisième talent.'
  :k==='caracs'&&restantCaracs(creation)?'Points à dépenser.':k==='comps'&&restantComps(creation)?'Points à répartir.'
  :k==='equipement'&&lotsManquent(creation)?'Choisis ton équipement.':'';
 function renderCreation(){const c=creation;if(!c)return;const nav=$('creation-etapes'),corps=$('creation-corps');nav.replaceChildren();corps.replaceChildren();
@@ -5461,7 +5447,7 @@ function renderCreation(){const c=creation;if(!c)return;const nav=$('creation-et
   (catalog.classes||[]).forEach(cl=>{const b=document.createElement('button');b.type='button';b.className='creation-classe'+(c.role===cl.name?' on':'')+(fermeeCreation('classes',cl.name)?' fermee':'');b.style.setProperty('--teinte',cl.tint||'#8a7a5a');
    const n=document.createElement('b');n.textContent=cl.name;const p=document.createElement('small');p.textContent='+'+(Number(cl.pv)||0)+' PV';b.append(n,p);
    {const px=pastilleExtension(extensionClasse(cl));if(px)b.append(px)}
-   b.onclick=()=>{c.role=cl.name;renderCreation()};g.append(b)});corps.append(g);
+   b.onclick=()=>{if(c.role!==cl.name)c.depart='';c.role=cl.name;renderCreation()};g.append(b)});corps.append(g);
   // La classe choisie : sa présentation, ses PV, ses compétences.
   const cl=(catalog.classes||[]).find(x=>x.name===c.role);
   if(cl){const f=document.createElement('div');f.className='creation-fiche-classe';f.style.setProperty('--teinte',cl.tint||'#8a7a5a');
@@ -5469,11 +5455,10 @@ function renderCreation(){const c=creation;if(!c)return;const nav=$('creation-et
    const bonus=document.createElement('div');bonus.className='creation-bonus';bonus.append(pastilleCarac('pv','+'+(Number(cl.pv)||0)+' PV'));
    competencesDeClasse(cl.name).forEach((n,i)=>{if(n)bonus.append(pastilleComp(i,'+'+n+' '+COMPETENCES[i]))});
    f.append(bonus);
-   // Sous ses bonus, les premiers talents de ses arbres, en ronds : de quoi deviner son jeu. Leur bulle au survol.
-   const apercu=talentsApercuClasse(cl.name);
-   if(apercu.length){const vu=x=>talentPourElement(x,elementDe({hero:true,role:cl.name})),r=document.createElement('div');r.className='creation-talents';
-    apercu.forEach(t=>{const tv=logoHerite(vu(t),vu),q=talentRond(tv);q.classList.add('apercu-'+(t.flottant===true?'centre':typeof ligneArbreDe==='function'&&ligneArbreDe(t)==='moyen'?'moyen':'gros'));q.setAttribute('aria-label',nomEnClair(tv.name));surveille(q,()=>bulleTalentSur(q,t,{vu,points:false}));r.append(q)});
-    f.append(r)}
+   const vu=x=>talentPourElement(x,elementDe({hero:true,role:cl.name})),D=departDeClasse(cl.name),rang=(titre,l,choisit)=>{if(!l.length)return;const h=document.createElement('h4'),r=document.createElement('div');h.className='creation-kit-titre';h.textContent=titre;r.className='creation-talents';
+    l.forEach(t=>{const tv=logoHerite(vu(t),vu),b=document.createElement(choisit?'button':'div'),n=document.createElement('b');b.className='creation-depart'+(choisit&&c.depart===t.id?' on':'');n.textContent=nomEnClair(tv.name);b.append(talentRond(tv),n);
+     if(choisit){b.type='button';b.setAttribute('aria-pressed',String(c.depart===t.id));b.onclick=()=>{c.depart=t.id;renderCreation()}}surveille(b,()=>bulleTalentSur(b,t,{vu,points:false}));r.append(b)});f.append(h,r)};
+   rang('Talents offerts',D.offerts);rang('Ton troisième talent',D.choix,true);
    corps.append(f)}}
  else if(k==='caracs'){const n=restantCaracs(c),g=document.createElement('div');g.className='creation-points';
   CARACS_CREATION.forEach(([cle,nom,par])=>{const l=document.createElement('div');l.className='creation-comp';const t=nomCarac(cle,nom,'+'+par+' par point');
@@ -5504,7 +5489,7 @@ function renderCreation(){const c=creation;if(!c)return;const nav=$('creation-et
   const q=document.createElement('span');q.className='cat-pill gear-carre r-inhabituel creation-alea';q.textContent='?';
   q.setAttribute('aria-label',NOM_RARETE('inhabituel')+' : '+genresAleatoires(c.role).map(g=>NOMS_OBJET_ALEATOIRE[g]).join(' ou '));alea.append(q);groupe('Objet aléatoire',alea)}
  else{const cls=competencesDeClasse(c.role),esp=compsEspece(c),e=especeCreation(c);
-  const cl=(catalog.classes||[]).find(x=>x.name===c.role),dl=recap([['Nom',c.name],['Sexe',c.sexe||'—'],['Espèce',e?e.nom:'—'],['Classe',c.role],['XP à investir',XP_CREATION]]);
+  const cl=(catalog.classes||[]).find(x=>x.name===c.role),dl=recap([['Nom',c.name],['Sexe',c.sexe||'—'],['Espèce',e?e.nom:'—'],['Classe',c.role]]);
   if(e)[...dl.querySelectorAll('dd')][2].style.color=e.teinte;
   if(cl&&cl.tint)[...dl.querySelectorAll('dd')][3].style.color=cl.tint;
   const comps=document.createElement('div');comps.className='creation-bonus';COMPETENCES.forEach((n,i)=>comps.append(pastilleComp(i,n+' '+(COMP_BASE+c.skills[i]+cls[i]+esp[i]))));
@@ -5523,11 +5508,11 @@ async function imagePourTable(url){if(typeof url!=='string'||!url.startsWith('da
    cv.width=Math.max(1,Math.round(im.naturalWidth*k));cv.height=Math.max(1,Math.round(im.naturalHeight*k));cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
    for(const [type,q] of [['image/webp',.85],['image/png',undefined]]){const d=cv.toDataURL(type,q);if(d.startsWith('data:'+type)&&d.length<=IMAGE_TABLE_MAX)return d}}}catch(e){}
  return null}
-/* L'aventurier créé : sur la route, hors de la carte, avec ses 100 premiers XP ; chez un joueur, il devient le sien. La création
+/* L'aventurier créé : sur la route, hors de la carte, au niveau 1 avec ses trois talents ; chez un joueur, il devient le sien. La création
    s'achève sur le récapitulatif. Sa fiche ne garde que les points de compétence : le 1 de base, la classe et l'espèce s'y ajoutent
    au jeu, comme pour tout aventurier. */
 function creerAventurier(){const c=creation;if(!c||ETAPES_CREATION.some(([k])=>etapeManque(k)))return;if(!peutCreerAventurier()){creationDialog.close();return}const e=especeCreation(c);
- const a=baseActor(true);Object.assign(a,{id:crypto.randomUUID(),name:majusculeInitiale(c.name.trim()),sexe:c.sexe,...(especeAvecSavoir(c)&&Number.isInteger(c[champSavoir(c)])?{[champSavoir(c)]:c[champSavoir(c)]}:{}),...(especeAvecAscendance(c)&&c.ascendance?{ascendance:c.ascendance}:{}),...(especeAvecHeritage(c)&&c.heritage?{heritage:c.heritage}:{}),...(Number(e.vitessePetit)>0&&c.socle==='small'?{socle:'small'}:{}),...(e.taille==='small'?{socle:'small'}:{}),race:e.nom,espece:e.id,role:c.role,vie:BASE_HEROS.vieMax,skills:c.skills.slice(),level:1,xp:XP_CREATION,horsCarte:true,lieuDomaine:'route',pointsCreation:{...c.caracs}});
+ const a=baseActor(true);Object.assign(a,{id:crypto.randomUUID(),name:majusculeInitiale(c.name.trim()),sexe:c.sexe,...(especeAvecSavoir(c)&&Number.isInteger(c[champSavoir(c)])?{[champSavoir(c)]:c[champSavoir(c)]}:{}),...(especeAvecAscendance(c)&&c.ascendance?{ascendance:c.ascendance}:{}),...(especeAvecHeritage(c)&&c.heritage?{heritage:c.heritage}:{}),...(Number(e.vitessePetit)>0&&c.socle==='small'?{socle:'small'}:{}),...(e.taille==='small'?{socle:'small'}:{}),race:e.nom,espece:e.id,role:c.role,vie:BASE_HEROS.vieMax,skills:c.skills.slice(),level:1,xp:0,horsCarte:true,lieuDomaine:'route',pointsCreation:{...c.caracs}});
  // L'équipement de départ au sac ; l'objet inhabituel, tiré ici, une seule fois.
  const kit=kitCreation(c);kit.forEach(([o,n])=>{for(let k=0;k<n;k++)a.inventaire.push(o.id)});
  const tiree=tirePieceDepart(c.role);if(tiree){a.forges=[tiree];a.inventaire.push(tiree.id)}
@@ -5537,7 +5522,7 @@ function creerAventurier(){const c=creation;if(!c||ETAPES_CREATION.some(([k])=>e
  if(invitEnLigne()&&typeof monUid!=='undefined'&&monUid){a.joueur=monUid;a.joueurNom=pseudoJoueur()}
  // Son image : chez un joueur, elle part aussi par la table, pour que le MJ la reçoive.
  if(c.image){a.image=c.image;if(view!=='mj')a.imageJeton=c.imageTable||c.image}
- normalizeActor(a);ajouteOr(a,or);a.max=Math.max(1,pvMaximum(catalog.classes,a,catalog.talents,catalog.items));
+ normalizeActor(a);passeAuxTirages(a,catalog.talents);if(c.depart)prendDepart(a,talent(c.depart));ajouteOr(a,or);a.max=Math.max(1,pvMaximum(catalog.classes,a,catalog.talents,catalog.items));
  // Les armes, l'armure et les munitions du lot se portent d'emblée ; l'objet tiré attend au sac.
  kit.forEach(([o,n])=>{if(o.category==='weapon')for(let k=0;k<n;k++)toggleEquip(a,o);else if(o.category==='armor'||o.category==='ammo')toggleEquip(a,o)});
  a.max=Math.max(1,pvMaximum(catalog.classes,a,catalog.talents,catalog.items));a.hp=a.max;actors.push(a);syncForges();creation=null;creationDialog.close();
@@ -5847,7 +5832,7 @@ function renderPicker(){const corps=$('picker-body');if(!corps||!pickerActeur)re
   const manque=t=>porte(t)?'':manqueTalent(a.talents,t,catalog.talents);
   const clic=t=>{const m=manque(t);
    if(m||figeEnCombat(a))return;
-   if(porte(t)){const avant=a.talents,liste=sansChuteArbre(a,talentsSans(avant,t.id,catalog.talents).liste),tombes=avant.filter(id=>id!==t.id&&!liste.includes(id)).map(id=>{const x=talentDuCatalogue(catalog.talents,id);return x?x.name:''}).filter(Boolean);a.talents=liste;
+   if(porte(t)){const avant=a.talents,liste=sansBonusOrphelins(talentsSans(avant,t.id,catalog.talents).liste),tombes=avant.filter(id=>id!==t.id&&!liste.includes(id)).map(id=>{const x=talentDuCatalogue(catalog.talents,id);return x?x.name:''}).filter(Boolean);a.talents=liste;
     $('picker-note').textContent=tombes.length?'« '+t.name+' » oublié, et avec lui : '+tombes.join(', ')+'.':'Clique un talent pour l’apprendre ou l’oublier.'}
    else{if(coutPalier(t,1)>xpDisponible(a,catalog.talents))return;a.talents=[...a.talents,t.id];$('picker-note').textContent='Clique un talent pour l’apprendre ou l’oublier.'}
    renderPicker();
@@ -5919,24 +5904,13 @@ function nommerVoie(famille,rang,nom){nom=String(nom||'').trim().slice(0,60);
  return true}
 /* La classe d'un aventurier telle que le catalogue la nomme : par son nom, ou par sa clé —
    une Gardienne trouve la colonne Gardien. */
-/* Ce qu'un aventurier a vraiment activé dans le sphérier de sa classe : depuis chaque talent de
-   départ qu'il tient — un talent sans ligne qui mène à lui —, de ligne tenue en ligne tenue, et sur
-   chaque chemin ses petits ronds, rang après rang. Rien d'autre ne reste : ni ce qu'il tenait avant
-   le sphérier, ni ce qu'une ligne ne mène plus jusqu'à lui. Sans classe à arbre, rien ne bouge. */
-function talentsDuSpherier(a){const classe=classeDuHeros(a);if(!a||!classe||!aUnArbre(classe))return null;
- const vus=new Set();colonnesArbre(classe).forEach(col=>atteintsDepuis(a.talents,col.liste,null).forEach(id=>vus.add(id)));
- talentsFlottants(classe).forEach(fl=>{vus.add(fl.id);tousTalents().forEach(x=>{const c=lisChemin(x);if(c&&c.de===fl.id)vus.add(x.id)})});
- return (a.talents||[]).filter(id=>vus.has(id))}
-/* Un aventurier qui oublie un talent de son arbre perd tout ce qui en dépendait : talents, bonus et
-   améliorations qu'aucun talent tenu ne rattache plus au départ, et ce qui reposait sur eux, jusqu'à
-   ce que plus rien ne tombe. */
-function sansChuteArbre(a,portes){const classe=classeDuHeros(a);if(!a||!a.hero||!classe||!aUnArbre(classe))return portes;
- let l=[...(portes||[])];
- for(;;){const chute=new Set();
-  colonnesArbre(classe).forEach(col=>{const garde=atteintsDepuis(l,col.liste,null);
-   [...col.liste,...col.liste.flatMap(b=>Object.keys(DIRS).flatMap(d=>petitsDe(b,d)))].forEach(x=>{if(l.includes(x.id)&&!garde.has(x.id))chute.add(x.id)})});
-  const n=sansBonusOrphelins(talentsSans(l.filter(id=>!chute.has(id)),null,catalog.talents).liste);
-  if(n.length===l.length)return n;l=n}}
+/* Ce qu'un aventurier garde au chargement : ses sphères du Bonus et les talents de son métier s'ils tiennent encore à un départ, et tout le
+   reste — v1.643 : les talents de sa classe viennent de ses tirages (combat.js), aucun arbre ne les lui retire. */
+function talentsDuSpherier(a){if(!a)return null;const garde=new Set(),classe=classeDuHeros(a),fm=familleMetierVue(a),tenu=t=>!!t&&(t.spherier===true||estFamilleMetier(talentFamily(t)));
+ if(classe)spheresTenues(a,classe).forEach(id=>garde.add(id));
+ if(fm){colonnesArbre(fm).forEach(col=>atteintsDepuis(a.talents,col.liste,null).forEach(id=>garde.add(id)));talentsFlottants(fm).forEach(fl=>garde.add(fl.id));
+  tousTalents().forEach(x=>{const c=lisChemin(x);if(c&&garde.has(c.de))garde.add(x.id)})}
+ return (a.talents||[]).filter(id=>garde.has(id)||!tenu(talent(id)))}
 function accordeTalentsHeros(){let change=false;
  (typeof actors!=='undefined'?actors:[]).forEach(a=>{if(!a||!a.hero)return;const garde=talentsDuSpherier(a);
   if(!garde||garde.length===(a.talents||[]).length)return;a.talents=garde;a.paliersTalents=normalisePaliersActeur(a);change=true});
@@ -6081,7 +6055,7 @@ function cheminsDe(liste,t){const out={},p=posDe(t);
  (liste||[]).forEach(v=>{if(!v||v===t||!liensDe(v).includes(t.id))return;const d=dirLien(p,posDe(v),liste);if(d&&!out[d].lien)out[d].entrant=v});
  return out}
 // Le talent d'où part le chemin d'un petit rond, tant qu'il est dans un arbre.
-function departChemin(t){const c=lisChemin(t);if(!c)return null;return tousTalents().find(x=>x.id===c.de&&x!==t&&(posDe(x)||x.flottant===true)&&!x.horsArbre)||null}
+function departChemin(t){const c=lisChemin(t);if(!c)return null;return tousTalents().find(x=>x.id===c.de&&x!==t&&(!estBonus(t)||(posDe(x)||x.flottant===true)&&!x.horsArbre))||null}
 // Le petit rond juste avant sur le même chemin ; rien pour le premier.
 function precedentChemin(t){const c=lisChemin(t),d=departChemin(t);if(!c||!d||c.rang<=1)return null;return petitsDe(d,c.dir).find(x=>lisChemin(x).rang===c.rang-1)||null}
 // Ceux d'une liste d'où part une ligne vers ce talent.
@@ -6183,10 +6157,10 @@ function talentsFlottants(classe){return (catalog.talents||[]).filter(t=>t&&t.fl
 function departsDeClasse(classe){return classe?(catalog.talents||[]).filter(t=>t&&estTalentDepart(t)&&!t.horsArbre&&!lisChemin(t)&&talentFamily(t)===classe):[]}
 function accordeFlottants(){if(typeof spectateur==='function'&&spectateur())return false;let change=false;
  (typeof actors!=='undefined'?actors:[]).forEach(a=>{if(!a||!a.hero)return;const fm=typeof familleMetierVue==='function'?familleMetierVue(a):'',fls=[...talentsFlottants(classeDuHeros(a)),...(fm?talentsFlottants(fm):[]),...departsDeClasse(classeDuHeros(a))],l=a.talents||[];
-  const garde=l.filter(id=>{const t=talent(id);return !t||!t.flottant||fls.includes(t)});fls.forEach(fl=>{if(!garde.includes(fl.id))garde.push(fl.id)});
+  const garde=l.filter(id=>{const t=talent(id);return !t||!t.flottant||fls.includes(t)});fls.forEach(fl=>{if(!garde.includes(fl.id)){garde.push(fl.id);equipeRosace(a,fl)}});
   // v0.883 : ceux de son espèce, d'office et gratuits ; ceux d'une autre espèce s'en vont.
   {const de=t=>t&&talentFamily(t)===FAMILLE_ESPECES&&!estBonus(t)&&!lisChemin(t),siens=(catalog.talents||[]).filter(t=>de(t)&&t.espece&&t.espece===a.espece);
-   for(let k=garde.length-1;k>=0;k--){const t=talent(garde[k]);if(de(t)&&!siens.includes(t))garde.splice(k,1)}siens.forEach(t=>{if(!garde.includes(t.id))garde.push(t.id)})}
+   for(let k=garde.length-1;k>=0;k--){const t=talent(garde[k]);if(de(t)&&!siens.includes(t))garde.splice(k,1)}siens.forEach(t=>{if(!garde.includes(t.id)){garde.push(t.id);equipeRosace(a,t)}})}
   if(garde.length!==l.length||garde.some((id,k)=>id!==l[k])){a.talents=garde;change=true}});
  return change}
 function colonnesArbre(classe){const talents=(catalog.talents||[]).filter(t=>t&&talentFamily(t)===classe&&!t.horsArbre&&!lisChemin(t)&&t.spherier!==true);
@@ -6459,7 +6433,7 @@ const arbresReset=document.createElement('button');arbresReset.type='button';arb
 arbresDialog.querySelector('.dialog-head').insertBefore(arbresReset,arbresVue);
 /* v0.890 : le bouton de l'espèce de l'aventurier, en haut de son arbre : il montre ses Talents d'Espèce à la place de l'arbre de
    sa classe — Actions, Mouvements et Réactions en haut, Passifs dessous ; un clic sur l'un d'eux le décrit dans le panneau. */
-let arbresEspece=false,especeFiche=null;
+let arbresEspece=false;
 const arbresEspeceBtn=document.createElement('button');arbresEspeceBtn.type='button';arbresEspeceBtn.id='arbres-espece';arbresEspeceBtn.className='arbres-vue';arbresEspeceBtn.hidden=true;
 arbresDialog.querySelector('.dialog-head').insertBefore(arbresEspeceBtn,arbresReset);
 arbresEspeceBtn.onclick=()=>{arbresEspece=!arbresEspece;
@@ -6472,10 +6446,9 @@ arbresEspeceBtn.onclick=()=>{arbresEspece=!arbresEspece;
 const talentsDEspece=a=>a&&a.hero&&especeDe(a.espece)?(catalog.talents||[]).filter(t=>t&&talentFamily(t)===FAMILLE_ESPECES&&t.espece===a.espece&&!estBonus(t)&&!estVide(t)):[];
 arbresReset.onclick=async()=>{const a=arbresActeur&&acteurCourant(arbresActeur);if(!a||(estMort(a)&&view!=='mj')||figeEnCombat(a))return;
  if(!peutRendreTalent(a)){noteArbres(NOTE_HORS_COMBAT);return}
- const classe=classeDuHeros(a),fl=classe?talentsFlottants(classe).map(t=>t.id):[];
- if(typeof demander==='function'&&!await demander('Réinitialiser tout l’arbre de talents de '+a.name+' ? Ses talents et améliorations lui sont rendus, et leurs Marques lui reviennent. Ses bonus infusés restent.','Réinitialiser'))return;
- // v1.142 : les bonus infusés du sphérier restent : leurs gemmes sont consommées, ils ne se rendent pas.
- {const garde=(a.talents||[]).filter(id=>{const x=talent(id);return x&&x.spherier===true}),pal={};garde.forEach(id=>{if(a.paliersTalents&&a.paliersTalents[id])pal[id]=a.paliersTalents[id]});
+ const fm=familleMetierVue(a),fl=fm?talentsFlottants(fm).map(t=>t.id):[];
+ if(typeof demander==='function'&&!await demander('Réinitialiser l’arbre de métier de '+a.name+' ? Ses talents de métier lui sont rendus, et leurs Marques lui reviennent.','Réinitialiser'))return;
+ {const garde=(a.talents||[]).filter(id=>{const x=talent(id);return !x||!estFamilleMetier(talentFamily(x))}),pal={};garde.forEach(id=>{if(a.paliersTalents&&a.paliersTalents[id])pal[id]=a.paliersTalents[id]});
   a.talents=[...new Set([...fl,...garde])];a.paliersTalents=pal}
  arbreDetailId=null;renderArbres();renderHeroes();render();scheduleSave()};
 const arbresTotal=document.createElement('span');arbresTotal.id='arbres-total';arbresTotal.className='arbres-total';
@@ -6822,7 +6795,7 @@ function renderArbres(){if(arbresDialog.open&&(fichePosee()||tailleArbresMJ()))a
  if(arbresOnglet==='bonus')recadreSpherier();tente(arbreSansDefilement,'arbreSansDefilement');if(!arbresMesure&&!arbresHBcalcul)recadreArbrePlusTard();majRedim();
  arbresDialog.classList.toggle('en-lecture',arbresEnLecture());placeReinitialiser();teteDeFiche();richessesDeFiche();
  tente(ajusteArbreTalents,'ajusteArbreTalents');requestAnimationFrame(()=>tente(ajusteArbreTalents,'ajusteArbreTalents'));
- coutsAuCoin();alertesNiveau();poseEspeceFiche();coutDeLArbre();tente(totalParTranches,'totalParTranches');tente(coutsDeFrise,'coutsDeFrise');tente(coutsFermes,'coutsFermes');
+ coutsAuCoin();alertesNiveau();coutDeLArbre();tente(totalParTranches,'totalParTranches');tente(coutsFermes,'coutsFermes');
  if(!arbresMesure&&!arbresHBcalcul)tente(arbreSansDefilement,'arbreSansDefilement')}
 function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur&&!arbresClasse))return;if(view==='mj'&&tarifeBonus())scheduleSave();queueMicrotask(gardeDefilement(arbresDialog));corps.replaceChildren();requestAnimationFrame(placeFlechesArbres);
  // Un nœud redessiné emporte sa bulle : elle ne reste pas accrochée à l'ancien.
@@ -6833,7 +6806,7 @@ function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur
  // L'arbre v2 : panneau à droite ; chez un aventurier comme dans l'éditeur du MJ, qui garde ses outils.
  const V2=ARBRE_V2;
  arbresVue.hidden=view!=='mj'||!!a||arbresEnMasse;arbresVue.textContent=arbresVueJoueur?'✎ Reprendre l’édition':'👁 Vue joueur';arbresVue.classList.toggle('on',arbresVueJoueur);
- arbresMasse.hidden=view!=='mj'||!!a||(V2&&arbresVueJoueur);arbresReset.hidden=!a||!V2;
+ arbresMasse.hidden=view!=='mj'||!!a||(V2&&arbresVueJoueur);arbresReset.hidden=!a||arbresOnglet!=='metier';
  {const e=a&&V2?especeDe(a.espece):null,l=e?talentsDEspece(a):[];arbresEspeceBtn.hidden=!l.length;if(!l.length)arbresEspece=false;if(e)arbresEspeceBtn.textContent=e.nom;
   arbresEspeceBtn.classList.toggle('on',arbresEspece);if(e)arbresEspeceBtn.style.setProperty('--teinte',e.teinte);arbresEspeceBtn.setAttribute('aria-pressed',String(arbresEspece))}arbresXp.hidden=view!=='mj'||(arbresEnMasse&&!a)||V2;poseXpVisible();arbresMasse.classList.toggle('on',arbresEnMasse);arbresMasse.setAttribute('aria-pressed',String(arbresEnMasse));
  if(a){a.talents??=[];if(!peutVoirArbres(a)){arbresDialog.close();return}}
@@ -6846,7 +6819,7 @@ function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur
  if(!(view==='mj'&&!arbresVueJoueur))lienDepuis=null;
  const classeBase=a?classeDuHeros(a):arbresClasse;
  // v1.128 : les onglets de l'arbre — la classe, son sphérier de Bonus, l'espèce, le métier. L'Espèce remplace son ancien bouton.
- const onglets=ongletsArbre(a,classeBase);if(!onglets.some(([k])=>k===arbresOnglet)&&!(arbresOnglet==='groupe'&&fichePosee()&&view==='mj'))arbresOnglet='classe';if(fichePosee())ficheVue=arbresOnglet;arbresEspece=arbresOnglet==='espece';arbresEspeceBtn.hidden=true;
+ const onglets=ongletsArbre(a,classeBase);if(!onglets.some(([k])=>k===arbresOnglet)&&!(arbresOnglet==='groupe'&&fichePosee()&&view==='mj'))arbresOnglet=onglets[0][0];if(fichePosee())ficheVue=arbresOnglet;arbresEspece=arbresOnglet==='espece';arbresEspeceBtn.hidden=true;
  const famMetier=arbresOnglet==='metier'?familleMetierVue(a):'',classe=famMetier||classeBase;
  // Sur l'arbre d'une classe, au MJ seul et hors vue joueur : la somme des coûts en XP de tout ce qu'il porte. L'arbre d'un aventurier ne la montre pas.
  {const liste=!a&&view==='mj'&&!arbresVueJoueur&&classe?talentsDeLArbre(classe):[],total=liste.reduce((n,t)=>{for(let k=1;k<=paliersDe(t);k++)n+=coutPalier(t,k);return n},0);
@@ -6935,7 +6908,7 @@ function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur
   // Ce qu'on n'atteignait plus que par lui tombe avec lui, du plus loin au plus proche ; jamais le talent de classe, tenu d'office.
   const chute=[t,...(liste?chuteArbre(avant,liste,t):[])].filter(x=>x.flottant!==true&&!estTalentDepart(x));
   [...chute].reverse().forEach(x=>{reste=talentsSans(reste,x.id,catalog.talents).liste});
-  reste=sansChuteArbre(a,sansBonusOrphelins(reste));
+  reste=sansBonusOrphelins(reste);
   a.talents=reste;a.paliersTalents=normalisePaliersActeur(a);
   return avant.filter(id=>id!==t.id&&!reste.includes(id)).map(id=>{const x=talent(id);return x?x.name:''}).filter(Boolean)};
  const ico=(g,titre,fn)=>{const b=document.createElement('button');b.type='button';b.className='ico';b.textContent=g;
@@ -7236,7 +7209,7 @@ function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur
      const l=document.createElement('p');l.className='detail-am-nom';const b=document.createElement('b');
      if(bonus){const xp=talentAuPalier(x,n);b.append(libelleBonusEl(paramsTalent(xp),{talent:xp}))}else{nomAccolades(b,xv.name);if(max>1)b.append(' '+CHIFFRES_PALIER[n])}
      l.append(b);if(talentDeClasse(x)?prix>0&&(!a||k<n):prix||view==='mj')l.append(pastilleCout(x,n,'detail-prix'+(k>=n?' paye':a&&prix>dispo?' trop-cher':'')))
-     cd.append(l);if(!bonus&&talentDeClasse(x)&&estAmelioration(x)){const g=document.createElement('p');g.className='talent-sous detail-am-genre';g.textContent=x.majeure===true?'Amélioration Majeure':'Amélioration Mineure';cd.append(g)}
+     cd.append(l);if(!bonus&&talentDeClasse(x)&&estAmelioration(x)){const g=document.createElement('p');g.className='talent-sous detail-am-genre';g.textContent=infoRarete(rareteTalent(x))[1];cd.append(g)}
      const tx=bonus?'':talentAuPalier(xv,n).effects||'';if(tx){const e=document.createElement('p');texteEnrichi(e,tx,nomsDeLArbre(x),a);cd.append(e)}
      // Un bonus : sa seule vignette, telle que le panneau la montre au survol de son rond.
      if(bonus){const xp=talentAuPalier(x,n),pb=paramsTalent(xp)||{},carac=pb.carac||'pv';
@@ -7699,8 +7672,8 @@ function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur
      if(mj&&n===1){const x2=document.createElement('button');x2.type='button';x2.className='detail-oter';x2.textContent='✕';x2.setAttribute('aria-label','Ôter');
       x2.onclick=e=>{e.stopPropagation();if(bonus){laisseCaseVide(x);const i=catalog.talents.indexOf(x);if(i>=0)catalog.talents.splice(i,1);actors.forEach(y=>{if(y.talents)y.talents=y.talents.filter(id=>id!==x.id)})}else videDeLArbre(x);arbreChange()};l.append(x2)}
      c.append(l);
-     // v1.481 : sous son nom, sa nature — Mineure ou Majeure —, comme « Action » ou « Passif » sous celui d'un talent.
-     if(!bonus&&talentDeClasse(x)&&estAmelioration(x)){const g=document.createElement('p');g.className='talent-sous detail-am-genre';g.textContent=x.majeure===true?'Amélioration Majeure':'Amélioration Mineure';c.append(g)}
+     // v1.481 : sous son nom, sa rareté, comme « Action » ou « Passif » sous celui d'un talent.
+     if(!bonus&&talentDeClasse(x)&&estAmelioration(x)){const g=document.createElement('p');g.className='talent-sous detail-am-genre';g.textContent=infoRarete(rareteTalent(x))[1];c.append(g)}
      const tx=bonus?'':talentAuPalier(xv,n).effects||'';if(tx){const e=document.createElement('p');texteEnrichi(e,tx,nomsDeLArbre(x),a);c.append(e)}
      if(suivante){c.tabIndex=0;c.setAttribute('role','button');
       c.onclick=()=>{if(n===1)a.talents=[...a.talents,x.id];else poserPalier(x,n);note('');majTable()};
@@ -7739,30 +7712,19 @@ function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur
    section('Améliorations',ams)}
   {const bs=[...panneau.querySelectorAll(':scope>.detail-bonus')];if(bs.length){const g=document.createElement('div');g.className='detail-bonus-grille';bs[0].before(g);g.append(...bs)}}
 };
+ // v1.643 : les talents d'un aventurier ne sont plus un arbre (tirages.js).
+ const parTirages=!!a&&a.hero&&arbresOnglet==='classe';
  const grille=document.createElement('div');grille.className='arbres-cols';
  const premierRang=classe?(colonnesArbre(classe).find(k=>k.liste.length)||{}).rang:-1;
  /* Un Mystique n'a qu'une colonne à lui, « Élémentaire » : dans son arbre, les colonnes vides se
     retirent. Le plan du MJ les garde, pour y créer des talents ; les autres classes ne changent pas. */
- (classe?colonnesArbre(classe):[]).filter(c=>!(a&&elementaire&&!c.liste.length)&&!(V2&&!mj&&!c.liste.length)).forEach(c=>grille.append(colonne(c,classe===GENERIQUES)));
+ (classe&&!parTirages?colonnesArbre(classe):[]).filter(c=>!(a&&elementaire&&!c.liste.length)&&!(V2&&!mj&&!c.liste.length)).forEach(c=>grille.append(colonne(c,classe===GENERIQUES)));
  arbresDialog.classList.toggle('v2',V2);
  // v1.128 : l'onglet Bonus dessine le sphérier de la classe, et son panneau.
  const sphere=arbresOnglet==='bonus'&&V2&&classeBase?spherierArbre({a,mj,classe:classeBase,majTable,poserPalier,note}):null;
  if(V2){const cadre=document.createElement('div');cadre.className='arbres-v2';
   const g=document.createElement('div');g.className='arbres-v2-arbre';
-  /* v0.894 : l'arbre d'espèce est un arbre comme celui d'une classe — une colonne, ses ronds, son bandeau — sans lien entre les
-     talents : Maîtrise, Actions, Mouvements et Réactions sur la première ligne, Passifs sur la seconde, centrés. */
-  const tEsp=arbresEspece&&a?talentsDEspece(a):[];
-  const colEspece=tEsp=>{const haut=t=>!['pass','crit','ame'].includes(talentType(t)[0]),ordre=(x,y)=>ORDRE_TYPES_TALENTS.indexOf(talentType(x)[0])-ORDRE_TYPES_TALENTS.indexOf(talentType(y)[0]);
-   // v1.265 : deux ronds au plus par ligne.
-   const deux=l=>l.reduce((m,t,i)=>(i%2?m[m.length-1].push(t):m.push([t]),m),[]);
-   // v1.267 : toujours deux lignes de deux — les gros d'abord, puis les autres.
-   const lignes=deux([...tEsp.filter(haut).sort(ordre),...tEsp.filter(t=>!haut(t)).sort(ordre)]).filter(l=>l.length);
-   const virtuels=lignes.flatMap((l,y)=>l.map((t,i)=>({...t,pos:{x:i+Math.floor((Math.max(...lignes.map(m=>m.length))-l.length)/2),y},liens:[]})));
-   const ge=document.createElement('div');ge.className='arbres-cols arbres-cols-espece';ge.append(colonne({titre:'',liste:virtuels,famille:FAMILLE_ESPECES,voie:'',rang:premierRang,sansDepart:true},false));return ge};
-  // v1.264 : dans l'onglet des Talents, les talents d'Espèce se rangent au bas du panneau de droite (posés après le dessin).
-  especeFiche=null;if(arbresOnglet==='classe'&&a&&a.hero){const tE=talentsDEspece(a);if(tE.length){const bx=barreXp;barreXp=null;especeFiche=colEspece(tE);especeFiche._acteur=a;barreXp=bx}}
-  if(tEsp.length)g.append(colEspece(tEsp))
-  else if(sphere)g.append(sphere.el);
+  if(sphere)g.append(sphere.el);
   // v1.187 : la fiche de l'aventurier, et son inventaire en deux parties.
   else if(arbresOnglet==='profil'&&a)g.append(profilEl(a));
   else if(arbresOnglet==='groupe')g.append(groupeEl());
@@ -7772,8 +7734,9 @@ function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur
    g.append(inv)}
   else if(arbresOnglet==='statistiques'&&a){g.classList.add('arbres-statistiques');g.append(statsVieEl(a))}
   else if(arbresOnglet==='metier'&&!famMetier){if(a){const m=document.createElement('p');m.className='arbres-sans-metier';m.textContent='Vous n’avez pas encore de Métier, rendez-vous au Domaine pour en apprendre un !';g.append(m)}}
+  else if(parTirages)g.append(ongletTalentsEl(a));
   else g.append(grille);
-  const panneau=document.createElement('aside');panneau.className='arbres-detail';if((arbresOnglet==='metier'&&!famMetier&&a)||SANS_PANNEAU.includes(arbresOnglet))panneau.style.display='none';cadre.append(g,panneau);corps.append(cadre);
+  const panneau=document.createElement('aside');panneau.className='arbres-detail';if((arbresOnglet==='metier'&&!famMetier&&a)||parTirages||SANS_PANNEAU.includes(arbresOnglet))panneau.style.display='none';cadre.append(g,panneau);corps.append(cadre);
   montreDetail=t=>remplitDetail(panneau,t);
   /* v0.840 : un bonus du panneau lâché sur le grand rond d'un autre talent de l'arbre s'y copie, paliers et prix compris, à
      son premier chemin libre. */
@@ -7786,16 +7749,15 @@ function dessineArbres(){const corps=$('arbres-corps');if(!corps||(!arbresActeur
     const k=structuredClone(x);k.id=crypto.randomUUID();k.famille=talentFamily(T);k.voie=T.voie||'';delete k.pos;
     k.chemin=d?{de:T.id,dir:d,rang:1}:{de:T.id,dir:'so',rang:petitsDe(T,'so').length+1};k.ligneAuto=0;
     catalog.talents.push(k);arbreChange()},true)}
-  if(sphere)sphere.detail(panneau);else if((arbresOnglet==='metier'&&!famMetier)||SANS_PANNEAU.includes(arbresOnglet)){}else{
-  const tous=tEsp.length?tEsp:colonnesArbre(classe).flatMap(c=>c.liste).filter(t=>!estVide(t));
-  const vuT=tous.find(t=>t.id===arbreDetailId)||tous.find(t=>t.flottant)||tous[0];if(vuT){remplitDetail(panneau,vuT);const e=g.querySelector('.arbre-noeud-espece[data-id="'+vuT.id+'"]');if(e)e.classList.add('choisi')}}}
+  if(sphere)sphere.detail(panneau);else if((arbresOnglet==='metier'&&!famMetier)||parTirages||SANS_PANNEAU.includes(arbresOnglet)){}else{
+  const tous=colonnesArbre(classe).flatMap(c=>c.liste).filter(t=>!estVide(t));
+  const vuT=tous.find(t=>t.id===arbreDetailId)||tous.find(t=>t.flottant)||tous[0];if(vuT)remplitDetail(panneau,vuT)}}
  else corps.append(grille);
  // v1.128 : les onglets en tête ; sous eux, chez le MJ, les outils du métier.
  {const haut=barreOngletsArbre(onglets);corps.prepend(haut);if(mj&&estFamilleMetier(classeBase))haut.after(outilsMetier())}
- /* v1.496 — Des Marques à dépenser (1 ou plus) : l'onglet Talents les montre à droite de son nom, l'icône et leur nombre, et rayonne. */
- if(a&&a.hero){const n=xpDisponible(a,catalog.talents),o=corps.querySelector('.arbres-onglets>.vit-onglet[data-onglet="classe"]');
-  if(o&&n>=1){const m=document.createElement('span');m.className='marque-gain onglet-marques';m.title=texteMarques(n)+' à dépenser';m.setAttribute('aria-label',m.title);
-   const b=document.createElement('b');b.textContent=String(n);m.append(iconeMarque('marque-ico'),b);o.append(m);o.classList.add('marques-a-depenser')}}
+ // v1.643 : des améliorations à choisir — leur nombre à droite de « Talents », qui rayonne.
+ if(a&&a.hero){const n=tiragesAFaire(a),o=corps.querySelector('.arbres-onglets>.vit-onglet[data-onglet="classe"]');
+  if(o&&n){const m=document.createElement('b');m.className='marque-gain onglet-marques';m.textContent=String(n);m.title=n+(n>1?' tirages à faire':' tirage à faire');o.append(m);o.classList.add('marques-a-depenser')}}
  // Les lignes attendent que la fenêtre soit ouverte et la grille mesurée.
  requestAnimationFrame(traceChemins)}
 /* Les lignes d'une colonne, tracées de rond en rond, de bord à bord : entre deux talents voisins, et
@@ -8315,7 +8277,7 @@ function choixTalents(boite,cible,filtre,familles,apres){boite.replaceChildren()
    const m=document.createElement('span');m.className='marque-porte';m.textContent='✓';p.append(m);
    p.setAttribute('role','checkbox');p.setAttribute('aria-checked',String(pris));p.setAttribute('aria-label',nomEnClair(t.name));p.tabIndex=0;
    if(BULLES)surveille(p,()=>bulleTalentSur(p,t,{a:draft}));
-   const bascule=()=>{if(pris&&cible.hero&&(t.flottant===true||estTalentDepart(t)))return;cible.talents=pris?(cible.hero?sansChuteArbre(cible,talentsSans(cible.talents,t.id,catalog.talents).liste):cible.talents.filter(x=>x!==t.id)):[...new Set([...cible.talents,t.id])];fermerBulle();choixTalents(boite,cible,filtre,familles,apres);if(apres)apres()};
+   const bascule=()=>{if(pris&&cible.hero&&(t.flottant===true||estTalentDepart(t)))return;cible.talents=pris?(cible.hero?sansBonusOrphelins(talentsSans(cible.talents,t.id,catalog.talents).liste):cible.talents.filter(x=>x!==t.id)):[...new Set([...cible.talents,t.id])];fermerBulle();choixTalents(boite,cible,filtre,familles,apres);if(apres)apres()};
    p.onclick=bascule;p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();bascule()}};
    grille.append(carte)});
   bloc.append(grille);boite.append(bloc)}
@@ -8425,7 +8387,9 @@ $('actor-form').onsubmit=e=>{e.preventDefault();if(view!=='mj')return;const a=re
     avait changé depuis — sa position surtout, quand le joueur bougeait pendant que le MJ éditait — repartait à l'ancienne valeur.
     Ce que la fiche n'édite pas reste celui du combattant à l'instant. */
  else if(editing===null){actors.push(a);selected=actors.length-1}
- else{const vif=actors[editing];if(vif)['x','y','checks','mvtReste','mvtTour','talentsJoues','target','targets','tourVu','origineTour','dernierLibre','ajuste','bilan','gemmesSuivi','statsVie','demandeCombat','sortiCombat','lameventPret','accelM','limitesCombat','grimoire','arcanes','arcanesPrets'].forEach(k=>{if(vif[k]===undefined)delete a[k];else a[k]=structuredClone(vif[k])});actors[editing]=a}
+ else{const vif=actors[editing];if(vif)['x','y','checks','mvtReste','mvtTour','talentsJoues','target','targets','tourVu','origineTour','dernierLibre','ajuste','bilan','gemmesSuivi','statsVie','demandeCombat','sortiCombat','lameventPret','accelM','limitesCombat','grimoire','arcanes','arcanesPrets','tirages','rosace','talentsAvantTirages'].forEach(k=>{if(vif[k]===undefined)delete a[k];else a[k]=structuredClone(vif[k])});
+  // v1.643 : ses talents aussi, qu'un tirage a pu changer pendant l'édition ; et une autre classe refait tous ses tirages.
+  if(vif&&a.hero&&a.tirages){a.talents=[...(vif.talents||[])];if(cleClasse(vif.role)!==cleClasse(a.role)){delete a.tirages;passeAuxTirages(a,catalog.talents)}}actors[editing]=a}
  actorDialog.close();renderHeroes();render();scheduleSave()};
 $('save-template').onclick=()=>{if(!$('actor-form').reportValidity()||view!=='mj')return;catalog.monsters.push(toMonster(readActor()));$('actor-error').textContent='Copie ajoutée au bestiaire.';scheduleSave()};
 /* Retirer un combattant : les cibles qui le visaient et les indices qui le suivaient
@@ -9171,16 +9135,16 @@ function suitSelection(){const mj=view==='mj';['reset-map'].forEach(id=>{const e
  renderAttackChoices();scheduleSave()}
 // Les entrées éditées restent du texte, y compris dans les boutons de sélection.
 const rawLog=log;log=function(...args){rawLog(...args);scheduleSave()};
-/* v1.479 — Nouveau barème des Marques (1 par niveau ; talent 1, amélioration 1 ou 2) : chaque aventurier est remboursé une fois. Son arbre de
-   classe se vide — talents et améliorations —, sauf ce qui est gratuit : la maîtrise initiale et le premier talent d'Action, qu'il tient d'office.
-   Ses sphères du Bonus, ses talents d'espèce et de métier ne bougent pas. « baremeMarques » retient que c'est fait. */
-function rembourseArbres(){if(typeof actors==='undefined'||!catalog||!Array.isArray(catalog.talents)||!catalog.talents.length)return false;let fait=false;
- actors.forEach(a=>{if(!a||a.hero!==true||a.baremeMarques===2)return;const classe=classeDuHeros(a);a.baremeMarques=2;fait=true;if(!classe)return;
-  const cle=cleClasse(classe),deLaClasse=t=>!!t&&t.spherier!==true&&cleClasse(t.famille||'')===cle;
-  const gratuits=catalog.talents.filter(t=>deLaClasse(t)&&!t.horsArbre&&(t.flottant===true||estTalentDepart(t))).map(t=>t.id);
-  a.talents=[...new Set([...(a.talents||[]).filter(id=>!deLaClasse(talent(id))),...gratuits])];a.paliersTalents=normalisePaliersActeur(a)});
+/* v1.643 — Les talents par tirages. Une fois par catalogue, le niveau où chaque talent s'ouvre se lit dans l'arbre d'avant, et les talents
+   sans classe — de vieux brouillons — restent hors des tirages jusqu'à ce que le MJ les y mette. Puis chaque aventurier d'avant y passe. */
+function passeTirages(){if(typeof actors==='undefined'||!catalog||!Array.isArray(catalog.talents)||!catalog.talents.length)return false;let fait=false;
+ catalog.semisForge??=[];
+ if(!catalog.semisForge.includes('tirages-1')){catalog.semisForge.push('tirages-1');fait=true;
+  (catalog.classes||[]).forEach(c=>c&&colonnesArbre(c.name).forEach(k=>k.liste.filter(t=>!GROUPES_ARBRE.includes(Number(t.groupe))).map(t=>[t,groupeArbre(t,k.liste)]).forEach(([t,g])=>{t.groupe=g})));
+  catalog.talents.forEach(t=>{if(t&&familleTalent(t)==='generiques'&&!estBonus(t)&&!estVide(t)&&!estAmelioration(t))t.horsArbre=true})}
+ actors.forEach(a=>{if(!passeAuxTirages(a,catalog.talents))return;a.paliersTalents=normalisePaliersActeur(a);fait=true});
  if(fait&&typeof scheduleSave==='function')scheduleSave();return fait}
-VEILLE.push(rembourseArbres);
+VEILLE.push(passeTirages);
 // v1.125 : un socle en main, la sauvegarde locale attend le lâcher — le brouillard exploré l'appelait à chaque pas, et elle copie tout.
 let sauvegardeApresGeste=false;
 function finDeGesteSauve(){if(!sauvegardeApresGeste)return;sauvegardeApresGeste=false;scheduleSave()}
@@ -9664,9 +9628,8 @@ function familleMetierVue(a){const l=metiersJeu();if(a)return a.metier&&l.some(m
 // v1.130 : chaque onglet à la teinte de ce qu'il ouvre — la classe, l'espèce, le métier ; Bonus en or. Un aventurier a toujours son onglet Métier.
 function ongletsArbre(a,classe){if(!a&&estFamilleMetier(classe)){const n=classe.slice(PREFIXE_METIER.length);return [['classe',n,teinteMetier(n)]]}
  // v1.190 : pour un aventurier — Caractéristiques, Inventaire, Talents, Bonus, Espèce, Métier, Statistiques.
- const plan=view==='mj'&&!a&&!arbresVueJoueur,fm=familleMetierVue(a),l=a?[...(fichePosee()?[['profil','Profil','']]:[]),['stats','Caractéristiques',''],['inventaire','Inventaire',''],['classe','Talents',teinteClasse(classe)]]:[['classe',classe||'Classe',teinteClasse(classe)]];
- if(classe&&(plan||talentsSphere(classe).length))l.push(['bonus','Bonus','#c99a3c']);
- // v1.264 : plus d'onglet Espèce — ses talents se lisent au bas du panneau de droite de l'onglet Talents.
+ const plan=view==='mj'&&!a&&!arbresVueJoueur,fm=familleMetierVue(a),l=a?[...(fichePosee()?[['profil','Profil','']]:[]),['stats','Caractéristiques',''],['inventaire','Inventaire',''],['classe','Talents',teinteClasse(classe)]]:[];
+ if(classe&&(plan||!a||talentsSphere(classe).length))l.push(['bonus','Bonus','#c99a3c']);
  if(a)l.push(['metier','Métier',fm?teinteMetier(a.metier):''],['statistiques','Statistiques','']);
  return l}
 function barreOngletsArbre(onglets){const b=document.createElement('div');b.className='vit-onglets arbres-onglets';b.setAttribute('role','tablist');
@@ -9837,16 +9800,11 @@ function spherierArbre(ctx){const {a,mj,classe,majTable,poserPalier,note}=ctx,l=
   else if(a){const ok=k<max&&(k>0||sphereOuverte(a,t,l));tete.classList.add(k>0?'acquise':ok?'achetable':'fermee')}
   tete.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&tete.onclick){e.preventDefault();tete.onclick()}}};
  return {el:zone,detail}}
-// Les bonus du sphérier et l'arbre du métier restent à l'aventurier au chargement, s'ils tiennent encore à un départ.
-{const tds=talentsDuSpherier;talentsDuSpherier=function(a){const r=tds(a);if(!r||!a)return r;const garde=new Set(r);
- const classe=classeDuHeros(a);if(classe)spheresTenues(a,classe).forEach(id=>garde.add(id));
- const fm=familleMetierVue(a);if(fm){colonnesArbre(fm).forEach(col=>atteintsDepuis(a.talents,col.liste,null).forEach(id=>garde.add(id)));talentsFlottants(fm).forEach(fl=>garde.add(fl.id))}
- return (a.talents||[]).filter(id=>garde.has(id))}}
 // Un aventurier : son métier, s'il en a un.
 {const na=normalizeActor;normalizeActor=function(a,...x){const r=na(a,...x);if(a){if(typeof a.metier!=='string'||!a.metier.trim())delete a.metier;else a.metier=a.metier.trim().slice(0,40)}return r}}
 // Ouvrir l'arbre d'un aventurier, ou le plan d'une classe : sur l'onglet de la classe.
 {const oa=openArbres;openArbres=function(...x){arbresOnglet='classe';sphereSel=null;sphereLier=false;sphereSels=new Set();return oa.apply(this,x)}}
-{const oc=openArbresClasse;openArbresClasse=function(...x){arbresOnglet='classe';sphereSel=null;sphereLier=false;sphereSels=new Set();return oc.apply(this,x)}}
+{const oc=openArbresClasse;openArbresClasse=function(...x){arbresOnglet='bonus';sphereSel=null;sphereLier=false;sphereSels=new Set();return oc.apply(this,x)}}
 
 /* v1.129 — Les métiers ont leur catégorie, comme les espèces : « Métiers » dans l'onglet Talents, un séparateur par métier. Leurs
    talents gardent leur famille propre (« Métier · nom »), qui fait leur arbre ; la catégorie ne fait que les rassembler. */
@@ -10242,7 +10200,7 @@ function cadreInventaire(){const sch=arbresDialog.querySelector('.inv-schema'),g
 let echelleRichesses=null;
 // La fiche et l'inventaire, dans la fenêtre, suivent ce qui change sur la page des Aventuriers.
 let enRenduArbres=false;
-function suitFicheOuverte(){if(arbresDialog.open&&arbresActeur&&SANS_PANNEAU.includes(arbresOnglet)&&!enRenduArbres){enRenduArbres=true;try{renderArbres()}finally{enRenduArbres=false}}}
+function suitFicheOuverte(){if(arbresDialog.open&&arbresActeur&&(arbresOnglet==='classe'||SANS_PANNEAU.includes(arbresOnglet))&&!enRenduArbres){enRenduArbres=true;try{renderArbres()}finally{enRenduArbres=false}}}
 addEventListener('resize',()=>{if(arbresDialog.open&&arbresOnglet==='inventaire')cadreInventaire()});
 /* v1.190 — L'onglet Statistiques : ce que l'aventurier a fait depuis sa création, groupé, une tuile par chiffre. */
 let orSansGain=false;
@@ -10378,8 +10336,8 @@ function ficheDePage(a){const c=ficheOnglet(a),dit=(k,nom)=>{const v=(c.querySel
   if(r&&view==='mj'){val.classList.add('reglable');const regle=agit=>e=>{agit(e);val.textContent=r.querySelector('.comp-val').textContent};val.onclick=regle(()=>r.click());val.oncontextmenu=regle(e=>r.oncontextmenu(e))}});return c}
 const textesFicheVus=()=>{try{return localStorage.getItem('aao-fiche-textes')==='1'}catch(e){return false}};
 // Au bout du grand titre d'un onglet : ce qui lui est propre.
-function finDeTitre(a){const dit=t=>[Object.assign(document.createElement('small'),{textContent:t})],n=xpDisponible(a,catalog.talents);
- if(arbresOnglet==='classe')return dit(n>0?n+(n>1?' marques disponibles':' marque disponible'):'Aucune marque disponible');
+function finDeTitre(a){const dit=t=>[Object.assign(document.createElement('small'),{textContent:t})];
+ if(arbresOnglet==='classe')return [enteteHeros(a)];
  if(arbresOnglet==='statistiques')return dit(a.name+' · '+(Number(a.xp)||0).toLocaleString('fr-FR')+' XP');
  if(arbresOnglet==='stats')return [lienFiche(textesFicheVus()?'Masquer les textes':'Afficher les textes',()=>{try{localStorage.setItem('aao-fiche-textes',textesFicheVus()?'0':'1')}catch(e){}renderArbres()},'ao-btn lien-fiche')];
  return []}
@@ -10397,7 +10355,7 @@ function profilEl(a){const el=(tag,cls,...x)=>{const e=document.createElement(ta
   const r=h.querySelector('.ressusciter');if(r)o.append(r);o.append(...h.querySelectorAll('.cat-tools>*'));gauche.append(o)}
  droite.append(titreFilet('Caractéristiques',lienFiche('Tout voir',versOnglet('stats'))),el('div','profil-caracs',...[...f.querySelectorAll('.page-gauche .vignette')].slice(0,7)));
  droite.append(titreFilet('Progression'),el('p','profil-progression',el('b','','Niveau '+niveauAccueil(a)),el('b','profil-xp',(Number(a.xp)||0).toLocaleString('fr-FR')+' XP')));
- const tal=f.querySelector('.fiche-talents:not(.fiche-utilitaires,.fiche-bonus)>.talent-grille');droite.append(titreFilet('Talents',lienFiche('Arbre complet',versOnglet('classe'))));if(tal)droite.append(tal);
+ const tal=f.querySelector('.fiche-talents:not(.fiche-utilitaires,.fiche-bonus)>.talent-grille');droite.append(titreFilet('Talents',lienFiche('Tout voir',versOnglet('classe'))));if(tal)droite.append(tal);
  droite.append(titreFilet('Bilan des combats'),el('div','profil-bilan',...[['combats','Combats'],['inf','Dégâts'],['pic','Coup fort']].map(([k,n])=>el('div','',el('b','',Math.max(0,(Number(s[k])||0)-(k==='inf'?Number(s.infEtat)||0:0)).toLocaleString('fr-FR')),n))));
  return p}
 /* La vue « Le groupe », au MJ : qui part à l'aventure, qui reste en réserve ; dessous, les réglages de toute la troupe. */
@@ -10460,13 +10418,6 @@ function placeReinitialiser(){const band=arbresDialog.querySelector('.arbres-v2 
    par l'éditeur : chez le MJ, un clic sur sa pastille l'ouvre en − / +, comme le prix d'un bonus ; un clic sur le chiffre la referme. */
 let coutEdite='';
 function pastilleCout(t,n,cls){const cle=t.id+'|'+n,prix=coutPalier(t,n);
- /* v1.479 : dans l'arbre d'une classe, le prix suit le barème ; la pastille d'une amélioration, chez le MJ, bascule mineure (1) / majeure (2). */
- if(talentDeClasse(t)){const pr=document.createElement('span');pr.className=cls+' cout-pieces';pr.title=texteMarques(prix);pr.setAttribute('aria-label',pr.title);
-  // v1.481 : le prix se montre en Marques — une, ou deux pour une amélioration majeure.
-  for(let i=0;i<prix;i++)pr.append(iconeMarque('marque-ico'));
-  if(view==='mj'&&estAmelioration(t)&&!arbresActeur&&!arbresVueJoueur){pr.classList.add('cout-editable');pr.setAttribute('role','button');pr.tabIndex=0;pr.title=t.majeure===true?'Amélioration majeure : 2 Marques':'Amélioration mineure : 1 Marque';pr.setAttribute('aria-label',pr.title);pr.setAttribute('aria-pressed',String(t.majeure===true));
-   const bascule=e=>{e.stopPropagation();e.preventDefault();if(t.majeure===true)delete t.majeure;else t.majeure=true;arbreChange()};pr.onclick=bascule;pr.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')bascule(e)}}
-  return pr}
  if(view==='mj'&&coutEdite===cle){const d=document.createElement('div');d.className='die-pick cout-pick';d.style.setProperty('--teinte','#c99a3c');
   const i=document.createElement('i');i.className='die-sq';i.setAttribute('aria-hidden','true');i.append(iconeMarque('marque-ico'));
   const pose=v=>{const c=Array.isArray(t.couts)?[...t.couts]:[];while(c.length<n)c.push(0);c[n-1]=Math.max(0,Math.min(99,v));t.couts=c;arbreChange()};
@@ -10605,9 +10556,9 @@ document.addEventListener('pointerdown',e=>{if(!coutEdite)return;const d=documen
 /* v1.223 — Fiche d'un aventurier : au-dessus de l'arbre de chaque onglet (Talents, Bonus, Espèce, Métier, Statistiques), l'en-tête
    orné des Caractéristiques. Le bandeau coloré du haut de l'arbre s'efface : les Marques à dépenser passent dans son coin haut
    gauche, en grand. Dans l'onglet Bonus, en bas du panneau de droite, ses Sphères — le bloc de l'inventaire, sans l'or. */
-const TITRES_ONGLETS_FICHE={classe:'Arbre de talents',bonus:'Arbre des Bonus',espece:'Espèce',metier:'Métier',statistiques:'Statistiques'};
+const TITRES_ONGLETS_FICHE={classe:'Talents',bonus:'Arbre des Bonus',espece:'Espèce',metier:'Métier',statistiques:'Statistiques'};
 function richessesDeFiche(){const a=arbresActeur&&acteurCourant(arbresActeur);if(!a||!a.hero)return;
- const zone=arbresDialog.querySelector('.arbres-v2>.arbres-v2-arbre'),titre=TITRES_ONGLETS_FICHE[arbresOnglet]||(arbresOnglet==='stats'&&fichePosee()?'Caractéristiques':'');
+ const zone=arbresDialog.querySelector('.arbres-v2>.arbres-v2-arbre'),titre=(arbresOnglet==='classe'&&pageDeTirage(a)?'Améliorations de Talents':TITRES_ONGLETS_FICHE[arbresOnglet])||(arbresOnglet==='stats'&&fichePosee()?'Caractéristiques':'');
  // v1.234 : dans l'onglet Bonus, l'en-tête se pose dans le bloc du sphérier, au-dessus de lui : le sphérier garde sa place et son échelle.
  // v1.241 : l'en-tête passe au-dessus des deux colonnes, centré : l'arbre et le panneau de droite commencent à la même hauteur.
  const grille=zone&&zone.parentElement;
@@ -10680,18 +10631,6 @@ function rondBonusFiche(p){const r=document.createElement('span');r.className='c
  r.setAttribute('aria-label',libelleBonus(p));
  surveille(r,()=>{const d=document.createElement('div');d.className='talent-detail large bulle-bonus bonus-'+p.carac;const tete=document.createElement('p');tete.className='talent-bulle-nom';
   const b=document.createElement('b');b.append(libelleBonusEl(p));tete.append(b);d.append(tete);ouvrirBulle(r,d,'bulle-talent')});return r}
-
-/* v1.264 — Onglet Talents : au bas du panneau de droite, sous la description, un bloc « Espèce » porte les talents d'Espèce, rangés comme
-   dans l'ancien onglet (en haut les Actions, dessous les Passifs). Le panneau se vide à chaque talent montré : le bloc y revient. */
-function poseEspeceFiche(){if(!arbresDialog.open||arbresOnglet!=='classe'||!especeFiche)return;const aside=arbresDialog.querySelector('.arbres-v2>.arbres-detail');if(!aside||aside.parentElement.querySelector(':scope>.especes-detail'))return;
- let w=especeFiche.closest('.especes-detail');if(!w){w=document.createElement('div');w.className='corps especes-detail';const pl=document.createElement('div');pl.className='place p-bourse especes-place';
-  const h=document.createElement('h3');h.className='fiche-tete-arbre especes-titre';
-  // v1.329 : le nom de l'espèce de l'aventurier, précédé de son icône ; sans espèce connue, « Espèce ».
-  const e=especeFiche._acteur&&especeDe(especeFiche._acteur.espece);if(e){const ic=iconeEspece(e),n=document.createElement('span');n.textContent=e.nom;if(ic)h.append(ic);h.append(n)}else h.textContent='Espèce';
-  pl.append(h,especeFiche);w.append(pl)}
- // v1.268 : hors du panneau de la description, dessous.
- aside.after(w)}
-new MutationObserver(()=>{if(arbresOnglet==='classe'&&especeFiche)poseEspeceFiche()}).observe(arbresDialog,{childList:true,subtree:true});
 
 /* v1.275 — Les bonus achetés dans l'arbre, comme sur la fiche : les bonus identiques s'additionnent, chacun à son palier ; dans
    l'ordre de la fiche, caractéristiques puis compétences. */
@@ -10971,15 +10910,6 @@ let litTalentsLibres=null;
    else{const d=document.createElement('div');d.className='talent-detail large bulle-modele-corps';const p=document.createElement('p');p.className='talent-bulle-nom';const b=document.createElement('b');
     b.textContent=(el.getAttribute('title')||el.getAttribute('aria-label')||el.textContent||'').split(' · ')[0];p.append(b);d.append(p);ouvrirBulle(el,d,'bulle-talent')}}catch(e){signaleErreur(e,'bulleEtat')}});
  J.addEventListener('pointerout',e=>{if(!sur||(e.relatedTarget&&sur.contains(e.relatedTarget)))return;sur=null;if(!bulleEpinglee)fermerBulle()})}}
-
-/* v1.481 — Sur la fiche d'un aventurier, à droite de chaque talent de la frise qui reste à acheter : son prix, en Marques (grisées s'il n'en
-   a pas assez). Rien sur un talent tenu, gratuit, ou encore masqué. */
-function coutsDeFrise(){const a=arbresActeur&&acteurCourant(arbresActeur);
-  if(a&&a.hero&&arbresOnglet==='classe'){const dispo=xpDisponible(a,catalog.talents);
-   arbresDialog.querySelectorAll('.arbre-roue.arbre-frise>.arbre-noeud[data-id]:not(.remplissage)').forEach(n=>{const t=talent(n.dataset.id),rd=n.querySelector('.arbre-rond');if(!t||!rd||n.querySelector(':scope>.frise-cout')||(a.talents||[]).includes(t.id))return;
-    const prix=coutPalier(t,1);if(!(prix>0))return;const s=document.createElement('span');s.className='frise-cout'+(n.classList.contains('verrou')?' ferme':'');s.title=texteMarques(prix);for(let i=0;i<prix;i++)s.append(iconeMarque('marque-ico'));
-    // v1.486 : à côté du rond, pas dedans — le filtre qui pâlit un talent encore à acheter ne grise plus ses Marques. Calées sur le coin du rond.
-    s.style.setProperty('--rd-r',(n.clientWidth-rd.offsetLeft-rd.offsetWidth)+'px');s.style.setProperty('--rd-t',rd.offsetTop+'px');n.append(s)})}}
 
 /* v1.485 — Dans la fiche du talent : ses Marques grisées si son bouton est fermé (palier pas encore ouvert, arbre pas encore atteint) ;
    celles d'une amélioration, si son talent est fermé ou pas encore pris. */

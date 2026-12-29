@@ -291,6 +291,138 @@ body.vue-joueur .troupe-bas{display:none}
 #hero-reglages[hidden]{display:none}
 .hero-talents-libres{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
 
+/* ---------- Talents et tirages (v1.643, tirages.js) ----------
+   --r : la teinte d'une rareté, celle des objets ; --g1 et --g2 : le dedans d'un rond, à la couleur de sa nature, comme à la Table. */
+:is(.tal-page,.tirage-page,.tal-ameliorations,.banque){--ac-police:'Aspre AO',Georgia,serif;font:400 var(--ac-corps)/1.28 var(--ac-police);color:#FFF8E9}
+[data-rarete=normal]{--r:#D3DFF7}[data-rarete=peu]{--r:#91D093}[data-rarete=rare]{--r:#8EC3F9}[data-rarete=epique]{--r:#C1B0FD}
+.tal-rond{--g1:#6f83b8;--g2:#1d2b5e;--t:44px;position:relative;display:grid;place-items:center;box-sizing:border-box;flex:none;width:var(--t);height:var(--t);border-radius:50%;background:url(img/ui/kit-manette.webp) center/100% 100% no-repeat,radial-gradient(circle closest-side at 50% 50%,var(--g1),var(--g2) 84%,transparent 86%);color:#FFF8E9;font-size:calc(var(--t)*.4);line-height:1}
+.tal-rond>*{width:54%!important;height:54%!important;object-fit:contain;filter:drop-shadow(0 2px 2px #06102899)}
+.tal-rond.t-act{--g1:#5fb2ff;--g2:#123c86}.tal-rond.t-abon{--g1:#46dcc0;--g2:#0b564e}.tal-rond.t-mait{--g1:#ffd65e;--g2:#8a5408}.tal-rond.t-mvt{--g1:#e39a5f;--g2:#5c2f14}.tal-rond.t-reac{--g1:#bd8ff5;--g2:#452080}.tal-rond.t-pass{--g1:#a9b4cc;--g2:#3a435c}
+:is(.tal-nom,.tal-fiche-tete) small{color:#BEDAFD}:is(.tal-nom,.tal-fiche-tete) small.t-act{color:#8EC3F9}:is(.tal-nom,.tal-fiche-tete) small.t-abon{color:#7DE8D2}:is(.tal-nom,.tal-fiche-tete) small.t-mait{color:#F6CB73}:is(.tal-nom,.tal-fiche-tete) small.t-mvt{color:#EBB48B}:is(.tal-nom,.tal-fiche-tete) small.t-reac{color:#CDB0F8}
+.tal-heros{display:inline-flex;align-items:center;gap:.55em;font:400 var(--ac-corps)/1.2 var(--ac-police);color:#E3EFFF}
+.tal-heros b{font-weight:500;color:#FFF8E9}
+.tal-heros i{width:7px;height:7px;background:var(--ao-img-losange-or) center/contain no-repeat}
+.tal-heros em{padding:.45em 1.1em;background:var(--ao-img-ressource) center/100% 100% no-repeat;font-style:normal;font-weight:500;color:#FFE4A9;white-space:nowrap}
+#arbres .arbres-v2:has(>.arbres-v2-arbre>:is(.tal-page,.tirage-page)){grid-template-columns:minmax(0,1fr)!important;min-height:0}
+#arbres .arbres-v2-arbre:has(>:is(.tal-page,.tirage-page)){box-sizing:border-box;height:100%;min-height:0;overflow:auto}
+.tal-page{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:clamp(12px,1.2vw,22px);box-sizing:border-box;height:100%;min-height:470px;padding:2px 4px 4px}
+:is(.tal-gauche,.tal-droite){display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(10px,1vw,18px);min-width:0;min-height:0}
+.tal-droite{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.tal-outils{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tal-boutons{display:flex;gap:10px}
+.tal-boutons:empty{display:none}
+#arbres .tal-outils :is(.tal-cherche,select){box-sizing:border-box;flex:none;width:auto;min-width:0;height:38px;min-height:0;margin:0;padding:.4em .7em;border:1px solid #89B3E288;border-radius:4px;background-color:#0D1D41B8;color:#FFF8E9;font:400 var(--ac-note)/1.2 var(--ac-police)}
+#arbres .tal-outils .tal-cherche{flex:1 1 9em}
+#arbres .tal-page .tal-outils select{padding-right:2.4em}
+.tal-equipes{display:flex;flex-direction:row;align-items:center;gap:.45em;box-sizing:border-box;height:38px;margin:0;padding:0 .7em;border:1px solid #89B3E288;border-radius:4px;background:#0D1D41B8;font-size:var(--ac-note);white-space:nowrap;cursor:pointer}
+.tal-equipes input{width:auto;margin:0}
+#arbres :is(.tal-page,.tirage-page) .ao-btn{min-height:38px;padding:0 .7em;font:500 var(--ac-note)/1.2 var(--ac-police);white-space:nowrap}
+.tal-listes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1vw,18px);min-height:0}
+#arbres .tal-page>div>.ao-panneau,#arbres .tal-listes>.ao-panneau{display:flex;flex-direction:column;min-width:0;min-height:0;padding:clamp(10px,1vw,18px)}
+.tal-tete{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.tal-tete h4,.tal-fiche h4{margin:0;font:500 1.06em/1.2 var(--ac-police);color:#FFF8E9}
+.tal-fiche .tal-fiche-tete h4{font-size:1.4em;line-height:1.1}
+.tal-tete b{font-weight:500;color:#FFE4A9}
+.tirage-filet{position:relative;display:block;flex:none;height:1px;margin:.6em 0;background:linear-gradient(90deg,transparent,#D8B57C 20%,#D8B57C 80%,transparent)}
+.tirage-filet::before{content:'';position:absolute;left:calc(50% - 4px);top:-4px;width:9px;height:9px;background:var(--ao-img-losange-or) center/contain no-repeat}
+.tal-liste{overflow:auto;min-height:0;margin:0 -4px;padding:2px 4px}
+.tal-ligne{display:flex;align-items:center;gap:.7em;box-sizing:border-box;min-height:58px;padding:5px 8px;border-radius:4px;cursor:pointer}
+.tal-ligne:nth-of-type(even){background:#0D1B3B70}
+.tal-ligne[hidden]{display:none}
+.tal-ligne:hover{background:#B9DAF01A}
+.tal-ligne.choisie{background:linear-gradient(90deg,#C1B0FD1F,#0D1B3B70);box-shadow:inset 0 0 0 1.5px #F6CB73}
+.tal-ligne.choisie b{color:#F6CB73}
+.tal-ligne:focus-visible,.tal-rond:focus-visible{outline:3px solid #FFF4AD;outline-offset:1px}
+.tal-nom{display:grid;flex:1;min-width:0;line-height:1.2}
+.tal-nom b{font-weight:500;overflow-wrap:anywhere}
+.tal-nom small{font-size:.82em}
+#arbres .tal-pose{display:grid;place-items:center;flex:none;width:26px;height:26px;min-width:0;min-height:0;margin:0;padding:0;border:1px solid #7295BD;border-image:none;border-radius:50%;background:#0D1D41B8;box-shadow:none;color:#BEDAFD;font:500 15px/1 var(--ac-police);text-shadow:none}
+#arbres .tal-pose.on{border-color:#46DCC0;background:#0B564E;color:#E3EFFF}
+#arbres .tal-pose:disabled{opacity:.5}
+.tal-fiche{gap:.7em}
+#arbres .tal-page>div>.tal-fiche{overflow:auto}
+.tal-fiche-tete{display:flex;align-items:center;gap:.9em}
+.tal-fiche-tete .tal-rond{--t:clamp(56px,4.6vw,84px)}
+.tal-fiche-tete>div{flex:1;min-width:0}
+.tal-fiche-tete small{display:flex;align-items:center;gap:.5em;font-size:.88em}
+.tal-texte{margin:0;font-size:.94em;line-height:1.35;color:#E3EFFF}
+.tal-fiche .accueil-titre{display:flex;align-items:center;gap:12px;margin:.5em 0 0}
+.tal-amelioration{padding:.5em .8em;border-left:3px solid var(--r);background:#0D1B3B70}
+.tal-amelioration>p:first-child{display:flex;align-items:baseline;gap:.5em;margin:0 0 .15em}
+.tal-amelioration i{font-style:normal;color:#7DE8D2}
+.tal-amelioration b{flex:1;font-weight:500}
+.tal-amelioration small{font-size:.82em;color:var(--r)}
+/* La rosace de la fiche : la même figure qu'à la Table, à l'échelle de son cadre. */
+.tal-rosace{position:relative;flex:1;min-height:0;container-type:size}
+.tal-rosace>.tal-rond{--u:min(100cqw/390,100cqh/305);--x:0;--y:0;--t:calc(84*var(--u));position:absolute;left:calc(50% + (90 + var(--x))*var(--u) - var(--t)/2);top:calc(50% + (38 + var(--y))*var(--u) - var(--t)/2);cursor:pointer}
+.tal-rosace>[data-rang="0"]{--t:calc(128*var(--u));background:url(img/ui/kit-manette-gros.webp) center/100% 100% no-repeat;cursor:default}
+.tal-rosace>[data-rang="1"]{--x:-141;--y:58}.tal-rosace>[data-rang="2"]{--x:-131;--y:-37}.tal-rosace>[data-rang="3"]{--x:-70;--y:-112}
+.tal-rosace>[data-rang="4"]{--x:34;--y:-134;--t:calc(108*var(--u));background:url(img/ui/kit-manette-or.webp) center/100% 100% no-repeat,radial-gradient(circle closest-side at 50% 50%,var(--g1),var(--g2) 74%,transparent 76%)}
+.tal-rosace>[data-rang="5"]{--x:-236;--y:72;--t:calc(66*var(--u))}.tal-rosace>[data-rang="6"]{--x:-228;--y:-14;--t:calc(66*var(--u))}.tal-rosace>[data-rang="7"]{--x:-198;--y:-96;--t:calc(66*var(--u))}
+.tal-rosace>.libre{--g1:#0c1534a6;--g2:#0c1534a6;color:#F6CB73;opacity:.75}
+.tal-rosace>.choisie{filter:drop-shadow(0 0 7px #F6CB73)}
+.tal-rosace>.cible-place{opacity:1;outline:3px solid #F6CB73;outline-offset:2px}
+.tal-rosace>.tal-fixe{--u:min(100cqw/390,100cqh/305);position:absolute;left:calc(50% + 90*var(--u));top:calc(50% + 108*var(--u));translate:-50%;font-size:var(--ac-note);color:#BEDAFD;white-space:nowrap}
+#arbres .tal-aide{margin:0;font-size:var(--ac-note);text-align:center;color:#D3DFF7}
+/* Le tirage. */
+.tirage-page{display:flex;flex-direction:column;align-items:center;box-sizing:border-box;min-height:100%;padding:clamp(4px,1vh,16px) 6px 8px;text-align:center}
+.tirage-page>h4{margin:0;font:500 clamp(24px,2vw,38px)/1.2 var(--ac-police);color:#FFF8E9}
+.tirage-page .tirage-sous{margin:.3em 0 0;color:#D3DFF7}
+.tirage-page>.tirage-filet{width:min(420px,70%);margin:1.1em 0 1.4em}
+.tirage-cartes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,22px);width:100%;padding-top:14px}
+.tirage-cartes.beaucoup{grid-template-columns:repeat(auto-fill,minmax(clamp(170px,14vw,240px),1fr))}
+#arbres .tirage-carte{position:relative;display:flex;flex-direction:column;align-items:center;gap:.5em;box-sizing:border-box;width:auto;min-width:0;height:auto;min-height:clamp(330px,47vh,520px);margin:0;padding:1.3em .95em 3.6em;border:2px solid color-mix(in srgb,var(--r) 75%,#0A1633);border-image:none;border-radius:6px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--r) 30%,transparent),transparent 62%),linear-gradient(180deg,#12234Ef0,#0A1633f5);box-shadow:inset 0 0 0 4px #0A1633,inset 0 0 0 5px color-mix(in srgb,var(--r) 38%,transparent),0 8px 20px #020D2380;color:#FFF8E9;font:400 var(--ac-corps)/1.28 var(--ac-police);letter-spacing:0;text-align:center;text-shadow:none;text-transform:none;white-space:normal;cursor:pointer;transition:translate .15s}
+#arbres .tirage-carte:hover{filter:brightness(1.08)}
+#arbres .tirage-carte::before,#arbres .tirage-carte::after{content:'';position:absolute;left:calc(50% - 6px);width:11px;height:11px;rotate:45deg;border:1px solid var(--r);background:#0A1633}
+#arbres .tirage-carte::before{top:-7px}#arbres .tirage-carte::after{bottom:-7px}
+#arbres .tirage-carte.choisie{translate:0 -12px;border-color:#F6CB73;box-shadow:0 0 0 2px #C98A2B,inset 0 0 0 2px #C98A2B,inset 0 0 0 3px #FFE7B0,0 0 24px #F6CB7359,0 12px 24px #020D2380}
+.tirage-rarete{font-size:.84em;letter-spacing:.14em;text-transform:uppercase;color:var(--r)}
+.tirage-carte .tal-rond{--t:clamp(76px,6.4vw,118px);margin:.2em 0;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--r) 60%,transparent))}
+.tirage-carte strong{font:500 1.16em/1.15 var(--ac-police);overflow-wrap:anywhere}
+.tirage-quoi{font-size:.82em;color:var(--r)}
+.tirage-carte .tirage-filet{width:80%;margin:.35em 0}
+.tirage-carte .tal-texte{flex:1;margin:0}
+.tirage-bonus{display:flex;flex-wrap:wrap;justify-content:center;gap:.25em .8em;padding:.35em .8em;border-radius:4px;background:#0D1B3B99;font-size:.88em}
+.tirage-bonus>span{display:inline-flex;align-items:center;gap:.35em}
+.tirage-bonus>span>:first-child:not(:last-child){width:1.4em!important;height:1.4em!important}
+.tirage-coche{position:absolute;bottom:18px;display:grid;place-items:center;width:30px;height:30px;box-sizing:border-box;border:1px solid var(--r);border-radius:50%;background:#0A1633;color:#462D15;font-weight:500}
+.choisie>.tirage-coche{border-color:#FFE7B0;background:radial-gradient(circle at 50% 30%,#FFE7B0,#D89B3A)}
+.tirage-valide{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1.6em;margin:2em 0 .8em}
+#arbres .tirage-valide .ao-btn{min-height:46px;padding:0 1.6em;font-size:var(--ac-corps);letter-spacing:.04em;text-transform:uppercase}
+.tirage-outils{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+.tirage-page .tirage-chances{display:flex;flex-wrap:wrap;justify-content:center;gap:.3em 1.5em;margin:auto 0 0;padding-top:1.1em;font-size:var(--ac-note);color:#BEDAFD}
+.tirage-chances span{color:var(--r)}
+.tirage-chances span::before{content:'';display:inline-block;width:.5em;height:.5em;margin-right:.6em;rotate:45deg;background:var(--r);vertical-align:.12em}
+/* L'éditeur : la section Tirages, la fenêtre des améliorations d'un talent, la banque au bas de l'onglet Talents. */
+.tirage-bonus-choix{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:10px}
+.tirage-bonus-choix>span{font-weight:600}
+.tirage-bonus-choix small{color:var(--muted)}
+.paliers-table tr.cache,.b-tirage [hidden]{display:none!important}
+.onglets-talent{display:flex;gap:6px;margin:0 0 14px}
+.tal-ameliorations{display:grid;gap:18px;width:auto}
+.tal-ameliorations .accueil-titre{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.tal-ameliorations .accueil-titre h3{margin:0;font:500 1em/1.1 var(--ac-police);letter-spacing:.04em;text-transform:uppercase;color:var(--r)}
+.tal-ameliorations .accueil-titre i{flex:1;height:1px;background:linear-gradient(90deg,var(--r),transparent)}
+.ams-ligne{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto;align-items:center;gap:12px;padding:7px 10px;border-left:3px solid var(--r)}
+.ams-ligne:nth-of-type(even){background:#0D1B3B70}
+.ams-ligne.ecartee>:is(.tal-rond,div){opacity:.55}
+.ams-ligne b{font-weight:500}
+.ams-ligne small{color:#BEDAFD}
+.ams-ligne select{width:auto;margin:0}
+.livre-cols:has(>.banque:not([hidden])){grid-template-rows:minmax(0,1fr) auto;row-gap:0}
+.livre-cols:has(>.banque:not([hidden]))>:is(:first-child,.livre-fiche){grid-row:1/3}
+.livre-cols>.banque{grid-column:2;grid-row:2;min-width:0;padding:12px 12px 14px 4px;border-top:1px solid #B1D5FF47}
+.banque[hidden]{display:none}
+.banque .accueil-titre{display:flex;align-items:center;gap:12px;margin:0 0 .6em}
+.banque-raretes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,.9vw,16px)}
+.banque section{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;max-height:17vh;overflow:auto;padding:8px 10px;border-top:2px solid var(--r);background:#0D1B3B70}
+.banque section>p{display:flex;align-items:center;justify-content:space-between;flex:1 0 100%;margin:0;font-size:.84em;letter-spacing:.08em;text-transform:uppercase;color:var(--r)}
+.banque section>button{width:auto;min-height:0;margin:0;padding:.35em .8em;border:1px solid var(--r);border-image:none;border-radius:4px;background:#0A1633;box-shadow:none;color:#FFF8E9;font:400 .84em/1.2 var(--ac-police);letter-spacing:0;text-transform:none;text-shadow:none;cursor:grab}
+.livre .banque section>p>.livre-plus{margin:0}
+.banque-tenue .cat-carte.hors-banque{opacity:.35}
+.livre .cat-carte.cible-place>.cat-pill{outline:3px solid #F6CB73;outline-offset:2px}
+#choix-tirage-form{display:grid;gap:10px;min-width:min(620px,80vw)}
+.choix-tirage-ligne{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:10px}
 /* ---------- Les livres (v1.636, même maquette) : un titre et ses outils, une liste à gauche, des pages à droite ---------- */
 .livre{--ac-corps:clamp(16px,1.16vw,22px);--ac-note:clamp(13px,.97vw,17px);--ac-pad:clamp(18px,2.4vw,48px);--clair:#FFE7B0;box-sizing:border-box;max-width:2000px;margin:0 auto;padding:clamp(16px,2.3vh,32px) var(--ac-pad) 0;font:400 var(--ac-corps)/1.24 var(--ac-police);color:#FFF8E9;text-shadow:var(--ao-ombre)}
 .livre-tete{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:48px;margin-bottom:20px}
@@ -915,14 +1047,6 @@ body.ui-refonte main.layout .barre-actions>.portrait-actif>.cellule-plasma[hidde
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.cellule-plasma>.de-plasma{position:absolute;width:22px;height:22px;margin:0;border-radius:6px;transform:translate(-50%,-50%);box-sizing:border-box}
 body.ui-refonte main.layout .barre-actions>.portrait-actif>.cellule-plasma>.de-plasma::after{inset:6px}
 /* v1.476 — Talents d'espèce en carrés, au bouton de leur type (comme la frise). */
-body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud .arbre-rond{border:0!important;border-radius:11%!important;box-shadow:none!important;background:url(img/ui/kit-btn-autre.webp) center/100% 100% no-repeat!important}
-body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-act .arbre-rond{background-image:url(img/ui/kit-btn-action.webp)!important}
-body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-mait .arbre-rond{background-image:url(img/ui/kit-btn-maitrise.webp)!important}
-body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-mvt .arbre-rond{background-image:url(img/ui/kit-btn-mouvement.webp)!important}
-body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-reac .arbre-rond{background-image:url(img/ui/kit-btn-reaction.webp)!important}
-body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-abon .arbre-rond{background-image:url(img/ui/kit-btn-bonus.webp)!important}
-body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.t-pass .arbre-rond{background-image:url(img/ui/kit-btn-passif.webp)!important}
-body.ui-refonte #arbres .especes-detail .arbre-plan>.arbre-noeud.verrou .arbre-rond{filter:grayscale(1);opacity:.55}
 /* v1.480 — Le cercle de l'adversaire ciblé (ou à portée), dans la barre d'action, à la couleur de son type : solitaire rouge, boss violet,
    élite (alpha) doré ; standard, gris (déjà là). */
 body.ui-refonte .portrait-actif .pa-focus.type-solitaire{background-image:url(img/ui/kit-focus-solitaire.webp)}

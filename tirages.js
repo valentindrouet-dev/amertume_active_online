@@ -1,0 +1,186 @@
+/* v1.643 — Les talents par tirages (la règle est dans combat.js, tireCartes) : l'onglet Talents d'un aventurier, la page où il choisit ses cartes,
+   sa rosace de combat ; puis, au MJ, les améliorations d'un talent et la banque des améliorations génériques. */
+const talEl=(tag,cls,...x)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...x.filter(v=>v||v===0));return e};
+const talBouton=(texte,fn,or)=>{const b=lienFiche(texte,fn,'ao-btn');if(or)b.dataset.aoTon='or';return b};
+// Un talent tel que cet aventurier le voit : son élément, son logo à défaut celui du talent qu'il améliore.
+const talVu=(t,a)=>talentPourAventurier(talentPourElement(logoHerite(t),a?elementDe(a):null),a);
+const parentDe=t=>{const c=lisChemin(t);return c?talent(c.de):null};
+const infoRarete=k=>RARETES_TALENT.find(([c])=>c===k)||RARETES_TALENT[0];
+function talRond(t,a){const v=talVu(t,a),r=talEl('span','tal-rond t-'+talentType(estAmelioration(t)?parentDe(t)||t:t)[0],logoTalent(v)||GLYPHES_TALENT[t.type]||'✦');r.setAttribute('aria-hidden','true');return r}
+// Son texte, écrit par le MJ ; un Ajustement sans texte dit ses chiffres.
+const texteDuTalent=t=>String(t.effects||'').trim()||(t.effet==='ajuste'?texteBrut(phraseTalent('ajuste',t.params)):'');
+function talTexte(t,a,cls='tal-texte'){const p=talEl('p',cls);texteEnrichi(p,texteDuTalent(talentAuPalier(talVu(t,a),a?palierDe(a,t)||1:1))||'Effet à préciser.',nomsDeLArbre(parentDe(t)||t),a);return p}
+const ameliorationsAcquises=(a,t)=>(a.talents||[]).map(talent).filter(x=>x&&estAmelioration(x)&&!estBonus(x)&&(lisChemin(x)||{}).de===t.id);
+
+let tirageVu=null,tirageCle='',tiragePris=new Set(),tirageRemis='',talentVu='',talentTri='nature',talentsEquipes=false,talentCherche='',rosaceTenu='';
+const peutTirer=a=>!arbresEnLecture()&&!figeEnCombat(a);
+function apresTirage(){renderArbres();renderHeroes();render();scheduleSave();if(typeof pousserBientot==='function')pousserBientot()}
+// Sans ce qu'un tirage passé lui avait donné : le refaire part de là.
+const sansTirage=(a,k)=>{const l=cartesPrises(faitsTirages(a)[k]).map(c=>c.id);return {...a,talents:(a.talents||[]).filter(id=>!l.includes(id))}};
+const tiragesAFaire=a=>tiragesDus(a)+(a&&a.tirages&&a.tirages.departDu?1:0);
+
+/* ---------- L'onglet ---------- */
+const pageDeTirage=a=>!!a&&!!a.hero&&!!a.tirages&&(!!(tirageVu&&tirageVu.id===a.id)||(tiragesAFaire(a)>0&&tirageRemis!==a.id&&peutTirer(a)));
+function ongletTalentsEl(a){if(!pageDeTirage(a)){tirageVu=null;return pageTalents(a)}
+ return !tirageVu&&a.tirages.departDu?pageDepart(a):pageTirage(a,tirageVu?tirageVu.k:faitsTirages(a).length)}
+// À droite du grand titre : qui il est.
+const enteteHeros=a=>talEl('span','tal-heros',talEl('b','',a.name),talEl('i'),classeHeros(a),talEl('em','','Niv. '+niveauAccueil(a)));
+
+/* ---------- La page de tirage ---------- */
+function carteTirage(c,k,niveau,a,choix,choisit){const t=talent(c.id);if(!t)return null;
+ const ame=estAmelioration(t),r=rareteTalent(t),[,nom,,quoi]=infoRarete(r),p=ame&&parentDe(t),v=talVu(t,a),on=choix.has(k),b=talEl('button','tirage-carte'+(on?' choisie':''));
+ b.type='button';b.dataset.rarete=r;b.setAttribute('role','checkbox');b.setAttribute('aria-checked',String(on));
+ const nomT=nomEnClair(v.name),deQui=p&&!cleTalent(nomT).includes(cleTalent(p.name))?' · '+nomEnClair(talVu(p,a).name):'';
+ b.append(talEl('span','tirage-rarete',nom),talRond(t,a),talEl('strong','',nomT),talEl('span','tirage-quoi',ame?quoi+deQui:'Nouveau talent · '+talentType(t)[2]),talEl('i','tirage-filet'),talTexte(t,a));
+ if(c.bonus&&c.bonus.length)b.append(talEl('span','tirage-bonus',...c.bonus.map(x=>talEl('span','',logoBonus(x),libelleBonusEl(x)))));
+ b.append(talEl('span','tirage-coche',on?'✓':''));b.onclick=()=>choisit(k);return b}
+function pageCartes(a,{titre,sous,cartes,niveau,n,valide,outils=[],pied=true}){const cle=a.id+':'+niveau;if(tirageCle!==cle){tirageCle=cle;tiragePris=new Set(tirageVu?(faitsTirages(a)[tirageVu.k]||{}).pris:[])}
+ tiragePris=new Set([...tiragePris].filter(i=>cartes[i]));const combien=Math.min(n,cartes.length),plein=tiragePris.size===combien;
+ // Une carte de trop chasse la première choisie.
+ const choisit=k=>{if(!peutTirer(a))return;if(!tiragePris.delete(k)){if(tiragePris.size>=combien)tiragePris.delete([...tiragePris][0]);tiragePris.add(k)}renderArbres()};
+ const ok=talBouton('Valider mes choix',()=>{if(!peutTirer(a)||tiragePris.size!==combien)return;const l=[...tiragePris].sort((x,y)=>x-y);tiragePris=new Set();tirageCle='';valide(l);apresTirage()},true);ok.disabled=!plein||!peutTirer(a);
+ const g=talEl('div','tirage-cartes',...cartes.map((c,k)=>carteTirage(c,k,niveau,a,tiragePris,choisit)));if(cartes.length>CARTES_TIRAGE)g.classList.add('beaucoup');
+ return talEl('div','tirage-page',talEl('h4','',titre),sous&&talEl('p','tirage-sous',sous),talEl('i','tirage-filet'),g,
+  talEl('div','tirage-valide',talEl('span','',tiragePris.size+' / '+combien+(combien>1?' sélectionnées':' sélectionnée')),ok),
+  talEl('div','tirage-outils',...outils),
+  pied&&talEl('p','tirage-chances','Améliorations',...RARETES_TALENT.map(([k,nom,c])=>{const s=talEl('span','',nom+' '+c+' %');s.dataset.rarete=k;return s})))}
+const sousTirage='Les talents et les améliorations choisis seront ajoutés à votre fiche.';
+const retourTalents=a=>talBouton('Mes talents',()=>{tirageVu=null;tirageRemis=a.id;renderArbres()});
+function pageDepart(a){const l=talentsDeDepart(a,catalog.talents);if(!l.length){delete a.tirages.departDu;scheduleSave();return ongletTalentsEl(a)}
+ return pageCartes(a,{titre:'Choisissez votre troisième talent',sous:sousTirage,cartes:l.map(t=>({id:t.id})),niveau:1,n:1,pied:false,outils:[retourTalents(a)],valide:([i])=>prendDepart(a,l[i])})}
+function pageTirage(a,k){const T=a.tirages,passe=k<T.faits.length,niveau=k+2;let cartes=tirageVu&&tirageVu.cartes||(passe?T.faits[k].cartes:T.cours);
+ if(!cartes){T.cours=cartes=tireCartes(a,niveau,catalog.talents);scheduleSave();if(typeof pousserBientot==='function')pousserBientot()}
+ const pose=l=>{if(passe)tirageVu.cartes=l;else T.cours=l;tirageCle='';tiragePris=new Set();renderArbres();scheduleSave();if(typeof pousserBientot==='function')pousserBientot()};
+ const va=n=>()=>{tirageVu=n<T.faits.length||tiragesDus(a)?{id:a.id,k:n}:null;tirageCle='';renderArbres()},outils=[];
+ if(view==='mj'){outils.push(talBouton('Relancer Tirage',()=>pose(tireCartes(sansTirage(a,k),niveau,catalog.talents))),talBouton('Choisir Tirage',()=>choisitTirage(a,k,cartes,pose)));
+  if(tirageVu){const av=talBouton('‹',va(k-1)),ap=talBouton('›',va(k+1));av.title='Niveau '+(niveau-1);ap.title='Niveau '+(niveau+1);av.disabled=k<1;ap.disabled=k+1>=T.faits.length+(tiragesDus(a)?1:0);outils.unshift(av,talEl('span','tirage-niveau','Niveau '+niveau),ap)}}
+ outils.push(retourTalents(a));const n=Math.min(CHOIX_TIRAGE,cartes.length);
+ return pageCartes(a,{titre:cartes.length?'Choisissez '+n+(n>1?' Améliorations':' Amélioration')+' sur '+cartes.length:'Plus aucun talent à tirer',sous:cartes.length?sousTirage:'',cartes,niveau,n:CHOIX_TIRAGE,outils,
+  valide:pris=>{poseTirage(a,k,cartes,pris,catalog.talents);if(!passe)delete T.cours;tirageVu=null}})}
+/* Le MJ compose le tirage : à chaque place une carte, parmi tout ce qu'il pourrait tirer, le niveau mis à part ; et son bonus. */
+let choixTirageDlg=null;
+function choisitTirage(a,k,cartes,pose){const niveau=k+2,L=catalog.talents,T=talentsTirables(sansTirage(a,k),NIVEAU_MAX,L);
+ choixTirageDlg??=dialog('choix-tirage','Choisir Tirage','<form id="choix-tirage-form"></form>');const f=$('choix-tirage-form');f.replaceChildren();
+ const nom=t=>nomEnClair(talVu(t,a).name),groupes=[[classeHeros(a),T.classe],['Génériques',T.generique],...RARETES_TALENT.map(([c,n])=>['Améliorations · '+n,T.ames.filter(t=>rareteTalent(t)===c)])];
+ const lignes=Array.from({length:CARTES_TIRAGE},(_,i)=>{const c=cartes[i],s=document.createElement('select'),b=document.createElement('select');s.setAttribute('aria-label','Carte '+(i+1));b.setAttribute('aria-label','Bonus de la carte '+(i+1));
+  s.add(new Option('—',''));groupes.forEach(([g,l])=>{if(!l.length)return;const o=document.createElement('optgroup');o.label=g;l.forEach(t=>o.append(new Option((estAmelioration(t)?nom(parentDe(t))+' — ':'')+nom(t),t.id)));s.append(o)});s.value=c?c.id:'';
+  if(c)b.add(new Option(c.bonus.map(x=>libelleBonus(x)).join(', ')||'Sans bonus','='));b.add(new Option('Au hasard',''));
+  BONUS_TIRAGE.forEach(([q,n,v])=>(q==='comp'?COMPETENCES.map((x,j)=>[q+':'+j,x]):[[q,n]]).forEach(([val,x])=>b.add(new Option('+'+(v||niveau*2)+' '+x,val))));
+  f.append(talEl('div','choix-tirage-ligne',s,b));return [s,b,c]});
+ const ok=talEl('button','primary','Choisir');f.append(talEl('div','form-actions',ok));
+ f.onsubmit=e=>{e.preventDefault();const vus=new Set(),l=[];for(const [s,b,c] of lignes){const t=talent(s.value);if(!t||vus.has(t.id))continue;vus.add(t.id);const [q,j]=b.value.split(':'),d=BONUS_TIRAGE.find(([x])=>x===q);
+   l.push({id:t.id,bonus:b.value==='='&&c?c.bonus:d?[{carac:q,valeur:d[2]||niveau*2,...(q==='comp'?{comp:Number(j)}:{})}]:bonusTirage(t,niveau)})}
+  choixTirageDlg.close();pose(l)};
+ choixTirageDlg.showModal()}
+
+/* ---------- La page des talents acquis ---------- */
+function pageTalents(a){const libre=peutTirer(a)&&Array.isArray(a.rosace),tenus=talentsTenus(a.talents,catalog.talents).filter(t=>!estBonus(t)&&!estVide(t)&&!estAmelioration(t)&&t.spherier!==true&&!estFamilleMetier(talentFamily(t)));
+ const place=t=>vaEnRosace(t,tenus),pose=t=>!Array.isArray(a.rosace)||a.rosace.includes(t.id),rang=t=>ORDRE_TYPES_TALENTS.indexOf(talentType(t)[0]),nom=t=>nomEnClair(talVu(t,a).name);
+ const tri=(x,y)=>(talentTri==='nom'?0:rang(x)-rang(y))||nom(x).localeCompare(nom(y),'fr'),actifs=tenus.filter(t=>TYPES_ROSACE.includes(t.type)).sort(tri),passifs=tenus.filter(t=>!TYPES_ROSACE.includes(t.type)).sort(tri);
+ const choisi=tenus.find(t=>t.id===talentVu)||actifs[0]||passifs[0]||null,choisit=t=>{talentVu=t.id;renderArbres()};
+ const equipe=(t,k)=>{if(!libre)return;if(k===undefined&&pose(t))a.rosace=a.rosace.map(id=>id===t.id?null:id);else if(!equipeRosace(a,t,k))return;talentVu=t.id;apresTirage()};
+ const tirable=(e,t)=>{if(!libre||!place(t))return;e.draggable=true;e.addEventListener('dragstart',ev=>{rosaceTenu=t.id;if(typeof fermerBulle==='function')fermerBulle();try{ev.dataTransfer.setData('text/plain',t.id);ev.dataTransfer.effectAllowed='move'}catch(_){}});e.addEventListener('dragend',()=>{rosaceTenu=''})};
+ const ligne=t=>{const l=talEl('div','tal-ligne'+(t===choisi?' choisie':''),talRond(t,a),talEl('span','tal-nom',talEl('b','',nom(t)),talEl('small','t-'+talentType(t)[0],talentType(t)[2])));l.tabIndex=0;l.setAttribute('role','button');l.setAttribute('aria-pressed',String(t===choisi));
+  l.dataset.nom=nom(t).toLowerCase();l.dataset.equipe=pose(t)&&place(t)?'1':'';l.onclick=()=>choisit(t);l.onkeydown=e=>{if(e.target===l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choisit(t)}};
+  if(place(t)&&Array.isArray(a.rosace)){const on=pose(t),b=talEl('button','tal-pose'+(on?' on':''),on?'✓':'+');b.type='button';b.title=on?'Déséquiper':'Équiper';b.setAttribute('aria-label',b.title+' '+nom(t));b.disabled=!libre||(!on&&!a.rosace.includes(null));b.onclick=e=>{e.stopPropagation();equipe(t)};l.append(b)}
+  tirable(l,t);return l};
+ const colonne=(titre,l,groupe)=>talEl('section','ao-panneau tal-colonne',talEl('div','tal-tete',talEl('h4','',titre),talEl('b','',l.length||'0')),talEl('i','tirage-filet'),talEl('div','tal-liste',groupe&&l.length&&titreFilet(groupe),...l.map(ligne)));
+ // Les filtres, sans tout redessiner : la frappe garde son champ.
+ const cherche=document.createElement('input'),filtre=()=>page.querySelectorAll('.tal-ligne').forEach(l=>l.hidden=!l.dataset.nom.includes(talentCherche.trim().toLowerCase())||talentsEquipes&&!l.dataset.equipe);
+ cherche.type='search';cherche.className='tal-cherche';cherche.placeholder='Chercher un talent…';cherche.setAttribute('aria-label','Chercher un talent');cherche.value=talentCherche;cherche.oninput=()=>{talentCherche=cherche.value;filtre()};
+ if(document.activeElement&&document.activeElement.classList.contains('tal-cherche'))queueMicrotask(()=>{cherche.focus();cherche.setSelectionRange(cherche.value.length,cherche.value.length)});
+ const ordre=document.createElement('select');ordre.setAttribute('aria-label','Tri');ordre.append(new Option('Tri par nature','nature'),new Option('Tri par nom','nom'));ordre.value=talentTri;ordre.onchange=()=>{talentTri=ordre.value;renderArbres()};
+ const cb=document.createElement('input');cb.type='checkbox';cb.checked=talentsEquipes;cb.onchange=()=>{talentsEquipes=cb.checked;filtre()};
+ const dus=tiragesAFaire(a),outils=talEl('div','tal-outils',cherche,ordre,talEl('label','tal-equipes',cb,'Équipés'),
+  // Les deux boutons ne se séparent pas quand la ligne manque de place.
+  talEl('span','tal-boutons',dus>0&&peutTirer(a)&&talBouton('Améliorations'+(dus>1?' ('+dus+')':''),()=>{tirageRemis='';renderArbres()},true),view==='mj'&&faitsTirages(a).length>0&&talBouton('Revoir Tirages',()=>{tirageVu={id:a.id,k:faitsTirages(a).length-1};tirageCle='';renderArbres()})));
+ const listes=talEl('div','tal-listes',colonne('Talents actifs',actifs),colonne('Passifs',passifs));
+ // Lâché hors de la rosace, il la quitte.
+ listes.addEventListener('dragover',e=>{if(a.rosace&&a.rosace.includes(rosaceTenu))e.preventDefault()});listes.addEventListener('drop',e=>{const t=talent(rosaceTenu);rosaceTenu='';if(!t||!a.rosace.includes(t.id))return;e.preventDefault();equipe(t)});
+ const page=talEl('div','tal-page',talEl('div','tal-gauche',outils,listes),talEl('div','tal-droite',ficheTalentAcquis(a,choisi,choisi&&place(choisi)&&libre&&{on:pose(choisi),fait:()=>equipe(choisi),plein:!a.rosace.includes(null)}),rosaceEl(a,{libre,choisi,tenus,equipe,choisit,tirable})));
+ filtre();return page}
+// Le talent choisi : ce qu'il fait, et ce que ses tirages lui ont ajouté.
+function ficheTalentAcquis(a,t,bouton){const s=talEl('section','ao-panneau tal-fiche');if(!t)return s;const ams=ameliorationsAcquises(a,t);let b=null;
+ if(bouton){b=talBouton(bouton.on?'Déséquiper':'Équiper',bouton.fait);b.disabled=!bouton.on&&bouton.plein}
+ s.append(talEl('div','tal-fiche-tete',talRond(t,a),talEl('div','',talEl('h4','',nomEnClair(talVu(t,a).name)),talEl('small','t-'+talentType(t)[0],'● '+talentType(t)[2],pointsDeCout(coutTalent(t)))),b),talTexte(t,a));
+ if(ams.length){s.append(titreFilet('Améliorations acquises',talEl('b','',ams.length)));
+  ams.forEach(x=>{const c=talEl('div','tal-amelioration',talEl('p','',talEl('i','','✓'),talEl('b','',nomEnClair(talVu(x,a).name)),talEl('small','',infoRarete(rareteTalent(x))[1])),talTexte(x,a));c.dataset.rarete=rareteTalent(x);s.append(c)})}
+ return s}
+/* La rosace : les sept places à la disposition de la Table (refonte.css, data-rang), l'Attaque au milieu, fixe. */
+function rosaceEl(a,{libre,choisi,equipe,choisit,tirable}){const R=Array.isArray(a.rosace)?a.rosace:Array(ROSACE_PLACES).fill(null),z=talEl('div','tal-rosace');
+ R.forEach((id,k)=>{const t=id&&talent(id),b=t?talRond(t,a):talEl('span','tal-rond libre',libre?'+':'');b.dataset.rang=k+1;b.setAttribute('role','button');b.removeAttribute('aria-hidden');b.tabIndex=0;b.setAttribute('aria-label',t?nomEnClair(talVu(t,a).name):'Place libre');if(t&&t===choisi)b.classList.add('choisie');
+  // Une place libre prend le talent choisi, s'il attend dehors.
+  const clic=()=>t?choisit(t):choisi&&!R.includes(choisi.id)&&equipe(choisi,k);b.onclick=clic;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clic()}};if(t){tirable(b,t);surveille(b,()=>bulleTalentSur(b,t,{a}))}
+  b.addEventListener('dragover',e=>{if(!libre||!rosaceTenu)return;e.preventDefault();e.stopPropagation();b.classList.add('cible-place')});b.addEventListener('dragleave',()=>b.classList.remove('cible-place'));
+  b.addEventListener('drop',e=>{const x=talent(rosaceTenu);rosaceTenu='';b.classList.remove('cible-place');if(!x)return;e.preventDefault();e.stopPropagation();equipe(x,k)});z.append(b)});
+ const at=talEl('span','tal-rond tal-attaque',logoArmeEquipee(a)||'⚔');at.dataset.rang=0;z.append(at,talEl('span','tal-fixe','🔒 Attaque fixe'));
+ return talEl('section','ao-panneau tal-combat',talEl('div','tal-tete',talEl('h4','','Rosace de combat'),talEl('b','',R.filter(Boolean).length+' / '+ROSACE_PLACES)),z,libre&&talEl('p','tal-aide','Glissez un talent actif sur un emplacement.'))}
+
+/* ================= Au MJ : les talents et leurs améliorations ================= */
+// Ce qui se tire : les talents d'une classe, les Génériques, et toute amélioration.
+const familleTiree=f=>f===GENERIQUES||aUnArbre(f);
+// Ce qui prend des améliorations : un talent d'aventurier, bonus, métiers et adversaires à part.
+const prendAmeliorations=t=>!!t&&!estBonus(t)&&!estVide(t)&&t.type!=='ame'&&(familleTiree(talentFamily(t))||talentFamily(t)===FAMILLE_ESPECES);
+const choixRarete=(r,nom='rarete')=>'<select name="'+nom+'" aria-label="Rareté">'+RARETES_TALENT.map(([k,n])=>'<option value="'+k+'"'+(k===r?' selected':'')+'>'+n+'</option>').join('')+'</select>';
+function champsTirage(t){return '<section class="talent-boite b-tirage t-seul" id="talent-tirage"><h2 class="sous-titre">Tirages</h2><div class="edit-grid quatre">'
+ +'<label id="champ-rarete"><span>Rareté</span>'+choixRarete(t.type==='ame'?rareteTalent(t):'rare')+'</label>'
+ +'<label><span>À partir du niveau</span><input name="niveauTirage" type="number" min="1" max="'+NIVEAU_MAX+'" step="1" value="'+(Number(t.niveauTirage)||'')+'" placeholder="'+niveauTirage({...t,niveauTirage:0},catalog.talents)+'"></label></div>'
+ +'<label class="field-check"><input type="checkbox" name="tirable"'+(t.horsArbre?'':' checked')+'>Dans les tirages</label>'
+ +'<label class="field-check" id="champ-maitrise"><input type="checkbox" name="maitriseInitiale"'+(t.flottant===true?' checked':'')+'>Maîtrise offerte au niveau 1</label>'
+ +'<div class="tirage-bonus-choix" role="group" aria-label="Bonus de stats"><span>Bonus de stats</span>'+BONUS_TIRAGE.map(([k,n,v])=>'<label class="field-check"><input type="checkbox" name="bt_'+k+'"'+((t.bonusTirage||[]).includes(k)?' checked':'')+'>+'+(v||'(niveau × 2)')+' '+n+'</label>').join('')
+ +'<small>au hasard si rien n’est coché</small></div></section>'}
+// Ce que le type et la classe choisis laissent voir ; et l'onglet des améliorations d'un talent qui existe.
+let amsRetour='';
+function poseTirageEditeur(t,existe){amsRetour='';const f=$('talent-form').elements,maj=()=>{const ame=f.type.value==='ame',tire=ame||familleTiree(f.famille.value);
+  $('talent-tirage').hidden=!tire;$('champ-rarete').hidden=!ame;$('champ-maitrise').hidden=f.type.value!=='mait'||f.famille.value===GENERIQUES;const d=$('talent-depart');if(d)d.hidden=ame||t.flottant===true||!aUnArbre(f.famille.value)};
+ f.type.addEventListener('change',maj);f.famille.addEventListener('change',maj);maj();
+ // Une amélioration suit la classe de son talent.
+ if(t.type==='ame')f.famille.closest('label').hidden=true;
+ talentDialog.querySelectorAll('.onglets-talent').forEach(x=>x.remove());
+ if(existe&&prendAmeliorations(t))$('talent-fields').before(ongletsTalent(t,'talent'))}
+function litTirage(t,f){if(t.effet==='bonus'||!f.tirable)return;const ame=t.type==='ame';
+ delete t.majeure;if(ame&&RARETES_TALENT.some(([k])=>k===f.rarete.value))t.rarete=f.rarete.value;else delete t.rarete;
+ if(!ame){delete t.banque;if(!familleTiree(t.famille))return}
+ const n=Math.trunc(Number(f.niveauTirage.value))||0;if(n>=1)t.niveauTirage=Math.min(NIVEAU_MAX,n);else delete t.niveauTirage;
+ const l=BONUS_TIRAGE.map(([k])=>k).filter(k=>f['bt_'+k].checked);if(l.length)t.bonusTirage=l;else delete t.bonusTirage;
+ const seule=t.type==='mait'&&t.famille!==GENERIQUES&&f.maitriseInitiale.checked;
+ if(seule){catalog.talents.forEach(x=>{if(x&&x.id!==t.id&&talentFamily(x)===t.famille&&x.flottant){delete x.flottant;delete x.flottantPose}});t.flottant=t.flottantPose=true}
+ else if(!ame){delete t.flottant;delete t.flottantPose}
+ if(f.tirable.checked||seule)delete t.horsArbre;else t.horsArbre=true}
+
+/* ---------- Améliorations de ce talent ---------- */
+let amsDlg=null;
+function ongletsTalent(t,ou){const o=(nom,actif,fn)=>{const b=talEl('button','vit-onglet'+(actif?' actif':''),nom);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(actif));if(!actif)b.onclick=fn;return b},n=catalog.talents.filter(x=>x&&x.type==='ame'&&(lisChemin(x)||{}).de===t.id).length;
+ // Passer aux améliorations enregistre le talent : rien de tapé ne se perd.
+ const r=talEl('div','vit-onglets onglets-talent',o('Éditeur de Talent',ou==='talent',()=>{amsDlg.close();openTalent(catalog.talents.indexOf(t))}),o('Améliorations de ce talent · '+n,ou==='ames',()=>{const f=$('talent-form');if(!f.reportValidity())return;amsRetour=t.id;f.requestSubmit()}));r.setAttribute('role','tablist');return r}
+talentDialog.addEventListener('close',()=>{const t=amsRetour&&talent(amsRetour);amsRetour='';if(t)ouvreAmeliorations(t)});
+const prochainChemin=t=>({de:t.id,dir:'so',rang:petitsDe(t,'so').length+1});
+function apresAmelioration(){renderCatalogPages();render();scheduleSave()}
+function ouvreAmeliorations(t){if(view!=='mj'||!t)return;amsDlg??=dialog('talent-ameliorations','','<div class="tal-ameliorations"></div>');const boite=amsDlg.querySelector('.tal-ameliorations');
+ amsDlg.querySelector('h2').textContent=nomEnClair(t.name);
+ const edite=x=>{amsDlg.close();openTalent(x.id?catalog.talents.indexOf(x):null,null,x.id?null:x);amsRetour=t.id};
+ boite.replaceChildren(ongletsTalent(t,'ames'),...RARETES_TALENT.map(([k,nom])=>{const l=catalog.talents.filter(x=>x&&x.type==='ame'&&(lisChemin(x)||{}).de===t.id&&rareteTalent(x)===k),plus=talEl('button','livre-plus','+');
+  plus.type='button';plus.title='Ajouter : '+nom;plus.setAttribute('aria-label',plus.title);plus.onclick=()=>edite({name:'Amélioration',type:'ame',rarete:k,famille:talentFamily(t),voie:t.voie||'',chemin:prochainChemin(t)});
+  const s=talEl('section','',titreFilet(nom,talEl('b','',l.length||'0'),plus));s.dataset.rarete=k;
+  l.forEach(x=>{const r=talEl('div','ams-ligne'+(x.horsArbre?' ecartee':''),talRond(x),talEl('div','',talEl('b','',nomEnClair(x.name)),talTexte(x)),talEl('small','',x.horsArbre?'Écartée':'Niv. '+niveauTirage(x,catalog.talents))),c=document.createElement('span');
+   c.innerHTML=choixRarete(k);c.firstChild.onchange=e=>{x.rarete=e.target.value;delete x.majeure;apresAmelioration();ouvreAmeliorations(t)};
+   const ico=(g,titre,fn,cls='ico')=>{const b=talEl('button',cls,g);b.type='button';b.title=titre;b.setAttribute('aria-label',titre+' '+nomEnClair(x.name));b.onclick=fn;return b};
+   r.append(c.firstChild,ico('✎','Modifier',()=>edite(x)),ico('✕','Supprimer',()=>{if(!confirm('Supprimer « '+nomEnClair(x.name)+' » ?'))return;catalog.talents.splice(catalog.talents.indexOf(x),1);actors.forEach(a=>{if(a.talents)a.talents=a.talents.filter(id=>id!==x.id)});apresAmelioration();ouvreAmeliorations(t)},'ico danger'));s.append(r)});
+  return s}));
+ if(!amsDlg.open)amsDlg.showModal()}
+
+/* ---------- La banque des améliorations génériques ----------
+   Écrites une fois, par rareté, au bas de l'onglet Talents ; lâchée sur l'icône d'un talent, l'amélioration s'y copie. */
+let banqueTenue=null;
+function ajouteDeLaBanque(t,m){const k=structuredClone(m);k.id=crypto.randomUUID();delete k.banque;k.famille=talentFamily(t);k.voie=t.voie||'';k.chemin=prochainChemin(t);catalog.talents.push(k);return k}
+function poseBanque(cartes,cachee){let b=talentsPage.querySelector('.banque');if(!b){b=talEl('div','banque');talentsPage.querySelector('.livre-corps').after(b)}
+ b.hidden=cachee||view!=='mj';if(b.hidden)return;
+ b.replaceChildren(titreFilet('Améliorations génériques'),talEl('div','banque-raretes',...RARETES_TALENT.map(([k,nom])=>{const plus=talEl('button','livre-plus','+');plus.type='button';plus.title='Ajouter : '+nom;plus.setAttribute('aria-label',plus.title);
+  plus.onclick=()=>openTalent(null,null,{name:'Amélioration',type:'ame',rarete:k,famille:GENERIQUES,banque:true});
+  const c=talEl('section','',talEl('p','',nom,plus),...catalog.talents.filter(x=>x&&x.banque===true&&rareteTalent(x)===k).map(x=>{const e=talEl('button','',nomEnClair(x.name));e.type='button';e.draggable=true;
+   surveille(e,()=>bulleTalentSur(e,x,{}));e.onclick=()=>openTalent(catalog.talents.indexOf(x));
+   e.addEventListener('dragstart',ev=>{banqueTenue=x;fermerBulle();talentsPage.classList.add('banque-tenue');try{ev.dataTransfer.setData('text/plain',x.id);ev.dataTransfer.effectAllowed='copy'}catch(_){}});e.addEventListener('dragend',()=>{banqueTenue=null;talentsPage.classList.remove('banque-tenue')});return e}));
+  c.dataset.rarete=k;return c})));
+ cartes.forEach(([t,carte])=>{if(!prendAmeliorations(t)){carte.classList.add('hors-banque');return}
+  carte.addEventListener('dragover',e=>{if(!banqueTenue)return;e.preventDefault();carte.classList.add('cible-place')});carte.addEventListener('dragleave',()=>carte.classList.remove('cible-place'));
+  carte.addEventListener('drop',e=>{if(!banqueTenue)return;e.preventDefault();ajouteDeLaBanque(t,banqueTenue);banqueTenue=null;talentsPage.classList.remove('banque-tenue');livreVu.talent=t.id;apresAmelioration()})})}

@@ -71,7 +71,7 @@ function trTalent(id,k){const cle=id+'|'+k,t=performance.now(),v=trInfos.get(cle
  const a=trActeur(id),b=a&&trBoutons(a).find(x=>x.talent.id===k);let r={type:'libre',portee:'soi'};
  if(b){const c=b.code,ch=c.cle==='charge',portee=trPorteeDe(a,c);
   r={type:{act:'action',mvt:'mouvement',abon:'bonus',reac:'reaction'}[b.talent.type]||'libre',pa:b.cout.pa,pm:ch&&b.talent.type!=='mvt'?1:b.cout.pm,portee,rayon:TR_ZONE[c.cle]||0,
-   fonce:ch,distance:ch?distanceMouvement(a,items()):0,parCombat:limiteTalent(b.talent)==='combat'};
+   fonce:ch,distance:ch?distanceMouvement(a,items()):0,parCombat:limiteTalent(b.talent)==='combat',recharge:b.recharge||0};
   // Une Action bonus gratuite par une amélioration (Inspiration, Déluge, Clé à Molette) se recharge comme une Action bonus.
   if(/\bt-abon\b/.test(b.classe))r.type='bonus'}
  trInfos.set(cle,{t,v:r});return r}

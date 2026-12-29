@@ -52,6 +52,8 @@ CHAMPS_VIVANTS.push('maitriseT','maitriseTPrete','eclat');
 CHAMPS_VIVANTS.push('ingenieuxPret','limitesCombat','surBanc');
 // v1.562 : le Grimoire et les Arcanes de l'Arcaniste.
 CHAMPS_VIVANTS.push('grimoire','arcanes','arcanesPrets');
+// v1.643 : les tirages de talents, et la rosace.
+CHAMPS_VIVANTS.push('tirages','rosace');
 // v1.594 : le cadrage de l'image d'un combattant sur son rond, réglé par le MJ.
 CHAMPS_ACTEUR_MJ.push('cadrage');CHAMPS_VIVANTS.push('cadrage');
 // v1.627 : la Rapidité et la planche de sprites, réglées par le MJ.

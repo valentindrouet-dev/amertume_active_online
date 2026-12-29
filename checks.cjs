@@ -1032,25 +1032,45 @@ assert.equal(readStat('vie','7,5',1),7.5);                     // La virgule vau
 assert.equal(readStat('endu','3.9',1),3);                      // Une endurance ne se coupe pas en quatre.
 assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),25);assert.equal(readStat('level','45',1),30);
 // L'XP paie les talents : il reste l'XP gagnée moins le prix de ce qu'on tient ; le niveau suit toute l'XP.
-{const {xpDisponible,marquesGagnees}=require('./combat.js');const T=[{id:'a',couts:[1,0,0]},{id:'b',couts:[3,0,0]}];
+{const {xpDisponible,marquesGagnees}=require('./combat.js');const T=[{id:'a',famille:'Métier · Forgeron',couts:[1,0,0]},{id:'b',famille:'Métier · Forgeron',couts:[3,0,0]}];
  // v1.479 : en Marques — une par niveau (niveau 1 : 1 Marque ; 550 XP : niveau 3).
  assert.equal(marquesGagnees({xp:550}),3);assert.equal(xpDisponible({xp:500,talents:['a']},T),2);assert.equal(xpDisponible({xp:300,talents:['a','b']},T),0);assert.equal(xpDisponible({xp:0,talents:[]},T),1);}
-/* v1.479 — Le barème des Marques, dans l'arbre d'une classe : talent 1, amélioration mineure 1, majeure 2 ; la maîtrise initiale et le
-   premier talent d'Action du premier palier gratuits ; hors classe, le prix écrit. Le catalogue est global sur la page : on le pose ici. */
-{const C=require('./combat.js');const T=[{id:'ini',famille:'Gardien',type:'mait',flottant:true,couts:[9]},{id:'a1',famille:'Gardien',type:'act',groupe:1,ordreArbre:1,couts:[5]},
-  {id:'a0',famille:'Gardien',type:'act',groupe:1,ordreArbre:0,depart:true,couts:[5]},{id:'p',famille:'Gardien',type:'pass',groupe:1,couts:[4]},{id:'a10',famille:'Gardien',type:'act',groupe:10,ordreArbre:0,couts:[4]},
-  {id:'am',famille:'Gardien',type:'ame',chemin:{de:'a1',dir:'s',rang:1},couts:[3]},{id:'aM',famille:'Gardien',type:'ame',majeure:true,chemin:{de:'a1',dir:'s',rang:2},couts:[3]},
-  {id:'esp',famille:'Espèces',type:'pass',couts:[0]},{id:'met',famille:'Métier · Forgeron',type:'pass',couts:[4]},{id:'sph',famille:'Gardien',spherier:true,couts:[0,0,0]}];
- global.catalog={classes:[{name:'Gardien'}],talents:T};
- try{const c=id=>C.coutPalier(T.find(t=>t.id===id),1);
-  assert.deepEqual(['ini','a0','a1','p','a10','am','aM','esp','met','sph'].map(c),[0,0,1,1,1,1,2,0,4,0],'barème : gratuits, talent 1, mineure 1, majeure 2 ; hors classe, le prix écrit');
-  assert.equal(C.coutPalier(T[1],2),0,'pas de second palier, pas de prix');
-  // v1.485 : seul le talent coché « Talent de départ » est gratuit — le premier talent d'Action ne l'est plus de lui-même.
-  assert.equal(C.coutPalier(T.find(t=>t.id==='a1'),1),1,'un talent d’Action non coché coûte 1');assert.equal(C.coutPalier({...T.find(t=>t.id==='am'),depart:true},1),1,'une amélioration n’est jamais de départ');
+/* v1.643 — Les talents d'une classe et les Génériques se tirent : ils ne coûtent plus de Marques ; ailleurs, le prix écrit. Les tirages,
+   la rosace, le passage d'un ancien aventurier. Le catalogue est global sur la page : on le pose ici. */
+{const C=require('./combat.js');const T=[{id:'ini',famille:'Gardien',type:'mait',flottant:true,couts:[9]},{id:'a0',famille:'Gardien',type:'act',depart:true,couts:[5]},
+  {id:'a1',famille:'Gardien',type:'act',couts:[5]},{id:'p',famille:'Gardien',type:'pass',couts:[4]},{id:'a10',famille:'Gardien',type:'act',groupe:10},{id:'a4',famille:'Gardien',type:'act',niveauTirage:4},
+  {id:'non',famille:'Gardien',type:'act',horsArbre:true},{id:'autre',famille:'Mystique',type:'act'},{id:'gen',famille:'Génériques',type:'pass',couts:[2]},
+  {id:'am',famille:'Gardien',type:'ame',chemin:{de:'a1',dir:'so',rang:1},rarete:'peu',effet:'ajuste',params:{degats:2,pa:0,pm:0,recharge:-1}},{id:'aM',famille:'Gardien',type:'ame',majeure:true,chemin:{de:'a1',dir:'so',rang:2}},
+  {id:'bq',famille:'Génériques',type:'ame',banque:true,rarete:'rare'},{id:'esp',famille:'Espèces',type:'pass',couts:[0]},{id:'met',famille:'Métier · Forgeron',type:'pass',couts:[4]},{id:'sph',famille:'Gardien',spherier:true,couts:[0,0,0]}];
+ const de=id=>T.find(t=>t.id===id),graine=n=>()=>(n=(n*16807)%2147483647)/2147483647;
+ global.catalog={classes:[{name:'Gardien'},{name:'Mystique'}],talents:T};
+ try{assert.deepEqual(['ini','a0','a1','p','a10','am','aM','gen','esp','met','sph'].map(id=>C.coutPalier(de(id),1)),[0,0,0,0,0,0,0,0,0,4,0],'rien à payer pour ce qui se tire');
+  assert.equal(C.xpDisponible({xp:650,talents:['ini','a0','a1','am','met']},T),0,'seul le métier coûte');
   assert.equal(C.niveauDeXp(99999999),30,'niveau maximum 30');assert.equal(C.xpDuNiveau({xp:99999999}).pour,0);
-  assert.equal(C.ptDepenses({talents:['ini','a0','a1','am','aM','met']},T),1+1+2+4,'ce que coûte l’arbre');
-  assert.equal(C.xpDisponible({xp:650,talents:['ini','a0','a1','am']},T),4-2,'niveau 4 : 4 Marques, moins un talent et une amélioration mineure');
-  assert.deepEqual([C.xpDuNiveau({xp:0}).pour,C.xpDuNiveau({xp:350}).dans,C.xpDuNiveau({xp:350}).pour,C.xpDuNiveau({xp:350}).niveau],[100,50,350,3],'l’XP du niveau en cours');}
+  assert.deepEqual([C.xpDuNiveau({xp:0}).pour,C.xpDuNiveau({xp:350}).dans,C.xpDuNiveau({xp:350}).pour,C.xpDuNiveau({xp:350}).niveau],[100,50,350,3],'l’XP du niveau en cours');
+  assert.deepEqual(['am','aM','bq','a1'].map(id=>C.rareteTalent(de(id))),['peu','epique','rare','normal'],'une majeure d’avant est épique, un talent est normal');
+  // Un ancien aventurier : l'offert et le métier restent, le reste se regagne, un tirage par niveau monté.
+  const a={hero:true,role:'Gardienne',xp:350,talents:['a1','p','met']};assert.equal(C.passeAuxTirages(a,T),true);
+  assert.deepEqual(a.talents,['ini','a0','met']);assert.deepEqual(a.talentsAvantTirages,['a1','p','met']);assert.equal(C.tiragesDus(a),2);assert.equal(a.tirages.departDu,true);
+  assert.deepEqual(a.rosace,['ini','a0',null,null,null,null,null]);assert.equal(C.passeAuxTirages(a,T),false,'une seule fois');
+  assert.deepEqual(C.talentsDeDepart(a,T).map(t=>t.id),['a1','p']);C.prendDepart(a,de('a1'));assert.equal(a.rosace[2],'a1');assert.ok(!a.tirages.departDu);
+  // Ce qui peut sortir : ni ce qu'il tient, ni une autre classe, ni un niveau trop haut, ni la banque, ni l'écarté.
+  const o=C.talentsTirables(a,2,T);assert.deepEqual([o.classe,o.generique,o.ames].map(l=>l.map(t=>t.id)),[['p'],['gen'],['am','aM']]);
+  assert.deepEqual(C.talentsTirables(a,10,T).classe.map(t=>t.id),['p','a10','a4']);
+  const c=C.tireCartes(a,2,T,{alea:graine(7)});assert.equal(c.length,4);assert.equal(new Set(c.map(x=>x.id)).size,4,'quatre cartes différentes');assert.ok(c.every(x=>x.bonus.length===1));
+  assert.deepEqual(C.bonusTirage({bonusTirage:['endu','pv']},5),[{carac:'endu',valeur:2},{carac:'pv',valeur:10}],'les bonus cochés, tous ; les PV au double du niveau');
+  // Les chances : moitié de talents, et 40 / 30 / 20 / 10 parmi les améliorations.
+  {const L=[{id:'t',famille:'Gardien',type:'act'},...Array.from({length:40},(_,i)=>({id:'n'+i,famille:'Gardien',type:'act'})),...['normal','peu','rare','epique'].flatMap(r=>Array.from({length:10},(_,i)=>({id:r+i,famille:'Gardien',type:'ame',rarete:r,chemin:{de:'t',dir:'so',rang:i+1}})))];
+   const g=graine(11),n={};for(let i=0;i<4000;i++)C.tireCartes({hero:true,role:'Gardien',talents:['t']},2,L,{alea:g,n:1}).forEach(x=>{const k=x.id.replace(/\d+$/,'');n[k]=(n[k]||0)+1});
+   const pres=(k,p)=>assert.ok(Math.abs(n[k]/4000-p)<.03,k+' : '+n[k]/4000);pres('n',.5);pres('normal',.2);pres('peu',.15);pres('rare',.1);pres('epique',.05)}
+  // Valider, puis revoir : ce que le tirage avait donné s'en va, ce qu'on prend arrive.
+  C.poseTirage(a,0,[{id:'am',bonus:[{carac:'vie',valeur:1}]},{id:'p',bonus:[]},{id:'gen',bonus:[{carac:'pv',valeur:4}]}],[0,1],T);assert.ok(a.talents.includes('am')&&a.talents.includes('p'));assert.equal(C.tiragesDus(a),1);
+  C.poseTirage(a,0,a.tirages.faits[0].cartes,[0,2],T);assert.ok(!a.talents.includes('p')&&a.talents.includes('gen'));
+  const sans=C.bonusDe({...a,tirages:undefined},T,null),avec=C.bonusDe(a,T,null);assert.deepEqual([avec.vie-sans.vie,avec.pv-sans.pv],[1,4],'les bonus des cartes prises');
+  // La rosace : un actif n'agit que posé ; poser sur une place prise échange.
+  assert.equal(C.equipeRosace(a,de('gen')),false,'un passif n’y va pas');C.equipeRosace(a,de('a1'),0);assert.deepEqual(a.rosace.slice(0,3),['a1','a0','ini']);
+  assert.ok(C.horsRosace({...a,rosace:Array(7).fill(null)},de('a1'))&&!C.horsRosace(a,de('a1'))&&!C.horsRosace({hero:false},de('a1')));
+  assert.deepEqual(C.ajustements([{talent:de('am'),code:{cle:'ajuste'},params:de('am').params}],de('a1')),{degats:2,pa:0,pm:0,recharge:-1});}
  finally{delete global.catalog}}
 /* Un aventurier dont le centre mord sur la matière ne voit pas à travers elle : un donjon d'un seul
    tenant, ses salles en creux, ne s'ouvre pas d'un coup. Il regarde depuis le point libre le plus proche. */
@@ -1666,7 +1686,7 @@ assert.ok(src.includes("const voies=c.voies&&typeof c.voies==='object'&&!Array.i
  &&src.includes("{famille:talentFamily(t),voie:t.voie||'',de:t.id,level:Math.min(20,(t.level||1)+1)})));")
  &&src.includes("if(!avant&&talentDefauts&&talentDefauts.de){const de=talent(talentDefauts.de);")
  &&!src.includes('+ Spécialisation')&&!src.includes('arbre-col nouvelle')
- &&src.includes(" (classe?colonnesArbre(classe):[]).filter(c=>!(a&&elementaire&&!c.liste.length)&&!(V2&&!mj&&!c.liste.length)).forEach(c=>grille.append(colonne(c,classe===GENERIQUES)));")
+ &&src.includes(" (classe&&!parTirages?colonnesArbre(classe):[]).filter(c=>!(a&&elementaire&&!c.liste.length)&&!(V2&&!mj&&!c.liste.length)).forEach(c=>grille.append(colonne(c,classe===GENERIQUES)));")
  &&!src.includes("grille.append(colonne(colonneArbre(GENERIQUES,GENERIQUES,")
  &&src.includes("const oublier=(t,liste)=>{")&&src.includes("const chute=[t,...(liste?chuteArbre(avant,liste,t):[])].filter(x=>x.flottant!==true&&!estTalentDepart(x));")
  &&!feuille.includes('arbre-entre')&&!feuille.includes('arbre-enfants')&&!feuille.includes('arbre-etage')
@@ -1828,7 +1848,7 @@ assert.ok(src.includes('let arbresActeur=null,arbresClasse=null,arbreGlisse=null
  &&src.includes("const classeBase=a?classeDuHeros(a):arbresClasse;")&&src.includes("const porte=t=>!!a&&a.talents.includes(t.id);")
  &&src.includes("el.onclick=()=>{if(!a){if(mj)openTalent(catalog.talents.indexOf(t),renderArbres);return}")
  &&src.includes("const el=noeud(t,!a?'modele':acquis?'acquis':verrou?'verrou':'dispo',verrou);")
- &&src.includes("b.textContent='⚙';b.title='Arbre de talents : '+titre;")
+ &&src.includes("b.textContent='⚙';b.title=titreArbre+titre;")
  /* Un clic hors de la fenêtre la referme, et ni l'intitulé ni la notice d'édition ne paraissent sur l'arbre d'une classe. */
  &&src.includes("arbresDialog.addEventListener('click',e=>{if(e.target===arbresDialog&&!fichePosee())arbresDialog.close()});")
  &&src.includes("titre.textContent='Arbres de talents — '+(a?a.name:classe);titre.hidden=true;")&&!src.includes("$('arbres-note').hidden=!a;")&&src.includes("function noteArbres(texte){const n=$('arbres-note');n.textContent=texte||'';n.hidden=!texte}")
@@ -2881,7 +2901,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
 {const C=require('./combat.js'),src=fs.readFileSync('editor.js','utf8'),vivant=fs.readFileSync('live.js','utf8'),feuille=fs.readFileSync('editor.css','utf8');
  // Les paliers sont en sommeil ; on les rallume ici pour vérifier le modèle qui dort.
  C.PALIERS.actifs=true;
- const t={id:'o',effet:'orbes',params:{orbes:1},effects:'Un orbe',couts:[1,2,'x'],paliers:{2:{params:{orbes:2},effects:''},3:{effects:'Trois orbes'}}};
+ const t={id:'o',famille:'Métier · Forgeron',effet:'orbes',params:{orbes:1},effects:'Un orbe',couts:[1,2,'x'],paliers:{2:{params:{orbes:2},effects:''},3:{effects:'Trois orbes'}}};
  assert.equal(C.paliersDe(t),3);assert.equal(C.paliersDe({effet:'bonus'}),1);
  assert.equal(C.talentAuPalier(t,1),t,'le palier 1 est le talent lui-même');
  assert.deepEqual([2,3].map(n=>{const x=C.talentAuPalier(t,n);return [x.params.orbes,x.effects,x.palier]}),[[2,'Un orbe',2],[2,'Trois orbes',3]],'ce qu’un palier ne redit pas, il le garde');
@@ -3347,8 +3367,8 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
 {const src=fs.readFileSync('editor.js','utf8');
  assert.ok(src.includes("function openItem(i=null,apres=null,defauts=null){")&&src.includes("plus.onclick=()=>openItem(null,null,PIECE_NEUVE[key]);bloc.firstChild.append(plus)}")
   &&src.includes("const PIECE_NEUVE={melee:{category:'weapon',ranged:false,hands:1,"),'le + de chaque colonne de l’Armurerie');
- assert.ok(src.includes("return [...classes,'Espèces',...autres,...(orphelins?[GENERIQUES]:[])]}")&&src.includes("const nomFamille=f=>f===GENERIQUES?'Sans classe':f;")
-  &&src.includes("  const tete=classe?[classe]:[];")&&src.includes(" const tete=!draft.hero?[ADVERSAIRES]:sienne&&toutes.includes(sienne)?[sienne]:[];")&&!src.includes("famille:GENERIQUES,type:'act'"),'plus de famille Génériques');}
+ assert.ok(src.includes("return [...classes,GENERIQUES,'Espèces',...autres]}")&&src.includes("[GENERIQUES,GENERIQUES],[AUTRE_CLASSE")
+  &&src.includes("  const tete=classe?[classe]:[];")&&src.includes(" const tete=!draft.hero?[ADVERSAIRES]:sienne&&toutes.includes(sienne)?[sienne]:[];")&&!src.includes("famille:GENERIQUES,type:'act'"),'v1.643 : les Génériques, une famille à part entière');}
 /* v0.338 — L'onglet Talents range chaque classe en rangées, une par type : Maîtrise, Actions,
    Réactions, Passifs, Améliorations. Un bouton « Noms », commun à l'Armurerie, aux Talents, au
    Bestiaire et aux Aventuriers, montre ou cache les noms sous les cartes ; son choix vaut partout. */
@@ -3790,7 +3810,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(ty
    en petites icônes ; 10d6 pièces d'or à la création ; un nom d'objet trouvé dans le désordre. */
 {const ed=fs.readFileSync('editor.js','utf8');
  assert.ok(ed.includes(" // Une arme de contact en main : les munitions portées retournent au sac.\n if(o.ranged!==true)a.munitionId=''}")&&ed.includes("{a.weapons=[...(a.weapons||[]),o.id];if(o.ranged!==true)a.munitionId=''}")
-  &&ed.includes("normalizeActor(a);ajouteOr(a,or);")&&ed.includes("OR_DEPART='10d6';")&&ed.includes("const mots=k.split(' ');return l.filter(o=>"),'départ et munitions');}
+  &&ed.includes("passeAuxTirages(a,catalog.talents);if(c.depart)prendDepart(a,talent(c.depart));ajouteOr(a,or);")&&ed.includes("OR_DEPART='10d6';")&&ed.includes("const mots=k.split(' ');return l.filter(o=>"),'départ et munitions');}
 /* v0.709 — La liste des combattants ne garde que les aventuriers chargés sur la carte ; l'Accueil montre tous les
    aventuriers et leur emplacement ; un aventurier créé est sur la route. */
 {const ed=fs.readFileSync('editor.js','utf8'),dm=fs.readFileSync('domaine.js','utf8');
@@ -3825,7 +3845,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(ty
 {const C27=require('./combat.js'),ed=fs.readFileSync('editor.js','utf8');
  const b=C27.bonusDe({hero:true,role:'Gardien',pointsCreation:{endu:1,vie:1,dmg:1},talents:[]},[],[]);assert.deepEqual([b.endu,b.vie,b.dmg],[2,1,1]);
  assert.equal(C27.pvMaximum([{name:'Gardien',pv:18}],{hero:true,role:'Gardien',vie:3,endu:2,pointsCreation:{endu:2,vie:1,dmg:0},talents:[]},[],[]),4*6+18);
- assert.ok(ed.includes("const POINTS_CARACS=3,POINTS_COMPS=3,COMP_MAX_CREATION=2,XP_CREATION=100,COMP_BASE=1;")&&ed.includes("skills:c.skills.slice(),")&&ed.includes("Ombrelame:'Combattant redoutablement rapide")
+ assert.ok(ed.includes("const POINTS_CARACS=3,POINTS_COMPS=3,COMP_MAX_CREATION=2,COMP_BASE=1;")&&ed.includes("skills:c.skills.slice(),")&&ed.includes("Ombrelame:'Combattant redoutablement rapide")
   &&!ed.includes('arbresCreationId')&&ed.includes("if(typeof pousserBientot==='function')pousserBientot();renderAccueil();")&&ed.includes(" if(tiree)annonceObjetDepart(objetDe(tiree.id))}")&&fs.readFileSync('live.js','utf8').includes("'pointsCreation'"),'création complète');}
 /* v0.702 — L'onglet Accueil : créer un aventurier pas à pas, les dernières actualités, les aventuriers au domaine, les hauts faits. */
 {const ed=fs.readFileSync('editor.js','utf8'),mp=fs.readFileSync('maps.js','utf8'),act=fs.readFileSync('actualites.js','utf8'),sh=fs.readFileSync('publie.sh','utf8');
@@ -5091,7 +5111,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
   &&src.includes("a.role=arcaniste(ombrelame(a.role));")&&fs.readFileSync('catalog.js','utf8').includes('"name": "Ombrelame"'),'le nouveau nom, et la conversion des données');
  assert.ok(src.includes("if(i>=0&&l.length>1)openArbresClasse(l[(i+sens+l.length)%l.length])};arbresDialog.append(b);return b});")&&src.includes("noteArbres('');renderArbres();if(!arbresDialog.open)arbresDialog.showModal()}")
   &&feuille.includes('#arbres .arbres-fleche{position:fixed;'),'les flèches');
- assert.ok(src.includes("aUnArbre(f)?()=>openArbresClasse(f):null;"),'l’arbre s’ouvre depuis la fiche d’un talent');}
+}
 /* v0.559 — Un bonus d'Endurance posé dans l'arbre vaut +2 ; le compteur des bonus de l'arbre tient sur trois lignes :
    caractéristiques (Vie, Endu, PV, Dégâts, DEF), orbes et propres à une classe, compétences par ordre alphabétique. */
 {const src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8');
@@ -5447,17 +5467,10 @@ assert.ok(fs.existsSync('img/points/pa.webp')&&fs.existsSync('img/points/pm.webp
   &&ed.includes("if(a&&(t.effet==='gageur'||t.effet==='rancune')){const g=gagesEl(a,t.effet==='rancune'?'rancunes':'gages');if(g)panneau.append(g)}")&&lv.includes("'nature','gages','deguise','deguisements','malefice',")&&mp.includes('troupeVoitParGage(a)'),'v0.897');}
 /* v0.896 — Le Dhampire, la Nature des adversaires et le terrain difficile. */
 {const C=require('./combat.js'),ix=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8'),mp=fs.readFileSync('maps.js','utf8');const d=C.ESPECES.find(e=>e.id==='dhampire');assert.ok(d&&d.vie===1&&d.dmg===1&&d.vitesse===10&&d.comps.Agilité===1&&d.comps.Robustesse===1&&d.extension==='ravenloft','v0.896 espèce');assert.equal(C.mouvementPropre({hero:true,espece:'dhampire'}),10);const m={};C.ajouteDifficile(m,[[0,0],[10,0],[10,10]]);assert.equal(C.difficileDe(m).length,1);assert.ok(ix.includes('function natureDe(o)')&&ix.includes('function morsure(a,p,talent)')&&ix.includes('function surcoutDifficile(pts)')&&ix.includes("porteEffet(talentsCodes(a),'pattesaraignee'))r.sansDifficile=true")&&ed.includes("c.semisForge.push('espece-dhampire')")&&mp.includes('function renderDifficiles()'),'v0.896');}
-/* v0.895 — L'arbre d'espèce, talents resserrés et centrés. */
-assert.ok(fs.readFileSync('editor.css','utf8').includes('.arbres-cols-espece .arbre-plan{margin-left:auto;margin-right:auto}'),'v0.895');
-/* v0.894 — L'arbre d'espèce au design de l'arbre de classe : vraie colonne, nom et encre de l'espèce, fenêtre de même taille. */
-{const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes('pos:{x:i+Math.floor((Math.max(...lignes.map(m=>m.length))-l.length)/2),y}')&&ed.includes('const depart=c.sansDepart?null:')&&ed.includes('const espEnTete=arbresEspece&&a&&ARBRE_V2?especeDe(a.espece):null;')&&fs.readFileSync('editor.css','utf8').includes('#arbres-espece.on,#arbres-espece.on:hover{background:var(--teinte);color:#fff}'),'v0.894');}
 /* v0.893 — À la création, les espèces triées par Extension puis par nom ; leurs talents dans l'ordre des types. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("[...ESPECES].sort((x,y)=>rangExt(x)-rangExt(y)||x.nom.localeCompare(y.nom,'fr'))"),'v0.893');
 /* v0.891 — La planche d'icônes des espèces, et sa catégorie. */
 assert.ok(fs.existsSync('img/planches/ESPECES.webp')&&fs.readFileSync('planches.js','utf8').includes("['mecaniste','Mécaniste'],['especes','Espèces'],['etats','États'],['herboristerie','Herboristerie'],['destructeur','Destructeur'],['arcaniste','Arcaniste']];"),'v0.891');
-/* v0.890 — L'arbre d'espèce : un bouton au nom de l'espèce, ses talents en deux rangées, leur description au panneau. */
-{const ed=fs.readFileSync('editor.js','utf8');
- assert.ok(ed.includes("arbresEspeceBtn.onclick=()=>{arbresEspece=!arbresEspece;")&&ed.includes("ge.className='arbres-cols arbres-cols-espece';")&&ed.includes("const tous=tEsp.length?tEsp:colonnesArbre(classe)"),'v0.890');}
 /* v0.889 — Ressuscité : espèce, Endurance Inattendue, Étreinte de la mort, Immarcescible, Savoir Antérieur ; état Sommeil. */
 {const C=require('./combat.js'),h=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8');
  assert.equal(C.mouvementPropre({hero:true,espece:'ressuscite'}),7,'v0.889 : Vitesse 7');assert.ok(C.ETATS_JEU.includes('Sommeil'),'v0.889 : Sommeil');
@@ -5470,7 +5483,7 @@ assert.ok(fs.existsSync('img/planches/ESPECES.webp')&&fs.readFileSync('planches.
 /* v1.188 — Le sphérier et la Tour Mystique n'écrivent rien au journal du combat. */
 {const ed=fs.readFileSync('editor.js','utf8'),dm=fs.readFileSync('domaine.js','utf8');assert.ok(!ed.includes("' infuse les Sphères : '")&&!ed.includes("' désacheté : '")&&!dm.includes("apprend de l’Arcaniste")&&dm.includes(" const fini=()=>apresMagasin();"),'v1.188');}
 /* v1.187 — L'aventurier en onglets : Stats, classe, Bonus, espèce, métier, Inventaire ; le prix du talent lu sans aventurier ; le sac en cinq catégories. */
-{const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("l=a?[...(fichePosee()?[['profil','Profil','']]:[]),['stats','Caractéristiques',''],['inventaire','Inventaire',''],['classe','Talents',teinteClasse(classe)]]:[['classe',classe||'Classe',teinteClasse(classe)]];")&&ed.includes("['statistiques','Statistiques','']);")
+{const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ed.includes("l=a?[...(fichePosee()?[['profil','Profil','']]:[]),['stats','Caractéristiques',''],['inventaire','Inventaire',''],['classe','Talents',teinteClasse(classe)]]:[];")&&ed.includes("['statistiques','Statistiques','']);")
  &&ed.includes("else if(arbresOnglet==='stats'&&a){g.classList.add('arbres-stats');g.append(fichePosee()?ficheDePage(a):ficheOnglet(a))}")&&ed.includes("if(t.flottant!==true){const prix=coutPalier(t,1),dispoT=a?xpDisponible(a,catalog.talents):Infinity;")
  &&ed.includes("const CATEGORIES_SAC=[['armes','Armes',o=>['weapon','ammo'].includes(o.category)],['equipement','Équipements',o=>o.category==='armor'],")&&!ed.includes("dialog('inventaire'")&&!css.includes("#inventaire{")&&css.includes(".inv-fenetre .sac-carte .nom-sac{display:none}"),'v1.187');}
 /* v1.215 — Ni « Réinitialiser l'arbre » ni « Redimensionner » dans l'en-tête d'une fiche d'aventurier. */
@@ -5542,7 +5555,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes("#arbres.v2 .arbres-tete
  assert.ok(pg.includes("function ajouteBilan(a,k,n){if(!a||!(n>0))return;ajouteVie(a,k,n);if(!enCombat())return;")&&pg.includes("ajouteVie(a,'tests',1);if(jet.reussites>0)ajouteVie(a,'reussis',1);")
   &&pg.includes("if(h)ajouteVie(h,'combats',1)")&&lv.includes("CHAMPS_VIVANTS.push('statsVie');")&&dm.includes("function orAuCoffre(a,n,sens){orSansGain=true;")
   &&ed.includes("else if(arbresOnglet==='statistiques'&&a){g.classList.add('arbres-statistiques');g.append(statsVieEl(a))}")&&ed.includes("comaAventuriers=noteChutes(comaAventuriers);")
-  &&ed.includes("// v1.264 : plus d'onglet Espèce")&&ed.includes("['metier','Métier',fm?teinteMetier(a.metier):'']"),'v1.190');}
+  &&ed.includes("['metier','Métier',fm?teinteMetier(a.metier):'']"),'v1.190');}
 /* v1.186 — Le texte des joueurs par déclencheur (Connaissance) ; un déclencheur connu réussit un point plus bas. */
 {const g=fs.readFileSync('gemmes.js','utf8');assert.ok(g.includes("const TEXTES_JOUEURS_GEMMES={")&&g.includes("function seuilGemme(cle){const r=reglesGemmes().declencheurs[cle];if(!r)return 5;return Math.max(1,r.seuil-(declencheurConnu(cle)?1:0))}")
  &&g.includes("const seuil=seuilGemme(cle);let gagne=faces.some(f=>f>=seuil)?1:0;")&&fs.readFileSync('domaine.js','utf8').includes("const ch=vitEl('textarea','vit-savoir-texte');"),'v1.186');
@@ -5937,8 +5950,6 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("pastilleCout(t,1,'detail
  assert.equal(C.etatOrbeAuPalier([]),null);assert.ok(C.TALENTS_CODES.orbesfeutoujours.pour==='orbes'&&C.TALENTS_CODES.orbesfeutoujours.type==='ame','l’amélioration des Orbes');}
 /* v0.826 — Un seul talent initial par classe : la Maîtrise du haut du premier arbre, la plus au centre ; les autres perdent la marque. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("else if(!doit&&t.flottant===true&&posDe(t)){delete t.flottant;change=true}"),'un seul talent initial');
-/* v0.825 — À la création, les talents d'une classe dans l'ordre de l'arbre : initial, sa ligne à gauche puis à droite, puis les lignes suivantes. */
-assert.ok(fs.readFileSync('editor.js','utf8').includes("if(p.y===r.y)return [p.y,p.x<r.x?1:2,Math.abs(p.x-r.x)];return [p.y,3,p.x]"),'ordre de l’aperçu');
 /* v0.824 — Le talent du haut du premier arbre est tenu d'office quelle que soit sa nature ; l'arbre le rend avant de se dessiner. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("if(a&&typeof accordeFlottants==='function'&&accordeFlottants())scheduleSave();"),'talent initial tenu d’office');
 /* v0.823 — Les cartes prises du panneau ont les couleurs des bulles de talent. */
@@ -5961,7 +5972,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("+(n>1?' suite':max>1?' p
 /* v0.813 — La tête du panneau à la teinte de sa nature, les améliorations en vert ; les talents non tenus grisés ; un bouton remet à zéro
    l'arbre d'un aventurier, talent de classe gardé. */
 {const src=fs.readFileSync('editor.js','utf8');
- assert.ok(src.includes("tete.style.setProperty('--teinte',TEINTES_TALENTS[talentType(t)[0]]||'#8a8474')")&&src.includes("a.talents=[...new Set([...fl,...garde])];a.paliersTalents=pal}")&&src.includes("arbresReset.hidden=!a||!V2;"),'v0.813');}
+ assert.ok(src.includes("tete.style.setProperty('--teinte',TEINTES_TALENTS[talentType(t)[0]]||'#8a8474')")&&src.includes("a.talents=[...new Set([...fl,...garde])];a.paliersTalents=pal}")&&src.includes("arbresReset.hidden=!a||arbresOnglet!=='metier';"),'v0.813');}
 /* v0.812 — Arbre v2 : la limite de niveau vaut aussi sur l'arbre d'un aventurier chez le MJ ; plus de bouton XP visible ; le talent
    se prend et se rend par sa tête, une amélioration ou un bonus tenu se rend d'un clic ; le panneau défile dans une hauteur fixe ;
    les bonus deux par ligne ; les points du talent à gauche de son nom. */
@@ -5992,7 +6003,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("+(n>1?' suite':max>1?' p
   ,'l’arbre v2 affiné');}
 /* v0.806 — La maîtrise de départ du Tronc commun devient talent de classe : tenue d'office, jamais décochée, à côté de l'ancien rond flottant. */
 {const src=fs.readFileSync('editor.js','utf8');
- assert.ok(src.includes("const init=l.filter(t=>posDe(t).y===haut&&t.type==='mait')")&&src.includes("fls.forEach(fl=>{if(!garde.includes(fl.id))garde.push(fl.id)});"),'la maîtrise de départ tenue d’office');}
+ assert.ok(src.includes("const init=l.filter(t=>posDe(t).y===haut&&t.type==='mait')")&&src.includes("fls.forEach(fl=>{if(!garde.includes(fl.id)){garde.push(fl.id);equipeRosace(a,fl)}});"),'la maîtrise de départ tenue d’office');}
 /* v0.805 — L'arbre v2 : l'arbre à gauche, le panneau du talent à droite, un drapeau pour revenir à la v1 ; un nom à tiret ne casse
    plus les bulles. */
 {const src=fs.readFileSync('editor.js','utf8');
@@ -6486,7 +6497,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
  assert.equal(JSON.stringify(ctxB.sansBonusOrphelins(['o','b2','b3'])),JSON.stringify(['o','b3']),'sans le premier, le second tombe ; un bonus hors chemin reste');
  assert.equal(JSON.stringify(ctxB.sansBonusOrphelins(['b1','b2'])),'[]','sans le talent, tout le chemin tombe');
  assert.equal(ctxB.basculeLien(T[0],T[2]),'ajoute','Cendre est la case de droite');assert.equal(ctxB.basculeLien(T[2],T[1]),'ajoute','en diagonale aussi, une ligne');
- assert.ok(src.includes("reste=sansChuteArbre(a,sansBonusOrphelins(reste));")&&src.includes("&&!t.horsArbre&&!lisChemin(t)&&t.spherier!==true);")&&src.includes("if(d.chemin)t.chemin=d.chemin;"),'les petits ronds');}
+ assert.ok(src.includes("&&!t.horsArbre&&!lisChemin(t)&&t.spherier!==true);")&&src.includes("if(d.chemin)t.chemin=d.chemin;"),'les petits ronds');}
 /* v0.358 — Dans la barre d'action, attaques et talents d'attaque sont des ronds, comme les talents
    d'une fiche, à la couleur de l'action ; le nom dans la bulle, les dés dessous. Sur la table, plus
    de nom sous les ronds de talents. */
@@ -6555,7 +6566,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
 /* Paliers en sommeil : tout talent se joue, se lit et se paie à son palier 1 ; un palier 2 ou 3
    retenu par un aventurier, ou écrit au catalogue, reste en place sans agir. */
 {const C=require('./combat.js');C.PALIERS.actifs=false;
- const t={id:'o',effet:'orbes',params:{orbes:1},effects:'Un orbe',couts:[1,2,3],paliers:{2:{params:{orbes:2},effects:'Deux orbes'}}};
+ const t={id:'o',famille:'Métier · Forgeron',effet:'orbes',params:{orbes:1},effects:'Un orbe',couts:[1,2,3],paliers:{2:{params:{orbes:2},effects:'Deux orbes'}}};
  const a={talents:['o'],paliersTalents:{o:2}};
  assert.equal(C.paliersDe(t),1);assert.equal(C.palierDe(a,t),1);assert.equal(C.talentAuPalier(t,3),t,'le palier 1, quoi qu’on demande');
  assert.deepEqual(C.talentsAuPalier(a,[t]).map(x=>x.params.orbes),[1],'le moteur joue le palier 1');
@@ -6573,8 +6584,6 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("et=c<0&&!(d[1]!==undefin
 assert.ok(fs.readFileSync('editor.js','utf8').includes("ETATS_ASCENDANCE[a.ascendance]||'':'';if(e)texte=texte.replace(/\\{ascendance\\}/gi,e)}"),'v1.327');
 /* v1.328 — Les calculs des textes de talent font aussi les sommes : {10+mouvement}, {Endu+2} ; {mouvement}, le mouvement de l'aventurier. */
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("(\\d+(?:[.,]\\d+)?)\\s*([x×X*+])\\s*(\\p{L}+)")&&ed.includes("res.textContent=Number.isFinite(val)?String(Math.round(plus?n+val:n*val)):lib;")&&ed.includes(" mouvement:{stat:'pm',val:a=>"),'v1.328');}
-/* v1.329 — Le cadre d'espèce de l'arbre porte l'icône et le nom de l'espèce de l'aventurier. */
-assert.ok(fs.readFileSync('editor.js','utf8').includes("const e=especeFiche._acteur&&especeDe(especeFiche._acteur.espece);if(e){const ic=iconeEspece(e)"),'v1.329');
 /* v1.330 — Vol Draconique et Ascension montrent le point d'arrivée comme Bond Féroce ; le Souffle Drakéide, son gabarit en cône. */
 {const ix=fs.readFileSync('index.html','utf8');assert.ok((ix.match(/ote=pointeurVisee\(a,juge\)/g)||[]).length>=4&&ix.includes("function gabaritSouffle(a){")&&ix.includes(" ote=gabaritSouffle(a);"),'v1.330');}
 /* v1.331 — Mur d'élément au Mysticisme ; Poison renforcé sur Attaque Empoisonnée ; le détail des Marques de chaque palier au survol. */
@@ -6658,8 +6667,8 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 {const sh=fs.readFileSync('shared.js','utf8');assert.ok(sh.includes("async function publishShared(explicit=false,force=false){")&&sh.includes("if(current!==baseRevision&&!force)throw")&&sh.includes("{const oc=ouvreCarte;ouvreCarte=function(...x){const r=oc(...x);if(admin)setTimeout(()=>{status('Envoi de la carte aux joueurs…');publishShared(true,true)},400);return r}}"),'v1.362');}
 /* v1.363 — Le menu du joueur d'un aventurier, sur sa vignette aussi. */
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("function proprioDe(a){"),'v1.363, v1.455 : le joueur se lit sur l’Accueil');}
-/* v1.364 — Un joueur rend librement ses talents, hors combat (seuls les bonus attendent un repos court) ; son nom en haut à droite. */
-{const lv=fs.readFileSync('live.js','utf8');assert.ok(lv.includes("n.textContent=joueur&&connecte?pseudoJoueur():''")&&fs.readFileSync('regles.js','utf8').includes('un bonus ne se rend qu’après un repos court'),'v1.364');}
+/* v1.364 — Le nom du joueur, en haut à droite. */
+{const lv=fs.readFileSync('live.js','utf8');assert.ok(lv.includes("n.textContent=joueur&&connecte?pseudoJoueur():''"),'v1.364');}
 /* v1.365 — Le voile de la table se pose dès la première ligne de la page chez un joueur. */
 {const ix=fs.readFileSync('index.html','utf8');assert.ok(ix.includes("Chargement de la partie enregistrée…</div><script>/* v1.488")&&ix.includes("/* v1.365 : chez un joueur qui revient à sa table")&&fs.readFileSync('editor.css','utf8').includes('body.partie-attendue #map-view{visibility:hidden}')&&fs.readFileSync('editor.css','utf8').includes('body.table-attendue #map-view{visibility:hidden}'),'v1.365');}
 /* v1.366 — En-tête d'un joueur figé (onglets au centre) ; sur chaque vignette, à qui est l'aventurier. */

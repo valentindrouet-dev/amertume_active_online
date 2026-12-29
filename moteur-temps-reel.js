@@ -183,9 +183,9 @@ function creer(pont, reglages) {
   }
 
   /* ----- Talents : coût, chargement, recharge. L'effet reste dans l'appli ----- */
-  const infos = (u, k) => { const a = pont.talent(u.id, k) || {}; const pa = a.pa || 0, pm = a.pm || 0; return { type: a.type || "action", pa, pm, portee: a.portee || "contact", vise: a.vise || "adversaire", rayon: a.rayon || 0, distance: a.distance || 0, fonce: !!a.fonce, bond: !!a.bond, chargement: a.chargement ?? (a.type === "action" || !a.type ? (a.parCombat ? R.chargement.parCombat : pa >= 2 ? R.chargement.deuxPA : a.portee === "zone" ? R.chargement.zone : 0) : 0) }; };
+  const infos = (u, k) => { const a = pont.talent(u.id, k) || {}; const pa = a.pa || 0, pm = a.pm || 0; return { type: a.type || "action", pa, pm, portee: a.portee || "contact", vise: a.vise || "adversaire", rayon: a.rayon || 0, recharge: a.recharge || 0, distance: a.distance || 0, fonce: !!a.fonce, bond: !!a.bond, chargement: a.chargement ?? (a.type === "action" || !a.type ? (a.parCombat ? R.chargement.parCombat : pa >= 2 ? R.chargement.deuxPA : a.portee === "zone" ? R.chargement.zone : 0) : 0) }; };
   function manque(u, a) { return u.pa < a.pa ? "PA" : u.pm < a.pm ? "PM" : a.type === "bonus" && u.bonus > 0 ? "recharge" : a.type === "reaction" && u.reaction > 0 ? "recharge" : null; }
-  function paye(u, a) { u.pa -= a.pa; u.pm -= a.pm; if (a.type === "bonus") u.bonus = R.rechargeBonus; if (a.type === "reaction") u.reaction = R.rechargeReaction; u.entre = R.entreTalents; }
+  function paye(u, a) { u.pa -= a.pa; u.pm -= a.pm; if (a.type === "bonus") u.bonus = Math.max(0, R.rechargeBonus - a.recharge); if (a.type === "reaction") u.reaction = Math.max(0, R.rechargeReaction - a.recharge); u.entre = R.entreTalents; }
   const vise = (u, id) => { u.but = { type: "attaque", id }; u.pathT = 0; };
   function tente(u) {                          // renvoie vrai quand le talent en attente est parti (ou n'a plus de sens)
     const o = u.attente; if (o.ruee) { if (u.charge || u.glisse || u.fonce || u.entre > 0 || bloque(u) || u.etats.immobilise || u.pm < R.ruee.pm) return false; u.pm -= R.ruee.pm; u.entre = R.entreTalents; if (u.but && u.but.type === "marche") u.but = null; glisse(u, o.x - u.x, o.y - u.y, Math.min(R.ruee.distance, Math.hypot(o.x - u.x, o.y - u.y)), R.ruee.duree, false); u.tenir = 1; emet("ruee", { id: u.id }); return true; }

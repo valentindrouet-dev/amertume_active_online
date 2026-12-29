@@ -56,6 +56,8 @@ try{
   for(let i=0;i<2;i++){const a=structuredClone(h[0]);a.id=crypto.randomUUID();a.name='Héros '+(i+3);a.x=32+i*6;a.y=50;actors.push(a)}
   const idx=catalog.monsters.findIndex(x=>!x.pnj);for(let k=0;k<3;k++)poserAdversaire(idx+k,{x:45+k*8,y:35+k*12},false,1);
   actors.forEach(a=>{if(!a.hero){a.vu=true;a.hidden=false;a.notes='Note du MJ sur '+a.name}});render()});
+ // Sans rosace, les talents que les étapes posent à la main jouent tous.
+ await p.evaluate(()=>{actors.forEach(a=>{delete a.rosace})});
  await p.waitForTimeout(300);
  dit(await p.evaluate(()=>document.querySelectorAll('#map-view .token:not(.lumiere):not(.objet)').length)>=7,'les socles sont sur la carte');
 
@@ -460,51 +462,41 @@ try{
   {await p.evaluate(async()=>{for(let n=0;n<60&&triaOccupe;n++)await new Promise(ok=>setTimeout(ok,100))});const a0=await vu();await p.click('#next');
    let a1=a0,joue=false;for(let n=0;n<50&&a1.tour===a0.tour;n++){await p.waitForTimeout(300);a1=await vu();if(a1.x!==a0.x||a1.y!==a0.y||a1.adv!=='000')joue=true}
    dit(joue&&a1.tour===a0.tour+1,'« Tour suivant » cliqué par le MJ : les adversaires jouent, puis le tour passe',JSON.stringify([a0,a1]))}
-  // v1.449 : l'arbre de talents en frise — l'initial au bout gauche de la ligne, les gros au-dessus, les moyens dessous, les améliorations en Marques sous leur talent.
-  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const avant={classe:a.classe,talents:a.talents,espece:a.espece},n0=catalog.talents.length,T=[],b={famille:'Gardien',voie:'',effet:'',params:{},effects:'Essai.',couts:[2],paliers:{},prerequis:'',liens:[]};
-    T.push({...b,id:'ef-init',name:'Initial',type:'mait',flottant:true});[1,10].forEach((g,i)=>{for(let k=0;k<2;k++){T.push({...b,id:'ef-g'+g+k,name:'G',type:'act',groupe:g,ordreArbre:k,pos:{x:k,y:i*3}});T.push({...b,id:'ef-m'+g+k,name:'M',type:'pass',groupe:g,ordreArbre:k,pos:{x:k+3,y:i*3}})}});
-    T.push({...b,id:'ef-am',name:'Am',type:'ame',couts:[3],chemin:{de:'ef-init',dir:'s',rang:1}});catalog.talents.push(...T);a.classe='Gardien';a.espece='';a.talents=['ef-init','ef-am'];arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,200));
-    const R=document.querySelector('#arbres .arbre-roue'),q=id=>{const e=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="'+id+'"] .arbre-rond');return e&&e.getBoundingClientRect()},I=q('ef-init'),G=q('ef-g10'),M=q('ef-m10'),o={};
-    o.frise=!!R&&R.classList.contains('arbre-frise')&&R.classList.contains('frise-verticale');o.gauche=!!(I&&G&&M)&&I.bottom<G.top&&I.bottom<M.top;o.dessus=!!(I&&G)&&G.right<I.left+I.width/2;o.dessous=!!(I&&M)&&M.left>I.left+I.width/2;
-    o.marque=!document.querySelector('#arbres .arbre-roue .sat-rangee');o.fleche=!!R&&!R.querySelector('.frise-fleche')&&R.querySelectorAll('.frise-accolade').length>=4;
-    // v1.467 : la pastille du niveau de l'aventurier, sur la ligne (entre l'initial et le palier 10 pour un niveau 1 à 9).
-    {const pn=R&&R.querySelector(':scope>.frise-niveau-a'),r=pn&&pn.getBoundingClientRect(),n=niveauPaliers(a);o.pastille=!!pn&&pn.textContent.includes(String(n))&&(n>=10||(r.top+r.height/2>I.bottom&&r.top<G.top))}
-    arbresDialog.close();
-    // v1.452 : un adversaire couvert ne frappe pas — un autre du camp du fuyard reste à son contact.
-  // v1.451 : chez le MJ, + ajoute une place à la rangée, − retire la dernière vide, ✕ sort un talent de l'arbre.
-    openArbresClasse('Gardien');await new Promise(ok=>setTimeout(ok,150));const pf0=JSON.stringify(catalog.placesFrise||{}),btn=()=>[...document.querySelectorAll('#arbres .frise-ajout')];o.mj=btn().length>=4&&!!document.querySelector('#arbres .frise-retire');
-    // v1.467 : ni chevauchement entre talents, places et « + » ; un « + » à côté d'une pièce, sur sa rangée ; les ✕ sont sur la frise, cliquables (rien dessus).
-    {const rr=[...document.querySelectorAll('#arbres .arbre-roue>.arbre-noeud .arbre-rond,#arbres .arbre-roue>.arbre-place-groupe,#arbres .arbre-roue>.frise-ajout')].map(x=>x.getBoundingClientRect()).filter(r=>r.width);
-     o.chevauche=rr.some((a,i)=>rr.some((b,j)=>j>i&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1));
-     const pl=[...document.querySelectorAll('#arbres .arbre-roue>.frise-ajout')].map(x=>x.getBoundingClientRect()),pi=[...document.querySelectorAll('#arbres .arbre-roue>.arbre-noeud .arbre-rond')].map(x=>x.getBoundingClientRect());
-     o.aCote=pl.some(p=>pi.some(r=>Math.abs(r.top+r.height/2-p.top-p.height/2)<2&&Math.abs(r.left-p.left)>p.width));
-     const X=[...document.querySelectorAll('#arbres .arbre-roue>.frise-retire')];o.xHors=X.length>0&&!document.querySelector('#arbres .arbre-noeud .frise-retire');
-     o.xDessus=X.every(b=>{b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return t===b});if(o.chevauche||!o.aCote||!o.xHors||!o.xDessus||!o.pastille)o.plus=false}
-    btn()[0].click();o.plus=o.plus!==false&&Object.values(catalog.placesFrise||{}).includes(3);const xv=document.querySelector('#arbres .arbre-roue>.frise-retire-place');if(xv)xv.click();o.moins=!!xv&&Object.values(catalog.placesFrise||{}).includes(2)&&!Object.values(catalog.placesFrise||{}).includes(3);
-    const x=(()=>{const n=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="ef-g10"] .arbre-rond');if(!n)return null;const c=n.getBoundingClientRect();let m=null,d=1e9;
-     n.closest('.arbre-roue').querySelectorAll(':scope>.frise-retire').forEach(b=>{const r=b.getBoundingClientRect(),dd=Math.hypot(r.left+r.width/2-c.right,r.top+r.height/2-c.top);if(dd<d){d=dd;m=b}});return d<c.width/3?m:null})();if(x)x.click();o.retire=!!(catalog.talents.find(t=>t.id==='ef-g10')||{}).horsArbre;
-    // v1.453 : un palier s'ouvre au niveau ; la case générale « Talents libres ».
-    o.niveau=palierOuvert({hero:true,xp:0},[])===1&&GROUPES_ARBRE.join()==='1,10,20'&&palierOuvert({hero:true,xp:seuilsXp()[9]||99999},[])===10;
-    o.palierX=!document.querySelector('#arbres .frise-palier-x');
-    arbresDialog.close();if(pf0==='{}')delete catalog.placesFrise;else catalog.placesFrise=JSON.parse(pf0);
-    catalog.talents=catalog.talents.filter(t=>!(t&&(String(t.id).startsWith('ef-')||(estVide(t)&&t.famille==='Gardien'&&!catalog.talents.slice(0,n0).includes(t)))));Object.assign(a,avant);render();return o});
-   dit(r.absent||(r.frise&&r.gauche&&r.dessus&&r.dessous&&r.marque&&r.fleche&&r.mj&&r.plus&&r.moins&&r.retire&&r.niveau&&r.palierX),'arbre de talents en frise, de haut en bas : initial en haut, gros à gauche, moyens à droite, plus de Marques sous les talents ; chez le MJ, place +, ✕ d’une place et d’un talent, plus de ✕ de palier ; paliers aux niveaux 1, 10, 20',JSON.stringify(r))}
-  // v1.492 : au survol d'un talent de l'arbre d'un aventurier, sa bulle, et toutes ses améliorations, la Marque en tête, grisées celles qu'il n'a pas ; le panneau ne les répète pas.
-  {const xy=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return null;window.__am={classe:a.classe,talents:a.talents,espece:a.espece};const b={famille:'Gardien',voie:'',effet:'',params:{},effects:'Essai.',couts:[2],paliers:{},prerequis:'',liens:[]};
-    catalog.talents.push({...b,id:'eb-init',name:'Initial',type:'mait',flottant:true},{...b,id:'eb-am1',name:'Am1',type:'ame',couts:[1],effects:'Tenue.',chemin:{de:'eb-init',dir:'s',rang:1}},{...b,id:'eb-am2',name:'Am2',type:'ame',couts:[1],effects:'Pas tenue.',chemin:{de:'eb-init',dir:'s',rang:2}},{...b,id:'eb-g',name:'Pas pris',type:'act',groupe:1,ordreArbre:0,pos:{x:0,y:0}});
-    a.classe='Gardien';a.espece='';a.talents=['eb-init','eb-am1'];arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,300));
-    const n=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="eb-init"]'),r=n&&n.getBoundingClientRect();return r?[r.left+r.width/2,r.top+r.height/2]:null});
-   let o={absent:!xy};if(xy){await p.mouse.move(xy[0],xy[1]);await p.waitForTimeout(900);
-    o=await p.evaluate(()=>{const b=document.querySelector('.bulle.bulle-talent'),l=b?[...b.querySelectorAll('.palier-effet.amelioration')]:[];
-     const r={bulle:!!b,n:l.length,marques:l.every(e=>e.firstElementChild&&e.firstElementChild.classList.contains('am-marque')),grise:l.filter(e=>e.classList.contains('non-acquise')).map(e=>e.textContent.trim()).join('|'),panneau:!document.querySelector('#arbres .arbres-detail .detail-corps .palier-effet.amelioration'),tenuClair:!!b&&!b.querySelector('.talent-detail.grisee')};
-     return r});
-    // v1.495 : un talent non acquis : sa bulle est grisée tout entière.
-    await p.mouse.move(2,2);
-    const xy2=await p.evaluate(()=>{const n=document.querySelector('#arbres .arbre-roue>.arbre-noeud[data-id="eb-g"]'),r=n&&n.getBoundingClientRect();return r?[r.left+r.width/2,r.top+r.height/2]:null});
-    if(xy2){await p.mouse.move(xy2[0],xy2[1]);await p.waitForTimeout(900)}
-    o=await p.evaluate(o=>{const b=document.querySelector('.bulle.bulle-talent');const pe=b&&b.querySelector('.talent-detail.grisee .palier-effet');o.nonTenuGris=!!pe&&getComputedStyle(pe).color!=='rgb(42, 33, 24)'&&getComputedStyle(b.querySelector('.talent-bulle-nom b')).color!=='rgb(42, 33, 24)';
-     arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('eb-'));const a=actors.find(x=>x.hero);Object.assign(a,window.__am);render();return o},o);await p.mouse.move(2,2)}
-   dit(o.absent||(o.bulle&&o.n===2&&o.marques&&/Pas tenue/.test(o.grise)&&!/Tenue\./.test(o.grise)&&o.panneau&&o.tenuClair&&o.nonTenuGris),'Arbre : la bulle d’un talent liste ses améliorations, Marque en tête, grisées celles non acquises ; un talent non acquis, sa bulle grisée',JSON.stringify(o))}
+  // v1.643 : les tirages — un ancien aventurier regagne ses talents, un tirage par niveau ; quatre cartes, deux gardées ; la rosace ; le MJ revoit, relance et compose.
+  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const g=structuredClone(a),n0=catalog.talents.length,o={},att=()=>new Promise(ok=>setTimeout(ok,60)),q=s=>document.querySelector('#arbres '+s),qq=s=>[...document.querySelectorAll('#arbres '+s)],bt=t=>qq('button').find(b=>b.textContent.trim()===t);
+    const b={famille:'Destructeur',voie:'',effet:'',params:{},effects:'Essai.',couts:[1],paliers:{},prerequis:'',liens:[]},autres=catalog.talents.filter(t=>t&&cleClasse(t.famille||'')==='destructeur'&&!t.horsArbre);autres.forEach(t=>{t.horsArbre=true});
+    catalog.talents.push({...b,id:'et-m',name:'Maîtrise',type:'mait',flottant:true,flottantPose:true},{...b,id:'et-d',name:'Départ',type:'act',depart:true},...[1,2,3,4,5,6].map(i=>({...b,id:'et-a'+i,name:'Talent '+i,type:i>4?'pass':'act'})),{...b,id:'et-n10',name:'Tard',type:'act',niveauTirage:10},
+     {...b,id:'et-u',name:'Peu',type:'ame',rarete:'peu',effet:'ajuste',params:{degats:2,pa:0,pm:0,recharge:0},chemin:{de:'et-d',dir:'so',rang:1}});
+    a.role='Destructeur';a.espece='';a.xp=350;a.talents=['et-a1','et-a5'];delete a.tirages;delete a.rosace;passeAuxTirages(a,catalog.talents);render();
+    o.migre=a.talents.join()==='et-m,et-d'&&a.talentsAvantTirages.join()==='et-a1,et-a5'&&tiragesDus(a)===2&&a.rosace.slice(0,2).join()==='et-m,et-d';
+    showPage('table');arbresOnglet='classe';openArbres(a);await att();o.depart=!!q('.tirage-page')&&qq('.tirage-carte').length===6;qq('.tirage-carte')[0].click();await att();bt('Valider mes choix').click();await att();o.troisieme=a.talents.length===3&&a.rosace[2]===a.talents[2];
+    if(!q('.tirage-page')&&q('.tal-page')){const t=qq('.tal-page button').find(x=>/tirage/i.test(x.textContent));if(t)t.click();await att()}
+    const cartes=qq('.tirage-carte');o.quatre=cartes.length===4&&a.tirages.cours.length===4;o.bonus=cartes.every(c=>!!c.querySelector('.tirage-bonus>span'));o.tard=!a.tirages.cours.some(c=>c.id==='et-n10');
+    o.attend=bt('Valider mes choix').disabled;o.mj=!!bt('Relancer Tirage')&&!!bt('Choisir Tirage');const c0=JSON.stringify(a.tirages.cours);renderArbres();o.garde=JSON.stringify(a.tirages.cours)===c0;
+    qq('.tirage-carte')[0].click();await att();qq('.tirage-carte')[1].click();await att();qq('.tirage-carte')[2].click();await att();o.deux=qq('.tirage-carte.choisie').length===2;const pris=[1,2].map(i=>a.tirages.cours[i].id);bt('Valider mes choix').click();await att();
+    o.pris=pris.every(id=>a.talents.includes(id))&&faitsTirages(a).length===1&&tiragesDus(a)===1;arbresDialog.close();
+    // La rosace : un talent actif qui n'y est pas n'est plus joué.
+    const id=a.rosace[1];a.rosace[1]=null;o.horsJeu=!talentsAuPalier(a,catalog.talents).some(t=>t.id===id)&&a.talents.includes(id);
+    // Chez un joueur : pas de bouton du MJ.
+    const v=view;view='joueur';try{openArbres(a);await att();o.joueur=!bt('Relancer Tirage')&&!bt('Choisir Tirage')&&!bt('Revoir Tirages')}finally{view=v;arbresDialog.close()}
+    catalog.talents.length=n0;autres.forEach(t=>{delete t.horsArbre});Object.keys(a).forEach(k=>delete a[k]);Object.assign(a,g);delete a.rosace;render();return o});
+   dit(r.absent||Object.values(r).every(Boolean),'tirages : l’ancien aventurier regagne ses talents ; quatre cartes et leurs bonus, deux gardées ; hors de la rosace, un talent actif ne joue plus ; outils au MJ seul',JSON.stringify(r))}
+  // v1.449 (v1.643) : l'arbre en frise ne sert plus qu'aux métiers ; + y ajoute une place.
+  {const r=await p.evaluate(async()=>{const m=metiersJeu()[0];if(!m)return {absent:true};const n0=catalog.talents.length,b={famille:familleMetier(m.nom),voie:'',effet:'',params:{},effects:'Essai.',couts:[2],paliers:{},prerequis:'',liens:[]},pf=structuredClone(catalog.placesFrise||null);
+    catalog.talents.push({...b,id:'ef-init',name:'Initial',type:'mait',flottant:true},...[0,1].map(k=>({...b,id:'ef-g'+k,name:'G',type:'act',groupe:1,ordreArbre:k,pos:{x:k,y:0}})));openArbresMetier(m.nom);await new Promise(ok=>setTimeout(ok,200));
+    const o={frise:!!document.querySelector('#arbres .arbre-roue.arbre-frise.frise-verticale'),plus:document.querySelectorAll('#arbres .frise-ajout').length>=2,prix:coutPalier(talent('ef-g0'),1)===2};arbresDialog.close();catalog.talents.length=n0;if(pf)catalog.placesFrise=pf;else delete catalog.placesFrise;return o});
+   dit(r.absent||(r.frise&&r.plus&&r.prix),'arbre d’un métier : en frise, ses places s’ajoutent, ses talents gardent leur prix en Marques',JSON.stringify(r))}
+  // v1.643 : l'éditeur — la banque des améliorations génériques se glisse sur un talent ; la fenêtre « Améliorations de ce talent » ; le formulaire garde rareté, niveau et bonus.
+  {const pose=await p.evaluate(()=>{window.__nt=catalog.talents.length;const cl=catalog.classes[0].name;catalog.talents.push({id:'ec-t',famille:cl,name:'Cible',type:'act',effet:'',params:{},effects:'Essai.',couts:[0,0,0],paliers:{}},{id:'ec-b',famille:GENERIQUES,name:'Renfort',type:'ame',banque:true,rarete:'peu',effet:'ajuste',params:{degats:2,pa:0,pm:0,recharge:0},effects:'',couts:[0,0,0],paliers:{}});
+    showPage('talents');livreChoix.talent=cl;renderTalents();return true});await p.waitForTimeout(400);
+   await p.locator('.banque button[draggable]',{hasText:'Renfort'}).dragTo(p.locator('#talents-page .cat-carte',{hasText:'Cible'}));await p.waitForTimeout(300);
+   const r=await p.evaluate(async()=>{const o={},att=()=>new Promise(ok=>setTimeout(ok,80)),de=()=>catalog.talents.filter(x=>(lisChemin(x)||{}).de==='ec-t');const k=de()[0];
+    o.copie=!!k&&k.name==='Renfort'&&k.rarete==='peu'&&!k.banque&&k.famille===catalog.classes[0].name&&!!talent('ec-b').banque;
+    openTalent(catalog.talents.indexOf(talent('ec-t')));await att();[...talentDialog.querySelectorAll('.onglets-talent button')][1].click();await att();o.fenetre=!talentDialog.open&&document.getElementById('talent-ameliorations').open&&document.querySelectorAll('#talent-ameliorations .ams-ligne').length===1;
+    document.querySelector('#talent-ameliorations section[data-rarete=epique] .livre-plus').click();await att();const f=document.getElementById('talent-form').elements;f.name.value='Bascule';f.niveauTirage.value='20';f.bt_vie.checked=true;document.getElementById('talent-form').requestSubmit();await att();
+    const n=de().find(x=>x.name==='Bascule');o.neuve=!!n&&n.rarete==='epique'&&n.niveauTirage===20&&n.bonusTirage.join()==='vie'&&document.getElementById('talent-ameliorations').open;document.getElementById('talent-ameliorations').close();
+    accordeArbres();o.tient=de().length===2;catalog.talents.length=window.__nt;delete livreChoix.talent;delete livreVu.talent;renderTalents();showPage('table');return o});
+   dit(pose&&Object.values(r).every(Boolean),'éditeur : une amélioration générique se glisse sur un talent, qui en reçoit une copie ; la fenêtre des améliorations par rareté ; rareté, niveau et bonus gardés',JSON.stringify(r))}
   // v1.514 : Charge — un adversaire hors de vue se charge s'il est à portée de mouvement par un chemin ; trop loin, non.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&alive(x)&&!x.pnj);if(!h||!e||typeof chargeAtteignable!=='function')return {absent:true};
     const g={x:e.x,y:e.y,hc:e.horsCarte,vu:e.vu,hid:e.hidden},s=mapSize(),tk=tokenPx(),vp=vusPourMouvement,o={};delete e.horsCarte;e.vu=true;e.hidden=false;
@@ -671,9 +663,9 @@ try{
   // v1.559 : l'icône de la Marque au bout de la jauge d'XP remplace l'étoile de secours dès que sa planche est là.
   {const r=await p.evaluate(()=>{const i=actors.findIndex(x=>x&&x.hero&&!x.horsCarte),P=typeof planchesDuCatalogue==='function'?planchesDuCatalogue():[];if(i<0||!P.length||typeof idIconeMarque!=='function')return {absent:true};
     const f=idIconeMarque,sel=selected,o={};try{idIconeMarque=()=>'';selected=i;render();o.avant=!!document.querySelector('.barre-xp-marque>.marque-glyphe');
-     idIconeMarque=()=>P[0].fichier+'#1';render();const m=document.querySelector('.map-panel>.barre-actions>.barre-xp-marque'),n=xpDisponible(actors[i],catalog.talents);o.apres=!!m&&!!m.querySelector(':scope>img.marque-ico')&&m.querySelectorAll('.marque-ico').length===1&&document.querySelectorAll('.barre-xp-marque').length===1&&m.querySelector('b').textContent===String(marquesGagnees(actors[i]))&&m.classList.contains('a-depenser')===(n>=1)}
+     idIconeMarque=()=>P[0].fichier+'#1';render();const m=document.querySelector('.map-panel>.barre-actions>.barre-xp-marque'),n=tiragesAFaire(actors[i]);o.apres=!!m&&!!m.querySelector(':scope>img.marque-ico')&&m.querySelectorAll('.marque-ico').length===1&&document.querySelectorAll('.barre-xp-marque').length===1&&m.querySelector('b').textContent===String(marquesGagnees(actors[i]))&&m.classList.contains('a-depenser')===(n>=1)}
     finally{idIconeMarque=f;selected=sel;render()}return o});
-   dit(r.absent||(r.avant&&r.apres),'Jauge d’XP : l’icône de la Marque remplace l’étoile de secours une fois chargée ; les Marques à dépenser dessus',JSON.stringify(r))}
+   dit(r.absent||(r.avant&&r.apres),'Jauge d’XP : l’icône de la Marque remplace l’étoile de secours une fois chargée ; elle rougeoie s’il reste un tirage',JSON.stringify(r))}
   // v1.623 : Frappe AAO — un chiffre par coup, un critique à part, 0 hors du compte, « 5 HITS 711 » par attaquant ; plus d'ancien chiffre ; le calque se vide.
   {const r=await p.evaluate(async()=>{showPage('table');render();const m=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x)),h=actors.filter(x=>x.hero),av={hp:m.hp,max:m.max,armure:m.armure,states:m.states},att=t=>new Promise(k=>setTimeout(k,t)),o={},frappe=frappes.hit,push=[],c=document.querySelector('#calque-frappes>.aao-frappe-layer'),
      plein=()=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(v=>v);
@@ -1064,12 +1056,10 @@ try{
     const ia=P.querySelector('.t-dmg .stat-ico').getBoundingClientRect(),ib=P.querySelector('.t-def .stat-ico').getBoundingClientRect();
     return {meme:!!a&&!!b&&st(a)===st(b),sansEcu:!P.querySelector('.t-def .ecu'),icones:Math.abs(ia.height-ib.height)<1,a:a&&st(a),b:b&&st(b)}});
    dit(r.absent||(r.meme&&r.sansEcu&&r.icones),'barre d’action : Dégâts et DEF (v1.527 : à droite de la jauge) à la même police, taille, graisse et contour, icônes de même hauteur',JSON.stringify(r))}
-  // v1.476 : onglet Talents d'un aventurier qui a un Bonus et une espèce : la fenêtre ne défile pas ; améliorations deux par ligne ; talents d'espèce en carrés deux par deux.
-  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const esp=a.espece;a.espece='humain';showPage('table');arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,400));
-    const D=arbresDialog,o={defile:D.scrollHeight-D.clientHeight};const am=[...D.querySelectorAll('.detail-amelioration')].map(x=>x.getBoundingClientRect());
-    o.deuxParLigne=am.length<2||Math.abs(am[0].top-am[1].top)<2;const sq=[...D.querySelectorAll('.especes-detail .arbre-plan>.arbre-noeud .arbre-rond')].map(x=>x.getBoundingClientRect());
-    o.carres=sq.every(q=>Math.abs(q.width-q.height)<1)&&(sq.length<4||Math.abs(sq[0].top-sq[1].top)<2&&sq[2].top>sq[0].bottom);o.n=sq.length;arbresDialog.close();if(esp===undefined)delete a.espece;else a.espece=esp;return o});
-   dit(r.absent||(r.defile<=1&&r.deuxParLigne&&r.carres&&r.n===4),'onglet Talents : la fenêtre ne défile pas ; améliorations deux par ligne ; espèce en carrés deux par deux',JSON.stringify(r))}
+  // v1.476 (v1.643) : l'onglet Talents d'un aventurier tient dans sa fenêtre, fenêtre du navigateur rétrécie comprise.
+  {const vp=p.viewportSize(),mes=()=>p.evaluate(()=>arbresDialog.scrollHeight-arbresDialog.clientHeight);await p.evaluate(()=>{const a=actors.find(x=>x.hero);showPage('table');arbresOnglet='classe';openArbres(a)});await p.waitForTimeout(400);const r=[await mes()];
+   await p.setViewportSize({width:vp.width,height:Math.max(560,vp.height-220)});await p.waitForTimeout(400);r.push(await mes());await p.evaluate(()=>arbresDialog.close());await p.setViewportSize(vp);await p.waitForTimeout(200);
+   dit(r.every(n=>n<=1),'onglet Talents : la fenêtre ne défile pas, même rétrécie',JSON.stringify(r))}
   // v1.480 : le cercle de l'adversaire ciblé, dans la barre d'action, à la couleur de son type.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&!x.horsCarte&&alive(x));if(!h||!e)return {absent:true};const t0=e.type,v0=e.vu,c0=h.cibles,o={};showPage('table');e.vu=true;
     ['solitaire','boss','alpha','standard'].forEach(t=>{e.type=t;h.cibles=[e.id];pick(actors.indexOf(h));render();const f=document.querySelector('.map-panel>.barre-actions .pa-focus');o[t]=f?getComputedStyle(f).backgroundImage.replace(/.*kit-focus-?/,'').replace(/\.webp.*/,''):'absent'});
@@ -1081,14 +1071,14 @@ try{
     const l=[...j.children].slice(n0).filter(x=>/PV\./.test(x.textContent)),o={n:l.length,der:l.length?l[l.length-1]._brut:''};
     o.marge=parseFloat(getComputedStyle(j,'::after').height)>=10;l.forEach(x=>x.remove());return o});
    dit(r.absent||(r.n===1&&/7\/31 PV\.$/.test(r.der)&&r.marge),'Journal : PV successifs d’un combattant sur une ligne ; marge sous la dernière ligne',JSON.stringify(r))}
-  // v1.496 : le talent de départ est tenu d'office, et ne se rend pas ; des Marques à dépenser, l'onglet Talents les montre — et rien sans Marque.
-  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const g={classe:a.classe,talents:a.talents,espece:a.espece,xp:a.xp},b={famille:'Gardien',voie:'',effet:'',params:{},effects:'Essai.',couts:[1],paliers:{},prerequis:'',liens:[]};
-    catalog.talents.push({...b,id:'ed-init',name:'Initial',type:'mait',flottant:true},{...b,id:'ed-dep',name:'Départ',type:'act',depart:true,groupe:1,ordreArbre:0,pos:{x:0,y:0}},{...b,id:'ed-x',name:'Payant',type:'pass',groupe:1,ordreArbre:0,pos:{x:3,y:0}});
-    a.classe='Gardien';a.espece='';a.xp=0;a.talents=[];render();const o={depart:a.talents.includes('ed-dep')};
+  // v1.496 (v1.643) : le talent de départ est tenu d'office ; l'onglet Talents montre les tirages à faire, et rien sans tirage.
+  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const g={role:a.role,talents:a.talents,espece:a.espece,xp:a.xp,tirages:a.tirages},n0=catalog.talents.length,b={famille:'Gardien',voie:'',effet:'',params:{},effects:'Essai.',couts:[1],paliers:{},prerequis:'',liens:[]};
+    catalog.talents.push({...b,id:'ed-init',name:'Initial',type:'mait',flottant:true},{...b,id:'ed-dep',name:'Départ',type:'act',depart:true});
+    a.role='Gardien';a.espece='';a.xp=350;a.talents=[];a.tirages={faits:[]};render();const o={depart:a.talents.includes('ed-dep')};
     arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,200));const badge=()=>{const t=document.querySelector('#arbres .arbres-onglets>.vit-onglet[data-onglet="classe"]');return !!t&&!!t.querySelector('.onglet-marques')&&t.classList.contains('marques-a-depenser')};
-    const gris=()=>!!document.querySelector('#arbres .arbres-pt.marques-dispo.sans-marque');o.dispo=xpDisponible(a,catalog.talents);o.badge=badge()&&!gris();a.talents=[...a.talents,'ed-x'];renderArbres();o.dispo2=xpDisponible(a,catalog.talents);o.sansBadge=!badge()&&gris();
-    arbresDialog.close();catalog.talents=catalog.talents.filter(t=>!String(t&&t.id).startsWith('ed-'));Object.assign(a,g);render();return o});
-   dit(r.absent||(r.depart&&r.dispo>=1&&r.badge&&r.dispo2===0&&r.sansBadge),'Talent de départ tenu d’office ; Marques à dépenser sur l’onglet Talents, rien sans Marque, et la grosse Marque grisée',JSON.stringify(r))}
+    o.dus=tiragesDus(a);o.badge=badge();a.tirages={faits:[{cartes:[],pris:[]},{cartes:[],pris:[]}]};renderArbres();o.sansBadge=!badge();
+    arbresDialog.close();catalog.talents.length=n0;Object.assign(a,g);if(!g.tirages)delete a.tirages;render();return o});
+   dit(r.absent||(r.depart&&r.dus===2&&r.badge&&r.sansBadge),'talent de départ tenu d’office ; tirages à faire sur l’onglet Talents, rien sans tirage',JSON.stringify(r))}
   // v1.494 : l'habillage des bulles et des boutons est chargé d'avance ; sur la page Caractéristiques, les talents sont des boutons carrés.
   {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const o={};
     o.habillage=PRECHARGEES.length>20&&PRECHARGEES.some(im=>/kit-bulle-action\.webp/.test(im.src));
@@ -1145,56 +1135,15 @@ try{
     const ra=A.getBoundingClientRect(),rf=F.getBoundingClientRect(),cs=getComputedStyle(A);o.jointe=A.classList.contains('jointe');o.sous=ra.left<=rf.right-rf.height/2+1&&getComputedStyle(F).zIndex==='1';o.arrondi=parseFloat(cs.borderTopRightRadius)>=rf.height/2&&parseFloat(cs.borderTopLeftRadius)===0;
     o.apres=ra.right>rf.right+2;h.hp=g.hp;['armure','necrose','radiance'].forEach((k,i)=>{const v=[g.arm,g.nec,g.rad][i];if(v===undefined)delete h[k];else h[k]=v});render();return o});
    dit(r.absent||(r.jointe&&r.sous&&r.arrondi&&r.apres),'PV : l’Armure épouse le bout arrondi de la jauge verte et finit en arrondi',JSON.stringify(r))}
-  // v1.481 : pas de tressautement — juste après un rendu de la fiche, l'arbre a déjà l'échelle qu'il garde.
-  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero);if(!a)return {absent:true};const esp=a.espece;a.espece='humain';showPage('table');arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,400));
-    const lis=()=>{const D=arbresDialog,e=D.querySelector('.arbre-roue'),z=D.querySelector('.especes-detail');return (e?e.style.transform:'')+'|'+(z?Math.round(z.getBoundingClientRect().top):'')+'|'+D.style.getPropertyValue('--taille-talent')};
-    renderArbres();const tout=lis();await new Promise(ok=>setTimeout(ok,300));const apres=lis();arbresDialog.close();if(esp===undefined)delete a.espece;else a.espece=esp;return {tout,apres}});
-   dit(r.absent||r.tout===r.apres,'fiche : l’arbre ne tressaute pas après un rendu (même cadrage tout de suite et 300 ms plus tard)',JSON.stringify(r))}
-  // v1.479 : barème des Marques — 1 par niveau ; talent 1, amélioration 1 ou 2 (au choix du MJ), maîtrise et premier talent d'Action gratuits ; remboursement une fois ; prix cachés au joueur.
-  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero),cl=(catalog.classes||[])[0];if(!a||!cl)return {absent:true};const o={},garde={role:a.role,talents:a.talents,pal:a.paliersTalents,xp:a.xp,b:a.baremeMarques},n0=catalog.talents.length;
-    const b={famille:cl.name,voie:'',effet:'',params:{},effects:'Essai.',couts:[7],paliers:{},prerequis:'',liens:[]},autres=catalog.talents.filter(t=>t&&cleClasse(t.famille||'')===cleClasse(cl.name));autres.forEach(t=>{t._hors=t.horsArbre;t.horsArbre=true});
-    const T=[{...b,id:'bm-ini',name:'Ini',type:'mait',flottant:true},{...b,id:'bm-a0',name:'A0',type:'act',groupe:1,ordreArbre:0,depart:true},{...b,id:'bm-a1',name:'A1',type:'act',groupe:1,ordreArbre:1},{...b,id:'bm-p',name:'P',type:'pass',groupe:1,ordreArbre:0},
-     {...b,id:'bm-am',name:'Am',type:'ame',chemin:{de:'bm-a1',dir:'s',rang:1}}];catalog.talents.push(...T);
-    o.prix=['bm-ini','bm-a0','bm-a1','bm-p','bm-am'].map(id=>coutPalier(talent(id),1)).join();
-    openTalent(catalog.talents.indexOf(talent('bm-p')));await new Promise(ok=>setTimeout(ok,120));{const f=document.getElementById('talent-form'),cb=f&&f.elements.depart,lb=document.getElementById('talent-depart');o.depart=!!cb&&!lb.hidden&&!cb.checked;
-     if(cb){cb.checked=true;f.requestSubmit();await new Promise(ok=>setTimeout(ok,120))}o.depart=o.depart&&coutPalier(talent('bm-p'),1)===0;talent('bm-p').depart=undefined;delete talent('bm-p').depart;const d=f&&f.closest('dialog');if(d&&d.open)d.close()}
-    a.role=cl.name;a.xp=seuilsXp()[3];a.talents=['bm-ini','bm-a0','bm-a1','bm-p','bm-am','inconnu-garde'];delete a.baremeMarques;render();
-    o.rembourse=[...a.talents].sort().join()+'|'+a.baremeMarques;o.marques=marquesGagnees(a)+'/'+xpDisponible(a,catalog.talents);
-    a.talents=[...a.talents,'bm-a1','bm-am'];render();o.unefois=a.talents.includes('bm-am')&&xpDisponible(a,catalog.talents)===2;
-    showPage('table');openArbresClasse(cl.name);arbreDetailId='bm-a1';renderArbres();await new Promise(ok=>setTimeout(ok,150));const pa=document.querySelector('#arbres .detail-amelioration .detail-prix');o.bascule=!!pa;if(pa){pa.click();await new Promise(ok=>setTimeout(ok,100))}
-    o.majeure=talent('bm-am').majeure===true&&coutPalier(talent('bm-am'),1)===2&&xpDisponible(a,catalog.talents)===1;arbresDialog.close();
-    arbresOnglet='classe';openArbres(a);arbreDetailId='bm-a1';renderArbres();await new Promise(ok=>setTimeout(ok,200));o.cache=!document.querySelector('#arbres .detail-amelioration .detail-prix')&&!document.querySelector('#arbres .sat-rangee')&&!!document.querySelector('#arbres .detail-amelioration');
-    // v1.481 : « Majeure » sous le nom ; à acheter, deux Marques sur la carte ; une Marque à droite du bouton d'un talent à acheter, rien sur un gratuit ou un tenu ; l'éditeur propose Mineure / Majeure.
-    o.genre=(document.querySelector('#arbres .detail-am-genre')||{}).textContent;a.talents=a.talents.filter(id=>id!=='bm-am');renderArbres();await new Promise(ok=>setTimeout(ok,150));
-    o.deux=document.querySelectorAll('#arbres .detail-amelioration .cout-pieces .marque-ico').length;{const ctr=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},pr=document.querySelector('#arbres .detail-amelioration .cout-pieces'),cd=pr&&pr.closest('.detail-amelioration'),fc=document.querySelector('#arbres .arbre-roue.arbre-frise .frise-cout'),rd=fc&&fc.parentElement.querySelector(':scope>.arbre-rond');
-     // v1.483 : à cheval sur le coin haut droit — de la carte d'amélioration, du bouton dans la frise.
-     // v1.484 : centre 4 px en dedans de l'angle, sur l'arrondi ; 30 px à l'écran sur la carte comme sur le bouton.
-     // v1.485 : la première Marque sur le coin, la seconde à sa gauche ; colorées sur un talent accessible.
-     const pres=(e,b)=>{if(!e||!b)return false;const [x,y]=ctr(e.querySelector('.marque-ico')),r=b.getBoundingClientRect();return Math.abs(x-(r.right-4))<=1.5&&Math.abs(y-(r.top+4))<=1.5};
-     {const m=pr?[...pr.querySelectorAll('.marque-ico')]:[];o.gauche=m.length===2&&ctr(m[1])[0]<ctr(m[0])[0]-10&&Math.abs(ctr(m[1])[1]-ctr(m[0])[1])<1;
-      const nd=document.querySelector('#arbres .arbre-roue.arbre-frise>.arbre-noeud[data-id="bm-p"]');const fq=nd&&nd.querySelector('.frise-cout');let f='';for(let e=fq;e&&e!==nd.parentElement;e=e.parentElement)f+=getComputedStyle(e).filter;o.couleur=!!fq&&!nd.classList.contains('verrou')&&!/grayscale/.test(f)} // v1.486 : aucun filtre gris sur les Marques d'un talent accessible
-     const taille=e=>e&&e.querySelector('.marque-ico')?Math.round(e.querySelector('.marque-ico').getBoundingClientRect().width):0;o.tailles=[taille(pr),taille(fc)].join();o.coin=pres(pr,cd)&&pres(fc,rd)&&o.tailles==='30,30'}const fc=id=>document.querySelectorAll('#arbres .arbre-roue.arbre-frise>.arbre-noeud[data-id="'+id+'"] .frise-cout .marque-ico').length;o.boutons=[fc('bm-p'),fc('bm-a0'),fc('bm-a1')].join();arbresDialog.close();
-    openTalent(catalog.talents.indexOf(talent('bm-am')));await new Promise(ok=>setTimeout(ok,150));{const se=document.querySelector('#talent-form select[name="majeure"]');o.editeur=!!se&&se.value==='1'&&se.options.length===2;const d0=document.querySelector('#talent-depart');o.departAme=!!d0&&d0.hidden;const d=document.querySelector('#talent-form').closest('dialog');if(d&&d.open)d.close()}
-    catalog.talents.length=n0;autres.forEach(t=>{if(t._hors===undefined)delete t.horsArbre;else t.horsArbre=t._hors;delete t._hors});a.role=garde.role;a.talents=garde.talents;a.paliersTalents=garde.pal;a.xp=garde.xp;if(garde.b===undefined)delete a.baremeMarques;else a.baremeMarques=garde.b;a.baremeMarques=2;render();return o});
-   dit(r.absent||(r.prix==='0,0,1,1,1'&&r.rembourse==='bm-a0,bm-ini,inconnu-garde|2'&&r.marques==='4/4'&&r.unefois&&r.bascule&&r.majeure&&r.cache&&r.genre==='Amélioration Majeure'&&r.deux===2&&r.coin&&r.gauche&&r.couleur&&r.depart&&r.departAme&&r.boutons==='1,0,0'&&r.editeur),'Marques : 1 par niveau ; talent 1, amélioration 1 ou 2 (bascule du MJ), gratuits ; remboursement une seule fois ; prix cachés sur la fiche',JSON.stringify(r))}
-  // v1.477 : fenêtre du navigateur rétrécie après l'ouverture de la fiche : l'onglet Talents ne défile toujours pas ; les talents d'espèce ont la taille de ceux de la frise.
-  {const vp=p.viewportSize();await p.evaluate(async()=>{const a=actors.find(x=>x.hero);window.__esp=a.espece;a.espece='humain';showPage('table');arbresOnglet='classe';openArbres(a);await new Promise(ok=>setTimeout(ok,400))});
-   await p.setViewportSize({width:vp.width,height:Math.max(560,vp.height-220)});await p.waitForTimeout(700);
-   const r=await p.evaluate(()=>{const D=arbresDialog,o={defile:D.scrollHeight-D.clientHeight,zone:(z=>z?z.scrollHeight-z.clientHeight:0)(D.querySelector('.arbres-v2-arbre'))};{const c=D.querySelector('.arbre-col-groupes'),z=D.querySelector('.arbres-v2-arbre');o.cadre=!c||!z||c.getBoundingClientRect().bottom<=z.getBoundingClientRect().bottom+1}
-    const e=D.querySelector('.especes-detail .arbre-plan>.arbre-noeud .arbre-rond'),tt=parseFloat(D.style.getPropertyValue('--taille-talent')),f=tt?{getBoundingClientRect:()=>({width:tt})}:null;o.frise=!!D.querySelector('.arbre-frise');
-    o.tailles=f&&e?[Math.round(f.getBoundingClientRect().width),Math.round(e.getBoundingClientRect().width)]:null;const a=actors.find(x=>x.hero);arbresDialog.close();if(window.__esp===undefined)delete a.espece;else a.espece=window.__esp;return o});
-   await p.setViewportSize(vp);await p.waitForTimeout(300);
-   dit(r.defile<=1&&r.zone<=1&&r.cadre&&(!r.frise||(!!r.tailles&&Math.abs(r.tailles[0]-r.tailles[1])<=1)),'fiche rétrécie après ouverture : l’onglet Talents ne défile pas ; talents d’espèce à la taille de ceux de la frise',JSON.stringify(r))}
-  // v1.475 : la Cellule à Plasma sur le quart bas droit du médaillon, ses dés centrés sur 45° ; « Vue joueur » sans bandeau au-dessus de la frise.
+  // v1.475 : la Cellule à Plasma sur le quart bas droit du médaillon, ses dés centrés sur 45°.
   {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero&&!x.horsCarte&&alive(x));if(!a)return {absent:true};const pm=plasmaMax,role=a.role,o={};
     const mesure=n=>{plasmaMax=x=>x===a?n:pm(x);a.plasma=n;pick(actors.indexOf(a));render();const c=document.getElementById('cellule-plasma'),b=document.querySelector('.map-panel>.barre-actions>.portrait-actif .pa-token');
      if(!c||!b)return null;const o0=b.getBoundingClientRect(),e=(o0.left+o0.right)/2,f=(o0.top+o0.bottom)/2;
      return [...c.children].map(d=>{const q=d.getBoundingClientRect(),x=(q.left+q.right)/2-e,y=(q.top+q.bottom)/2-f,t=document.elementFromPoint((q.left+q.right)/2,(q.top+q.bottom)/2);return [Math.round(Math.atan2(y,x)*180/Math.PI),t===d]})};
     o.deux=mesure(2);o.trois=mesure(3);plasmaMax=pm;a.role=role;render();
-    showPage('table');openArbresClasse((catalog.classes||[])[0]&&catalog.classes[0].name||'Gardien');await new Promise(ok=>setTimeout(ok,150));const v=[...document.querySelectorAll('#arbres button')].find(b=>/Vue joueur/.test(b.textContent));
-    if(v){v.click();await new Promise(ok=>setTimeout(ok,200));o.bandeau=[...document.querySelectorAll('#arbres .arbre-col-groupes:has(.arbre-frise)>.arbre-titre')].every(t=>getComputedStyle(t).display==='none');v.click()}else o.bandeau=true;arbresDialog.close();return o});
+    return o});
    const ok=a=>!!a&&a.every(([g,dessus])=>g>=105&&g<=165&&dessus)&&Math.abs(a.reduce((s,[g])=>s+g,0)/a.length-135)<=3; // v1.480 : quart bas gauche
-   dit(r.absent||(ok(r.deux)&&ok(r.trois)&&r.bandeau),'Plasma sur le quart bas gauche du médaillon, centré ; pas de bandeau au-dessus de la frise en vue joueur',JSON.stringify(r))}
+   dit(r.absent||(ok(r.deux)&&ok(r.trois)),'Plasma sur le quart bas gauche du médaillon, centré',JSON.stringify(r))}
   // v1.474 : bulle d'un objet commun au gris de son bouton ; appui long sur une pièce forgée : la forge, qui la retouche sur place ; frise à deux colonnes au plus.
   {const r=await p.evaluate(async()=>{const o={},h=actors.find(x=>x.hero);showPage('table');
     const base=items().find(x=>x&&!x.forge&&x.category==='armor'&&rareteDe(x)==='commun'),ax=base&&normaliseAffixes(catalog.affixes).filter(x=>!x.classe&&affixeVaSur(x,base,0));if(!base||!ax||ax.length<2)return {absent:true};
