@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.666","d":"2026-12-29","t":"Quantités dans la police des dégâts"},
 {"v":"1.665","d":"2026-12-29","t":"Dés et DEF ajustés au carré, quantités dans un rond"},
 {"v":"1.664","d":"2026-12-29","t":"Le nombre d'un dé, plus près du centre"},
 {"v":"1.663","d":"2026-12-29","t":"Une porte cliquée de loin : l'aventurier y va et l'ouvre"},

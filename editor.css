@@ -4575,7 +4575,7 @@ body.ui-refonte .fiche-livre>.fiche-talents .cat-pill.gear-carre.talent-carre.u-
 .sac .cat-pill.gear-carre>:is(.logo-equip,.glyphe),.corps-sac .sac .sac-carte .cat-pill.gear-carre>:is(.logo-equip,.glyphe),.corps-sac.inv-fenetre .sac .sac-carte .cat-pill.gear-carre>:is(.logo-equip,.glyphe){width:86%;height:86%;margin:auto}
 /* v1.665 — Le nombre d'exemplaires dans l'inventaire (sac, objets de la fiche, pièces portées) : un rond d'or à cheval sur le coin,
    à gauche comme la coche d'une pièce portée, à droite quand elle y est déjà. */
-:is(.sac,#gear,.inv-schema) .cat-pill.gear-carre .exemplaires{position:absolute;inset:-7px auto auto -7px;box-sizing:border-box;min-width:21px;height:21px;padding:0 2px;border:1px solid #462D15;border-radius:11px;background:linear-gradient(#FFE7B0,#E2A94B);box-shadow:0 1px 3px #0006,inset 0 0 0 1px #FFF8E9;font:700 12.5px/19px 'Aspre AO',Georgia,serif;letter-spacing:0;text-align:center;color:#462D15;z-index:2;pointer-events:none}
+:is(.sac,#gear,.inv-schema) .cat-pill.gear-carre .exemplaires{position:absolute;inset:-7px auto auto -7px;box-sizing:border-box;min-width:21px;height:21px;padding:0 2px;border:1px solid #462D15;border-radius:11px;background:linear-gradient(#FFE7B0,#E2A94B);box-shadow:0 1px 3px #0006,inset 0 0 0 1px #FFF8E9;font:italic 900 13px/19px 'Frappe AAO',Georgia,serif;letter-spacing:0;text-align:center;color:#462D15;z-index:2;pointer-events:none}
 :is(.sac,#gear,.inv-schema) .cat-pill.gear-carre.porte .exemplaires{inset:-4px -7px auto auto}
 
 /* v1.576 — La section VFX de l'onglet Icônes : une carte par effet, une image de sa planche sur le noir de la planche d'origine. */
