@@ -32,9 +32,7 @@ const REGLAGES = {
   jeu: .06,                                 // espace minimum entre deux tokens
   vitesseFonce: 13,                         // m/s pendant une Charge
   revueCible: 4,                            // un adversaire réévalue sa cible toutes les 4 s
-  delaiAdversaire: 2,                       // les adversaires non rapides attendent 2 s
-  talentAdversaire: { "élite": 12, solitaire: 12, boss: 8 },   // un talent toutes les x secondes
-  porteeTalentAdversaire: 7,
+  talentAuto: .5,                           // AAO v1.657 : deux fois par seconde, qui n'est pas mené à la main cherche un talent à jouer
   courroux: { depart: 2, max: 10 },         // réserve du MJ, +1 par tour
   // états gérés par le moteur ; duree en secondes, immunite = temps de protection ensuite
   etats: {
@@ -140,10 +138,10 @@ function creer(pont, reglages) {
   /* ----- Combattants ----- */
   function entre(id, x, y) {
     if (par(id)) sort(id);
-    const u = { id, x, y, r: .5, camp: "", atk: 0, cible: null, ordre: null, but: null, path: [], pathT: 0, glisse: null, fonce: null, charge: null, attente: null, siege: null, etats: {}, immunites: {}, opp: {}, fois: {}, recharges: {}, entre: 0, bloqueT: 0, revue: 0, plein: 0, coince: 0, tenir: 0, delai: 0, mode: "poursuite", bouge: false, vx: 0, vy: 0, cote: 1, coteT: 0, attend: false, talT: 1e9 };
+    const u = { id, x, y, r: .5, camp: "", atk: 0, cible: null, ordre: null, but: null, path: [], pathT: 0, glisse: null, fonce: null, charge: null, attente: null, siege: null, etats: {}, immunites: {}, opp: {}, fois: {}, recharges: {}, entre: 0, bloqueT: 0, revue: 0, plein: 0, coince: 0, tenir: 0, mode: "poursuite", bouge: false, vx: 0, vy: 0, cote: 1, coteT: 0, attend: false, talT: 1e9 };
     F.delete(id); const f = fiche(u); U.push(u);
     u.mode = f.mode || (f.camp === "heros" && f.arme && f.arme.distance ? "auto" : "poursuite");
-    if (f.camp !== "heros") { u.delai = f.rapide ? 0 : R.delaiAdversaire; const c = R.talentAdversaire[f.type]; if (c) u.talT = c * (.4 + Math.random() * .3); }
+    u.talT = Math.random() * R.talentAuto;
     const p = libreAutour(u, x, y); u.x = p.x; u.y = p.y; u.atk = cadence(u) * .5; emet("entre", { id, x: u.x, y: u.y }); return { x: u.x, y: u.y };
   }
   function sort(id) { U = U.filter(u => u.id !== id); F.delete(id); for (const k of [...contacts]) if (k.split("|").includes(String(id))) contacts.delete(k); }
@@ -157,7 +155,7 @@ function creer(pont, reglages) {
   const autour = u => adverses(u).filter(o => auContact(u, o));
   const bloque = u => Object.keys(u.etats).some(k => R.etats[k] && R.etats[k].bloque);
   function opportunite(a, v) {
-    if (bloque(a) || a.charge || a.delai > 0 || !vivant(a) || !vivant(v) || v.etats.invisible || (a.opp[v.id] || -9) > t) return;
+    if (bloque(a) || a.charge || !vivant(a) || !vivant(v) || v.etats.invisible || (a.opp[v.id] || -9) > t) return;
     if (pont.peutOpportunite && !pont.peutOpportunite(a.id, v.id)) return;      // Gel, Insaisissable, etc.
     a.opp[v.id] = t + R.tour; emet("opportunite", { id: a.id, cible: v.id }); frappe(a, v, "opportunite");
   }
@@ -175,7 +173,6 @@ function creer(pont, reglages) {
   function leveEtat(id, nom) { const u = par(id); if (u && u.etats[nom]) { delete u.etats[nom]; emet("finEtat", { id, nom }); } }
   function interrompt(id) {
     const u = par(id); if (!u || !u.charge) return false; const c = u.charge; u.charge = null; u.bloqueT = R.apresInterruption;
-    if (u.camp !== "heros") u.talT = R.talentAdversaire[fiche(u).type] || 1e9;
     emet("interrompu", { id, talent: c.talent }); return true;
   }
 
@@ -252,11 +249,16 @@ function creer(pont, reglages) {
       L.sort((a, b) => n(a) - n(b) || d(a) - d(b)); c = choix || (loin ? null : L.find(h => auContact(u, h) || place(u, h))) || L[0]; u.cible = c.id; u.plein = 0;
     }
     if (!u.but || u.but.id !== u.cible) vise(u, u.cible);
-    const rec = R.talentAdversaire[f.type]; if (!rec || !pont.choisitTalent) return;
-    u.talT -= dt; if (u.talT > 0 || u.charge || u.glisse || u.bloqueT > 0 || dist(u, c) > R.porteeTalentAdversaire || !vue(u, c)) return;
-    const k = pont.choisitTalent(u.id, c.id); if (k == null) { u.talT = 2; return; }
-    const a = infos(u, k), d = Math.max(a.chargement, R.chargement.adversaire);        // toujours visible, donc toujours interruptible
-    u.charge = { talent: k, t: 0, duree: d, rayon: a.rayon, cible: c.id, x: c.x, y: c.y, adverse: true }; u.path = []; emet("chargement", { id: u.id, talent: k, duree: d, rayon: a.rayon, cible: c.id, x: c.x, y: c.y });
+  }
+  /* AAO v1.657 — Aventurier en Auto, allié, adversaire : l'appli propose un talent prêt et utile ici et maintenant, et qui il vise ; un déplacement ordonné
+     passe d'abord. L'Action d'un adversaire se charge à la vue de tous : elle s'interrompt. */
+  function talentAuto(u, dt) {
+    u.talT -= dt; if (u.talT > 0 || u.mode === "manuel" || !pont.choisitTalent || u.attente || u.charge || u.glisse || u.fonce || u.entre > 0 || u.bloqueT > 0 || bloque(u) || (u.but && u.but.type === "marche")) return;
+    u.talT = R.talentAuto; const k = pont.choisitTalent(u.id, u.cible); if (!k) return;
+    const a = infos(u, k.talent), c = par(k.cible) || par(u.cible);
+    if (u.camp !== "heros" && a.type === "action" && c) {
+      const d = Math.max(a.chargement, R.chargement.adversaire); u.charge = { talent: k.talent, t: 0, duree: d, rayon: a.rayon, cible: c.id, x: c.x, y: c.y, adverse: true }; u.path = []; emet("chargement", { id: u.id, talent: k.talent, duree: d, rayon: a.rayon, cible: c.id, x: c.x, y: c.y });
+    } else { u.attente = { talent: k.talent, cible: c ? c.id : null }; tente(u); u.attente = null; }
   }
 
   /* ----- Déplacement ----- */
@@ -275,7 +277,7 @@ function creer(pont, reglages) {
   function deplace(e, dt) {
     const x0 = e.x, y0 = e.y, f = fiche(e), loin = (f.arme || {}).distance; e.bouge = false; e.vx = e.vy = 0; const fin = () => { e.vx = e.x - x0; e.vy = e.y - y0; if ((e.vx || e.vy) && pont.position) pont.position(e.id, e.x, e.y); };
     if (e.glisse) { const d = e.glisse; let m = Math.min(d.reste, d.v * dt); d.reste -= m; while (m > 1e-6) { const p = Math.min(.05, m); if (!pasVers(e, d.ux * p, d.uy * p, false)) { d.reste = 0; break; } m -= p; } fin(); if (d.reste <= 1e-6) e.glisse = null; return; }
-    if (bloque(e) || e.etats.immobilise || e.charge || !e.but || e.delai > 0) { e.fonce = null; return; }
+    if (bloque(e) || e.etats.immobilise || e.charge || !e.but) { e.fonce = null; return; }
     const B = e.but; let dest = null, c = null;
     if (B.type === "marche") { const q = B.fin || B; if (Math.hypot(q.x - e.x, q.y - e.y) < .1 || (B.jusquAVue && vue(e, B))) { e.but = null; e.path = []; return; } dest = B; }
     else {
@@ -303,14 +305,15 @@ function creer(pont, reglages) {
     for (const u of U) if (!vivant(u)) tombe(u); else if (u.mort) u.mort = false;       // réanimé par l'appli
     for (const u of U) {
       if (u.mort) continue;
-      for (const k of ["entre", "bloqueT", "tenir", "delai"]) if (u[k] > 0) u[k] = Math.max(0, u[k] - dt);
+      for (const k of ["entre", "bloqueT", "tenir"]) if (u[k] > 0) u[k] = Math.max(0, u[k] - dt);
       for (const k in u.etats) if ((u.etats[k].reste -= dt) <= 0) { delete u.etats[k]; if (pont.finEtat) pont.finEtat(u.id, k); emet("finEtat", { id: u.id, nom: k }); }
       const f = fiche(u); for (const k in u.recharges) relance(u, k, u.recharges[k] - dt * hate(f));
       if (u.charge) u.charge.t = Math.min(u.charge.duree, u.charge.t + dt);
       if (role === "joueur") { if (u.path.length && !u.charge && !bloque(u)) { u.bouge = true; suit(u, (f.mouvement ?? 9) / R.diviseurMouvement * dt, dt); if (pont.position) pont.position(u.id, u.x, u.y); } u.atk = Math.min(cadence(u), u.atk + dt); continue; }
-      if (u.camp === "heros") { cibleHeros(u); if (u.attente && tente(u)) u.attente = null; } else if (!(u.delai > 0) && !bloque(u)) iaAdversaire(u, dt);
+      if (u.camp === "heros") { cibleHeros(u); if (u.attente && tente(u)) u.attente = null; } else if (!bloque(u)) iaAdversaire(u, dt);
+      talentAuto(u, dt);
       if (u.charge && u.charge.t >= u.charge.duree) {
-        const c = u.charge, a = infos(u, c.talent), k = par(c.cible); u.charge = null; if (c.adverse) u.talT = R.talentAdversaire[f.type] || 1e9;
+        const c = u.charge, a = infos(u, c.talent), k = par(c.cible); u.charge = null;
         if (a.portee === "contact" && k && k.camp !== u.camp && !c.adverse && (!vivant(k) || !auContact(u, k))) emet("manque", { id: u.id, talent: c.talent }); else resout(u, c.talent, a, c);
       }
       if (!u.mort) deplace(u, dt);
@@ -319,7 +322,7 @@ function creer(pont, reglages) {
     const H = U.filter(u => u.camp === "heros" && !u.mort), A = U.filter(u => u.camp !== "heros" && !u.mort);
     for (const h of H) for (const a of A) { const k = cle(h, a), g = ecart(h, a), y = contacts.has(k); if (!y && g <= R.contactEntree) { contacts.add(k); emet("contact", { a: h.id, b: a.id }); } else if (y && g > R.contactSortie) { contacts.delete(k); emet("finContact", { a: h.id, b: a.id }); if (quitte(h, a)) opportunite(a, h); else if (quitte(a, h)) opportunite(h, a); } }
     for (const u of U) {
-      if (u.mort || u.delai > 0 || bloque(u) || u.charge || u.fonce) continue; const f = fiche(u), W = f.arme; if (!W) continue; const c = cadence(u);
+      if (u.mort || bloque(u) || u.charge || u.fonce) continue; const f = fiche(u), W = f.arme; if (!W) continue; const c = cadence(u);
       if (W.distance && (u.bouge || u.glisse)) continue; u.atk = Math.min(c, u.atk + dt); if (u.atk < c) continue;
       let k = par(u.cible); if (vivant(k) && !W.distance && !auContact(u, k) && u.mode !== "manuel" && !u.etats.provoque) k = autour(u).find(o => !o.etats.invisible) || k;
       if (!vivant(k) || k.etats.invisible || !(W.distance ? vue(u, k) : auContact(u, k))) continue;
@@ -354,7 +357,7 @@ function creer(pont, reglages) {
     reste: (id, k) => { const u = par(id); return u ? reste(u, k) : 0; }, relance(id, k, s) { const u = par(id); if (u) relance(u, k, s); },
     avanceRecharges(id, s) { const u = par(id); if (u) for (const k in u.recharges) relance(u, k, u.recharges[k] - s); },
     reactionPrete: (id, k) => { const u = par(id); return !!u && !bloque(u) && !(reste(u, k) > 0); },
-    declenche(id) { const u = par(id); if (!u || !R.talentAdversaire[fiche(u).type] || u.charge) return false; u.talT = 0; return true; },
+    declenche(id) { const u = par(id); if (!u || u.charge) return false; u.talT = 0; return true; },
     depenseCourroux(n) { if (courroux < n) return false; courroux -= n; return true; },
     auContact: (a, b) => { a = par(a); b = par(b); return !!a && !!b && auContact(a, b); }, contacts: id => { const u = par(id); return u ? autour(u).map(o => o.id) : []; }, distance: (a, b) => dist(par(a), par(b)), dansRayon: (x, y, r, camp) => U.filter(u => !u.mort && (!camp || u.camp === camp) && Math.hypot(u.x - x, u.y - y) <= r + u.r * .5).map(u => u.id), vue: (a, b) => vue(par(a), par(b)),
     sur(e, f) { (oreilles[e] ||= []).push(f); return () => { oreilles[e] = oreilles[e].filter(g => g !== f); }; },

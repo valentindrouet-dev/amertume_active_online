@@ -1205,7 +1205,7 @@ function renderAttackChoices(){const boite=$('attack-choices');if(!boite)return;
     du dessous, avec Analyser et le Repos court. Chaque rond : le logo au milieu, plein à la
     couleur de l'action ; le nom et ce qu'il fait dans la bulle, au survol. */
  // Les Orbes mystiques, une maîtrise, prennent la grande ligne, tout à gauche.
- const gros=a&&typeof boutonsTalents==='function'?boutonsTalents(a).filter(b=>b.rangee!=='aucune'&&(b.talent.type!=='mait'||b.code.cle==='orbes')):[];
+ const gros=a&&typeof boutonsTalents==='function'?boutonsTalents(a).filter(b=>b.rangee!=='aucune'&&(b.talent.type!=='mait'||b.code.cle!=='grimoirearcanique'&&talentSeJoue(b.talent))):[];
  /* v0.863 : les talents dans l'ordre de leur arbre — colonne, puis ligne, puis de gauche à droite ; ceux hors de l'arbre ensuite.
     L'attaque reste tout à gauche, les réactions après les actions. */
  const ordreArbre=b=>{const t=b.talent,p=t&&typeof posDe==='function'?posDe(t):null;if(!p)return [1,0,0,0];
@@ -8232,22 +8232,20 @@ function listeNombree(noms){const n=new Map();noms.forEach(x=>n.set(x,(n.get(x)|
 function recompenseVaincus(){if(typeof enLigne!=='undefined'&&enLigne&&!estMJ())return;
  const l=actors.filter(a=>a&&!a.hero&&!a.depouille&&a.hp<=0&&(a.vu||a.revealed)&&!duCoteTroupe(a)&&!a.orbeStatique);if(l.length){recompense(l);scheduleSave()}}
 function recompense(partants){const l=partants.filter(f=>f&&!f.depouille);l.forEach(f=>{f.depouille=true});xpDesRetires(l);butinDesRetires(l)}
+// v1.657 : tout gain d'XP se lit au-dessus de qui le reçoit, en orange.
+function gagneXp(h,n){if(!(n>0))return;writeStat(h,'xp',(Math.trunc(Number(h.xp))||0)+n);if(typeof floatNumber==='function')floatNumber(h,'+'+n+' XP','xp')}
 /* Un adversaire retiré de la scène laisse son XP : elle va à chaque aventurier présent
    sur la carte, en entier. Une seule ligne au journal, partagée à la table. */
 function xpDesRetires(partants){
  // v1.108 : une carte PvP ne donne pas d'XP.
  if(typeof carteJcJ==='function'&&carteJcJ())return;const vaincus=partants.filter(f=>f&&!duCoteTroupe(f)&&(Math.trunc(Number(f.xp))||0)>0);
  const xp=vaincus.reduce((s,f)=>s+Math.trunc(Number(f.xp)),0),heros=actors.filter(a=>a&&a.hero&&!a.horsCarte&&(typeof prendPartAventure!=='function'||prendPartAventure(a)));
- // D'Expérience : chaque aventurier gagne en plus, par adversaire vaincu, ce que ses pièces forgées lui promettent.
- if(heros.length&&typeof effetsForge==='function'){const nb=partants.filter(f=>f&&!duCoteTroupe(f)&&!f.orbeStatique).length;
-  if(nb)heros.forEach(h=>{const b=nb*effetsForge(h).xpVaincu;if(b>0){writeStat(h,'xp',(Math.trunc(Number(h.xp))||0)+b);if(typeof floatNumber==='function')floatNumber(h,'+'+b+' XP','gain')}})}
+ // D'Expérience : chaque aventurier gagne en plus, par adversaire vaincu, ce que ses pièces forgées lui promettent. v0.916 : Cosmopolite (Humain), +5 % par allié d'une autre espèce sur la carte.
+ const nb=partants.filter(f=>f&&!duCoteTroupe(f)&&!f.orbeStatique).length;
+ heros.forEach(h=>gagneXp(h,xp+(typeof effetsForge==='function'?nb*effetsForge(h).xpVaincu:0)+(xp&&typeof bonusCosmopolite==='function'?bonusCosmopolite(h,xp):0)));
  if(!xp||!heros.length)return;
- heros.forEach(h=>writeStat(h,'xp',(Math.trunc(Number(h.xp))||0)+xp));
- // v0.916 : Cosmopolite (Humain) — +5 % par allié d'une autre espèce sur la carte.
- if(typeof bonusCosmopolite==='function')heros.forEach(h=>{const b=bonusCosmopolite(h,xp);if(b>0){writeStat(h,'xp',(Math.trunc(Number(h.xp))||0)+b);if(typeof floatNumber==='function')floatNumber(h,'+'+b+' XP','gain')}});
  // La carte retient ce qu'elle a déjà donné : le MJ le lit à côté de son nom.
  const carte=typeof currentMap==='function'?currentMap():null;if(carte)carte.xpAccordee=(Math.max(0,Math.trunc(Number(carte.xpAccordee))||0))+xp;
- if(typeof floatNumber==='function')vaincus.forEach(f=>floatNumber(f,'+'+Math.trunc(Number(f.xp))+' XP','gain'));
  log('Le groupe gagne '+xp+' XP ('+listeNombree(vaincus.map(f=>f.name))+').');
  document.dispatchEvent(new Event('amertume-content-changed'))}
 /* Le butin d'un adversaire vaincu, comme son XP : chaque exemplaire qu'il possède tombe selon sa chance, au sol, autour de lui

@@ -1333,7 +1333,7 @@ assert.ok(feuille.includes('.hero-card .talent-ameliorations .cat-pill.gear-carr
 assert.ok(feuille.includes('letter-spacing:.2px;color:#fff;')
  &&!feuille.includes('encre-sombre')&&!/button\.btn-[a-z]+[^{]*\{[^}]*(color:#2a2118|disabled-ink)/.test(feuille)&&feuille.includes('button.btn-talent.t-mait{--fond:#d4a341}'),'les boutons d’action écrivent en blanc');
 assert.ok(!src.includes("className='nature'")&&!feuille.includes('.nature{'),'un talent sans dés ne dit plus sa nature');
-assert.ok(src.includes('function xpDesRetires(')&&src.includes('xpDesRetires(l);butinDesRetires(l)}')&&src.includes("heros.forEach(h=>writeStat(h,'xp',(Math.trunc(Number(h.xp))||0)+xp));")
+assert.ok(src.includes('function xpDesRetires(')&&src.includes('xpDesRetires(l);butinDesRetires(l)}')&&src.includes('heros.forEach(h=>gagneXp(h,xp+')
  &&src.includes("poseCibles(a,ids.map(id=>actors.findIndex(o=>o&&o.id===id)).filter(j=>j>=0))")&&!src.includes('if(a.target===i)a.target=null;else if(a.target>i)a.target--'),'l’XP d’un adversaire retiré va aux aventuriers, les cibles suivent');
 /* Le verrou des déplacements et la remise à zéro d'un bouton se notent chez le MJ seul. */
 assert.ok(cartes.includes("'Déplacements rendus aux joueurs.',{ton:'carte',local:true})")&&page.includes("' » réinitialisé.',{local:true})"),'verrou et remise à zéro : notes locales au MJ');
@@ -3543,7 +3543,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function synchronisePV()
  assert.equal(C38.phraseAffixe({effet:'orKill',variable:true,echelle:[[1,3],[4,7],[8,15],[16,30]]}),'+1d6 à 30d6 pièces d’or quand vous tuez un adversaire');
  assert.ok(fs.readFileSync('index.html','utf8').includes("let or=0;for(let i=0;i<n;i++)or+=d6();ajouteOr(de,or);"));
  assert.ok(ix.includes("if(zone){const plus=effetsForge(a).fouille;if(plus>0)jet.reussites+=plus}")&&ix.includes("function orpailleur(de,vers){"));
- assert.ok(ed.includes("if(nb)heros.forEach(h=>{const b=nb*effetsForge(h).xpVaincu;")&&ed.includes("function nomGroupeAffixe(x){")&&ed.includes("viserCible('✦ Clique sur la carte pour poser '+nom,"));}
+ assert.ok(ed.includes('nb*effetsForge(h).xpVaincu')&&ed.includes("function nomGroupeAffixe(x){")&&ed.includes("viserCible('✦ Clique sur la carte pour poser '+nom,"));}
 /* v0.739 — L'élément du Mystique quitte la fiche (il est au-dessus de son arbre) ; le jeton de la fiche ne s'écrase plus. */
 {const ed=fs.readFileSync('editor.js','utf8');
  assert.ok(ed.includes(" tete.append(...(poignee?[poignee]:[]),...(part?[part]:[]),jeton,titre,outils);")&&!ed.includes("ident.append(elem"));
@@ -4852,7 +4852,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
    niveau de l'aventurier qui le dresse, en mètres, sans limite pour un adversaire ; dès le premier point, un trait suit la souris
    avec sa distance, rouge au-delà, et un clic trop loin ne pose rien. */
 {const page=fs.readFileSync('index.html','utf8');
- assert.ok(page.includes("function viserCible(annonce,fn,refus,annule){renonceGeste();")&&page.includes("placementEnCours={poser,echap,annule};"),'un autre geste fait renoncer à la pose');
+ assert.ok(/function viserCible\(annonce,fn,refus,annule\)\{if\(viseAuto\)\{.*\n renonceGeste\(\);/.test(page)&&page.includes("placementEnCours={poser,echap,annule};"),'un autre geste fait renoncer à la pose');
  assert.ok(page.includes("max=a.hero?Math.max(1,valeurCompetence(a,skillNames.indexOf('Mysticisme'))):Infinity;")&&page.includes("if(pts.length&&segmentsGuide(murEnCours,p).some(([u,w])=>distanceM(u,w)>max)){suivant();return}")
   &&page.includes("if(m.zone&&m.pts.length===m.total-1)l.push([q,m.pts[0]]);")&&page.includes("const d=distanceM(u,w),trop=d>m.max,")
   &&page.includes("#aim .mur-guide.trop-long{stroke:#e0483c;")&&page.includes("carte.removeEventListener('pointermove',suit)"),'la longueur au Mysticisme, le trait qui suit la souris');}
@@ -6441,7 +6441,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
   &&pg.includes("function reposInutile(a){return a.actif!==true&&a.hp>=a.max&&")&&mp.includes("proche=miens.find(([h])=>objetAPortee(h,o))||(mien?null:miens[0]);")&&css.includes("#map-view #fouilles-layer{z-index:0}")&&rg.includes('figés <b>pendant un combat</b> seulement'),'v1.385, v1.519 : Actif levé à la fin du combat');}
 /* v1.386 — Bouton Inventaire dans la barre des Actions ; v1.387 — socles verrouillés au début du combat, « Débuter le combat » les libère. */
 {const ed=fs.readFileSync('editor.js','utf8'),mp=fs.readFileSync('maps.js','utf8'),rg=fs.readFileSync('regles.js','utf8');assert.ok(ed.includes("b.id='inventaire-table';b.className='btn-action btn-inventaire rond';")&&ed.includes("b.onclick=()=>{const a=actors[selected];if(a&&a.hero&&controlled(selected)){fermerBulle();openInventaire(a)}};")
- &&!mp.includes("if(mj&&commence&&mode==='combat'){verrouDebutCombat=true;tokensLocked=true;")&&rg.includes('<b>gèlent 3 secondes</b>'),'v1.386-387 (verrou retiré en v1.511, gel de 3 s en v1.518)');}
+ &&!mp.includes("if(mj&&commence&&mode==='combat'){verrouDebutCombat=true;tokensLocked=true;")&&!/gelDebutCombat|gelCombatActif/.test(mp)&&rg.includes('Le combat part <b>aussitôt</b>'),'v1.386-387 (verrou retiré en v1.511, gel de 3 s en v1.657)');}
 /* v1.389 — La fiche du MJ enregistrée ne ramène pas le combattant en arrière : position, points du tour et suivis restent ceux de l'instant. */
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes(" else if(editing===null){actors.push(a);selected=actors.length-1}\n"),'v1.389');}
 /* v1.390 — Des jetons légers (16 Ko au plus) dans le document de la table, réduits chez le MJ ; le brouillard toutes les 8 s ; le coût
@@ -6467,6 +6467,12 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  {const va=traverse=>{const x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:id==='h'?9:0,rayon:.39,arme:null,mode:'manuel'}),carte:()=>({largeur:10,hauteur:10,mur:()=>false}),attaque(){},talent:()=>({}),joueTalent(){},traverse},{jeu:.28});
    x.entre('h',3,5);x.entre('a',6,5);x.demarre();x.ordre({type:'marche',id:'h',x:6,y:5});for(let i=0;i<240;i++)x.avance(1/60);return x.distance('h','a')};
   assert.ok(va(i=>i==='h')<.15&&va(()=>false)>1,'temps réel : Nuée et Glissant laissent passer, les autres non')}
+/* v1.657 — En Auto, le talent proposé part, encore et encore ; en Manuel, jamais ; l'Action d'un adversaire se charge 2 s, et personne n'attend au départ. */
+ {const essai=(mode,type)=>{const joue=[],charge=[],x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:0,rayon:.39,arme:null,mode:id==='h'?mode:undefined}),carte:()=>({largeur:20,hauteur:10,mur:()=>false}),attaque(){},
+    talent:()=>({type,portee:'soi',vise:'soi',recharge:2}),joueTalent:(id,k)=>joue.push([id,k,+x.temps.toFixed(1)]),choisitTalent:id=>x.reste(id,'t-'+id)>0?null:{talent:'t-'+id,cible:id==='h'?'a':'h'}},{});
+   x.sur('chargement',e=>charge.push([e.id,e.duree]));x.entre('h',4,5);x.entre('a',7,5);x.demarre();for(let i=0;i<360;i++)x.avance(1/60);return {h:joue.filter(l=>l[0]==='h'),a:joue.filter(l=>l[0]==='a'),charge}};
+  const u=essai('auto','action'),v=essai('manuel','bonus');assert.ok(u.h.length>=2&&u.h[0][2]<=.6&&u.a.length>=1&&u.a[0][2]>=2,'temps réel : en Auto, les talents partent d’eux-mêmes');
+  assert.ok(u.charge.length&&u.charge.every(c=>c[0]==='a'&&c[1]===2),'l’Action d’un adversaire se charge 2 s');assert.ok(!v.h.length&&v.a.length>=2&&!v.charge.length,'en Manuel, rien ne part seul')}
 /* v1.627 — Rapidité : 100 points doublent la cadence et la recharge ; une marche vers un point muré mène au plus près, et « lire » dit quand elle finit. */
  {const essai=(rapidite,mur)=>{const c=[],x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:9,rayon:.39,rapidite:id==='h'?rapidite:0,mode:mur?'manuel':'auto',arme:id==='h'&&!mur?{mains:1}:null}),carte:()=>({largeur:20,hauteur:10,mur:x=>!!mur&&x>=8}),
     attaque:()=>c.push(x.temps),talent:()=>({}),joueTalent(){}},{jeu:.28,contactEntree:.62,contactSortie:.92,variabilite:0});x.entre('h',4,5);x.entre('a',mur?1:5.2,mur?1:5);x.demarre();return {x,c,va:s=>{for(let i=0;i<s*60;i++)x.avance(1/60)}}};

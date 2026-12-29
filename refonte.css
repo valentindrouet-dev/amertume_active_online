@@ -1433,6 +1433,14 @@ body.vue-joueurs .tr-reserve{display:none}
 .token.avec-sprite.al-allie::before{border-color:#8fb6e0}.token.avec-sprite.al-neutre::before{border-color:#dcc074}
 .token.avec-sprite.selected::before{border-color:#fff;box-shadow:0 0 calc(var(--token)*.22) calc(var(--token)*.07) #d29180d9}
 .token.avec-sprite.vise-survol::before{border-color:#ff7a4a;box-shadow:0 0 10px 3px #e2463c8c}
+/* v1.657 — Le cadavre d'un adversaire (index.html, habilleCadavre) : le corps s'efface, les os restent, sous les vivants et sous le butin. */
+#map-view .token.cadavre{z-index:0;background:none;border-color:#0000;box-shadow:none;color:#0000;opacity:1;filter:none}
+#map-view .token.cadavre:is(.veiled,.cachemj){opacity:.5}
+.token.cadavre::before,.token.cadavre>:is(.numero,.etats){display:none}
+.token.cadavre>.restes{position:absolute;inset:-16%;background:url(img/ui/kit-cadavre.webp) center/contain no-repeat;animation:cadavre-vient .4s var(--chute) backwards}
+.token.cadavre>:is(.portrait,.sprite){opacity:0;animation:cadavre-part .4s ease-in var(--chute) backwards}
+@keyframes cadavre-vient{from{opacity:0}}
+@keyframes cadavre-part{from{opacity:1}}
 .sprite-choix{display:flex;align-items:flex-end;gap:18px;margin-top:12px}.sprite-choix>label{flex:0 1 280px}
 .sprite-essai{--token:44px;position:relative;width:88px;height:74px;flex:none}.sprite-essai>.sprite{top:auto!important;bottom:0}
 

@@ -999,7 +999,7 @@ button.choix-attaque.on:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,2
 .token.objet{background:#4a3d26;border-color:#e9c08a;color:#f6e8cf;z-index:1;cursor:pointer}
 .token.objet.cache{opacity:.62;border-style:dashed}
 /* v1.654 — Le butin au sol, kit « AAO Butin 05 » : ses mesures, pour un socle de 100 px, en « --u » (un centième de socle). Les couches se rangent
-   entre toutes les pièces : halos, faisceaux, étincelles, icônes, losanges ; le tout sous les socles. Seule l'icône prend la souris. */
+   entre toutes les pièces : halos, faisceaux, étincelles, icônes ; le tout sous les socles. Seule l'icône prend la souris. */
 #butins{position:absolute;inset:0;z-index:1;isolation:isolate;overflow:hidden;pointer-events:none}
 .butin{position:absolute;width:0;height:0}
 .butin :where(i:not(.piece-or)){position:absolute;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none}
@@ -1009,13 +1009,12 @@ button.choix-attaque.on:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,2
 .butin:has(.butin-faisceau) .butin-halo{animation:butin-respire var(--duree) ease-in-out var(--retard) infinite alternate}
 .butin .butin-etincelle{z-index:3;width:calc(var(--s)*var(--u));height:calc(var(--s)*var(--u));left:calc((var(--x) - var(--s)/2)*var(--u));top:calc((-5 - var(--s)/2)*var(--u));opacity:0;animation:butin-monte var(--duree) linear var(--retard) infinite}
 .butin .butin-apparition{z-index:3;width:calc(256*var(--u));height:calc(256*var(--u));left:calc(-128*var(--u));top:calc(-128*var(--u));background-size:400% 400%;animation:butin-eclate .64s steps(1,end) both}
-.butin .butin-repere{z-index:5;width:calc(32*var(--u));height:calc(20*var(--u));left:calc(-16*var(--u));top:calc(-10*var(--u))}
 #butins .butin-objet{all:unset;position:absolute;z-index:4;--cote:calc(38*var(--u));width:var(--cote);height:var(--cote);left:calc(var(--cote)/-2);bottom:calc(var(--cote)*-.07);display:grid;grid-template:100%/100%;place-items:center;pointer-events:auto;cursor:pointer;color:#fff8e9;font:700 calc(30*var(--u))/1 AaoTexte,system-ui}
 #butins [data-rarete=rare] .butin-objet{--cote:calc(52*var(--u))}#butins :is([data-rarete=epique],[data-rarete=legendaire]) .butin-objet{--cote:calc(63*var(--u))}
 .butin-objet>img:not([src]){visibility:hidden}
 #butins .butin-objet>*{width:100%;height:100%;margin:0;object-fit:contain;filter:drop-shadow(0 calc(2*var(--u)) calc(2*var(--u)) #090719af)}
 #butins .butin-objet:is(:hover,:focus-visible)>*{filter:drop-shadow(0 0 calc(3*var(--u)) #fff) drop-shadow(0 0 calc(6*var(--u)) var(--teinte)) brightness(1.09)}
-.butin,.bulle b[data-rarete]{--teinte:#c4d2e6}:is(.butin,.bulle b)[data-rarete=peu-commun]{--teinte:#91eba2}:is(.butin,.bulle b)[data-rarete=rare]{--teinte:#7ecbff}:is(.butin,.bulle b)[data-rarete=epique]{--teinte:#dca1ff}:is(.butin,.bulle b)[data-rarete=legendaire]{--teinte:#fba774}.bulle b[data-rarete=or]{--teinte:#f6cb73}
+.butin,.bulle b[data-rarete]{--teinte:#c4d2e6}:is(.butin,.bulle b)[data-rarete=peu-commun]{--teinte:#91eba2}:is(.butin,.bulle b)[data-rarete=rare]{--teinte:#7ecbff}:is(.butin,.bulle b)[data-rarete=epique]{--teinte:#dca1ff}:is(.butin,.bulle b)[data-rarete=legendaire]{--teinte:#fba774}:is(.butin,.bulle b)[data-rarete=or]{--teinte:#f6cb73}
 body .bulle .talent-bulle-nom b[data-rarete]{color:var(--teinte);text-shadow:0 0 9px color-mix(in srgb,var(--teinte) 55%,transparent)}
 .butin.hors i{animation-play-state:paused!important}.butin.hors .butin-etincelle,#butins.foule .butin-etincelle:nth-child(n+11){display:none}
 @keyframes butin-respire{to{opacity:.8}}

@@ -894,7 +894,7 @@ try{
   // v1.522 : un faux départ — tiré puis lâché près de sa place — remet le socle à sa place exacte, en combat comme hors combat.
   {const prep=await p.evaluate(()=>{const i=actors.findIndex(x=>x.hero&&!x.horsCarte&&alive(x));if(i<0)return null;window.__fd={sel:selected,v:view,m:mode,i};selected=i;view='player';render();const a=actors[i],t=document.querySelector('#map-view .token[data-id="'+CSS.escape(a.id)+'"]').getBoundingClientRect();return {x:t.x+t.width/2,y:t.y+t.height/2}});
    const o={};if(prep){for(const m of ['exploration','combat']){
-     const avant=await p.evaluate(m=>{mode=m;gelCombatJusqua=0;/* le combat parti tout seul interromprait le geste */actors.forEach(x=>{if(!x.hero)toleresHorsCombat.add(x.id)});const a=actors[window.__fd.i];render();return {x:a.x,y:a.y}},m);
+     const avant=await p.evaluate(m=>{mode=m;/* le combat parti tout seul interromprait le geste */actors.forEach(x=>{if(!x.hero)toleresHorsCombat.add(x.id)});const a=actors[window.__fd.i];render();return {x:a.x,y:a.y}},m);
      await p.mouse.move(prep.x,prep.y);await p.mouse.down();for(let k=1;k<=6;k++){await p.mouse.move(prep.x+k*6,prep.y);await p.waitForTimeout(16)}for(let k=5;k>=0;k--){await p.mouse.move(prep.x+k*6+5,prep.y);await p.waitForTimeout(16)}await p.mouse.up();await p.waitForTimeout(250);
      o[m]=await p.evaluate(av=>{const a=actors[window.__fd.i];return a.x===av.x&&a.y===av.y},avant)}}
    await p.evaluate(()=>{if(!window.__fd)return;selected=window.__fd.sel;view=window.__fd.v;mode=window.__fd.m;toleresHorsCombat.clear();render()});
@@ -909,15 +909,15 @@ try{
   {const r=await p.evaluate(()=>{const a=actors.find(x=>x.hero&&!x.horsCarte);if(!a||typeof figeEnCombat!=='function')return {absent:true};const g={m:mode,v:view,act:a.actif},o={};
     try{mode='exploration';a.actif=true;render();o.leve=a.actif!==true;view='player';o.libre=!figeEnCombat(a)}finally{mode=g.m;view=g.v;if(g.act===undefined)delete a.actif;else a.actif=g.act;render()}return o});
    dit(r.absent||(r.leve&&r.libre),'Hors combat, l’arbre n’est plus figé',JSON.stringify(r))}
-  // v1.518 : une autre table MJ lance le combat : celle-ci l'adopte (mode, tour, numéro) ; les déplacements des joueurs gèlent 3 s.
-  {const r=await p.evaluate(()=>{if(typeof appliquerSalleSeule!=='function'||typeof gelDebutCombat!=='function')return {absent:true};const g={ad:admin,m:mode,r:round,cb:numeroCombat,dp:docPrecedent,v:view,gel:gelCombatJusqua},o={};
+  // v1.518 : une autre table MJ lance le combat : celle-ci l'adopte (mode, tour, numéro) ; v1.657 : personne n'attend.
+  {const r=await p.evaluate(()=>{if(typeof appliquerSalleSeule!=='function')return {absent:true};const g={ad:admin,m:mode,r:round,cb:numeroCombat,dp:docPrecedent,v:view},o={};
     try{admin=true;mode='exploration';const base=etatVivant(),avant={...base,fogReset:{...base.fogReset,dev:'autre-mj',ec:'exploration|1|'+g.cb}};docPrecedent=avant;
-     const d={...base,mode:'combat',round:1,fogReset:{...base.fogReset,cb:g.cb+1,dev:'autre-mj',ec:'combat|1|'+(g.cb+1)}};gelCombatJusqua=0;appliquerSalleSeule(d,true);
-     o.mode=mode;o.cb=numeroCombat===g.cb+1;o.gel=gelCombatActif();const i=actors.findIndex(x=>x.hero&&!x.horsCarte);view='player';o.fige=!canMove(i);gelCombatJusqua=0;o.libre=canMove(i)||!controlled(i);
+     const d={...base,mode:'combat',round:1,fogReset:{...base.fogReset,cb:g.cb+1,dev:'autre-mj',ec:'combat|1|'+(g.cb+1)}};appliquerSalleSeule(d,true);
+     o.mode=mode;o.cb=numeroCombat===g.cb+1;const i=actors.findIndex(x=>x.hero&&!x.horsCarte);view='player';o.libre=canMove(i)||!controlled(i);
      // Son propre écho ne change rien.
      mode='exploration';const echo={...d,fogReset:{...d.fogReset,dev:APPAREIL_MJ}};docPrecedent=avant;appliquerSalleSeule(echo,true);o.echo=mode==='exploration'}
-    finally{admin=g.ad;mode=g.m;round=g.r;numeroCombat=g.cb;docPrecedent=g.dp;view=g.v;gelCombatJusqua=g.gel;render()}return o});
-   dit(r.absent||(r.mode==='combat'&&r.cb&&r.gel&&r.fige&&r.libre&&r.echo),'Deux tables MJ : le combat de l’autre est adopté ; gel de 3 s des joueurs',JSON.stringify(r))}
+    finally{admin=g.ad;mode=g.m;round=g.r;numeroCombat=g.cb;docPrecedent=g.dp;view=g.v;render()}return o});
+   dit(r.absent||(r.mode==='combat'&&r.cb&&r.libre&&r.echo),'Deux tables MJ : le combat de l’autre est adopté, sans attente',JSON.stringify(r))}
   // v1.517 : Charge hors de vue par une porte de la largeur d'un socle : le chemin passe, la course arrive au contact de l'autre côté du mur.
   {const r=await p.evaluate(()=>{const h=actors.find(x=>x.hero&&!x.horsCarte&&alive(x)),e=actors.find(x=>!x.hero&&alive(x)&&!x.pnj);if(!h||!e||typeof activeObstacles!=='function')return {absent:true};
     const g={hx:h.x,hy:h.y,ex:e.x,ey:e.y,hc:e.horsCarte,vu:e.vu,hid:e.hidden},ao=activeObstacles,s=mapSize(),tk=tokenPx(),o={};
@@ -1054,7 +1054,7 @@ try{
     const pose=(x,y)=>{for(let d=1;d<12&&!allieAuContact(y,x);d+=.5){x.x=y.x+d;x.y=y.y}};pose(b,a);selected=actors.indexOf(a);
     const bt=id=>boutonsTalents(a).find(x=>x.talent.id===id),sans=bt('g-a');a.talents.push('g-1','g-2');const avec=bt('g-a'),g=bt('g-g');
     o.ajuste=[avec.recharge/sans.recharge,avec.bonus-sans.bonus,(avec.des.black||0)-(sans.des.black||0)].join()==='0.5,5,1';o.garde=!!g&&g.peut&&g.recharge===15;
-    g.agir();o.pose=hasState(b,'Gardé')&&a.garde===b.id;b.hp=b.max;o.moitie=b.max>=5&&encaisse(b,5,null).perdu===3;setState(b,'Gardé',false);b.hp=b.max;o.leve=a.garde===null&&encaisse(b,5,null).perdu===5;
+    render();document.querySelector('#attack-choices [data-talent="g-g"]').click();o.pose=hasState(b,'Gardé')&&a.garde===b.id;b.hp=b.max;o.moitie=b.max>=5&&encaisse(b,5,null).perdu===3;setState(b,'Gardé',false);b.hp=b.max;o.leve=a.garde===null&&encaisse(b,5,null).perdu===5;
     a.x>50?e.x=a.x-2:e.x=a.x+2;e.y=a.y;a.targets=[actors.indexOf(e)];a.target=actors.indexOf(e);selected=actors.indexOf(a);
     for(let i=0;i<3&&!hasState(e,'Feu');i++){const c={a,talent:talent('g-a'),code:TALENTS_CODES.frappefurieuse,pris:false};attaqueSeule({vises:[actors.indexOf(e)],talentCtx:c});await attend(900)}o.feu=hasState(e,'Feu');
     basculerMode(mode?'combat':'exploration',true);
@@ -1569,6 +1569,13 @@ try{
    setState(o,'Feu',false);ajouteEtat(o,'Feu',2);const fin=performance.now()+5000;while(trM&&hasState(o,'Feu')&&performance.now()<fin)await new Promise(k=>setTimeout(k,50));
    subitDegatsEtat=sd;Object.assign(trPont,{attaque,joueTalent});return {crans:t.map(x=>x[1]).join(),pas:t.length===2?t[1][0]-t[0][0]:0,reste:compteEtat(o,'Feu')}});
   dit(r.crans==='2,1'&&Math.abs(r.pas-6)<.3&&!r.reste,'le Feu brûle toutes les 6 s et perd un cran à chaque fois',JSON.stringify(r))}
+ // v1.657 : en Auto, un aventurier et un adversaire standard jouent leurs talents seuls ; en Manuel, personne ne les joue pour lui.
+ {const r=await p.evaluate(async()=>{const h=actors.filter(a=>a.hero&&trIds.has(a.id)&&alive(a)),e=actors.find(a=>!a.hero&&trIds.has(a.id)&&alive(a)),l=[h[0],e,h[1]].filter(Boolean),av=l.map(a=>[a.talents,a.rosace,a.manuel]),vus=new Set(),stop=trM.sur('talent',x=>vus.add(x.id+'|'+x.talent));
+   catalog.talents.push({id:'x-cri',name:'Cri',type:'abon',effet:'crideguerre',famille:'',params:{},effects:''},{id:'x-tremble',name:'Tremble',type:'act',effet:'trembleterre',famille:'',params:{},effects:''});
+   l.forEach((a,i)=>{a.talents=[i===1?'x-tremble':'x-cri'];delete a.rosace;a.manuel=i===2?true:undefined;a.hp=a.max});trM.teleporte(l[1].id,l[0].id);
+   for(let k=0;k<80&&!(vus.has(l[0].id+'|x-cri')&&vus.has(l[1].id+'|x-tremble'));k++){actors.forEach(x=>{if(x.hp>0)x.hp=x.max});await new Promise(o=>setTimeout(o,100))}
+   const v={heros:vus.has(l[0].id+'|x-cri'),adversaire:vus.has(l[1].id+'|x-tremble'),manuel:!l[2]||!vus.has(l[2].id+'|x-cri')};l.forEach((x,i)=>{[x.talents,x.rosace,x.manuel]=av[i];if(!x.rosace)delete x.rosace});catalog.talents=catalog.talents.filter(t=>!/^x-/.test(t.id));if(typeof stop==='function')stop();return v});
+  dit(r.heros&&r.adversaire&&r.manuel,'en Auto, les talents partent d’eux-mêmes ; en Manuel, jamais',JSON.stringify(r))}
  // Le Poison : n dégâts à chaque attaque continue, et un cran de moins ; une Action ou un Mouvement, une fois ; une Action bonus, jamais.
  {const r=await p.evaluate(()=>{const o=actors.find(a=>a.hero&&trIds.has(a.id)&&alive(a)&&trArme(a)),b=actors.find(a=>!a.hero&&trIds.has(a.id)&&alive(a)),sd=subitDegatsEtat,t=[],etats=o.states;o.states=[];subitDegatsEtat=(x,e,n)=>{if(x===o&&e==='Poison')t.push(n);return {perdu:n,soin:0,dit:''}};
    const joue=(crans,f)=>{setState(o,'Poison',false);ajouteEtat(o,'Poison',crans);t.length=0;f();return t.join()+'>'+compteEtat(o,'Poison')},paye=type=>()=>trAvec(o,()=>payeTalent({a:o,talent:{id:'essai-'+type,type}}));
@@ -1606,8 +1613,8 @@ try{
  // v1.652 : un adversaire tombe, le groupe a son XP une fois ; son butin est au sol, l'objet se ramasse d'un clic, l'or au passage.
  {const r=await p.evaluate(async()=>{if(enCombat())basculerMode('exploration',false);const h=actors.findIndex(a=>prendPartAventure(a)&&!a.horsCarte&&alive(a)),a=actors[h],f=actors.find(x=>!x.hero&&!x.pnj&&!duCoteTroupe(x)),arme=catalog.items.find(x=>x.category==='weapon'&&!x.forge&&!inventairePlein(a,x)),v={};if(!f||!arme)return {absent:true};
    Object.assign(f,{vu:true,hidden:false,xp:30,x:a.x,y:a.y,inventaire:[arme.id],butin:{[arme.id]:100},bourse:[{k:'or',n:1,f:6}],familles:[],forge:{chance:0,min:0,max:0}});delete f.depouille;const xp=a.xp,or=orDe(a),sac=a.inventaire.length,m=currentMap();m.butins=[];
-   f.hp=0;render();v.xp=a.xp-xp>=30;v.sol=m.butins.length===2;render();v.vus=document.querySelectorAll('#butins>.butin').length===2;const xp1=a.xp;f.hp=5;render();f.hp=0;render();v.unefois=a.xp===xp1&&m.butins.length===2;
-   selected=h;markOnly(h);{const t=document.querySelector('.butin[data-butin="'+m.butins.find(b=>b.or).id+'"] .butin-objet');t.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));const B=document.querySelector('.bulle');v.dore=!!B&&B.dataset.genre==='maitrise'&&B.textContent==='6 or';t.dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'}))}const p=m.butins.find(b=>!b.or);{const t=document.querySelector('.butin[data-butin="'+p.id+'"]'),o=t.querySelector('.butin-objet'),r=o.getBoundingClientRect(),bulle=()=>document.querySelector('.bulle'),nom=()=>bulle().querySelector('.talent-bulle-nom b');
+   f.hp=0;render();v.xp=a.xp-xp>=30;v.motXp=[...document.querySelectorAll('.floater.xp')].some(x=>/^\+\d+ XP$/.test(x.textContent));v.cadavre=!!document.querySelector('.token.cadavre[data-id="'+CSS.escape(f.id)+'"] .restes');v.sol=m.butins.length===2;render();v.vus=document.querySelectorAll('#butins>.butin').length===2;const xp1=a.xp;f.hp=5;render();f.hp=0;render();v.unefois=a.xp===xp1&&m.butins.length===2;
+   selected=h;markOnly(h);{const t=document.querySelector('.butin[data-butin="'+m.butins.find(b=>b.or).id+'"] .butin-objet');t.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));const B=document.querySelector('.bulle');v.dore=!!B&&B.dataset.genre==='maitrise'&&B.textContent===m.butins.find(b=>b.or).or+' or';t.dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'}))}const p=m.butins.find(b=>!b.or);{const t=document.querySelector('.butin[data-butin="'+p.id+'"]'),o=t.querySelector('.butin-objet'),r=o.getBoundingClientRect(),bulle=()=>document.querySelector('.bulle'),nom=()=>bulle().querySelector('.talent-bulle-nom b');
     v.saute=!!t.querySelector('.butin-apparition');v.effets=t.dataset.rarete in COUCHES_BUTIN&&getComputedStyle(t.querySelector('.butin-halo')).pointerEvents==='none'&&getComputedStyle(o).pointerEvents==='auto';
     o.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));v.nom=bulle().textContent===pieceButin(p).name&&nom().dataset.rarete===t.dataset.rarete&&getComputedStyle(nom()).color!==getComputedStyle(bulle().firstChild).color;
     o.dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'}));v.quitte=!bulle();t.remove();renderButins();v.sansrejeu=!!document.querySelector('.butin[data-butin="'+p.id+'"]');

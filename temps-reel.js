@@ -53,7 +53,7 @@ function trRef(a){const at=trArme(a),adverse=!duCoteTroupe(a),marche=trBalises.h
  const tenu=adverse&&a.manuel===true&&!marche&&!trOrdres.has(a.id),fige=tenu||gelImmobile(a)||estMannequin(a)||(typeof tenuParPiege==='function'&&!!tenuParPiege(a));
  return {camp:adverse?'adversaire':'heros',pv:0,def:defOf(a),mouvement:fige?0:distanceMouvement(a,items()),
   // Un peu moins que le socle : sur la grille de 0,25 m du moteur, il passe ainsi une porte à sa taille. L'écart entre deux socles (réglage « jeu ») le rend.
-  rayon:tokenOf(a)/tokenPx()/2-.11,type:a.hero?'':a.type==='alpha'?'élite':a.type||'standard',rapide:a.rapide===true||porteTalent(a,'rapide'),
+  rayon:tokenOf(a)/tokenPx()/2-.11,type:a.hero?'':a.type==='alpha'?'élite':a.type||'standard',
   rapidite:rapiditeDe(a),
   // La vitesse de l'arme est celle de sa fiche (cadenceArme, combat.js) ; un adversaire frappe au rythme de son attaque : contact, distance, ou lourde au contact (un dé Lourd).
   arme:at&&!tenu&&{cadence:adverse?0:at.cadence,distance:!marche&&trSorte(at)==='distance',lourde:Number(at.dice&&at.dice.red)>0},
@@ -78,10 +78,33 @@ function trVue(a,b){const A=trActeur(a.id),B=trActeur(b.id);if(!A||!B)return !wa
  const k=a.id+'|'+b.id,t=performance.now(),v=trVues.get(k);if(v&&t-v.t<200)return v.v;const j=actors.indexOf(B);
  const r=reachTo(A,B,j,'contact').ok||(!blinded(A)&&reachTo(A,B,j,'distance').ok);trVues.set(k,{t,v:r});return r}
 const TR_CONTACT=['boutoir','attaqueempoisonnee','lameempoisonnee','agrippe','clemolette','poigne','morsure','griffes','larcin','gageur','charge'],TR_DISTANCE=['pistoletrivet','traitarcanique','forcertrame','lancerdagues','orbes','deluge','attisement','provocation'],
- TR_ZONE={hurlement:5,souffledrakeide:4,trembleterre:0,bouffeevapeur:1},
- // Ceux qui demandent un clic sur la carte : un adversaire mené par le moteur s'en passe, et le combat attend le clic du joueur.
- TR_GESTE=['diagnostic','larcin','mimetisme','malefice','traitfielon','passagetellurique','ascension','voldraconique','bondferoce','souffledrakeide','orbestatique','invocation','murelem','deguisement'];
+ TR_ZONE={hurlement:5,souffledrakeide:4,trembleterre:0,bouffeevapeur:1};
 const trPorteeDe=(a,c)=>TR_CONTACT.includes(c.cle)?'contact':TR_DISTANCE.includes(c.cle)?'distance':c.cle in TR_ZONE?'zone':c.attaque?trSorte(activeAttack(a)):'soi';
+/* v1.657 — En Auto, un aventurier joue ses talents comme un adversaire les siens : tout ce qui se joue à la main et qui est prêt (« trAutos » : le dernier
+   choisi pour lui). « trUtile » dit qui un talent vise à cet instant, ou rien s'il ne servirait pas ; « c » : l'adversaire du moment, en vue.
+   shortcut: une condition par talent et un tirage au sort entre ceux qui restent ; un ordre de priorité le jour où l'Auto devra jouer finement. */
+const trAutos=new Map(),trAutonome=a=>enTempsReel()&&!!a&&trIds.has(a.id)&&a.manuel!==true;
+const TR_INUTILES=['eclatvivant','deguisement','mimetisme','remodelage','grimoirearcanique'],TR_SAUTS=['bondferoce','ascension','voldraconique','passagetellurique'],TR_RIPOSTES=['vengeance','repli'],TR_REJOINT=['revanche','traction','bondissement'];
+function trAdverse(a,cible){const tireur=!!trFiche(a.id).arme?.distance,l=triaProies(a).filter(o=>trIds.has(o.id)&&trM.vue(a.id,o.id)).sort((x,y)=>trM.distance(a.id,x.id)-trM.distance(a.id,y.id));
+ return l.find(o=>o.id===cible&&(tireur||trM.auContact(a.id,o.id)))||l[0]||null}
+function trUtile(a,b,c){const cle=b.code.cle,type=b.talent.type,tireur=!!trFiche(a.id).arme?.distance,blesse=(o,p)=>o.hp<=o.max*p;
+ if(TR_INUTILES.includes(cle)||type!=='mait'&&!TYPES_LIMITES.includes(type))return null;
+ if(type==='reac')return TR_RIPOSTES.includes(cle)||!tireur&&TR_REJOINT.includes(cle)?c||a:null;
+ if(cle==='secondsouffle'||cle==='devoreur')return blesse(a,.6)?a:null;
+ if(cle==='stimulant')return actors.find(o=>o!==a&&alive(o)&&duCoteTroupe(o)&&memeCamp(o,a)&&blesse(o,.7)&&allieAuContact(a,o))||null;
+ if(cle==='mainsecourable'){const o=actors[cibleMainSecourable(a)];return blesse(o,.5)?o:null}
+ if(cle==='provocation')return triaProies(a).find(o=>trIds.has(o.id)&&trM.vue(a.id,o.id)&&!trM.auContact(a.id,o.id))||null;
+ if(!c)return null;const d=trM.distance(a.id,c.id),touche=trM.auContact(a.id,c.id),portee=trPorteeDe(a,b.code);
+ if(cle==='charge'||TR_SAUTS.includes(cle))return !tireur&&!touche&&d<=distanceMouvement(a,items())?c:null;
+ if(cle==='muraille'||cle==='bouffeevapeur'||portee==='contact')return touche?c:null;
+ if(cle==='malefice')return a.hp>12&&!maleficeSur(a,c)?c:null;
+ if(cle==='diagnostic')return analyseComplete(c)?null:c;
+ return portee==='distance'||cle==='traitfielon'||cle==='orbestatique'||d<=(TR_ZONE[cle]||7)+.5?c:null}
+// Où il clique : au contact de sa cible pour un saut, à côté de lui pour une invocation, en travers d'elle pour un mur, sur elle sinon.
+function trPoints(a,c,cle){if(!c)return [];if(cle==='invocation'||TR_SAUTS.includes(cle)){const q=placeAuContact(a,cle==='invocation'?a:c);return q?[q]:[]}
+ if(cle!=='murelem')return [{x:c.x,y:c.y,qui:c}];
+ const dx=trX(c.x)-trX(a.x),dy=trY(c.y)-trY(a.y),m=Math.min(4,a.hero?valeurCompetence(a,skillNames.indexOf('Mysticisme')):4)/2/(Math.hypot(dx,dy)||1);
+ return [1,-1].map(s=>({x:trPx(trX(c.x)-dy*m*s),y:trPy(trY(c.y)+dx*m*s)}))}
 const trBt=boutonsTalents;
 function trBoutons(a){const av=trPlein,sel=selected;trPlein=true;selected=actors.indexOf(a);try{return trBt(a)}finally{trPlein=av;selected=sel}}
 function trTalent(id,k){const cle=id+'|'+k,t=performance.now(),v=trInfos.get(cle);if(v&&t-v.t<1000)return v.v;
@@ -96,16 +119,20 @@ const trPont={fiche:trFiche,carte:trCarte,vue:trVue,talent:trTalent,
   if(genre==='opportunite'){spriteJoue(a,BOND,b);trDans(()=>{if(trM.auContact(id,cible))trOT(b,[a],'tir');else{trQuitte=[a,b];try{trDO(b,[a])}finally{trQuitte=null}}});return}
   trAvec(a,()=>{const j=actors.indexOf(b),at=trArme(a);if(!at)return;
    attack({vises:completeCibles(a,[j],trSorte(at)),horsCadence:true,tourbillon:true,libre:true,sansBonus:!bonus});trRepond()})},
- joueTalent(id,k,{cible}){const a=trActeur(id);if(!a)return;const b=trBoutons(a).find(x=>x.talent.id===k),adverse=!duCoteTroupe(a);trInfos.delete(id+'|'+k);
-  const rend=()=>{trPayes.delete(id+'|'+k);trM.relance(id,k,0)};trPayes.set(id+'|'+k,trM.temps);
-  if(!b||!b.peut){rend();if(b)floatNumber(a,b.titre,'nul');return}
+ joueTalent(id,k,{cible}){const a=trActeur(id);if(!a)return;const b=trBoutons(a).find(x=>x.talent.id===k),auto=trAutos.get(id)===k,vus=[a.target,a.targets];trAutos.delete(id);trInfos.delete(id+'|'+k);
+  // Un talent choisi par l'Auto qui n'a pas pu partir n'est pas retenté tout de suite.
+  const rend=()=>{trPayes.delete(id+'|'+k);trM.relance(id,k,0);if(auto)triaBoude.set(id+'|'+k,Date.now()+5000)};trPayes.set(id+'|'+k,trM.temps);
+  if(!b||!b.peut){rend();if(b&&!auto)floatNumber(a,b.titre,'nul');return}
   const j=actors.findIndex(o=>o&&o.id===cible);if(j>=0&&hostiles(actors[j],a))poseCibles(a,[j]);
   /* Charge : son élan compte les mètres courus. Le moteur l'a déjà menée au contact ; la table refait la course depuis le départ. */
   const de=trElan.get(id);trElan.delete(id);if(b.code.cle==='charge'&&de&&talentsCodes(a).some(t=>['chargeelan','chargerepoussedist'].includes(t.code.cle))){a.x=de.x;a.y=de.y}
   if(j>=0&&hostiles(actors[j],a))spriteJoue(a,BOND,actors[j]);
-  trPaye=false;trAvec(a,()=>{b.agir();trRepond()});
-  if(placementEnCours||fermeFormesMur||choixCourse){if(adverse&&!trChoix.has(id)){renonceGeste();triaBoude.set(id+'|'+k,Date.now()+1e9)}
-   else{selected=actors.indexOf(a);markOnly(selected);trAttend={id,rend,paye:trPaye}}}
+  // Un allié à soigner est désigné le temps du geste.
+  else if(auto&&j>=0&&actors[j]!==a){a.target=j;a.targets=[j]}
+  trPaye=false;viseAuto=auto?trPoints(a,actors[j],b.code.cle):null;
+  try{trAvec(a,()=>{b.agir();if(auto&&b.code.cle==='bouffeevapeur')[...document.querySelectorAll('.choix-intervention')].pop()?.querySelector('button').click();trRepond()})}
+  finally{viseAuto=null;if(auto&&j>=0&&!hostiles(actors[j],a))[a.target,a.targets]=vus}
+  if(!auto&&(placementEnCours||fermeFormesMur||choixCourse)){selected=actors.indexOf(a);markOnly(selected);trAttend={id,rend,paye:trPaye}}
   else if(!trPaye)rend();
   trChoix.delete(id);
   // Muraille tient Immobilisé jusqu'à la fin du tour : ici, 6 s.
@@ -122,13 +149,17 @@ const trPont={fiche:trFiche,carte:trCarte,vue:trVue,talent:trTalent,
   const a=trActeur(id),k=a?triaCible(a):null,c=k===null?null:actors[k].id,v=trVises.get(id),n=v&&v.c===c&&!trM.auContact(id,c)?v.n+1:0;trVises.set(id,{c,n});
   const autres=ids.filter(x=>x!==c&&!trEstBalise(x)).sort((x,y)=>trM.distance(id,x)-trM.distance(id,y));
   return (c===null||n>2&&!trFiche(id).arme?.distance)&&autres.length?autres[0]:c},
- choisitTalent(id){const a=trActeur(id);if(!a)return null;if(trChoix.has(id))return trChoix.get(id);const t=Date.now();
-  const l=trBoutons(a).filter(b=>b.peut&&TYPES_LIMITES.concat('mait').includes(b.talent.type)&&b.talent.type!=='reac'&&!(trM.reste(id,b.talent.id)>0)&&!TR_GESTE.includes(b.code.cle)&&!((triaBoude.get(id+'|'+b.talent.id)||0)>t));
-  return l.length?l[Math.floor(Math.random()*l.length)].talent.id:null}};
+/* Pour qui n'est pas mené à la main : un de ses talents, au hasard parmi ceux qui servent maintenant, et qui il vise. Celui que le MJ force passe devant. */
+ choisitTalent(id,cible){const a=trActeur(id);if(!a)return null;if(trChoix.has(id))return {talent:trChoix.get(id),cible};if(!trAutonome(a)||trBalises.has(id)||estMannequin(a))return null;
+  const t=Date.now(),c=trAdverse(a,cible),l=trBoutons(a).filter(b=>b.peut&&!(trM.reste(id,b.talent.id)>0)&&!((triaBoude.get(id+'|'+b.talent.id)||0)>t)).map(b=>[b.talent.id,trUtile(a,b,c)]).filter(x=>x[1]);
+  if(!l.length)return null;const [talent,o]=l[Math.floor(Math.random()*l.length)];trAutos.set(id,talent);trElan.set(id,{x:a.x,y:a.y});return {talent,cible:o.id}}};
 /* Intervention, Pas de Côté, Bouclier de Feu : le combat n'attend pas de réponse. Le porteur en Auto réagit si sa
    réaction est rechargée ; en Manuel, il laisse passer. */
 function trRepond(){const iv=interventionAttente;if(!iv||typeof iv.fini!=='function'||!trM)return;const l=trM.lire(iv.g),a=trActeur(iv.g),t=a&&talentDe(a,iv.cle||'intervention');
  iv.fini(!!l&&l.mode!=='manuel'&&(!t||trM.reactionPrete(iv.g,t.id)))}
+// Les réactions qui ouvrent une fenêtre « Activer / Laisser » (Acharnement, Chanceux, Peau de Cristal…) : en Auto, il active.
+function trActive(){document.querySelectorAll('.choix-intervention').forEach(d=>{const l=[...d.querySelectorAll('button')],nom=d.querySelector('.choix-debut-qui')?.textContent;
+ if(l.length===2&&l[1].textContent==='Laisser'&&actors.some(a=>trAutonome(a)&&nomNum(a)===nom))l[0].click()})}
 
 /* ---------- Les états qui bloquent, confiés au moteur ---------- */
 const TR_ETATS=[['Au sol','auSol'],['Sommeil','endormi'],['Surpris','etourdi',6],['Immobilisé','immobilise'],['Entravé','immobilise',1e6],['Invisible','invisible'],['Gardé','garde']];
@@ -152,7 +183,7 @@ function trArrete(){trM=null;trQui=trAttend=null;trDedans=false;[trIds,trPayes,t
  document.querySelectorAll('.tr-charge,.tr-zone').forEach(e=>e.remove());trMontre()}
 function trMesure(){const size=mapSize(),u=tokenPx();trDim={l:size.width/u,h:size.height/u};trCarteId=currentMapId;trMurs=walls();trCarteCle=trCleCarte()}
 function trDemarre(){trExplo=null;trParcouru.clear();trMesure();
- triaBoude.clear();trM=MoteurTR.creer(trPont,{jeu:.28,contactEntree:.62,contactSortie:.92,bonusSurAttaqueContinue:trBonus,talentAdversaire:{standard:1e9}});
+ triaBoude.clear();trM=MoteurTR.creer(trPont,{jeu:.28,contactEntree:.62,contactSortie:.92,bonusSurAttaqueContinue:trBonus});
  const m=trM;m.sur('contact',({a,b})=>{trContacts.add(a+'|'+b);trContact(a,b)});m.sur('finContact',({a,b})=>trContacts.delete(a+'|'+b));m.sur('mort',({id})=>[...trContacts].forEach(k=>{if(k.split('|').includes(id))trContacts.delete(k)}));
  m.sur('pause',trMontre);m.sur('reprise',trMontre);
  actors.filter(a=>trApte(a)&&alive(a)).forEach(trEntre);m.demarre();
@@ -164,8 +195,8 @@ function trVeille(){const page=!loading&&mapSize().width>0;
  if(!trM&&!loading)trRendPV();
  if(!enCombat()){if(!trM)actors.forEach(a=>{if(a&&!a.hero&&a.manuel)delete a.manuel});document.body.classList.remove('temps-reel');if(!$('tr-bandeau').hidden)trMontre();return}
  document.body.classList.add('temps-reel');if(!page)return;
- if(!trM){const l=actors.filter(a=>trApte(a)&&alive(a));if(!gelCombatActif()&&!tokensLocked&&l.some(duCoteTroupe)&&l.some(a=>!duCoteTroupe(a)))trDemarre();else trMontre();return}
- const cle=trCleCarte();if(walls()!==trMurs||cle!==trCarteCle){trMurs=walls();trCarteCle=cle;trVues.clear();trM.rafraichirCarte()}
+ if(!trM){const l=actors.filter(a=>trApte(a)&&alive(a));if(!tokensLocked&&l.some(duCoteTroupe)&&l.some(a=>!duCoteTroupe(a)))trDemarre();else trMontre();return}
+ trActive();const cle=trCleCarte();if(walls()!==trMurs||cle!==trCarteCle){trMurs=walls();trCarteCle=cle;trVues.clear();trM.rafraichirCarte()}
  actors.forEach(a=>{if(trApte(a)&&!trIds.has(a.id)&&alive(a))trEntre(a)});[...trIds].forEach(id=>{if(!trApte(trActeur(id)))trSort(id)});
  trIds.forEach(id=>{const a=trActeur(id),m=a&&trMode(a);if(m&&trM.lire(id)?.mode!==m){trFiches.delete(id);trM.ordre({type:'mode',id,mode:m})}});
  // En Auto, un tireur arrêté dont la cible n'est plus en vue, deux veilles de suite, en prend une autre : le moteur, lui, l'attendrait sans fin.
@@ -196,9 +227,12 @@ function trImage(ts){requestAnimationFrame(trImage);const dt=(ts-trAvant)/1000;t
  // Même sans moteur, sinon le coup qui met la troupe à terre l'éteint avant d'être dessiné.
  if(trSale&&!trBas&&!champsOuverts&&ts-trRendu>250){trSale=false;render();trRendu=performance.now();trHabille();if(trBouge.size)figeCadre(()=>trPose(trM||trExplo))}
  if(trButs.size)trSuitButs(trM||trExplo)}
+let trCombatVu=null;
 function trTemps(ts,dt){
  // Le combat fini, plus un coup : le suivant le relancerait.
  if(trM&&!enCombat())trVeille();
+ // Un combat neuf part sans attendre la veille suivante.
+ if(!trM&&enCombat()&&trCombatVu!==numeroCombat){trCombatVu=numeroCombat;trT300=-1e9}
  if(ts-trT300>300){trT300=ts;tente(trVeille,'temps réel, veille');tente(ramasseButins,'ramasseButins')}if(!trM)return;
  if(trAttend&&!placementEnCours&&!fermeFormesMur&&!choixCourse){const x=trAttend;trAttend=null;if(!x.paye)x.rend()}
  if(!trRetenu()&&trM.actif)tente(()=>trDans(()=>{
@@ -248,8 +282,7 @@ function trSuitButs(M){const t=performance.now();trButs.forEach((d,id)=>{if(!M&&
  if(l.enMouvement||M.enPause||l.bloqueReste>0||l.etats.auSol||l.etats.immobilise)d.vu=t;
  if(!trBalises.has(id)||t-d.vu>2500){trOteBut(id);trOteBalise(id)}})}
 // Toute la troupe au coma : plus rien ne bouge, et le bandeau le dit, jusqu'à la fin du combat ou un soin.
-const trATerre=()=>!gelCombatActif()&&troupeATerre();
-function trMontre(){const p=!!trM&&trM.enPause,ko=!trM&&trATerre();$('tr-bandeau').hidden=!p&&!ko;$('tr-bandeau').textContent=ko?'TROUPE À TERRE':'COMBAT EN PAUSE';$('tr-pause').textContent=p?'Reprendre':'Pause';$('tr-pause').disabled=!trM;if(!trM)$('tr-mode').disabled=true}
+function trMontre(){const p=!!trM&&trM.enPause,ko=!trM&&troupeATerre();$('tr-bandeau').hidden=!p&&!ko;$('tr-bandeau').textContent=ko?'TROUPE À TERRE':'COMBAT EN PAUSE';$('tr-pause').textContent=p?'Reprendre':'Pause';$('tr-pause').disabled=!trM;if(!trM)$('tr-mode').disabled=true}
 
 /* ---------- Les commandes ---------- */
 function trBasculePause(){if(!trM)return;if(trM.enPause)trM.reprend();else trM.pause()}
@@ -266,7 +299,7 @@ function trAttaque(b){const l=trMenes().filter(a=>hostiles(a,b));if(!l.length||!
  l.forEach(a=>{poseCibles(a,[j]);trVise(a,b)});render();return true}
 function trVise(a,b){trOteBut(a.id);if(!duCoteTroupe(a)){trOteBalise(a.id);trOrdres.set(a.id,b.id);trFiches.delete(a.id)}trM.ordre({type:'attaque',id:a.id,cible:b.id})}
 addEventListener('pointerdown',()=>{trBas=true},true);['pointerup','pointercancel','blur'].forEach(n=>addEventListener(n,()=>{trBas=false},true));
-// Une cible ou un point désignés avant que le moteur ne parte (les 3 s du début d'un combat) valent ordre dès qu'il part.
+// Une cible ou un point désignés avant que le moteur ne parte (la pause, le cadenas) valent ordre dès qu'il part.
 const trPrevus=new Map();
 {const st=setTarget;setTarget=function(i){const b=actors[i],a=actors[selected];if(enTempsReel()&&b&&trAttaque(b))return;if(!trM&&a&&b)trPrevus.set(a.id,b.id);return st(i)}}
 /* v1.621 — Un clic sur le sol : le combattant sélectionné y marche, à sa vitesse, ou au plus près si rien n'y mène. Hors combat, le même moteur
@@ -329,7 +362,7 @@ lanceRecharge=(a,cle,s)=>{if(!trM||!a)return;trPaye=true;if(trAttend&&trAttend.i
 /* Un talent devient un ordre : il part dès que sa recharge et sa portée le permettent. Un second clic y renonce. Un
    adversaire forcé par le MJ coûte 2 Courroux. */
 boutonsTalents=function(a){if(!enTempsReel()||trPlein||trQui||!a||!trIds.has(a.id))return trBt(a);
- return trBoutons(a).map(b=>{if(!b.peut&&alive(a)&&['contact','distance'].includes(trPorteeDe(a,b.code))&&/port[ée]e|contact|en vue|cible|charger/i.test(b.titre))b.peut=true;
+ return trBoutons(a).map(b=>{if(!b.peut&&alive(a)&&(['contact','distance'].includes(trPorteeDe(a,b.code))||/^Aucun allié/.test(b.titre))&&/port[ée]e|contact|en vue|cible|charger/i.test(b.titre))b.peut=true;
   const k=b.talent.id;b.agir=()=>{if(!b.peut||!trM)return;
    if(duCoteTroupe(a)){const l=trM.lire(a.id),j=ciblesDe(a).find(x=>hostiles(actors[x],a));trM.ordre(l.enAttente===k?{type:'annule',id:a.id}:{type:'talent',id:a.id,talent:k,cible:j===undefined?null:actors[j].id});trHabille();return}
    if(trChoix.has(a.id))return;if(trM.courroux<2){floatNumber(a,'Courroux','nul',true);return}if(trM.declenche(a.id)){trM.depenseCourroux(2);trChoix.set(a.id,k);trHabille()}};return b})};

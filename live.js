@@ -345,12 +345,12 @@ function appliquerSalleSeule(d,complet){if(!d)return;const docAvantIci=docPreced
   if(cb!==null&&typeof numeroCombat!=='undefined'&&(!estMJ()||cb>numeroCombat))numeroCombat=cb;
   // v1.518 : une autre table MJ a changé le combat (mode, tour, numéro) : celle-ci l'adopte, sans rejouer ce que le changement a fait là-bas.
   {const f=d.fogReset,fp=docAvantIci&&docAvantIci.fogReset;if(estMJ()&&f&&typeof f.dev==='string'&&f.dev!==APPAREIL_MJ&&typeof f.ec==='string'&&fp&&f.ec!==fp.ec){
-   const [m,r,n]=f.ec.split('|');if((m==='combat'||m==='exploration')&&m!==mode){if(m==='combat'&&typeof gelDebutCombat==='function')gelDebutCombat();mode=m;if(typeof annonceFlottante==='function')annonceFlottante(m==='combat'?'⚔ Début du combat !':'🕊 Fin du combat')}
+   const [m,r,n]=f.ec.split('|');if((m==='combat'||m==='exploration')&&m!==mode){mode=m;if(typeof annonceFlottante==='function')annonceFlottante(m==='combat'?'⚔ Début du combat !':'🕊 Fin du combat')}
    if(Number.isFinite(+r)&&+r>0)round=+r;if(Number.isFinite(+n)&&typeof numeroCombat!=='undefined')numeroCombat=+n}}
   if(!estMJ()&&((Number.isFinite(d.round)&&d.round!==round)||((d.mode==='combat'||d.mode==='exploration')&&d.mode!==mode)))tourChange=true;
   if(!estMJ()){
    if(Number.isFinite(d.round))round=d.round;
-   if(d.mode==='combat'||d.mode==='exploration'){const avant=mode;mode=d.mode;if(modeConnu&&avant!=='combat'&&mode==='combat'&&typeof gelDebutCombat==='function')gelDebutCombat();
+   if(d.mode==='combat'||d.mode==='exploration'){const avant=mode;mode=d.mode;
     // Le combat qui commence ou finit chez le MJ s'annonce ici aussi, du même bandeau ; pas à l'arrivée à la table.
     if(modeConnu&&avant!==mode&&typeof annonceFlottante==='function')annonceFlottante(mode==='combat'?'⚔ Début du combat !':'🕊 Fin du combat');modeConnu=true}
    // L'onglet où le MJ envoie la troupe : chaque envoi porte son instant ; celui qu'on trouve en arrivant ne compte pas.
@@ -615,7 +615,7 @@ floatNumber=function(cible,texte,genre,seul){floatNumberLocal(cible,texte,genre)
  diffuser(rec)};
 // À l'arrivée : un socle que la troupe ne voit pas ne parle pas chez un joueur.
 function flottantRecu(rec){const texte=String(rec.texte||'').slice(0,60);if(!texte)return;
- const genre=['perte','gain','nul','critique'].includes(rec.logo)?rec.logo:'perte';
+ const genre=['perte','gain','nul','critique','xp','or'].includes(rec.logo)?rec.logo:'perte';
  if(rec.a&&rec.a.id){const a=actors.find(x=>x.id===rec.a.id);if(!a)return;
   if(!estMJ()){const el=document.querySelector('#map-view .token:not(.lumiere)[data-id="'+CSS.escape(a.id)+'"]');
    if(!el||el.hidden||['unseen','veiled','hors-carte','cachemj'].some(c=>el.classList.contains(c)))return}

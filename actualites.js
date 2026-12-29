@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.657","d":"2026-12-29","t":"Mode Auto : les talents se jouent seuls ; Garde réparé ; cadavres, or doré, XP orange, combat sans attente"},
 {"v":"1.656","d":"2026-12-29","t":"Butin au sol : l'infobulle de l'or est dorée"},
 {"v":"1.655","d":"2026-12-29","t":"Infobulles : nouveau cadre, pointe recalée, butin au nom seul"},
 {"v":"1.654","d":"2026-12-29","t":"Butin au sol : halos, faisceaux et infobulles"},

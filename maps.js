@@ -790,7 +790,7 @@ function renderObjets(){const vue=$('map-view'),m=currentMap();
 const butinsVoulus=new Map(),butinsNes=new Map(),prisesButin=new Map();let prisesTimer=0;
 const pieceButin=b=>b.or?null:(catalog.items||[]).find(o=>o&&o.id===(b.forge?b.forge.id:b.item))||null;
 const EFFETS_BUTIN={commun:'commun',ressource:'commun',inhabituel:'peu-commun',rare:'rare',mystique:'epique',epique:'legendaire'};
-const COUCHES_BUTIN={commun:['repere'],'peu-commun':['repere'],rare:['faisceau','etoile','particule'],epique:['faisceau','etoile','particule'],legendaire:['faisceau','etoile','particule']};
+const COUCHES_BUTIN={commun:[],'peu-commun':[],or:[],rare:['faisceau','etoile','particule'],epique:['faisceau','etoile','particule'],legendaire:['faisceau','etoile','particule']};
 const imageButin=(r,couche)=>imgUrl('ui/butin/'+r+'-'+couche+'.webp'),texturesButin=[];
 document.addEventListener('amertume-partie-chargee',()=>(window.requestIdleCallback||setTimeout)(()=>Object.entries(COUCHES_BUTIN).forEach(([r,l])=>['halo','apparition',...l].forEach(c=>{
  const im=new Image();im.src=imageButin(r,c);texturesButin.push(im)}))),{once:true});
@@ -814,7 +814,7 @@ function renderButins(){const vue=$('butins'),m=currentMap(),anciens=new Map([..
  if(anciens.size){anciens.forEach(t=>t.remove());bulleOrpheline()}
  // Au-delà de six pièces à faisceau, huit étincelles chacune.
  vue.classList.toggle('foule',vue.querySelectorAll('.butin-faisceau').length>6)}
-function dessineButin(b,o){const r=o?EFFETS_BUTIN[rareteDe(o)]:'commun',t=document.createElement('div'),sol=document.createElement('div'),bouton=document.createElement('button');
+function dessineButin(b,o){const r=o?EFFETS_BUTIN[rareteDe(o)]:'or',t=document.createElement('div'),sol=document.createElement('div'),bouton=document.createElement('button');
  const couche=(nom,dans)=>{const i=document.createElement('i');i.className='butin-'+nom;i.style.backgroundImage='url("'+imageButin(r,nom)+'")';dans.append(i);return i};
  t.className='butin';t.dataset.butin=b.id;t.dataset.rarete=r;t.style.setProperty('--duree',(2.6+Math.random()*1.4).toFixed(2)+'s');t.style.setProperty('--retard',(-Math.random()*4).toFixed(2)+'s');
  sol.className='butin-sol';couche('halo',sol);
@@ -823,9 +823,9 @@ function dessineButin(b,o){const r=o?EFFETS_BUTIN[rareteDe(o)]:'commun',t=docume
    e.style.cssText+=';--s:'+s+';--x:'+(Math.sin(j*13.97)*27+Math.random()*4-2).toFixed(1)+';--duree:'+((2.4+j%6*.25)*(.9+Math.random()*.25)).toFixed(2)+'s;--retard:'+(-j*1.371-part).toFixed(2)+'s;--monte:'+(-(fort?180:125)*(.78+j%5*.05)).toFixed(0)}}
  bouton.type='button';bouton.className='butin-objet';const nom=b.or?b.or+' or':o.name+(b.n>1?' ×'+b.n:'');bouton.setAttribute('aria-label','Ramasser : '+nom+(o?', '+NOM_RARETE(rareteDe(o)):''));
  const im=b.or?Object.assign(document.createElement('i'),{className:'piece-or'}):logoEquipement(o);if(im)bouton.append(im);else bouton.textContent=o.name[0].toUpperCase();
- t.append(sol,bouton);if(COUCHES_BUTIN[r].includes('repere'))couche('repere',t);
+ t.append(sol,bouton);
  // v1.655 : l'infobulle du site, au cadre et au nom de la couleur de sa rareté ; l'or, dans le cadre or.
- surveille(bouton,()=>{bulleTitre(bouton,nom,'');if(bulleAncre!==bouton)return;bulleEl.dataset.genre=o?rareteDe(o):'maitrise';bulleEl.querySelector('.talent-bulle-nom b').dataset.rarete=o?r:'or'});
+ surveille(bouton,()=>{bulleTitre(bouton,nom,'');if(bulleAncre!==bouton)return;bulleEl.dataset.genre=o?rareteDe(o):'maitrise';bulleEl.querySelector('.talent-bulle-nom b').dataset.rarete=r});
  bouton.onpointerdown=e=>{if(e.button===0)e.stopPropagation()};
  bouton.onclick=e=>{e.stopPropagation();const c=currentMap(),x=c&&(c.butins||[]).find(y=>y.id===b.id);if(x)vaRamasser(x)};
  return t}
@@ -833,7 +833,7 @@ function dessineButin(b,o){const r=o?EFFETS_BUTIN[rareteDe(o)]:'commun',t=docume
 function sauteButin(t,de,b,retard){const {width:W,height:H}=mapSize(),dx=(de.x-b.x)*W/100,dy=(de.y-b.y)*H/100,haut=tokenPx()*.9,sol=retard+350,pas=[];
  for(let i=0;i<=24;i++){const v=Math.min(1,i/24/.73),r=Math.max(0,(i/24-.73)/.27),y=dy*(1-v)-haut*4*v*(1-v)-haut*.16*4*r*(1-r);pas.push({transform:'translate('+(dx*(1-v)).toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+(.55+.45*Math.min(1,v*1.6)).toFixed(3)+')'})}
  t.querySelector('.butin-objet').animate(pas,{duration:480,delay:retard,fill:'backwards'});
- t.querySelectorAll('.butin-sol,.butin-repere').forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:420,delay:sol,fill:'backwards'}));
+ t.querySelectorAll('.butin-sol').forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:420,delay:sol,fill:'backwards'}));
  const f=t.querySelector('.butin-faisceau');if(f)f.animate([{transform:'scaleY(.1)'},{transform:'none'}],{duration:420,delay:sol,fill:'backwards',easing:'cubic-bezier(.2,.8,.3,1)'});
  const e=document.createElement('i');e.className='butin-apparition';e.style.backgroundImage='url("'+imageButin(t.dataset.rarete,'apparition')+'")';e.style.animationDelay=sol+'ms';e.onanimationend=()=>e.remove();t.append(e)}
 const butinAPortee=(a,b)=>objetAPortee(a,{x:b.x,y:b.y,taille:'small'});
@@ -846,7 +846,7 @@ function ramasseButins(){const m=currentMap();if(loading||!m||!(m.butins||[]).le
 function ramasseButin(a,b){const m=currentMap(),o=pieceButin(b);butinsVoulus.delete(b.id);if(!b.or&&(!o||inventairePlein(a,o))){if(o)floatNumber(a,'Sac plein','nul');return}
  prisSurTable(arr=>{const k=arr.findIndex(v=>v&&typeof v==='object'&&v.b===b.id);if(k<0)return null;arr.splice(k,1);return arr},()=>{const k=m.butins.indexOf(b);if(k<0)return;m.butins.splice(k,1);
   const g=prisesButin.get(a)||{pieces:new Map(),src:new Map(),or:0};prisesButin.set(a,g);
-  if(b.or){ajouteOr(a,b.or);g.or+=b.or;floatNumber(a,'+'+b.or+' or','gain')}
+  if(b.or){ajouteOr(a,b.or);g.or+=b.or;floatNumber(a,'+'+b.or+' or','or')}
   else{if(b.forge)a.forges=[...(a.forges||[]),b.forge];const n=b.n||1;for(let i=0;i<n;i++)ajouterInventaire(a,o);noteTrouve(a,o,n);g.pieces.set(o.id,(g.pieces.get(o.id)||0)+n);g.src.set(o.id,[...(g.src.get(o.id)||[]),b.de])}
   // Ce qu'il ramasse d'affilée : une seule ligne au journal, une seule bannière.
   clearTimeout(prisesTimer);prisesTimer=setTimeout(ditPrises,1200);render();saveMaps();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))})}
