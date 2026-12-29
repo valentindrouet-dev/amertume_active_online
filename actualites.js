@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.651","d":"2026-12-29","t":"Un anneau rond autour des talents"},
 {"v":"1.650","d":"2026-12-29","t":"Talents par niveau, infobulles agrandies, améliorations en icônes"},
 {"v":"1.649","d":"2026-12-29","t":"Éditeur de talent sans attente, fiche d'un talent refaite"},
 {"v":"1.648","d":"2026-12-29","t":"Garde, améliorations génériques, fiche des talents"},
