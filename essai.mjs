@@ -1578,6 +1578,10 @@ try{
  {const r=await p.evaluate(async()=>{const a=actors.find(x=>x.hero&&trIds.has(x.id)&&alive(x)),l=()=>['essai-a','essai-b'].map(k=>resteRecharge(a,k));lanceRecharge(a,'essai-a',60);lanceRecharge(a,'essai-b',40);const d=l();
    await new Promise(ok=>setTimeout(ok,400));const m=l();gagneRecharge(a,5,true);const g=l(),joue=dejaJoue(a,{id:'essai-a',type:'act'});lanceRecharge(a,'essai-a',0);return {d,m,g,joue,libre:!dejaJoue(a,{id:'essai-a',type:'act'})}});
   dit(r.d.join()==='60,40'&&r.m[0]<59.5&&Math.abs(r.m[0]-r.m[1]-20)<.01&&Math.abs(r.m[0]-r.g[0]-5)<.01&&Math.abs(r.m[1]-r.g[1]-5)<.01&&r.joue&&r.libre,'chaque talent attend sa propre recharge',JSON.stringify(r))}
+ // v1.652 : Auto ou Manuel, à chaque aventurier le sien, depuis sa ligne ; plus de Poursuite.
+ {const r=await p.evaluate(()=>{const l=actors.map((a,i)=>i).filter(i=>actors[i].hero&&trIds.has(actors[i].id)&&alive(actors[i])),mode=i=>trM.lire(actors[i].id).mode,b=()=>document.querySelector('.ga-rang:has([data-index="'+l[0]+'"])>.ga-mode'),o={avant:l.map(mode).join(),n:l.length};render();
+   b().click();o.un=mode(l[0])==='manuel'&&actors[l[0]].manuel&&l.slice(1).every(i=>mode(i)==='auto')&&b().textContent==='Manuel';b().click();o.retour=mode(l[0]);const a=actors[l[0]];a.joueur='autre';enLigne=true;try{o.autrui=!trChoisit(l[0])}finally{enLigne=false;delete a.joueur}return o});
+  dit(/^auto(,auto)*$/.test(r.avant)&&r.un&&r.retour==='auto'&&r.autrui,'chaque aventurier a son mode, Auto ou Manuel, sauf celui d’un autre joueur',JSON.stringify(r))}
  await p.keyboard.press('Space');await p.waitForTimeout(150);
  {const t=await p.evaluate(()=>trM.temps);await p.waitForTimeout(300);dit(await p.evaluate(t=>trM.temps===t&&!$('tr-bandeau').hidden,t),'espace met en pause : tout se fige')}
  await p.evaluate(()=>{const i=document.createElement('input');i.id='essai-champ';document.querySelector('.map-panel').append(i);i.focus()});await p.keyboard.type('a b');
@@ -1598,6 +1602,13 @@ try{
    v.colonne=selected===h;const a=actors[h],x=a.x,y=a.y,m=$('map'),q=$('map-view').getBoundingClientRect(),pas=x>50?-6:6,e=n=>new PointerEvent(n,{bubbles:true,button:0,pointerId:1,clientX:q.left+(x+pas)/100*q.width,clientY:q.top+y/100*q.height}),cap=m.setPointerCapture;
    m.setPointerCapture=()=>{};m.dispatchEvent(e('pointerdown'));m.dispatchEvent(e('pointerup'));m.setPointerCapture=cap;v.fleche=document.querySelectorAll('.but-marche').length===1;for(let k=0;k<60&&document.querySelector('.but-marche');k++)await new Promise(ok=>setTimeout(ok,100));v.partie=!document.querySelector('.but-marche');v.marche=Math.hypot(a.x-x,a.y-y)>.5&&selected===h;v.ou=[x,y,a.x,a.y];return v});
   dit(r.absent||r.carte&&r.colonne&&r.cible,'la sélection se fait dans les colonnes ; un token de la carte devient la cible',JSON.stringify(r));dit(r.absent||r.marche,'un clic sur le sol fait marcher le combattant sélectionné',JSON.stringify(r));dit(r.absent||r.fleche&&r.partie,'v1.622 : une flèche marque le point, et s’en va à l’arrivée',JSON.stringify(r))}
+ // v1.652 : un adversaire tombe, le groupe a son XP une fois ; son butin est au sol, l'objet se ramasse d'un clic, l'or au passage.
+ {const r=await p.evaluate(async()=>{if(enCombat())basculerMode('exploration',false);const h=actors.findIndex(a=>prendPartAventure(a)&&!a.horsCarte&&alive(a)),a=actors[h],f=actors.find(x=>!x.hero&&!x.pnj&&!duCoteTroupe(x)),arme=catalog.items.find(x=>x.category==='weapon'&&!x.forge&&!inventairePlein(a,x)),v={};if(!f||!arme)return {absent:true};
+   Object.assign(f,{vu:true,hidden:false,xp:30,x:a.x,y:a.y,inventaire:[arme.id],butin:{[arme.id]:100},bourse:[{k:'or',n:1,f:6}],familles:[],forge:{chance:0,min:0,max:0}});delete f.depouille;const xp=a.xp,or=orDe(a),sac=a.inventaire.length,m=currentMap();m.butins=[];
+   f.hp=0;render();v.xp=a.xp-xp>=30;v.sol=m.butins.length===2;render();v.vus=document.querySelectorAll('.token.butin').length===2;const xp1=a.xp;f.hp=5;render();f.hp=0;render();v.unefois=a.xp===xp1&&m.butins.length===2;
+   selected=h;markOnly(h);const p=m.butins.find(b=>!b.or);document.querySelector('.token.butin[data-butin="'+p.id+'"]').click();for(let k=0;k<80&&m.butins.length;k++)await new Promise(o=>setTimeout(o,100));
+   v.pris=!m.butins.includes(p)&&actors.filter(x=>x.hero).some(x=>x.inventaire.includes((p.forge||{}).id||arme.id));v.or=!m.butins.length;v.sac=a.inventaire.length===sac+1;return v});
+  dit(r.absent||Object.values(r).every(Boolean),'un adversaire vaincu donne son XP aussitôt, une fois ; son butin tombe et se ramasse',JSON.stringify(r))}
  await p.close();
 }catch(e){soucis.push(etape+' : l’essai s’est arrêté — '+String(e.message).split('\n')[0])}
 finally{await ctx.close().catch(()=>{});serveur.close();try{fs.rmSync(profil,{recursive:true,force:true})}catch(e){}}

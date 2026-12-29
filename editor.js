@@ -4959,6 +4959,8 @@ function syncForges(){if(typeof catalog==='undefined'||!catalog||!Array.isArray(
  for(let i=items.length-1;i>=0;i--)if(items[i]&&items[i].forge)items.splice(i,1);
  const base=[...items],vus=new Set(),guide=normaliseGuidePrix(catalog.guidePrix);
  (typeof actors!=='undefined'?actors:[]).forEach(a=>(a&&a.forges||[]).forEach(f=>{if(vus.has(f.id)||!(a.inventaire||[]).includes(f.id))return;vus.add(f.id);const o=objetForge(f,base,catalog.affixes||[],guide);if(o)items.push(o)}));
+ // v1.652 : celles tombées au sol, jusqu'à ce qu'un aventurier les ramasse.
+ (typeof currentMap==='function'&&currentMap()&&currentMap().butins||[]).forEach(({forge:f})=>{if(!f||vus.has(f.id))return;vus.add(f.id);const o=objetForge(f,base,catalog.affixes||[],guide);if(o)items.push(o)});
  // Les pièces de la Chambre forte, où qu'elles soient : chez un adversaire du bestiaire aussi.
  (catalog.chambreForte||[]).forEach(f=>{if(vus.has(f.id))return;vus.add(f.id);const o=objetForge(f,base,catalog.affixes||[],guide);if(o)items.push(o)});
  // v0.852 : les Inventions du Mécaniste, le temps d'un combat, de même.
@@ -8184,7 +8186,7 @@ function supprimerAventurier(a){if(view!=='mj'||!a||!a.hero)return 'Suppression 
  const mot=prompt('Supprimer définitivement '+a.name+' et toute sa fiche ?\nTape SUPPRIMER pour confirmer.');
  if(mot===null)return null;if(mot.trim()!=='SUPPRIMER')return 'Rien n’est supprimé : il fallait taper SUPPRIMER.';
  const i=actors.indexOf(a);if(i<0)return null;sortDeLaListe([i]);marked.clear();render();scheduleSave();return null}
-/* v1.374 : « sansGain » — la touche Suppr retire sans donner ni XP ni butin ; seul le crâne (retirerVaincus) les donne. */
+/* v1.374 : « sansGain » — la touche Suppr retire sans donner ni XP ni butin ; tout autre retrait les donne, s'ils ne l'ont pas été à la mort (recompense). */
 function removeActors(liste,demande,sansGain){
  if(view!=='mj')return 'Retrait impossible.';
  const tous=[...new Set(liste)].filter(i=>actors[i]);
@@ -8200,7 +8202,7 @@ function removeActors(liste,demande,sansGain){
   if(!confirm(quoi))return null}
  const partants=rangs.map(i=>actors[i]);sortDeLaListe(rangs);
  marked.clear();
- if(!sansGain){xpDesRetires(partants);butinDesRetires(partants);}
+ if(!sansGain)recompense(partants);
  render();scheduleSave();donjonTermine(partants);return null}
 /* Le dernier adversaire de la carte retiré : la victoire s'annonce, chez le MJ et à la table. */
 function donjonTermine(partants){if(!currentMapId||!partants.some(f=>f&&campDe(f)==='adverse'&&!f.orbeStatique))return;
@@ -8225,6 +8227,11 @@ function plurielNom(nom){let fini=false;return String(nom).split(' ').map(m=>{if
  if(/^(de|du|des|à|au|aux|en|sans|sous|sur)$/i.test(m)||/^d['’]/i.test(m)){fini=true;return m}return plurielMot(m)}).join(' ')}
 function listeNombree(noms){const n=new Map();noms.forEach(x=>n.set(x,(n.get(x)||0)+1));
  return [...n].map(([nom,k])=>k>1?k+' '+plurielNom(nom):nom).join(', ')}
+/* v1.652 — Un adversaire révélé qui tombe à 0 PV paie aussitôt : son XP au groupe, son butin au sol, autour de lui. Une seule fois : « depouille » le
+   retient, qu'on le relève, qu'on relance le combat ou qu'on le retire ensuite. En ligne, l'appareil du MJ seul s'en charge. */
+function recompenseVaincus(){if(typeof enLigne!=='undefined'&&enLigne&&!estMJ())return;
+ const l=actors.filter(a=>a&&!a.hero&&!a.depouille&&a.hp<=0&&(a.vu||a.revealed)&&!duCoteTroupe(a)&&!a.orbeStatique);if(l.length){recompense(l);scheduleSave()}}
+function recompense(partants){const l=partants.filter(f=>f&&!f.depouille);l.forEach(f=>{f.depouille=true});xpDesRetires(l);butinDesRetires(l)}
 /* Un adversaire retiré de la scène laisse son XP : elle va à chaque aventurier présent
    sur la carte, en entier. Une seule ligne au journal, partagée à la table. */
 function xpDesRetires(partants){
@@ -8240,15 +8247,15 @@ function xpDesRetires(partants){
  if(typeof bonusCosmopolite==='function')heros.forEach(h=>{const b=bonusCosmopolite(h,xp);if(b>0){writeStat(h,'xp',(Math.trunc(Number(h.xp))||0)+b);if(typeof floatNumber==='function')floatNumber(h,'+'+b+' XP','gain')}});
  // La carte retient ce qu'elle a déjà donné : le MJ le lit à côté de son nom.
  const carte=typeof currentMap==='function'?currentMap():null;if(carte)carte.xpAccordee=(Math.max(0,Math.trunc(Number(carte.xpAccordee))||0))+xp;
+ if(typeof floatNumber==='function')vaincus.forEach(f=>floatNumber(f,'+'+Math.trunc(Number(f.xp))+' XP','gain'));
  log('Le groupe gagne '+xp+' XP ('+listeNombree(vaincus.map(f=>f.name))+').');
  document.dispatchEvent(new Event('amertume-content-changed'))}
-/* Le butin d'un adversaire retiré de la scène, comme son XP : chaque exemplaire qu'il possède
-   tombe selon sa chance et va dans l'inventaire de l'aventurier le plus proche de son jeton, un
-   vivant de préférence, sur la carte. Une ligne au journal par aventurier servi. */
+/* Le butin d'un adversaire vaincu, comme son XP : chaque exemplaire qu'il possède tombe selon sa chance, au sol, autour de lui
+   (poseButins, v1.652). Sans carte, il va à l'aventurier le plus proche de son jeton, un vivant de préférence, avec une ligne au journal. */
 // v1.007 : « pour » — Larcin : le butin va à ce seul aventurier, et quitte l'adversaire, qui reste debout.
 function butinDesRetires(partants,tirage=Math.random,pour=null){const heros=actors.filter(h=>h&&h.hero&&!h.horsCarte&&(typeof prendPartAventure!=='function'||prendPartAventure(h)));if(!heros.length)return;
- const vivants=heros.filter(h=>h.hp>0),parmi=vivants.length?vivants:heros,taille=typeof mapSize==='function'?mapSize():null,gains=new Map();
- partants.forEach(f=>{if(!f||f.hero)return;const chances=normaliseButin(f.butin,f.inventaire),tire=tireBourse(f.bourse,tirage);
+ const vivants=heros.filter(h=>h.hp>0),parmi=vivants.length?vivants:heros,taille=typeof mapSize==='function'?mapSize():null,gains=new Map(),auSol=!pour&&typeof poseButins==='function'&&!!currentMap();
+ partants.forEach(f=>{if(!f||f.hero)return;const sol=[],chances=normaliseButin(f.butin,f.inventaire),tire=tireBourse(f.bourse,tirage);
   /* v1.008 : les plantes que sa famille donne, chacune à sa chance — la meilleure de ses familles. Larcin les prend aussi ;
      une fois prises, elles ne tombent plus de lui. */
   const fams=typeof normaliseFamillesMonstre==='function'?normaliseFamillesMonstre(f.familles):[],dejaVole=new Set(Array.isArray(f.plantesVolees)?f.plantesVolees:[]);
@@ -8264,13 +8271,15 @@ function butinDesRetires(partants,tirage=Math.random,pour=null){const heros=acto
   [...(f.inventaire||[])].forEach(id=>{const o=objetDe(id),ch=chanceButin(chances,id);if(!o||!ch||tirage()*100>=ch)return;if(pour)retirerInventaire(f,o);
    // Une arme ou une armure qui tombe peut sortir forgée : de tant à tant d'affixes, au niveau de qui la reçoit.
    let donne=o;if((o.category==='weapon'||o.category==='armor')&&!o.forge&&!['inhabituel','rare','mystique','epique'].includes(o.rarete)){const n=tireNombreAffixes(catalog.forge,forgeF,tirage);
-    if(n>0){const aff=tireAffixes(o,n,catalog.affixes||[],Number(h.level)||1,tirage);if(aff.length){const rec={id:'forge-'+crypto.randomUUID(),base:o.id,affixes:aff};
+    if(n>0){const aff=tireAffixes(o,n,catalog.affixes||[],Number(h.level)||1,tirage);if(aff.length){const rec={id:'forge-'+crypto.randomUUID(),base:o.id,affixes:aff};if(auSol){sol.push({forge:rec});return}
      h.forges=[...(h.forges||[]),rec];h.inventaire=[...(h.inventaire||[]),rec.id];syncForges();donne=objetDe(rec.id)||o}}}
    // v1.077 : un reste donne sa quantité, tirée pour chaque exemplaire qui tombe.
    const qte=f.quantites&&f.quantites[o.id]&&donne===o&&o.category==='restes'?Math.max(1,Math.min(99,tireDegats(f.quantites[o.id],tirage).total)):1;
+   if(auSol){sol.push({item:o.id,n:qte});return}
    if(donne===o)for(let i=0;i<qte;i++)ajouterInventaire(h,o);if(typeof noteTrouve==='function')noteTrouve(h,donne,qte);if(!gains.has(h))gains.set(h,{objets:new Map(),de:new Set(),richesses:{},src:new Map()});const g=gains.get(h);g.objets.set(donne.id,(g.objets.get(donne.id)||0)+qte);g.de.add(f);
    // Qui l'a laissée tomber : son modèle au Bestiaire et son nom, pour la bulle de la pièce au journal.
    if(!g.src.has(donne.id))g.src.set(donne.id,[]);g.src.get(donne.id).push({t:String(f.template||''),n:String(f.name||'').slice(0,40)})});
+  if(auSol){if(tire.or)sol.push({or:tire.or});poseButins(f,[...sol,...plantes.map(o=>({item:o.id}))]);return}
   plantes.forEach(o=>{if(!ajouterInventaire(h,o))return;if(typeof noteTrouve==='function')noteTrouve(h,o);if(!gains.has(h))gains.set(h,{objets:new Map(),de:new Set(),richesses:{},src:new Map()});const g=gains.get(h);g.objets.set(o.id,(g.objets.get(o.id)||0)+1);g.de.add(f);
    if(!g.src.has(o.id))g.src.set(o.id,[]);g.src.get(o.id).push({t:String(f.template||''),n:String(f.name||'').slice(0,40)})});
   if(pour)f.bourse=[];

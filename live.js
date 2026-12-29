@@ -31,6 +31,8 @@ const CHAMPS_ACTEUR_MJ=['vu','revealed','hidden','numero','element','pnj','align
 CHAMPS_ACTEUR_MJ.push('enAttente');CHAMPS_VIVANTS.push('enAttente');
 // v0.915 : le Charme retient qui l'a charmé ; Sang Féerique, le combat où il a servi.
 CHAMPS_VIVANTS.push('charmePar','sangFeerique');
+// v1.652 : le mode de combat de chacun, Auto ou Manuel ; l'adversaire déjà dépouillé.
+CHAMPS_VIVANTS.push('manuel','depouille');CHAMPS_ACTEUR_MJ.push('depouille');
 CHAMPS_VIVANTS.push('phase2','enracinee','entravePar','entraveReussites'); // v1.577 : posés par l'appareil du MJ, lus par ceux des joueurs
 CHAMPS_VIVANTS.push('soliditeRecue'); // v2.010 : l'Armure de Solidité donnée au Gardé, une fois par combat
 // v1.009 : les opérations d'un aventurier sur le Coffre de Groupe, que l'appareil du MJ verse une fois.
@@ -156,6 +158,8 @@ function ciblesIds(a){const brut=Array.isArray(a.targets)?a.targets
  return brut.map(j=>actors[j]&&actors[j].id).filter(Boolean)}
 function indicesDesCibles(ids){return (Array.isArray(ids)?ids:[]).map(id=>actors.findIndex(o=>o&&o.id===id)).filter(j=>j>=0)}
 // Une lumière posée au sol, telle qu'elle voyage : ses clés dans l'ordre où le document les rend.
+// Le butin au sol, de même : les clés dans l'ordre de l'alphabet, comme la table les rend ; une pièce forgée, en texte.
+function butinAuSol(b){return {b:b.id,d:b.de.n,f:b.forge?JSON.stringify(b.forge):'',i:b.item||'',n:b.n||0,o:b.or||0,t:b.de.t,x:b.x,y:b.y}}
 function lumiereAuSol(l){return {n:l.nom,o:(l.items||[])[0]||'',p:l.id,r:l.rayon,x:l.x,y:l.y}}
 // L'état d'un piège en un nombre : révélé 1, parti 2, désamorcé 4, détection manquée 8.
 const drapeauxPiege=p=>(p.revele?1:0)|(p.declenche?2:0)|(p.desamorce?4:0)|(p.rate?8:0);
@@ -179,7 +183,7 @@ function etatVivant(){const out={actors:{}};
  out.doors=m?[...(m.doors||[]).map(d=>d.crochetee?4+(d.decouvert?2:0)+(d.open?1:0):d.decouvert?(d.open?3:2):!!d.open),...(m.objets||[]).map(o=>o.pris?2:o.prisN>0?16+Math.min(20,o.prisN):o.indice&&o.examine?41:o.indice&&o.tente?40:objetVu(o)?1:0),
   ...(m.coffres||[]).map(c=>(c.revele?1:0)|(c.deverrouille?2:0)|(c.desamorce?4:0)|(c.ouvert?8:0)|(c.tente?16:0)),
   // Puis les lumières de la carte : 2 prise, 1 éteinte, 0 allumée ; enfin, chaque lumière posée au sol, en entier.
-  ...(m.lumieres||[]).filter(l=>l&&!l.pose).map(l=>l.prise?2:l.eteinte?1:0),...(m.lumieres||[]).filter(l=>l&&l.pose).map(lumiereAuSol),
+  ...(m.lumieres||[]).filter(l=>l&&!l.pose).map(l=>l.prise?2:l.eteinte?1:0),...(m.lumieres||[]).filter(l=>l&&l.pose).map(lumiereAuSol),...(m.butins||[]).map(butinAuSol),
   // Enfin les pièges, chacun par son identifiant : 1 révélé, 2 déclenché, 4 désamorcé, 8 détection manquée.
   // v1.014 : les formes de terrain dangereux détruites (le Sel de racine), chacune par sa clé.
   ...(m.dangersDetruits||[]).map(k=>({dg:k})),
@@ -508,6 +512,9 @@ function appliquerSalleSeule(d,complet){if(!d)return;const docAvantIci=docPreced
    const envoyees=dernierPousse?auSol(dernierPousse.doors):null;
    if(cleIci!==cleRecue&&!(envoyees&&cle(envoyees)===cleRecue)){const avant=new Map(ici.map(l=>[l.id,l]));
     m.lumieres=[...fixes,...recues.map(v=>Object.assign(avant.get(v.p)||{},cleanLumiere({id:v.p,nom:v.n,x:v.x,y:v.y,rayon:v.r,items:v.o?[v.o]:[],pose:true})))]}
+   // Le butin au sol arrive en entier, comme ces lumières : ce qui revient tel qu'on l'a envoyé n'apprend rien.
+   {const auSolB=x=>(Array.isArray(x)?x:[]).filter(v=>v&&typeof v==='object'&&typeof v.b==='string'),dit=l=>JSON.stringify(l),recusB=auSolB(d.doors),ici=dit((m.butins||[]).map(butinAuSol)),envoyesB=dernierPousse?dit(auSolB(dernierPousse.doors)):null;
+    if(ici!==dit(recusB)&&envoyesB!==dit(recusB))m.butins=recusB.map(v=>{let forge=null;try{forge=v.f?JSON.parse(v.f):null}catch(e){}return cleanButin({id:v.b,x:v.x,y:v.y,or:v.o,item:v.i,n:v.n,forge,de:{t:v.t,n:v.d}})}).filter(Boolean)}
    /* L'état des pièges, chacun retrouvé par son identifiant. Ce qui revient tel qu'on l'a envoyé n'apprend rien : un piège parti
       ou désamorcé ici depuis est plus récent ; il reste, et part au prochain envoi. */
    const envoyes=dernierPousse&&Array.isArray(dernierPousse.doors)?dernierPousse.doors:[];

@@ -719,7 +719,7 @@ function renderMapLayer(){const svg=$('map-shapes'),portes=$('map-doors'),m=curr
  // monde, MJ compris, et c'est le trait violet — lui seul — qui le lui signale.
  // v1.588 : une porte close cache la ligne de blocage qu'elle recouvre.
  if(formes.peints.contours.length)svg.append(svgMatiere([formes.peints.contours],null,'wall-group'));
- renderPortes();renderCoffres();renderPieges();renderObjets();renderLumieres()}
+ renderPortes();renderCoffres();renderPieges();renderObjets();renderButins();renderLumieres()}
 /* ---------- Les objets à la table ----------
    Un objet visible est un socle comme un autre, doré, que chacun peut ouvrir : on y lit
    la description, et un aventurier au contact y prend ce qui s'y trouve. Caché, seul le
@@ -733,7 +733,7 @@ function renderMapLayer(){const svg=$('map-shapes'),portes=$('map-doors'),m=curr
 const identitesObjets=new WeakMap();let identiteObjetN=0;
 const identiteObjet=o=>{if(!identitesObjets.has(o))identitesObjets.set(o,++identiteObjetN);return String(identitesObjets.get(o))};
 function renderObjets(){const vue=$('map-view'),m=currentMap();
- const anciens=new Map();vue.querySelectorAll('.token.objet').forEach(t=>{if(anciens.has(t.dataset.objet))t.remove();else anciens.set(t.dataset.objet,t)});
+ const anciens=new Map();vue.querySelectorAll('.token.objet:not(.butin)').forEach(t=>{if(anciens.has(t.dataset.objet))t.remove();else anciens.set(t.dataset.objet,t)});
  const restes=()=>anciens.forEach(t=>t.remove());
  if(!m||enCombat()){restes();return}
  (m.objets||[]).forEach((o,i)=>{if(o.pris||(!objetVu(o)&&view!=='mj'))return;
@@ -782,6 +782,40 @@ function renderObjets(){const vue=$('map-view'),m=currentMap();
   t.dataset.sig=identiteObjet(o);const v=anciens.get(t.dataset.objet);anciens.delete(t.dataset.objet);
   if(v&&v.outerHTML===t.outerHTML)v.onclick=t.onclick;else if(v)v.replaceWith(t);else vue.append(t)});
  restes()}
+/* v1.652 — Le butin tombé au sol, en combat comme en exploration : une pièce par rond, éparpillées autour du vaincu. Un clic envoie l'aventurier
+   sélectionné la ramasser ; l'or se ramasse seul, au passage. */
+const butinsVoulus=new Map(),butinsNes=new Map(),prisesButin=new Map();let prisesTimer=0;
+const pieceButin=b=>b.or?null:(catalog.items||[]).find(o=>o&&o.id===(b.forge?b.forge.id:b.item))||null;
+function poseButins(f,l){const m=currentMap(),size=mapSize(),px=tokenPx();if(!m||!l.length)return;
+ l.forEach((b,k)=>{const an=k*2.4+Math.random(),r=(tokenOf(f)/2+px*(.3+.22*Math.sqrt(k)));let p=size.width?{x:f.x+Math.cos(an)*r/size.width*100,y:f.y+Math.sin(an)*r/size.height*100}:f;
+  if(p.x<1||p.x>99||p.y<1||p.y>99||wallsBetween(f,p,walls()))p=f;
+  const o=cleanButin({...b,id:crypto.randomUUID(),x:p.x,y:p.y,de:{t:f.template,n:f.name}});if(o){(m.butins??=[]).push(o);butinsNes.set(o.id,performance.now())}});
+ saveMaps()}
+function renderButins(){const vue=$('map-view'),m=currentMap(),anciens=new Map([...vue.querySelectorAll('.token.butin')].map(t=>[t.dataset.butin,t]));
+ (m&&m.butins||[]).forEach(b=>{const o=pieceButin(b);if(!b.or&&!o||oeilJoueur()&&!centreVuTroupe(b.x,b.y))return;let t=anciens.get(b.id);anciens.delete(b.id);
+  if(!t){t=document.createElement('button');t.type='button';t.className='token objet butin';t.dataset.butin=b.id;const dit=b.or?b.or+' or':o.name+(b.n>1?' ×'+b.n:'');t.setAttribute('aria-label','Ramasser : '+dit);
+   if(b.or){t.classList.add('or');t.title=dit;t.append(Object.assign(document.createElement('i'),{className:'piece-or'}))}
+   else{const v={nom:o.name,items:Array(b.n||1).fill(o.id)};poseLogoObjet(t,v);if(b.n>1)t.append(Object.assign(document.createElement('span'),{className:'exemplaires',textContent:b.n}));
+    if(typeof surveille==='function')surveille(t,()=>ouvrirBulle(t,bulleObjetCarte(v),'bulle-gear'))}
+   t.onclick=e=>{e.stopPropagation();if(typeof fermerBulle==='function')fermerBulle();const c=currentMap(),x=c&&(c.butins||[]).find(y=>y.id===t.dataset.butin);if(x)vaRamasser(x)};vue.append(t)}
+  t.style.left=b.x+'%';t.style.top=b.y+'%';poseTailleToken(t,tokenPx()*.6)});
+ anciens.forEach(t=>t.remove())}
+const butinAPortee=(a,b)=>objetAPortee(a,{x:b.x,y:b.y,taille:'small'});
+function vaRamasser(b){const peut=i=>{const a=actors[i];return !!a&&a.hero&&!a.horsCarte&&alive(a)&&controlled(i)},size=mapSize();
+ if(!peut(selected)){const l=actors.map((a,i)=>i).filter(peut).sort((i,j)=>tokenDistance(actors[i],b,size)-tokenDistance(actors[j],b,size));if(!l.length)return;selected=l[0];markOnly(selected);render()}
+ const a=actors[selected];butinsVoulus.set(b.id,a.id);if(butinAPortee(a,b))ramasseButins();else clicSol({x:b.x,y:b.y})}
+// Trois fois par seconde (temps-reel.js) : chacun prend la pièce qu'on lui a désignée, et l'or qu'il touche, une seconde après sa chute.
+function ramasseButins(){const m=currentMap();if(loading||!m||!(m.butins||[]).length||!mapSize().width)return;const t=performance.now(),l=actors.filter((a,i)=>a&&a.hero&&!a.horsCarte&&alive(a)&&trChoisit(i));
+ [...m.butins].forEach(b=>{const voulu=butinsVoulus.get(b.id),a=l.find(h=>(h.id===voulu||b.or&&!(t-butinsNes.get(b.id)<1000))&&butinAPortee(h,b));if(a)ramasseButin(a,b)})}
+function ramasseButin(a,b){const m=currentMap(),o=pieceButin(b);butinsVoulus.delete(b.id);if(!b.or&&(!o||inventairePlein(a,o))){if(o)floatNumber(a,'Sac plein','nul');return}
+ prisSurTable(arr=>{const k=arr.findIndex(v=>v&&typeof v==='object'&&v.b===b.id);if(k<0)return null;arr.splice(k,1);return arr},()=>{const k=m.butins.indexOf(b);if(k<0)return;m.butins.splice(k,1);
+  const g=prisesButin.get(a)||{pieces:new Map(),src:new Map(),or:0};prisesButin.set(a,g);
+  if(b.or){ajouteOr(a,b.or);g.or+=b.or;floatNumber(a,'+'+b.or+' or','gain')}
+  else{if(b.forge)a.forges=[...(a.forges||[]),b.forge];const n=b.n||1;for(let i=0;i<n;i++)ajouterInventaire(a,o);noteTrouve(a,o,n);g.pieces.set(o.id,(g.pieces.get(o.id)||0)+n);g.src.set(o.id,[...(g.src.get(o.id)||[]),b.de])}
+  // Ce qu'il ramasse d'affilée : une seule ligne au journal, une seule bannière.
+  clearTimeout(prisesTimer);prisesTimer=setTimeout(ditPrises,1200);render();saveMaps();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))})}
+function ditPrises(){prisesButin.forEach((g,a)=>log(a.name+' trouve '+[[...g.pieces].map(([id,k])=>'⟦'+id+'⟧'+(k>1?' ×'+k:'')).join(' '),...phraseRichesses(g)].filter(Boolean).join(', ')+'.',
+  {ton:'butin',sources:[...g.src].map(([o,d])=>({o,d:d.slice(0,8)}))}));prisesButin.clear()}
 /* v0.998 — Examiner un Indice découvert, au contact : le test réglé par le MJ (sa compétence, ses réussites), ou l'objet
    qu'il faut porter. Réussi, son secret s'écrit au journal et se lit ensuite dans sa bulle. */
 /* v1.039 — Le test d'un Indice ne se tente qu'une fois, pour toute la troupe : la table partagée le réserve (40 : tenté, 41 : percé),
@@ -1705,7 +1739,7 @@ function ouvreCarte(m,reprendre){const id=m.id;
  // Un aventurier en attente du MJ n'entre pas sur la carte.
  heros.forEach(a=>{if(a.enAttente===true)a.horsCarte=true});
  // Et ses objets récupérés reviennent à leur place — sauf si l'on reprend la progression : la carte reste comme la troupe l'a laissée.
- if(!prog){(m.objets||[]).forEach(o=>{delete o.pris;delete o.prisN;delete o.revele;delete o.voile;delete o.examine;delete o.tente});(m.lumieres||[]).forEach(l=>{delete l.eteinte;delete l.prise});delete m.dangersDetruits;delete m.seuilsSel;delete m.dangersTrous}
+ if(!prog){(m.objets||[]).forEach(o=>{delete o.pris;delete o.prisN;delete o.revele;delete o.voile;delete o.examine;delete o.tente});(m.lumieres||[]).forEach(l=>{delete l.eteinte;delete l.prise});delete m.dangersDetruits;delete m.seuilsSel;delete m.dangersTrous;delete m.butins}
  // Placement libre : d'une carte à l'autre, les murs de la nouvelle ne barrent pas le chemin.
  if(m.start)spreadInZone(heros.length,m.start,m.ratio).forEach((p,i)=>moveActor(heros[i],p.x,p.y,true));
  actors.splice(0,actors.length,...tous);

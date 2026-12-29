@@ -1333,7 +1333,7 @@ assert.ok(feuille.includes('.hero-card .talent-ameliorations .cat-pill.gear-carr
 assert.ok(feuille.includes('letter-spacing:.2px;color:#fff;')
  &&!feuille.includes('encre-sombre')&&!/button\.btn-[a-z]+[^{]*\{[^}]*(color:#2a2118|disabled-ink)/.test(feuille)&&feuille.includes('button.btn-talent.t-mait{--fond:#d4a341}'),'les boutons d’action écrivent en blanc');
 assert.ok(!src.includes("className='nature'")&&!feuille.includes('.nature{'),'un talent sans dés ne dit plus sa nature');
-assert.ok(src.includes('function xpDesRetires(')&&src.includes('xpDesRetires(partants);')&&src.includes("heros.forEach(h=>writeStat(h,'xp',(Math.trunc(Number(h.xp))||0)+xp));")
+assert.ok(src.includes('function xpDesRetires(')&&src.includes('xpDesRetires(l);butinDesRetires(l)}')&&src.includes("heros.forEach(h=>writeStat(h,'xp',(Math.trunc(Number(h.xp))||0)+xp));")
  &&src.includes("poseCibles(a,ids.map(id=>actors.findIndex(o=>o&&o.id===id)).filter(j=>j>=0))")&&!src.includes('if(a.target===i)a.target=null;else if(a.target>i)a.target--'),'l’XP d’un adversaire retiré va aux aventuriers, les cibles suivent');
 /* Le verrou des déplacements et la remise à zéro d'un bouton se notent chez le MJ seul. */
 assert.ok(cartes.includes("'Déplacements rendus aux joueurs.',{ton:'carte',local:true})")&&page.includes("' » réinitialisé.',{local:true})"),'verrou et remise à zéro : notes locales au MJ');
@@ -2173,7 +2173,7 @@ assert.ok(src.includes('function traceChemins(){const corps=$(\'arbres-corps\');
   &&page.includes("function degatsOmbrelame(a,p){if(p.etat&&p.mode==='place')return 0;")
   &&src.includes("const aura=!(typeof spectateur==='function'&&spectateur())&&typeof auraMeneur==='function'?auraMeneur(a,'pv'):(Number(a.auraPv)||0);")
   &&src.includes(" const max=pvMaximum(catalog.classes,a,catalog.talents,catalog.items)+aura;")&&src.includes("writeStat(a,'max',max);if(delta>0&&!(typeof estMort==='function'&&estMort(a)))a.hp=Math.min(a.max,a.hp+delta);return true}")
-  &&src.includes("function synchronisePV(){if(typeof spectateur==='function'&&spectateur())return false;")&&page.includes(" if(editeur){if(!loading&&synchronisePV())scheduleSave();syncForges()}")
+  &&src.includes("function synchronisePV(){if(typeof spectateur==='function'&&spectateur())return false;")&&page.includes(" if(editeur){if(!loading&&synchronisePV())scheduleSave();if(!loading)tente(recompenseVaincus,'recompenseVaincus');syncForges()}")
   &&vivant.includes("'activeAttack','auraPv',")&&fs.readFileSync('shared.js','utf8').includes("'shieldId','munitionId','auraPv','reposPris','reposCourts','horsCarte','contactsDepart','comaVie','etatsPassifs','defBrisee','sortiCombat','ajuste'];")
   &&src.includes(" ecrire('.stat-tile.t-dmg strong',degatsTuile(a));")&&src.includes("  const r=rondCompetence(a,k);")&&feuille.includes('.arbre-noeud.bonus{--teinte:#b8862b}'),'les caractéristiques telles qu’elles jouent, et le Meneur');}
 /* Les zones : toute étendue close par la matière et par les portes — ouvertes ou fermées —
@@ -3323,7 +3323,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.equal(ctxB.journal[0],'Brom trouve ⟦m⟧ ⟦r⟧ ×2.','une ligne au journal, les pièces seules (v0.764)');
  ctxB.journal.length=0;ctxB.butinDesRetires([{name:'Rat',hero:false,x:0,y:0,inventaire:['m'],butin:{m:40}}],()=>0.4);
  assert.equal(ctxB.journal.length,0,'40 % : un tirage à 40 ne tombe pas');
- assert.ok(src.includes("xpDesRetires(partants);butinDesRetires(partants);")&&src.includes("butin:normaliseButin(m.butin),bourse:normaliseBourse(m.bourse),...(m.pnj?{pnj:true,alignement:alignementDe(m),...(m.unique===true?{unique:true}:{})}:{})}}\nfunction fromMonster(m,soi){const a=baseActor(false);Object.assign(a,profilDuModele(m));if(soi!==true)piecesUniques(a,soi);equipeAdversaire(a);")
+ assert.ok(src.includes(" if(!sansGain)recompense(partants);")&&src.includes("butin:normaliseButin(m.butin),bourse:normaliseBourse(m.bourse),...(m.pnj?{pnj:true,alignement:alignementDe(m),...(m.unique===true?{unique:true}:{})}:{})}}\nfunction fromMonster(m,soi){const a=baseActor(false);Object.assign(a,profilDuModele(m));if(soi!==true)piecesUniques(a,soi);equipeAdversaire(a);")
   &&src.includes(" if(!a.hero){equipeAdversaire(a);a.butin=normaliseButin(a.butin,a.inventaire)}")
   &&src.includes("const CATS_INV_ADV=[['armes','Armes',")&&src.includes("if(!draft.hero){inventaireAdversaire(boite,draft,refreshEquip);if($('restes-edit'))inventaireAdversaire($('restes-edit'),draft,refreshEquip,'restes');return}"),'inventaire d’adversaire : familles, pioche, butin, tout porté');
  assert.ok(src.includes("r.classList.add('mini');const n=nomEnClair(t.name);r.title=n;")&&css.includes('.bulle-modele .stat-tile strong{font-size:22px;line-height:1.05;margin-top:1px}')
@@ -3945,7 +3945,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(ty
  assert.equal(C11.objetForge({id:'f3',base:'nul',affixes:[]},[base],A),null);
  assert.deepEqual([C11.tireNombreAffixes({chance:100,repartition:[0,0,0,100]},null,()=>0.5),C11.tireNombreAffixes({chance:0},null,()=>0.5),C11.tireNombreAffixes({chance:0},{min:2,max:3},()=>0.5)],[4,0,2]);
  assert.equal(C11.rareteForge(2),'rare');assert.equal(C11.normaliseForgeAdv({chance:'',min:0,max:4}),null);assert.deepEqual(C11.normaliseForgeAdv({chance:50,min:1,max:2}),{chance:50,min:1,max:2});
- assert.ok(ed.includes("c.items=c.items.filter(o=>!(o&&o.forge));c.affixes=normaliseAffixes(c.affixes);c.forge=normaliseReglageForge(c.forge);")&&ed.includes("function syncForges(){")&&fs.readFileSync('index.html','utf8').includes("scheduleSave();syncForges()}")
+ assert.ok(ed.includes("c.items=c.items.filter(o=>!(o&&o.forge));c.affixes=normaliseAffixes(c.affixes);c.forge=normaliseReglageForge(c.forge);")&&ed.includes("function syncForges(){")&&fs.readFileSync('index.html','utf8').includes("scheduleSave();if(!loading)tente(recompenseVaincus,'recompenseVaincus');syncForges()}")
   &&ed.includes("a.forges=normaliseForges(a.forges);")&&ed.includes("if(o.forge)deplaceForge(a,o.id);")&&ed.includes("function openForge(){")&&ed.includes("function editeurForgeAdv(cible,apres){")
   &&sh.includes("catalog:(c=>{c.items=(c.items||[]).filter(o=>!(o&&o.forge));(c.monsters||[]).forEach(m=>{if(m&&m.notes)m.notes=''});return c})(structuredClone(catalog)),")&&fs.readFileSync('live.js','utf8').includes("'forges',"),'la Forge câblée');}
 /* v0.676 — Les dés qu'un talent ajoute à une attaque, Coup de Bouclier, se lisent dans ses bulles, comme ils partent au jet. */
@@ -4668,7 +4668,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
   &&feuille.includes("#halos{position:absolute;")&&feuille.includes(".token.lumiere{background:#fff3d6;border-color:#d9a85a;"),'les halos');
  assert.ok(carto.includes("function recupererLumiere(a,l){if(!a||!l||l.eteinte)return;")&&carto.includes(" else{l.eteinte=true;l.prise=true;log(nomNum(a)+' prend '+pris.map(it=>'⟦'+it.id+'⟧').join(' ')+' : '+l.nom+' s’éteint.',{ton:'butin'})}")
   &&carto.includes("bouton(l.eteinte?'Rallumer':'Éteindre',()=>{if(l.eteinte){delete l.eteinte;delete l.prise}else l.eteinte=true;")
-  &&carto.includes(" vue.querySelectorAll('.token.lumiere').forEach(t=>t.remove());renderHalos();if(!m)return;")&&carto.includes(" renderPortes();renderCoffres();renderPieges();renderObjets();renderLumieres()}")
+  &&carto.includes(" vue.querySelectorAll('.token.lumiere').forEach(t=>t.remove());renderHalos();if(!m)return;")&&carto.includes(" renderPortes();renderCoffres();renderPieges();renderObjets();renderButins();renderLumieres()}")
   &&carto.includes("(m.objets||[]).forEach(o=>{delete o.pris;delete o.prisN;delete o.revele;delete o.voile;delete o.examine;delete o.tente});(m.lumieres||[]).forEach(l=>{delete l.eteinte;delete l.prise});"),'la prise, le menu, la carte rouverte');
  assert.ok(vivant.includes("...(m.lumieres||[]).filter(l=>l&&!l.pose).map(l=>l.prise?2:l.eteinte?1:0),")&&vivant.includes("fixes.forEach((l,k)=>{const v=d.doors[n3+k];if(v===2){l.eteinte=true;l.prise=true}else if(v===1){l.eteinte=true;delete l.prise}else if(v===0){delete l.eteinte;delete l.prise}});"),'éteinte, en ligne');}
 /* v0.591 — L'obscurité et la vision dans le noir. Sur une carte, une seconde matière, dessinée au rectangle, au contour libre,
@@ -6409,7 +6409,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 /* v1.373 — Forme de Géant : en combat seulement ; hors combat elle tombe ; sa limite est celle réglée sur le talent. */
 {const pg=fs.readFileSync('index.html','utf8');assert.ok(pg.includes(" if(!enCombat())return 'Seulement en combat.';")&&!pg.includes("['talent:'+talent.id]:'court'};\n a.formeGeant="),'v1.373');}
 /* v1.374 — Suppr retire des adversaires sans XP ni butin ; le crâne des vaincus les donne. */
-{const ed=fs.readFileSync('editor.js','utf8'),pg=fs.readFileSync('index.html','utf8');assert.ok(ed.includes("function removeActors(liste,demande,sansGain){")&&ed.includes(" if(!sansGain){xpDesRetires(partants);butinDesRetires(partants);}")&&pg.includes(" const souci=removeActors(rangs,false,true);")&&pg.includes(" removeActors(rangs,false);document.dispatchEvent(new Event('amertume-content-changed'))}"),'v1.374');}
+{const ed=fs.readFileSync('editor.js','utf8'),pg=fs.readFileSync('index.html','utf8');assert.ok(ed.includes("function removeActors(liste,demande,sansGain){")&&ed.includes(" if(!sansGain)recompense(partants);")&&pg.includes(" const souci=removeActors(rangs,false,true);")&&pg.includes(" removeActors(rangs,false);document.dispatchEvent(new Event('amertume-content-changed'))}"),'v1.374');}
 /* v1.375 — Un champ effacé ailleurs s'efface ici aussi (Forme de Géant finie, Talents libres décoché…) ; un ajout local pas encore parti reste et part. */
 {const lv=fs.readFileSync('live.js','utf8');assert.ok(lv.includes("if(r?r[k]===undefined:estMJ()){if(r)gardes.push([id,k,undefined]);return}\n     delete a[k];return}")&&lv.includes("(estMJ()&&CHAMPS_ACTEUR_MJ.includes(k)))return;"),'v1.375');}
 /* v1.376 — La Forme de Géant finie ne rend jamais une taille G ; un Goliath resté en G sans la forme revient à sa taille, une fois. */
@@ -6509,3 +6509,15 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  d=F.push(d,{value:7,t:1000,series:'b'});assert.deepStrictEqual([d.count,d.total,d.hits.length],[1,7,4],'un autre attaquant');
  d=F.push(d,{value:8,t:1700,series:'b'});assert.deepStrictEqual([d.count,d.total,d.hits.length],[1,8,1],'après 630 ms');
  const css=fs.readFileSync('frappe.css','utf8');['woff2','ttf'].forEach(x=>assert.ok(css.includes('fonts/frappe-aao.'+x)&&fs.existsSync('fonts/frappe-aao.'+x),'police '+x))}
+/* v1.652 — Un adversaire vaincu paie aussitôt, une seule fois : XP au groupe, butin au sol ; Auto ou Manuel, au choix de chaque aventurier. */
+{const ed=fs.readFileSync('editor.js','utf8'),carto=fs.readFileSync('maps.js','utf8'),objet={id:'m',name:'Massue',category:'weapon'},h={name:'Brom',hero:true,x:10,y:10,hp:5,xp:0};
+ const ctx={actors:[h],dit:[],log:t=>ctx.dit.push(t),document:{dispatchEvent(){}},Event:class{},objetDe:id=>id==='m'?objet:null,ajouterInventaire(){throw Error('rien de la main à la main')},ajouteOr(){throw Error('rien de la main à la main')},catalog:{monsters:[],items:[objet],forge:null,affixes:[]},
+  duCoteTroupe:a=>!!a.hero,scheduleSave(){},writeStat:(a,k,v)=>{a[k]=v},forgeAdvEffectif:()=>({}),tireNombreAffixes:()=>0,tireAffixes:()=>[],syncForges(){},currentMap:()=>ctx.carte,carte:{},sol:[],poseButins:(f,l)=>ctx.sol.push([f.name,...l])};vm.createContext(ctx);
+ vm.runInContext(ed.slice(ed.indexOf('const lisPourcent='),ed.indexOf('/* Les familles où l\'on puise'))+ed.slice(ed.indexOf('function plurielMot('),ed.indexOf('/* Rejouer la même rencontre')),ctx);
+ const rat={name:'Rat',hero:false,vu:true,hp:0,xp:30,x:12,y:10,inventaire:['m'],butin:{m:100},bourse:[{k:'or',n:2,f:6}]};ctx.actors.push(rat,{name:'Loup',hero:false,vu:true,hp:4,xp:50},{name:'Ombre',hero:false,vu:false,hp:0,xp:70});
+ ctx.recompenseVaincus();assert.equal(h.xp,30,'le vaincu révélé, lui seul');assert.equal(JSON.stringify(ctx.sol.map(([n,...l])=>[n,...l.map(b=>b.item||(b.or>=2?'or':'?'))])),'[["Rat","m","or"]]','son butin au sol');
+ rat.hp=9;ctx.recompenseVaincus();rat.hp=0;ctx.recompenseVaincus();ctx.recompense([rat]);assert.deepEqual([h.xp,ctx.sol.length],[30,1],'relevé, relancé ou retiré, il ne paie plus');
+ assert.deepEqual(C.cleanButin({id:'a',x:120,y:3,or:'7',item:'m',de:{t:'t',n:'Rat'}}),{id:'a',x:100,y:3,de:{t:'t',n:'Rat'},or:7});assert.equal(C.cleanButin({id:'a',item:'m',n:500}).n,99);assert.equal(C.cleanButin({id:'a'}),null);
+ assert.deepEqual(C.cleanMap({butins:[{id:'b',x:1,y:2,forge:{id:'forge-1',base:'m',affixes:['vif']}},null]}).butins,[{id:'b',x:1,y:2,de:{t:'',n:''},forge:{id:'forge-1',base:'m',affixes:['vif']}}]);assert.ok(!('butins' in C.cleanMap({})));
+ const lv=fs.readFileSync('live.js','utf8'),b=vm.runInNewContext('('+lv.match(/function butinAuSol\(b\)\{.*\}/)[0]+')')({id:'z',x:1,y:2,de:{t:'t',n:'Rat'},or:4});assert.equal(Object.keys(b).join(),Object.keys(b).sort().join(),'clés en ordre alphabétique, comme la table les rend');
+ assert.ok(carto.includes(".token.objet:not(.butin)")&&!/en Poursuite|'Poursuite'/.test(fs.readFileSync('temps-reel.js','utf8')+fs.readFileSync('regles.js','utf8')),'le butin reste en combat ; plus de Poursuite')}

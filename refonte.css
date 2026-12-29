@@ -405,7 +405,7 @@ body.vue-joueur .troupe-bas{display:none}
 .tal-rosace>.tal-rond{--u:min(100cqw/390,100cqh/305);--x:0;--y:0;--t:calc(84*var(--u));position:absolute;left:calc(50% + (90 + var(--x))*var(--u) - var(--t)/2);top:calc(50% + (38 + var(--y))*var(--u) - var(--t)/2);cursor:pointer}
 .tal-rosace>[data-rang="0"]{--t:calc(128*var(--u));background:url(img/ui/kit-manette-gros.webp) center/100% 100% no-repeat;cursor:default}
 .tal-rosace>[data-rang="1"]{--x:-141;--y:58}.tal-rosace>[data-rang="2"]{--x:-131;--y:-37}.tal-rosace>[data-rang="3"]{--x:-70;--y:-112}
-.tal-rosace>[data-rang="4"]{--x:34;--y:-134;--t:calc(108*var(--u))}
+.tal-rosace>[data-rang="4"]{--x:34;--y:-134;--t:calc(108*var(--u));background:url(img/ui/kit-manette-or.webp) center/100% 100% no-repeat,radial-gradient(circle closest-side at 50% 50%,var(--g1),var(--g2) 74%,transparent 76%)}
 .tal-rosace>[data-rang="5"]{--x:-236;--y:72;--t:calc(66*var(--u))}.tal-rosace>[data-rang="6"]{--x:-228;--y:-14;--t:calc(66*var(--u))}.tal-rosace>[data-rang="7"]{--x:-198;--y:-96;--t:calc(66*var(--u))}
 .tal-rosace>.libre{--g1:#0c1534a6;--g2:#0c1534a6;color:#F6CB73;opacity:.75}
 .tal-rosace>.choisie{filter:drop-shadow(0 0 7px #F6CB73)}
@@ -1227,7 +1227,7 @@ body.ui-refonte .vit-onglet.actif :is(.marque-glyphe,.marque-ico){color:var(--on
 body.ui-refonte :is(.sheet-class,.arbres-classe,#arbres .arbres-fleche)[class]{color:color-mix(in srgb,var(--encre,var(--accent)) 50%,#fff)!important}
 body.ui-refonte #arbres .arbres-onglets .vit-onglet:not(.actif){color:var(--ink)!important}
 body.ui-refonte .portrait-actif .pa-token.enemy{color:#FFC2AE}
-body.ui-refonte{--map-bg:#1B2C5C}
+body.ui-refonte{--map-bg:#000}
 /* ---------- La manette : plus de barre d'action. À droite, l'Attaque sur un gros disque et les talents sur des ronds autour ; en bas au milieu, les petites
    actions et la jauge d'XP ; à gauche, le combattant. Tout est posé dans le panneau de la carte, sans fond : la carte se voit et se prend dessous.
    --e : l'échelle (maps.js) ; data-rang : 0 l'Attaque, 1 à 4 les talents, 5 à 7 l'arc du dehors, u les petits ronds (poseManette, index.html). ---------- */
@@ -1250,7 +1250,7 @@ body.ui-refonte{--map-bg:#1B2C5C}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="1"]{--x:-141;--y:58}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="2"]{--x:-131;--y:-37}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="3"]{--x:-70;--y:-112}
- body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="4"][data-rang]{--x:34;--y:-134;--t:calc(108*var(--u))!important}
+ body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="4"][data-rang]{--x:34;--y:-134;--t:calc(108*var(--u))!important;background:url(img/ui/kit-manette-or.webp) center/100% 100% no-repeat,radial-gradient(circle closest-side at 50% 50%,var(--g1),var(--g2) 74%,transparent 76%)}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="5"][data-rang]{--x:-236;--y:72;--t:calc(66*var(--u))!important}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="6"][data-rang]{--x:-228;--y:-14;--t:calc(66*var(--u))!important}
  body.ui-refonte main.layout .map-panel>.attack-card.barre-actions.manette [data-rang="7"][data-rang]{--x:-198;--y:-96;--t:calc(66*var(--u))!important}
@@ -1342,6 +1342,11 @@ body.sans-journal main.layout .journal-panel{display:none!important}
  body.ui-refonte #groupe-adverses .ga-num{left:calc(26*var(--u))}
  body.ui-refonte #groupe-adverses .ga>.lifebar{left:calc(25*var(--u))}
  /* Au bas de la colonne, toujours à l'écran quand elle défile : ajouter un combattant, soigner tout le camp. */
+ /* v1.652 : le mode de combat de chaque aventurier, devant sa ligne. */
+ body.ui-refonte #groupe-actif .ga-rang{flex:none;display:flex;align-items:center}
+ body.ui-refonte #groupe-actif .ga-rang>button.ga-mode{margin:0 calc(-22px*var(--e,1)) 0 0;padding:calc(4px*var(--e,1)) calc(10px*var(--e,1));z-index:1;border:1px solid #90B3DA80;border-radius:999px;background:#0D1F42D9;box-shadow:none;color:#FFF8E9;font:700 calc(14px*var(--e,1))/1.1 AaoTexte,system-ui;text-shadow:none}
+ body.ui-refonte #groupe-actif .ga-rang>button.ga-mode.manuel{border-color:#F6CB73;background:#C98A2B;color:#FFF8E9}
+ body.ui-refonte #groupe-actif .ga-rang>button.ga-mode:hover{border-color:#F6CB73;filter:brightness(1.15)}
  body.ui-refonte :is(#groupe-actif,#groupe-adverses)>.ga-outils{position:sticky;bottom:0;z-index:4;flex:none;display:flex;gap:calc(8px*var(--e,1));padding:calc(5px*var(--e,1)) calc(12px*var(--e,1))}
  body.ui-refonte :is(#groupe-actif,#groupe-adverses)>.ga-outils>button.ajout-camp{width:calc(38px*var(--e,1));height:calc(38px*var(--e,1));margin:0;padding:0;display:grid;place-items:center;border:2px solid #D8B57C;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2b3f86,#0c1534);color:#FFF8E9;font:700 calc(24px*var(--e,1))/1 AaoTexte,system-ui}
  body.ui-refonte :is(#groupe-actif,#groupe-adverses)>.ga-outils>button.ajout-camp:hover{border-color:#F6CB73;filter:brightness(1.15)}
