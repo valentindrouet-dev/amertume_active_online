@@ -27,12 +27,13 @@ function ongletTalentsEl(a){if(!pageDeTirage(a)){tirageVu=null;return pageTalent
 const enteteHeros=a=>talEl('span','tal-heros',talEl('b','',a.name),talEl('i'),classeHeros(a),talEl('em','','Niv. '+niveauAccueil(a)));
 
 /* ---------- La page de tirage ---------- */
+// Le bonus de stats d'une carte, dans un cartouche à la couleur de sa caractéristique.
+function bonusCarte(p){const e=talEl('span','',logoBonus(p),libelleBonusEl(p)),pose=t=>e.style.setProperty('--tint',t);if(p.carac==='comp')teinteCompetence(p.comp|0,pose);else pose(STAT_TINTS[p.carac]);return e}
 function carteTirage(c,k,niveau,a,choix,choisit){const t=talent(c.id);if(!t)return null;
- const ame=estAmelioration(t),r=rareteTalent(t),[,nom,,quoi]=infoRarete(r),p=ame&&parentDe(t),v=talVu(t,a),on=choix.has(k),b=talEl('button','tirage-carte'+(on?' choisie':''));
+ const ame=estAmelioration(t),r=rareteTalent(t),p=ame&&parentDe(t),nom=nomEnClair(talVu(t,a).name),[cls,,genre]=talentType(t),on=choix.has(k),b=talEl('button','tirage-carte'+(on?' choisie':''));
  b.type='button';b.dataset.rarete=r;b.setAttribute('role','checkbox');b.setAttribute('aria-checked',String(on));
- const nomT=nomEnClair(v.name),deQui=p&&!cleTalent(nomT).includes(cleTalent(p.name))?' · '+nomEnClair(talVu(p,a).name):'';
- b.append(talEl('span','tirage-rarete',nom),talRond(t,a),talEl('strong','',nomT),talEl('span','tirage-quoi',ame?quoi+deQui:'Nouveau talent · '+talentType(t)[2]),talEl('i','tirage-filet'),talTexte(t,a));
- if(c.bonus&&c.bonus.length)b.append(talEl('span','tirage-bonus',...c.bonus.map(x=>talEl('span','',logoBonus(x),libelleBonusEl(x)))));
+ b.append(talEl('span','tirage-rarete',ame?infoRarete(r)[3]:'Nouveau talent'),talRond(t,a),talEl('strong','',p?nomEnClair(talVu(p,a).name):nom),p?talEl('span','tirage-quoi',nom):talEl('span','tirage-quoi t-'+cls,genre),talEl('i','tirage-filet'),talTexte(t,a));
+ if(c.bonus&&c.bonus.length)b.append(talEl('span','tirage-bonus',...c.bonus.map(bonusCarte)));
  b.append(talEl('span','tirage-coche',on?'✓':''));b.onclick=()=>choisit(k);return b}
 function pageCartes(a,{titre,sous,cartes,niveau,n,valide,outils=[],pied=true}){const cle=a.id+':'+niveau;if(tirageCle!==cle){tirageCle=cle;tiragePris=new Set(tirageVu?(faitsTirages(a)[tirageVu.k]||{}).pris:[])}
  tiragePris=new Set([...tiragePris].filter(i=>cartes[i]));const combien=Math.min(n,cartes.length),plein=tiragePris.size===combien;

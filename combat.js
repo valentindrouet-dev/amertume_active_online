@@ -3302,7 +3302,7 @@ function talentsAuPalier(a,talents){const e=elementDe(a),l=talentsTenus(a&&a.tal
    À chaque niveau gagné au-dessus du premier, quatre cartes, dont on prend deux. Une carte est, une fois sur deux, un talent que le
    personnage n'a pas (60 % de sa classe, 40 % Générique) ; sinon une amélioration d'un talent qu'il a, à sa rareté. Quand une sorte ou une
    rareté n'a plus rien à donner, les autres prennent sa part. Chaque carte porte aussi un bonus de caractéristique. */
-const RARETES_TALENT=[['normal','Normal',40,'Amélioration'],['peu','Peu commun',30,'Amélioration mineure'],['rare','Rare',20,'Bonus important'],['epique','Épique',10,'Transformation']];
+const RARETES_TALENT=[['normal','Normal',40,'Amélioration normale'],['peu','Peu commun',30,'Amélioration peu commune'],['rare','Rare',20,'Amélioration rare'],['epique','Épique',10,'Amélioration épique']];
 const CARTES_TIRAGE=4,CHOIX_TIRAGE=2,CHANCE_NOUVEAU=.5,CHANCE_CLASSE=.6,FAMILLES_COMMUNES=['generiques','especes'];
 // Une amélioration d'avant la v1.643 : majeure, Épique ; mineure, Rare. Un talent est toujours Normal.
 const rareteTalent=t=>!estAmelioration(t)?'normal':RARETES_TALENT.some(([k])=>k===t.rarete)?t.rarete:t.majeure===true?'epique':'rare';

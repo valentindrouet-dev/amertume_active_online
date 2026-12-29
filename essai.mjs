@@ -471,7 +471,9 @@ try{
     o.migre=a.talents.join()==='et-m,et-d'&&a.talentsAvantTirages.join()==='et-a1,et-a5'&&tiragesDus(a)===2&&a.rosace.slice(0,2).join()==='et-m,et-d';
     showPage('table');arbresOnglet='classe';openArbres(a);await att();o.depart=!!q('.tirage-page')&&qq('.tirage-carte').length===6;qq('.tirage-carte')[0].click();await att();bt('Valider mes choix').click();await att();o.troisieme=a.talents.length===3&&a.rosace[2]===a.talents[2];
     if(!q('.tirage-page')&&q('.tal-page')){const t=qq('.tal-page button').find(x=>/tirage/i.test(x.textContent));if(t)t.click();await att()}
-    const cartes=qq('.tirage-carte');o.quatre=cartes.length===4&&a.tirages.cours.length===4;o.bonus=cartes.every(c=>!!c.querySelector('.tirage-bonus>span'));o.tard=!a.tirages.cours.some(c=>c.id==='et-n10');
+    const cartes=qq('.tirage-carte');o.quatre=cartes.length===4&&a.tirages.cours.length===4;o.bonus=cartes.every(c=>!!c.querySelector('.tirage-bonus>span').style.getPropertyValue('--tint'));
+    // v1.644 : le bandeau dit la sorte ; une amélioration montre d'abord son talent de base, un nouveau talent sa nature.
+    o.cartes=cartes.every((c,k)=>{const t=talent(a.tirages.cours[k].id),ame=estAmelioration(t),[b,n,s]=['.tirage-rarete','strong','.tirage-quoi'].map(x=>c.querySelector(x).textContent);return ame?b.startsWith('Amélioration ')&&n===parentDe(t).name&&s===t.name:b==='Nouveau talent'&&n===t.name&&s===talentType(t)[2]});o.tard=!a.tirages.cours.some(c=>c.id==='et-n10');
     o.attend=bt('Valider mes choix').disabled;o.mj=!!bt('Relancer Tirage')&&!!bt('Choisir Tirage');const c0=JSON.stringify(a.tirages.cours);renderArbres();o.garde=JSON.stringify(a.tirages.cours)===c0;
     qq('.tirage-carte')[0].click();await att();qq('.tirage-carte')[1].click();await att();qq('.tirage-carte')[2].click();await att();o.deux=qq('.tirage-carte.choisie').length===2;const pris=[1,2].map(i=>a.tirages.cours[i].id);bt('Valider mes choix').click();await att();
     o.pris=pris.every(id=>a.talents.includes(id))&&faitsTirages(a).length===1&&tiragesDus(a)===1;arbresDialog.close();
