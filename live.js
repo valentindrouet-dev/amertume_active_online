@@ -610,6 +610,7 @@ floatNumber=function(cible,texte,genre,seul){floatNumberLocal(cible,texte,genre)
  if(cible.id&&actors.includes(cible))rec.a=fiche(cible);
  else if(Number.isFinite(cible.x)&&Number.isFinite(cible.y)){rec.a=null;rec.detail={x:+cible.x.toFixed(2),y:+cible.y.toFixed(2),...(typeof cible.socle==='string'?{socle:cible.socle.slice(0,12)}:{})}}
  else return;
+ if(estAdverse(auteurCoup))rec.b=fiche(auteurCoup); // le rouge de ses dégâts
  diffuser(rec)};
 // À l'arrivée : un socle que la troupe ne voit pas ne parle pas chez un joueur.
 function flottantRecu(rec){const texte=String(rec.texte||'').slice(0,60);if(!texte)return;
@@ -617,7 +618,7 @@ function flottantRecu(rec){const texte=String(rec.texte||'').slice(0,60);if(!tex
  if(rec.a&&rec.a.id){const a=actors.find(x=>x.id===rec.a.id);if(!a)return;
   if(!estMJ()){const el=document.querySelector('#map-view .token:not(.lumiere)[data-id="'+CSS.escape(a.id)+'"]');
    if(!el||el.hidden||['unseen','veiled','hors-carte','cachemj'].some(c=>el.classList.contains(c)))return}
-  floatNumberLocal(a,texte,genre);return}
+  const c=auteurCoup;auteurCoup=rec.b&&actors.find(x=>x.id===rec.b.id)||null;try{floatNumberLocal(a,texte,genre)}finally{auteurCoup=c}return}
  const d=rec.detail;if(d&&typeof d==='object'&&Number.isFinite(d.x)&&Number.isFinite(d.y))floatNumberLocal({x:d.x,y:d.y,socle:typeof d.socle==='string'?d.socle:'medium'},texte,genre)}
 // Un ping part à toute la table, en direct, comme un effet : son point en pour cent, et s'il vient du MJ.
 function diffuserPing(x,y,mj){diffuser({genre:'effet',effet:'ping',a:null,b:null,logo:mj?'mj':'joueur',detail:{x:+x.toFixed(2),y:+y.toFixed(2)}})}

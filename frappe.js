@@ -1,5 +1,5 @@
 /* Frappe AAO · nombre de dégâts en pixels CSS. Dépend uniquement de frappe.css.
-   Écarts avec le dossier Frappe-AAO livré : 30 px au lieu de 60 (v1.626) ; les teintes poison et necrose (hit.tone) ; une nouvelle série repart de zéro sans effacer
+   Écarts avec le dossier Frappe-AAO livré : 30 px au lieu de 60 (v1.626) ; les teintes adverse, adversecrit (v1.653), poison et necrose (hit.tone) ; une nouvelle série repart de zéro sans effacer
    les chiffres encore lisibles d'un autre attaquant ; la ligne HITS se pose au-dessus de tous les chiffres visibles ; height(id) ;
    en mêlée, une pile ne s'écarte de sa voisine que de sa largeur réelle, du côté le plus proche, et garde son écart jusqu'à sa fin. */
 window.FrappeAAO=(()=>{
@@ -10,6 +10,8 @@ window.FrappeAAO=(()=>{
   crit:['#3c0e0b','#270707',['#fff1a7','#ffbe55','#f27a25']],
   combo:['#130f1c','#0c0812',['#fffbc1','#ffe37f','#ffbd4b']],
   hot:['#350b0b','#260608',['#ffef9d','#ffa045','#fa6429']],
+  adverse:['#1d0206','#0e0103',['#ff9a8f','#ff3b34','#d3121c']],
+  adversecrit:['#2e0004','#160002',['#fff0a8','#ff5a35','#e0101a']],
   poison:['#1d0f2b','#12081c',['#fbeaff','#dd9cf2','#b968d3']],
   necrose:['#1c1f0a','#111305',['#fbffd6','#dbe384','#bfc65e']],
   heal:['#09251c','#041912',['#ecffe6','#96ff96','#45e79b']]
@@ -93,13 +95,13 @@ window.FrappeAAO=(()=>{
    const line=Math.min(3,hits.length)
    const dy=mix(offsets[Math.max(0,line-2)],offsets[line-1],slide)+.69
    const bump=still?1:1+.105*(1-out(age/180))
-   ink(ctx,[[number(data.count),.89],['HITS',.63],[number(data.total),1]],x,y-h*dy,h*.666*bump,data.count>=cfg.heat?'hot':'combo',cfg.outline,opacity*(data.count===2?slide:1))
+   ink(ctx,[[number(data.count),.89],['HITS',.63],[number(data.total),1]],x,y-h*dy,h*.666*bump,data.tone||(data.count>=cfg.heat?'hot':'combo'),cfg.outline,opacity*(data.count===2?slide:1))
   }
   return true
  }
  function push(data,hit,cfg=defaults){
   if(!data||hit.t-data.hits[0].t>cfg.window||!!hit.heal!==!!data.hits[0].heal)data={count:0,total:0,hits:[]}
-  if(hit.label==null&&hit.series!==data.series){data.count=data.total=0;data.series=hit.series}
+  if(hit.label==null&&hit.series!==data.series){data.count=data.total=0;data.series=hit.series;data.tone=/^adverse/.test(hit.tone)?'adverse':''}
   data.hits.unshift(hit);data.hits.length=Math.min(4,data.hits.length)
   if(hit.label==null){data.count++;data.total+=hit.value}
   return data

@@ -5054,7 +5054,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
 /* v0.537 — Stats de Combat : chaque combattant compte ses chiffres là où le geste a lieu, ils voyagent avec lui ; la fin
    du combat les fige dans sa ligne du journal, que « Stats de Combat » ouvre chez chacun. */
 {const page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8'),vivant=fs.readFileSync('live.js','utf8');
- assert.ok(page.includes('function encaisse(a,n,de,marque){')&&page.includes('compteDegats(src,a,perdu>0?Math.max(perdu,Math.trunc(n)):0);')&&page.includes("compteDegats(a,b,lost>0?Math.max(lost,damage):0);")
+ assert.ok(page.includes('function encaisse(a,n,de,marque,pose){')&&page.includes('compteDegats(src,a,perdu>0?Math.max(perdu,Math.trunc(n)):0);')&&page.includes("compteDegats(a,b,lost>0?Math.max(lost,damage):0);")
   &&page.includes("auteurCoup=a;queueMicrotask(()=>{auteurCoup=null});ajouteBilan(a,'coups',1);")&&page.includes("ajouteBilan(a,'crit',1)")&&page.includes("let g=soinBrut(a,m);if(g>0)ajouteBilan(a,'soin',g);"),'les compteurs de dégâts, coups, critiques et soins');
  assert.ok((page.match(/compteDistance\(/g)||[]).length>=7,'la distance, là où un mouvement connaît son départ');
  assert.ok(page.includes('bilan:r.detail&&r.detail.bilan||undefined'),'le bilan figé au journal, rejoué');
@@ -6521,3 +6521,6 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  assert.deepEqual(C.cleanMap({butins:[{id:'b',x:1,y:2,forge:{id:'forge-1',base:'m',affixes:['vif']}},null]}).butins,[{id:'b',x:1,y:2,de:{t:'',n:''},forge:{id:'forge-1',base:'m',affixes:['vif']}}]);assert.ok(!('butins' in C.cleanMap({})));
  const lv=fs.readFileSync('live.js','utf8'),b=vm.runInNewContext('('+lv.match(/function butinAuSol\(b\)\{.*\}/)[0]+')')({id:'z',x:1,y:2,de:{t:'t',n:'Rat'},or:4});assert.equal(Object.keys(b).join(),Object.keys(b).sort().join(),'clés en ordre alphabétique, comme la table les rend');
  assert.ok(carto.includes(".token.objet:not(.butin)")&&!/en Poursuite|'Poursuite'/.test(fs.readFileSync('temps-reel.js','utf8')+fs.readFileSync('regles.js','utf8')),'le butin reste en combat ; plus de Poursuite')}
+/* v1.653 — Les dégâts d'un adversaire en rouge : son compte de coups garde sa teinte, celui d'un aventurier non. */
+{const c={window:{devicePixelRatio:1}};vm.createContext(c);vm.runInContext(fs.readFileSync('frappe.js','utf8'),c);const F=c.window.FrappeAAO;let d=F.push(null,{value:4,t:0,series:'loup',tone:'adversecrit'});d=F.push(d,{value:3,t:100,series:'loup',tone:'adverse'});assert.deepStrictEqual([d.count,d.tone],[2,'adverse']);
+ d=F.push(d,{value:5,t:200,series:'brom'});assert.deepStrictEqual([d.count,d.tone],[1,'']);assert.ok(fs.readFileSync('index.html','utf8').includes("[ROUGE_ADVERSE]:'adverse'"),'le rouge des adversaires')}
