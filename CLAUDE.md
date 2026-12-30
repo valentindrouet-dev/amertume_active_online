@@ -4,6 +4,8 @@ Ce dépôt est **Amertume Active Online** (AAO), copie indépendante d'Amertume 
 
 AAO se joue **uniquement sur ordinateur, dans un navigateur web**. Aucun rendu téléphone ni tablette : ne rien concevoir, adapter, capturer ni vérifier pour eux, et ne pas en parler dans les comptes rendus.
 
+**Règle universelle** : si Valentin ne précise pas AO (Amertume Online) ou AAO (Amertume Active Online), une modification s'applique **toujours aux deux jeux**, dans la même livraison.
+
 Avant toute modification d'interface (bulle, bouton, cartouche, couleur, texte affiché), lire **CHARTE.md** et s'y conformer. Les contrôles de `checks.cjs` (§ 13 de la charte) font échouer la publication en cas d'écart.
 
 Toute modification d'une règle du jeu (dés, attaque, dégâts, états, espèces, classes, talents, adversaires, objets, exploration) met à jour, dans la même version, la page **Règles** : `regles.js`. Ce qui se lit dans le moteur (états, espèces, classes, dés…) s'y affiche tout seul ; le texte écrit à la main (`REGLES_DES`, `REGLES_ETATS`, `REGLES_SECTIONS`) se corrige à chaque changement.
