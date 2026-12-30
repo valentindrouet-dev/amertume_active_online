@@ -69,7 +69,7 @@ function trFiche(id){if(trEstBalise(id))return {camp:'heros',pv:1,def:0,mouvemen
  const a=trActeur(id);if(!a)return null;let f=trFiches.get(id);const t=performance.now();if(!f||t-f.t>250){f={t,v:trRef(a)};trFiches.set(id,f)}
  f.v.pv=alive(a)?a.hp:0;return f.v}
 /* La carte du moteur : murs, terrain impraticable, pièges connus et combattants neutres, sur une grille de 0,25 m. */
-function trNeutres(){return actors.filter(a=>a&&!a.orbeStatique&&!a.horsCarte&&!a.hidden&&alive(a)&&campDe(a)==='neutre'&&!trApte(a))}
+function trNeutres(){return actors.filter(a=>a&&!a.orbeStatique&&!a.horsCarte&&!a.hidden&&alive(a)&&campDe(a)==='neutre')}
 function trPieges(){const m=currentMap();return (m&&m.pieges||[]).filter(p=>piegeArme(p)&&piegeConnu(p)&&p.contact!==false)}
 function trCarte(){const l=trDim.l,h=trDim.h,NX=Math.ceil(l*4),NY=Math.ceil(h*4),c=document.createElement('canvas');c.width=NX;c.height=NY;const g=c.getContext('2d',{willReadFrequently:true}),m=currentMap();
  g.lineWidth=.35;const trace=l=>{g.beginPath();l.forEach(r=>{r.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](trX(x)*4,trY(y)*4));g.closePath()});g.fill('evenodd');g.stroke()};
@@ -187,8 +187,7 @@ function trSuitEtats(a){let s=trEtats.get(a.id);if(!s)trEtats.set(a.id,s=new Set
 
 /* ---------- Mise en place, entrées et sorties ---------- */
 const trEstBalise=id=>String(id).startsWith('tr-balise|');
-// v1.670 : neutre, un Mannequin est l'adversaire d'un combat ouvert à la main ; dès qu'un vrai adversaire s'y montre, il n'est plus qu'un décor.
-const trApte=a=>!!a&&!!a.id&&!a.horsCarte&&!a.orbeStatique&&(campDe(a)==='troupe'||(campDe(a)==='adverse'||estMannequin(a)&&!combatEngage&&!adversairesDebout())&&a.vu&&!a.hidden);
+const trApte=a=>!!a&&!!a.id&&!a.horsCarte&&!a.orbeStatique&&(campDe(a)==='troupe'||campDe(a)==='adverse'&&a.vu&&!a.hidden);
 // Un combat sans personne à combattre : le moteur attend, et la troupe se déplace comme hors combat.
 const trPersonne=()=>!trM&&!actors.some(a=>trApte(a)&&alive(a)&&!duCoteTroupe(a));
 // « trElanVu » : le dernier pas de 1/60 s de chacun, pour le montrer entre deux pas.

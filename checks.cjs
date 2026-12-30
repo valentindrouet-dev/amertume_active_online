@@ -5887,7 +5887,7 @@ assert.ok(fs.readFileSync('index.html','utf8').includes("{const g=/^\\+\\s*\\d*\
  assert.equal(C.alignementDe({pnj:true}),'neutre','un PNJ sans alignement lu est neutre');
  assert.equal(C.alignementDe({pnj:true,alignement:'bof'}),'neutre');
  assert.ok(C.hostiles(h,m)&&C.hostiles(h,ad)&&C.hostiles(al,m),'la troupe et ses alliés affrontent les adversaires');
- // v1.524 : un PNJ neutre ne se frappe pas, et ne frappe pas ; le mannequin, neutre aussi mais pas PNJ, reste une cible.
+ // v1.524 : un PNJ neutre ne se frappe pas, et ne frappe pas.
  assert.ok(!C.hostiles(h,ne)&&!C.hostiles(ne,h)&&!C.hostiles(al,ne),'un PNJ neutre est hors du combat');
  assert.ok(!C.hostiles(h,al)&&!C.hostiles(ne,m)&&!C.hostiles(ad,m)&&!C.hostiles(m,m),'ni entre alliés, ni entre neutres et adversaires');
  assert.ok(C.memeCamp(h,al)&&C.memeCamp(ad,m)&&!C.memeCamp(ne,m)&&C.duCoteTroupe(al)&&!C.duCoteTroupe(ne));
@@ -6380,9 +6380,8 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 {const ed=fs.readFileSync('editor.js','utf8');assert.ok(ed.includes("a.inventaire=[...(a.inventaire||[]),rec.id];if(a.hero)syncEquipped(a);else{equipeAdversaire(a);a.pool=poolOf(a)}}"),'v1.355');}
 /* v1.357 — Fiche de la Table : talents sur deux rangées (grands : Actions, bonus, Mouvements, Réactions, début de combat ; petits : le reste) ; objets 40 % plus grands. */
 {const ed=fs.readFileSync('editor.js','utf8'),ix=fs.readFileSync('index.html','utf8'),css=fs.readFileSync('editor.css','utf8');assert.ok(ix.includes("talentPills(a,false,true)")&&ed.includes("const deux=!!deuxRangs&&!cases,GRANDS=['act','abon','mvt','reac']")&&css.includes('#gear .cat-pill.gear-carre,#gear .cat-pill.gear-carre:not(.talent-carre):not(.best-carre){width:39px;min-width:39px;height:39px;min-height:39px}'),'v1.357');}
-/* v1.358 — Mannequin : neutre, ne lance pas le combat, rien de gagné sur un coup qui le vise. */
-{const cb=fs.readFileSync('combat.js','utf8'),ix=fs.readFileSync('index.html','utf8');assert.ok(cb.includes("mannequin:{cle:'mannequin',nom:'Mannequin',type:'pass',monstre:true")&&cb.includes("if(!a.pnj){if(typeof root.estMannequin==='function'&&root.estMannequin(a))")
- ,'v1.358');}
+/* v1.358 — Mannequin. v1.671 : un adversaire comme les autres. */
+{const cb=fs.readFileSync('combat.js','utf8');assert.ok(cb.includes("mannequin:{cle:'mannequin',nom:'Mannequin',type:'pass',monstre:true")&&C.alignementDe({talents:['m'],alignementJeu:'neutre'})==='adverse','v1.358');}
 /* v1.359 — Goliath : Poigne à 1 dé rouge ; Forme de Géant jusqu'à la fin du tour. */
 {const ix=fs.readFileSync('index.html','utf8');assert.ok(ix.includes("attack({vises:[j],desSeuls:DICE_KEYS.map(c=>c==='red'?1:0),sansArme:true,"),'v1.359');}
 /* v1.360 — Publication : 8 dés par fiche (le dé violet) acceptés ; la copie publiée bornée ; le message nomme la fiche en cause. */
