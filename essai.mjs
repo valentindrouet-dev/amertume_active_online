@@ -1100,7 +1100,7 @@ try{
     a.talents=['q-f'];a.rosace=['q-f',null,null,null,null,null,null];a.states=[];Object.assign(e,{vu:true,hp:9999,max:9999,states:[]});a.x>50?e.x=a.x-2:e.x=a.x+2;e.y=a.y;selected=actors.indexOf(a);
     const vue=()=>{trFiches.clear();const at=activeAttack(a),b=boutonsTalents(a)[0];return [desDeLAttaque(a,at).black||0,bonusAttaque(a,at),MoteurTR.cadenceMoyenne(trRef(a)),b.des.black||0,b.bonus]},x=vue();a.talents.push('q-1');const y=vue();
     o.elle=y[0]-x[0]===1&&y[1]-x[1]===5&&Math.abs(y[2]/x[2]-.5)<.01;o.seule=y[3]===x[3]&&y[4]===x[4];
-    const u=bulleAttaque(a);o.bulle=u.querySelectorAll('.amelioration[data-rarete=rare]').length===1&&/Feu/.test(u.textContent);
+    const u=bulleAttaque(a);o.bulle=u.querySelectorAll('.amelioration[data-rarete=rare]').length===1&&!/Feu/.test(u.textContent)&&u.querySelectorAll('.pips .etat-inflige').length===1;
     for(let i=0;i<4&&!hasState(e,'Feu');i++){attaqueSeule({vises:[actors.indexOf(e)]});await att(900)}o.feu=hasState(e,'Feu');basculerMode(mode?'combat':'exploration',true);
     talentVu='';tirageRemis=a.id;a.tirages={faits:[]};arbresOnglet='classe';openArbres(a);await att(200);o.onglet=arbresDialog.querySelector('.tal-ligne .tal-nom>b').textContent==='Attaque'&&arbresDialog.querySelectorAll('.tal-fiche .tal-amelioration').length===1;arbresDialog.close();
     openTalent(catalog.talents.indexOf(talent(A)));o.reglee=!talentDialog.open&&amsDlg.open;amsDlg.close();
@@ -1118,6 +1118,18 @@ try{
      o.adverse=await coup(()=>encaisse(a,1,e,'',null,F),/^adverse,1,$/);o.opportunite=await coup(()=>encaisse(e,4,a,' ⚠',null,F),/^,0\.72,$/);o.distant=await coup(()=>flottantRecu({texte:'−8',logo:'perte',a:{id:e.id},detail:{nature:'reac'}}),/^reac,1,$/)}
     finally{frappes.hit=frappe;degatsMontres=vu;catalog.talents.length=n;[a,e].forEach((z,k)=>{Object.keys(z).forEach(c=>delete z[c]);Object.assign(z,av[k])});selected=se;basculerMode(mode?'combat':'exploration',true);render()}return o});
    dit(Object.values(r).every(Boolean),'v1.673 : chiffres des talents plus grands et à leur couleur ; soins et XP dans la même police',JSON.stringify(r))}
+  // v1.674 : une créature du niveau 1 au 30, ses icônes, ses bulles ; « Inflige », l'icône, l'état ; un état des combats sans étoile.
+  {const r=await p.evaluate(async()=>{const o={},att=n=>new Promise(f=>setTimeout(f,n)),n=catalog.talents.length,na=actors.length,a=actors.find(x=>x.hero&&!x.horsCarte),i=catalog.monsters.findIndex(x=>!x.pnj),m=catalog.monsters[i],av=structuredClone(m),lu=livreVu.bestiary;
+    catalog.talents.push({id:'q-m',name:'q-m',type:'pass',effet:'mannequin',famille:'Zz',params:{},effects:'Ne bouge pas.'});const obj=catalog.items.find(x=>x.category==='weapon');
+    Object.assign(m,{pv:20,damage:4,xp:10,talents:['q-m'],inventaire:[obj.id]});
+    try{showPage('bestiary');livreVu.bestiary=m.id;niveauFiche=1;renderBestiary();const f=()=>document.getElementById('bestiary-fiche'),v=()=>[...f().querySelectorAll('.stat-row.en-icones strong')].map(x=>x.textContent.trim()),r=f().querySelector('input[type=range]'),un=v();
+     r.value=30;r.dispatchEvent(new Event('input',{bubbles:true}));const trente=v();o.icones=f().querySelectorAll('.stat-row.en-icones :is(.stat-ico,.ecu)').length===4;o.un=un.join()==='20,+ 4,10';o.trente=trente.join()==='78,+ 16,39'&&r.isConnected;
+     o.bulles=true;for(const [k,t] of [[0,'q-m'],[1,obj.name]]){const l=f().querySelectorAll('.livre-groupe .livre-lignes>p')[k];l.scrollIntoView({block:'center'});l.dispatchEvent(new PointerEvent('pointerenter'));await att(200);const b=document.querySelector('.bulle');o.bulles=o.bulles&&!!b&&b.textContent.includes(t);fermerBulle()}
+     [...f().querySelectorAll('button')].find(x=>x.textContent==='Sur la table').click();const pose=actors.at(-1);o.pose=actors.length===na+1&&pose.level===30&&pose.max===78}
+    finally{actors.length=na;Object.keys(m).forEach(k=>delete m[k]);Object.assign(m,av);niveauFiche=1;livreVu.bestiary=lu;catalog.talents.length=n;fermerBulle();showPage('table')}
+    const d=document.createElement('div'),aj=(etat,effects='')=>talTexte({id:'q',name:'q',type:'ame',effet:'ajuste',params:{etat},effects});d.append(aj('Poison'),aj('Au sol','Inflige **Au sol**'));o.inflige=d.querySelectorAll('.etat-texte').length===2&&!d.querySelector('.de-texte')&&/Inflige\s+Poison/.test(d.textContent)&&!/[{}[\]]/.test(d.textContent);
+    render();floatNumber(a,'✦ Feu 2','perte');floatNumber(a,'✦ Inconnu','perte');await att(450);const t=[...document.querySelectorAll('.floater')];o.combat=t.some(x=>x.dataset.texte==='Feu 2'&&x.querySelector('img.icone-etat'))&&t.some(x=>x.dataset.texte==='✦ Inconnu');return o});
+   dit(Object.values(r).every(Boolean),'v1.674 : la créature à chaque niveau, ses bulles ; les états par leur icône',JSON.stringify(r))}
   // v1.649 : l'éditeur s'ouvre léger, ses menus de logos se remplissent à l'usage sans perdre leur choix ; la fiche d'un talent.
   {const r=await p.evaluate(()=>{const o={},n=catalog.talents.length,fam=catalog.classes[0].name,logo=LOGOS_TALENT[0];
     catalog.talents.push({id:'l-p',name:'Essai',type:'pass',famille:fam,logo,flottant:true,effects:'Texte.',couts:[0,0,0],paliers:{}});openTalent(n);const s=$('talent-form').elements.logo;

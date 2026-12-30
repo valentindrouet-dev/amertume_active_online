@@ -1109,6 +1109,8 @@ function lignesDegats(...x){const t=texteDegats(...x);if(!t)return null;const d=
    là où la tuile n'a que la place d'un chiffre. Un adversaire garde son bonus. */
 // Les dés de l'Attaque : ceux de l'arme, et ceux que ses améliorations ajoutent.
 const desDeLAttaque=(a,at)=>desAjustes(desAttaque(a,at.dice),ajusteAttaque(a).des);
+// Et les états qu'elle inflige : ceux de l'arme, puis ceux de ses améliorations.
+const etatsDeLAttaque=(a,at)=>[...(at.etats||[]),...ajusteAttaque(a).etats];
 function degatsTuile(a,court){if(!a.hero)return '+\u202F'+degatsAffiches(a);const at=activeAttack(a),t=at&&at.dice&&texteDegats(desDeLAttaque(a,at),bonusAttaque(a,at),typeof trCadence==='function'?trCadence(a):0);
  return t?court?t[0]:t.join(''):'0'}
 function desAuTitre(tete,des){des.classList.add('bulle-des');tete.classList.add('avec-des');tete.append(des)}
@@ -1143,7 +1145,7 @@ function texteRage(n){const p=document.createElement('p');p.className='palier-ef
  const x=document.createElement('b');x.textContent='+ '+n;p.append(x,' ');const ic=iconeDegats();if(ic)p.append(ic,' ');else p.append('dégâts ');
  p.append('aux ',cle('Attaques','Attaque'),' ',cle('au contact','contact','Contact'),'.');return p}
 function bulleAttaqueSur(b,a,at,{nom='Attaque',voit=true,cibles=[]}={}){const ap=antiApercu(a,cibles),des=ajouteDes(desDeLAttaque(a,at),ap.dice),bonus=bonusAttaque(a,at)+(at.useOwnDamage!==false?ap.bonus:0);
- return bulleAction(b,{nom,des:voit?desEtBonus(des,bonus,at.useOwnDamage!==false,false):null,degats:voit?lignesDegats(des,bonus,typeof trCadence==='function'?trCadence(a):0,dixiemesNiveau(a)):null,
+ return bulleAction(b,{nom,des:voit?etatsDevant(desEtBonus(des,bonus,at.useOwnDamage!==false,false),etatsDeLAttaque(a,at)):null,degats:voit?lignesDegats(des,bonus,typeof trCadence==='function'?trCadence(a):0,dixiemesNiveau(a)):null,
   lignes:voit?[...lignesAttaque(a),...ap.lignes]:null,descr:texteAttaque(at),a,cibles,entete:{logo:logoDeBulleAttaque(at),sous:'Action'}})}
 function bulleAction(b,{nom,dit='',riche='',note='',des=null,lignes=null,a=null,cibles=null,objet=null,descr='',entete=null,degats=null}){const d=document.createElement('div');d.className='talent-detail large bulle-action'+(boutonGrise(b)?' grisee':'');
  const fond=getComputedStyle(b).getPropertyValue('--fond').trim();if(fond)d.style.setProperty('--teinte',fond);
@@ -2293,6 +2295,9 @@ function etatPastille(etat){if(!etat)return null;
  if(im)s.append(im);
  else{s.classList.add('sans-jeton');s.textContent=etat[0]}
  return s}
+// Les états d'un coup devant ses dés, chacun une fois, son nombre de crans au coin comme celui d'un dé.
+function etatsDevant(des,etats){const n=new Map();(etats||[]).forEach(e=>n.set(e,(n.get(e)||0)+1));
+ des.querySelector('.pips').prepend(...[...n].map(([e,k])=>{const p=etatPastille(e);if(p&&k>1&&cumulable(e))p.append(Object.assign(document.createElement('b'),{className:'de-nombre',textContent:k}));return p}).filter(Boolean));return des}
 /* « place » : une arme à distance qui n'a qu'un ou deux dés montre, tout à droite, un dé vide
    de même taille — la place qu'une munition peut remplir. */
 function dicePips(dice,etat,place){const out=document.createElement('span');out.className='pips';
@@ -3189,8 +3194,8 @@ function texteEnrichi(el,texte,noms,a=null){texte=String(texte||'');el.replaceCh
   if(d[1]!==undefined&&cleAccolade(k)==='ascendance'){if(d.index>fin)motsDans(el,texte.slice(fin,d.index),noms);const m=document.createElement('b');m.className='mot-cle mot-variable sans-valeur';m.textContent='ascendance';el.append(m);fin=rd.lastIndex;continue}
   // v1.094 : {dégât}, au singulier, l'icône des dégâts ; {dégâts} reste la valeur.
   if(d[1]!==undefined&&cleAccolade(k)==='degat'){const ic=iconeDegats();if(ic){if(d.index>fin)motsDans(el,texte.slice(fin,d.index),noms);ic.classList.add('dmg-texte');el.append(ic);fin=rd.lastIndex;continue}}
-  // v1.325 : {vie} en minuscules, la valeur de Vie ; {Vie} ou [Vie], l'icône de l'état.
-  const c=deAccolade(k),et=c<0&&!(d[1]!==undefined&&k===k.toLowerCase()&&variableTalent(k))?etatAccolade(k):null,pl=c<0&&!et&&cleAccolade(k)==='plasma';
+  // v1.325 : {vie} en minuscules, la valeur de Vie ; {Vie} ou [Vie], l'icône de l'état. v1.674 : {poison}, le dé violet ; [Poison], l'état.
+  const c=d[2]!==undefined&&etatAccolade(k)?-1:deAccolade(k),et=c<0&&!(d[1]!==undefined&&k===k.toLowerCase()&&variableTalent(k))?etatAccolade(k):null,pl=c<0&&!et&&cleAccolade(k)==='plasma';
   const v=c<0&&!et&&!pl&&d[1]!==undefined?variableTalent(k):null;if(c<0&&!et&&!pl&&!v)continue;
   if(d.index>fin)motsDans(el,texte.slice(fin,d.index),noms);el.append(c>=0?deDansTexte(c):et?etatDansTexte(et):pl?plasmaDansTexte():motVariable(k,v,a));fin=rd.lastIndex}
  if(fin<texte.length)motsDans(el,texte.slice(fin),noms);teinteAdversaires(el);return el}
@@ -3271,10 +3276,11 @@ function ameliorationsDe(t){const ordre=['so','s','se','o','e','no','n','ne'],ra
  return Object.keys(DIRS).flatMap(dir=>petitsDe(t,dir)).filter(x=>x&&!estVide(x)&&!estBonus(x)).sort((x,y)=>{const p=rang(x),q=rang(y);return p[0]-q[0]||p[1]-q[1]||p[2]-q[2]})}
 // Un talent qui améliore l'Attaque y parle avec le texte qu'il a dans sa bulle : celui de l'amélioration qui le remplace, s'il y en a une.
 // v1.672 : puis celles qu'il tient sur l'Attaque même, chacune à sa rareté.
-function lignesAttaque(a){if(!a)return [];const e=elementDe(a),{ams,remplace}=ameliorationsTenues(a,{id:TALENT_ATTAQUE});
+// v1.674 : l'état qu'elles infligent se lit devant les dés, pas en ligne (etatsDevant).
+function lignesAttaque(a){if(!a)return [];const e=elementDe(a),sansEtat=x=>({...x,effects:x.params&&x.params.etat?x.effects.split('. ').filter(s=>!/^Inflige \[(.+)\] \1( \d+)?\.?$/.test(s)).join('. '):x.effects}),{ams,remplace}=ameliorationsTenues(a,{id:TALENT_ATTAQUE});
  return [...sansAmeliorationsRemplacees((a.talents||[]).map(talent).filter(ameliorAttaque)).map(x=>{const y=!lisChemin(x)&&ameliorationsTenues(a,x).remplace||x;
   return talentAuPalier(talentPourElement(y,e),palierDe(a,y)).effects||''}).filter(Boolean),
-  ...[remplace,...ams].filter(Boolean).map(x=>({...x,effects:texteDuTalent(talentAuPalier(talentPourElement(x,e),palierDe(a,x)))})).filter(x=>x.effects)]}
+  ...[remplace,...ams].filter(Boolean).map(x=>({...x,effects:texteDuTalent(talentAuPalier(talentPourElement(x,e),palierDe(a,x)))})).map(sansEtat).filter(x=>x.effects)]}
 function lignesEnPastilles(d,lignes){(lignes||[]).forEach(tx=>{const e=document.createElement('p'),x=typeof tx==='string'?null:tx;e.className='palier-effet amelioration';texteEnrichi(e,x?x.effects:tx,x&&nomsDeLArbre(talent(TALENT_ATTAQUE),x.effects));marqueAmelioration(e,x);d.append(e)})}
 // v1.668 : une bille de Marque par rareté, son nombre au coin s'il y en a plusieurs, comme un dé.
 function billesAmelioration(raretes){const s=talEl('span','am-billes');Object.entries(raretes).forEach(([k,n])=>{const b=talEl('span','am-bille',iconeMarque('marque-ico am-marque'),n>1&&talEl('b','de-nombre',String(n)));
@@ -3288,7 +3294,7 @@ const bonusAttaque=(a,at)=>!at||hasState(a,'Affaibli')||at.useOwnDamage===false?
 const texteAttaque=at=>'Vous effectuez 1 Attaque contre un adversaire '+(at&&at.range==='distance'?'à distance':'au contact')+'.';
 function bulleAttaque(a){const at=typeof activeAttack==='function'?activeAttack(a):null,d=document.createElement('div');d.className='talent-detail large t-act';
  const tete=document.createElement('p');tete.className='talent-bulle-nom';const n=document.createElement('b');n.textContent='Attaque';tete.append(n);d.append(tete);
- if(at&&at.dice)desAuTitre(tete,desEtBonus(desDeLAttaque(a,at),bonusAttaque(a,at),at.useOwnDamage!==false,false));
+ if(at&&at.dice)desAuTitre(tete,etatsDevant(desEtBonus(desDeLAttaque(a,at),bonusAttaque(a,at),at.useOwnDamage!==false,false),etatsDeLAttaque(a,at)));
  if(at&&at.dice){const l=lignesDegats(desDeLAttaque(a,at),bonusAttaque(a,at),typeof trCadence==='function'?trCadence(a):0,dixiemesNiveau(a));if(l)d.append(l)}
  {const p=document.createElement('p');p.className='palier-effet';texteEnrichi(p,texteAttaque(at),null,a);d.append(p)}
  lignesEnPastilles(d,lignesAttaque(a));enteteCommeTalent(d,logoDeBulleAttaque(at),'Action');return d}
@@ -3650,21 +3656,21 @@ function bestiaryRow(m,i){const carte=document.createElement('div');carte.classN
    carrés. Type, famille et socle se lisent ailleurs. Rien à corriger ici : le
    formulaire s'ouvre d'un clic. */
 // Ce que la bulle et la fiche d'un modèle savent de lui. Chez les joueurs, seul ce que la troupe a analysé de l'espèce se lit ; le reste est un « ? ».
-function infosModele(m){const sait=k=>view==='mj'||!!(catalog.analyses&&(catalog.analyses[m.id]||[]).includes(k))||actors.some(a=>duModele(a,m)&&typeof connuDe==='function'&&connuDe(a).has(k));
+// « niveau » : ses chiffres à ce niveau-là, comme le moteur les pose (poseNiveauAdv) ; sans lui, ceux de sa fiche.
+function infosModele(m,niveau){const sait=k=>view==='mj'||!!(catalog.analyses&&(catalog.analyses[m.id]||[]).includes(k))||actors.some(a=>duModele(a,m)&&typeof connuDe==='function'&&connuDe(a).has(k));
  // Il porte tout ce qu'il possède, même un modèle enregistré avant ce choix.
- const eq=equipeAdversaire({...m,hero:false,inventaire:[...(m.inventaire||[])]}),defPortee=equippedDef(eq,catalog.items);
+ const eq=poseNiveauAdv(equipeAdversaire({...m,hero:false,inventaire:[...(m.inventaire||[])],max:m.pv,dmg:m.damage,level:1}),niveau);
  // Sans arme ni attaque spéciale, il frappe de ses propres dés.
  const propres=m.dice&&Object.values(m.dice).some(n=>n>0)?[{name:'Attaque',dice:m.dice,range:'contact',useOwnDamage:true}]:[],choix=attackChoices(eq,catalog.items||[]);
- return {sait,eq,attaques:choix.length?choix:propres,def:sait('def')?(x=>combatV2?ecuTexte(x,defV2De(eq).couleur,defV2De(eq).blocage):x)(defPlafonnee(defPortee===null?m.def:defPortee)):'?'}}
+ return {sait,eq,attaques:choix.length?choix:propres,def:sait('def')?(x=>combatV2?ecuTexte(x,defV2De(eq).couleur,defV2De(eq).blocage):x)(defPlafonnee(defenseOf(eq,catalog.items))):'?'}}
+// v1.347 : au dessin des aventuriers — chaque chiffre posé sur son icône, la DEF sur son écu ; dans sa bulle comme sur sa fiche (v1.674).
+function tuilesModele({sait,eq,def}){const chiffres=document.createElement('div');chiffres.className='stat-row en-icones';
+ const tuilesM=[['pv','PV',sait('pv')?eq.max:'?'],['def','DEF',def,true],['dmg','Dég.',sait('dmg')?'+ '+eq.dmg:'?'],['xp','XP',sait('xp')?eq.xp:'?']].map(x=>statTile(...x));
+ [['pv',0],['dmg',2],['xp',3]].forEach(([c,k])=>iconeStat(tuilesM[k],c));chiffres.append(...tuilesM);return chiffres}
 function bulleModele(m){const d=document.createElement('div');d.className='cat-detail bulle-modele-corps k-'+(m.type||'standard');
- const {sait,attaques,def}=infosModele(m),ligne=(texte,cls)=>{if(!texte)return;const p=document.createElement('p');if(cls)p.className=cls;p.textContent=texte;d.append(p)};
+ const {sait,eq,attaques,def}=infosModele(m),ligne=(texte,cls)=>{if(!texte)return;const p=document.createElement('p');if(cls)p.className=cls;p.textContent=texte;d.append(p)};
  ligne(m.name,'best-bulle-nom');
- const chiffres=document.createElement('div');chiffres.className='stat-row en-icones';
- // v1.347 : au dessin des aventuriers — chaque chiffre posé sur son icône, la DEF sur son écu, les Marques sur la même ligne.
- const tuilesM=[['pv','PV',sait('pv')?m.pv||0:'?'],['def','DEF',def,true],['dmg','Dég.',sait('dmg')?'+ '+(m.damage||0):'?'],['xp','XP',sait('xp')?m.xp||0:'?']].map(x=>statTile(...x));
- [['pv',0],['dmg',2],['xp',3]].forEach(([c,k])=>iconeStat(tuilesM[k],c));chiffres.append(...tuilesM);
- // v1.540 : les adversaires ne donnent plus de Marques : la bulle ne les montre plus à côté de son XP.
- d.append(chiffres);
+ d.append(tuilesModele({sait,eq,def}));
  /* Ses attaques, celles de son équipement comme ses attaques spéciales : le logo, le nom, puis
     les états qu'elles infligent, les dés et le bonus de dégâts, comme sur un bouton de table. */
  if(sait('attaques'))rangAttaques(d,attaques,sait('dmg')?Number(m.damage)||0:0);else inconnuBulle(d,'Attaques spéciales');
@@ -3679,9 +3685,7 @@ function rangAttaques(d,attaques,bonus,degats){if(!attaques.length)return;const 
  attaques.forEach(at=>{const l=document.createElement('div');l.className='bulle-attaque';
   (at.logos||[]).slice(0,2).forEach(x=>{const im=logoAttaque(x,'mini');if(im)l.append(im)});
   const n=document.createElement('span');n.className='bulle-att-nom';n.textContent=at.name||'Attaque';
-  const bas=desEtBonus(at.dice,at.useOwnDamage===false?0:bonus),pips=bas.querySelector('.pips');
-  [...(at.etats||[])].reverse().forEach(e=>{const p=etatPastille(e);if(p)pips.prepend(p)});
-  l.append(n,bas);const t=degats&&degats(at);if(t)l.append(t);liste.append(l)});
+  l.append(n,etatsDevant(desEtBonus(at.dice,at.useOwnDamage===false?0:bonus),at.etats));const t=degats&&degats(at);if(t)l.append(t);liste.append(l)});
  d.append(liste)}
 // Des talents en petits ronds, le nom au survol.
 function rangTalents(d,talents){if(!talents.length)return;const rang=document.createElement('div');rang.className='bulle-talents';
@@ -3764,21 +3768,25 @@ function renderBestiary(){const cols=$('bestiary-cols');if(!cols)return;cols.rep
   cols.append(bloc)}
  choisitLivre('bestiary',cartes,ficheModele);
  if(masse){barreMasseBestiaire(cols);tableMasseBestiaire(cols,tous);bulleOrpheline()}}
-/* La fiche d'une créature (v1.659) : son jeton en grand, sa famille, une ligne par caractéristique, puis par attaque (ce qu'elle inflige par coup et sa
-   cadence), par talent (sa recharge) et par objet qu'elle laisse. La troupe n'y lit que ce qu'elle a analysé. */
-function ficheModele(m){const {sait,eq,attaques,def}=infosModele(m),su=(k,v)=>sait(k)?v:'?',fam=normaliseFamillesMonstre(m.familles).map(nomFamilleMonstre).join(', '),bonus=sait('dmg')?Number(m.damage)||0:0;
- const el=(tag,cls,...x)=>{const e=document.createElement(tag);e.className=cls;e.append(...x);return e},corps=[];
- const groupe=(titre,k,rang)=>{const d=el('div','cat-detail livre-groupe',el('p','livre-rubrique',titre));if(sait(k))rang(d);else d.append(el('p','bulle-inconnu','?'));if(d.childNodes.length>1)corps.push(d)};
- const lignes=(d,l)=>{if(l.length)d.append(el('div','livre-lignes',...l.map(([ico,nom,val])=>{const p=el('p','',ico,nom);if(val)p.append(el('b','',val));return p})))};
- // Sa cadence est celle que le moteur lui donne au combat (trRef) : contact, distance ou lourde, sa Rapidité comprise.
- groupe('Attaques','attaques',d=>rangAttaques(d,attaques,bonus,at=>lignesDegats(at.dice,at.useOwnDamage===false?0:bonus,MoteurTR.cadenceMoyenne({rapidite:rapiditeDe(eq),arme:{distance:trSorte(at)==='distance',lourde:Number(at.dice&&at.dice.red)>0}}))));
- groupe('Talents','talents',d=>lignes(d,(m.talents||[]).map(talent).filter(Boolean).map(t=>{const r=talentRond(t);r.classList.add('mini');
-  return [r,el('span','',nomEnClair(t.name)),talentSeJoue(t)?texteSecondes(rechargeDe(eq,t)):talentType(t)[2]]})));
- groupe('Butin','equip',d=>{const n=new Map();(m.inventaire||[]).map(objetDe).filter(Boolean).forEach(o=>n.set(o,(n.get(o)||0)+1));
-  lignes(d,[...n].map(([o,x])=>[el('span','inv-mini r-'+rareteDe(o),logoEquipement(o)||glyphePiece(itemColumn(o))),el('span','r-'+rareteDe(o),o.name),x>1?'×'+x:'']))});
- if(view!=='mj'&&INFOS_ANALYSE.some(([k])=>!sait(k))){const d=el('div','cat-detail');noteAnalyse(d);corps.push(d)}
- return ficheLivre('',jetonRond(m.image,m.name,'plein',m.cadrage),m.name,[fam&&['Famille',fam],['PV',su('pv',m.pv||0)],['DEF',def],['Dégâts',su('dmg','+\u202F'+(m.damage||0))],['XP',su('xp',m.xp||0)]],corps,
-  view==='mj'?[['Sur la table',()=>poserAdversaire(catalog.monsters.indexOf(m),placeLibre(),false,1),'or'],['Modifier',()=>openActor(null,false,catalog.monsters.indexOf(m))]]:[])}
+/* La fiche d'une créature (v1.659) : son jeton en grand, sa famille, ses caractéristiques sur leurs icônes, puis une ligne par attaque (ce qu'elle
+   inflige par coup et sa cadence), par talent (sa recharge) et par objet qu'elle laisse ; au survol des deux derniers, leur bulle. La troupe n'y lit
+   que ce qu'elle a analysé. v1.674 : un curseur la montre à chaque niveau, et la pose à celui-là ; il reste où on l'a mis d'une créature à l'autre. */
+let niveauFiche=1;
+function ficheModele(m){const el=(tag,cls,...x)=>{const e=document.createElement(tag);e.className=cls;e.append(...x);return e},corps=el('div','fiche-niveaux'),fam=normaliseFamillesMonstre(m.familles).map(nomFamilleMonstre).join(', ');
+ const dessine=()=>{const infos=infosModele(m,niveauFiche),{sait,eq,attaques}=infos,bonus=sait('dmg')?eq.dmg:0;corps.replaceChildren(tuilesModele(infos));
+  const groupe=(titre,k,rang)=>{const d=el('div','cat-detail livre-groupe',el('p','livre-rubrique',titre));if(sait(k))rang(d);else d.append(el('p','bulle-inconnu','?'));if(d.childNodes.length>1)corps.append(d)};
+  const lignes=(d,l)=>{if(l.length)d.append(el('div','livre-lignes',...l.map(([ico,nom,val,bulle])=>{const p=el('p','',ico,nom);if(val)p.append(el('b','',val));p.tabIndex=0;return surveille(p,()=>bulle(p))})))};
+  // Sa cadence est celle que le moteur lui donne au combat (trRef) : contact, distance ou lourde, sa Rapidité comprise.
+  groupe('Attaques','attaques',d=>rangAttaques(d,attaques,bonus,at=>lignesDegats(at.dice,at.useOwnDamage===false?0:bonus,MoteurTR.cadenceMoyenne({rapidite:rapiditeDe(eq),arme:{distance:trSorte(at)==='distance',lourde:Number(at.dice&&at.dice.red)>0}}),dixiemesNiveau(eq))));
+  groupe('Talents','talents',d=>lignes(d,(m.talents||[]).map(talent).filter(Boolean).map(t=>{const r=talentRond(t);r.classList.add('mini');
+   return [r,el('span','',nomEnClair(t.name)),talentSeJoue(t)?texteSecondes(rechargeDe(eq,t)):talentType(t)[2],p=>bulleTalentSur(p,t,{a:eq})]})));
+  groupe('Butin','equip',d=>{const n=new Map();(m.inventaire||[]).map(objetDe).filter(Boolean).forEach(o=>n.set(o,(n.get(o)||0)+1));
+   lignes(d,[...n].map(([o,x])=>[el('span','inv-mini r-'+rareteDe(o),logoEquipement(o)||glyphePiece(itemColumn(o))),el('span','r-'+rareteDe(o),o.name),x>1?'×'+x:'',p=>{const b=gearDetail(o,null,false);b.hidden=false;b.classList.add('large');ouvrirBulle(p,b,'bulle-gear')}]))});
+  if(view!=='mj'&&INFOS_ANALYSE.some(([k])=>!sait(k))){const d=el('div','cat-detail');noteAnalyse(d);corps.append(d)}};
+ const curseur=el('input',''),dit=el('b',''),regle=()=>{dit.textContent=niveauFiche;curseur.style.setProperty('--p',(niveauFiche-1)/(NIVEAU_MAX-1)*100+'%');dessine()};
+ Object.assign(curseur,{type:'range',min:1,max:NIVEAU_MAX,value:niveauFiche,oninput:()=>{niveauFiche=Number(curseur.value);regle()}});regle();
+ return ficheLivre('',jetonRond(m.image,m.name,'plein',m.cadrage),m.name,[fam&&['Famille',fam]],[el('label','fiche-niveau',el('span','','Niveau'),dit,curseur),corps],
+  view==='mj'?[['Sur la table',()=>poserAdversaire(catalog.monsters.indexOf(m),placeLibre(),false,1,niveauFiche),'or'],['Modifier',()=>openActor(null,false,catalog.monsters.indexOf(m))]]:[])}
 /* ---------- Le Bestiaire en masse ----------
    Comme l'Armurerie : tous les adversaires affichés, recherche, famille et tri compris, en un
    tableau, chaque valeur modifiable sur place. En tête de colonne, de quoi la changer pour tous
@@ -8846,14 +8854,14 @@ function placesEnGroupe(centre,combien,diam){const t=mapSize();
    Le compte vient de la touche Maj tenue pendant le geste ; chaque exemplaire est une
    créature à part entière, avec son identité et ses points de vie propres, et chacune
    est repoussée hors des murs avant d'apparaître. */
-function poserAdversaire(i,ou,glisse,combien){savePool();
+function poserAdversaire(i,ou,glisse,combien,niveau){savePool();
  const m=catalog.monsters[i];if(!m)return;
  // Un PNJ unique n'existe qu'en un exemplaire sur la carte.
  if(m.pnj&&m.unique===true&&actors.some(a=>a&&!a.hero&&a.template===m.id)){sceneDialog2.close();showPage('table');log(m.name+' est unique : il est déjà sur la carte.',{local:true});return}
  const n=m.pnj&&m.unique===true?1:Math.max(1,Math.min(24,Math.round(Number(combien)||1)));
  sceneDialog2.close();showPage('table');
  const poses=placesEnGroupe(ou,n,tokenPx()*socleFacteur(m)).map(p=>{
-  const a=fromMonster(m);Object.assign(a,p);normalizeActor(a);
+  const a=poseNiveauAdv(fromMonster(m),niveau);Object.assign(a,p);normalizeActor(a);
   actors.push(a);settleActor(a);return a});
  selected=actors.length-1;marked=new Set(poses.map(a=>a.id));
  render();scheduleSave();

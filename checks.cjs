@@ -3015,8 +3015,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
    sans arme ni attaque spéciale, ses propres dés. */
 {const src=fs.readFileSync('editor.js','utf8');
  assert.ok(src.includes("choix=attackChoices(eq,catalog.items||[]);\n return {sait,eq,attaques:choix.length?choix:propres,")
-  &&src.includes("[...(at.etats||[])].reverse().forEach(e=>{const p=etatPastille(e);if(p)pips.prepend(p)});")
-  &&src.includes("const bas=desEtBonus(at.dice,at.useOwnDamage===false?0:bonus),pips=bas.querySelector('.pips');")&&src.includes("if(sait('attaques'))rangAttaques(d,attaques,sait('dmg')?Number(m.damage)||0:0);")
+  &&src.includes("l.append(n,etatsDevant(desEtBonus(at.dice,at.useOwnDamage===false?0:bonus),at.etats));")&&src.includes("function etatsDevant(des,etats){")&&src.includes("if(sait('attaques'))rangAttaques(d,attaques,sait('dmg')?Number(m.damage)||0:0);")
   &&!src.includes("ligne('Attaques spéciales : '"),'les attaques de la bulle, avec dés et états');}
 /* v0.305 — Le dossier img/talents : ses icônes paraissent seules dans le menu Logo d'un
    talent (la liste vient de GitHub, le dépôt étant public). Un chemin à dossier s'encode

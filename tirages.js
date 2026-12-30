@@ -8,7 +8,8 @@ const parentDe=t=>{const c=lisChemin(t);return c?talent(c.de):null};
 const infoRarete=k=>RARETES_TALENT.find(([c])=>c===k)||RARETES_TALENT[0];
 function talRond(t,a){const v=talVu(t,a),base=estAmelioration(t)?parentDe(t)||t:t,r=talEl('span','tal-rond t-'+talentType(base)[0],a&&!t.logo&&base.id===TALENT_ATTAQUE&&logoArmeEquipee(a)||logoTalent(v)||GLYPHES_TALENT[t.type]||'✦');r.setAttribute('aria-hidden','true');return r}
 // Son texte, écrit par le MJ ; un Ajustement sans texte dit ses chiffres.
-const texteDuTalent=t=>String(t.effects||'').trim()||(t.effet==='ajuste'?texteAjuste([[t.params]]):'');
+// v1.674 : l'état qu'un Ajustement inflige porte son icône : « Inflige [Feu] Feu 2 ».
+const texteDuTalent=t=>{const dit=String(t.effects||'').trim();return t.effet!=='ajuste'?dit:(dit||texteAjuste([[t.params]])).replace(new RegExp('Inflige \\**('+ETATS_JEU.join('|')+')( \\d+)?\\**','g'),(m,e,n)=>'Inflige ['+e+'] '+e+(n||''))};
 function talTexte(t,a,cls='tal-texte'){const p=talEl('p',cls),dit=texteDuTalent(talentAuPalier(talVu(t,a),a?palierDe(a,t)||1:1));texteEnrichi(p,dit||'Effet à préciser.',nomsDeLArbre(parentDe(t)||t,t.fois>1?dit:''),a);return p}
 const ameliorationsAcquises=(a,t)=>(a.talents||[]).map(talent).filter(x=>x&&estAmelioration(x)&&!estBonus(x)&&(lisChemin(x)||{}).de===t.id);
 
@@ -185,7 +186,7 @@ function ouvreAmeliorations(t){if(view!=='mj'||!t)return;amsDlg??=dialog('talent
  boite.replaceChildren(ongletsTalent(t,'ames'),...RARETES_TALENT.map(([k,nom])=>{const l=catalog.talents.filter(x=>x&&x.type==='ame'&&(lisChemin(x)||{}).de===t.id&&rareteTalent(x)===k),plus=talEl('button','livre-plus','+');
   plus.type='button';plus.title='Ajouter : '+nom;plus.setAttribute('aria-label',plus.title);plus.onclick=()=>edite({name:'Amélioration',type:'ame',rarete:k,famille:talentFamily(t),voie:t.voie||'',chemin:prochainChemin(t)});
   const s=talEl('section','',titreFilet(nom,talEl('b','',l.length||'0'),plus));s.dataset.rarete=k;
-  l.forEach(x=>{const r=talEl('div','ams-ligne'+(x.horsArbre?' ecartee':''),talRond(x),talEl('div','',talEl('b','',nomEnClair(x.name)),talTexte(x)),talEl('small','',x.horsArbre?'Écartée':'Niv. '+niveauTirage(x,catalog.talents))),c=document.createElement('span');
+  l.forEach(x=>{const r=talEl('div','ams-ligne'+(x.horsArbre?' ecartee':''),talRond(x),talEl('div','',texteDuTalent(x)?talTexte(x):nomEnClair(x.name)),talEl('small','',x.horsArbre?'Écartée':'Niv. '+niveauTirage(x,catalog.talents))),c=document.createElement('span');
    c.innerHTML=choixRarete(k);c.firstChild.onchange=e=>{x.rarete=e.target.value;delete x.majeure;apresAmelioration();ouvreAmeliorations(t)};
    const ico=(g,titre,fn,cls='ico')=>{const b=talEl('button',cls,g);b.type='button';b.title=titre;b.setAttribute('aria-label',titre+' '+nomEnClair(x.name));b.onclick=fn;return b};
    r.append(c.firstChild,ico('✎','Modifier',()=>edite(x)),ico('✕','Supprimer',()=>{if(!confirm('Supprimer « '+nomEnClair(x.name)+' » ?'))return;oteAmelioration(x);apresAmelioration();ouvreAmeliorations(t)},'ico danger'));s.append(r)});
