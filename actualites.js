@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.677","d":"2026-12-30","t":"PAUSE en grande bannière au milieu de la page"},
 {"v":"1.676","d":"2026-12-30","t":"Adversaires : niveaux cumulés, dés et équipement qui montent"},
 {"v":"1.675","d":"2026-12-30","t":"Adversaires et aventuriers jusqu’au niveau 50"},
 {"v":"1.674","d":"2026-12-30","t":"Fiche de créature à chaque niveau, états par leur icône"},

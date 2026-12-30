@@ -285,7 +285,7 @@ function trRosaces(){const a=actors[selected],l=a&&trM&&trM.lire(a.id);if(!l)ret
 // Le mode d'un aventurier est à qui le mène : quand un joueur le tient, le MJ n'y touche pas.
 function trChoisit(i){const a=actors[i];return !!a&&controlled(i)&&!(enLigne&&a.hero&&a.joueur&&!aMoi(a))}
 {const ta=document.querySelector('.turn-actions'),d=document.createElement('div');d.id='tr-commandes';d.innerHTML='<button type="button" class="full" id="tr-pause">Pause</button><button type="button" class="full" id="tr-mode" disabled>Auto</button><div class="tr-reserve"><span>Courroux</span> <strong id="tr-courroux"></strong></div>';ta.after(d);
- const b=document.createElement('div');b.id='tr-bandeau';b.hidden=true;b.setAttribute('role','status');b.textContent='COMBAT EN PAUSE';document.querySelector('.map-panel').append(b);
+ const b=document.createElement('div');b.id='tr-bandeau';b.hidden=true;b.setAttribute('role','status');document.querySelector('.map-panel').append(b);
  $('tr-pause').onclick=()=>trBasculePause();$('tr-mode').onclick=()=>trChangeMode()}
 /* v1.622 — Le rond posé au sol où l'on a cliqué : il s'en va quand le dernier de ceux qu'il appelle y est, renonce ou reçoit un autre ordre. */
 const trButs=new Map();
@@ -298,7 +298,7 @@ function trSuitButs(M){const t=performance.now();trButs.forEach((d,id)=>{if(!M&&
  if(l.enMouvement||M.enPause||l.bloqueReste>0||l.etats.auSol||l.etats.immobilise)d.vu=t;
  if(!trBalises.has(id)||t-d.vu>2500){trOteBut(id);trOteBalise(id)}})}
 // Toute la troupe au coma : plus rien ne bouge, et le bandeau le dit, jusqu'à la fin du combat ou un soin.
-function trMontre(){const p=!!trM&&trM.enPause,ko=!trM&&troupeATerre();$('tr-bandeau').hidden=!p&&!ko;$('tr-bandeau').textContent=ko?'TROUPE À TERRE':'COMBAT EN PAUSE';$('tr-pause').textContent=p?'Reprendre':'Pause';$('tr-pause').disabled=!trM;if(!trM)$('tr-mode').disabled=true}
+function trMontre(){const p=!!trM&&trM.enPause,ko=!trM&&troupeATerre();$('tr-bandeau').hidden=!p&&!ko;$('tr-bandeau').textContent=ko?'TROUPE À TERRE':'PAUSE';$('tr-bandeau').classList.toggle('pause',!ko);$('tr-pause').textContent=p?'Reprendre':'Pause';$('tr-pause').disabled=!trM;if(!trM)$('tr-mode').disabled=true}
 
 /* ---------- Les commandes ---------- */
 function trBasculePause(){if(!trM)return;if(trM.enPause)trM.reprend();else trM.pause()}

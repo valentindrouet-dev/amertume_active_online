@@ -1422,6 +1422,11 @@ body:not(.temps-reel) #tr-commandes{display:none}
 .tr-reserve strong{color:var(--ink)}
 body.vue-joueurs .tr-reserve{display:none}
 #tr-bandeau{position:absolute;z-index:8;top:64px;left:50%;translate:-50% 0;padding:9px 34px;pointer-events:none;white-space:nowrap;font:700 24px/1.1 'Killam',AaoTexte,system-ui;letter-spacing:.08em;color:#FFF8E9;background:linear-gradient(90deg,#0F1A40F2,#24489CF2 50%,#0F1A40F2);border:1px solid #F6CB73;border-radius:4px;box-shadow:0 0 0 3px #0F1A40CC,0 0 22px #F6CB7366}
+/* v1.677 : la pause, au dessin de la bannière de tour (.annonce-tour, editor.css), en plus grand, au milieu de la page ; elle reste tant que dure la pause. */
+#tr-bandeau.pause{position:fixed;top:50%;translate:-50% -50%;padding:.24em 1.6em;font:900 clamp(56px,9vw,120px)/1.1 'Killam',Georgia,serif;letter-spacing:.12em;color:#ffe6bd;text-shadow:0 2px 0 #000,0 0 22px #d2918099;
+ background:linear-gradient(90deg,transparent,#1b1410f2 16%,#3a1f17f2 50%,#1b1410f2 84%,transparent);border:0;border-block:3px solid #d29180;border-radius:0;box-shadow:none;animation:pause-ouvre .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes pause-ouvre{0%{opacity:0;scale:.2 1}70%{opacity:1;scale:1.06 1}}
+@media(prefers-reduced-motion:reduce){#tr-bandeau.pause{animation:none}}
 #tr-bandeau[hidden]{display:none}
 
 .tr-charge{position:absolute;left:0;right:0;top:calc(var(--token)*-.32);height:max(3px,calc(var(--token)*.1));border-radius:99px;pointer-events:none;background:linear-gradient(90deg,#F6CB73 calc(var(--p,0)*100%),#091328 0);box-shadow:0 0 0 1px #0F1A40}

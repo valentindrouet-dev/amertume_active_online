@@ -1697,7 +1697,7 @@ try{
    b().click();o.un=mode(l[0])==='manuel'&&actors[l[0]].manuel&&l.slice(1).every(i=>mode(i)==='auto')&&b().textContent==='Manuel';b().click();o.retour=mode(l[0]);const a=actors[l[0]];a.joueur='autre';enLigne=true;try{o.autrui=!trChoisit(l[0])}finally{enLigne=false;delete a.joueur}return o});
   dit(/^auto(,auto)*$/.test(r.avant)&&r.un&&r.retour==='auto'&&r.autrui,'chaque aventurier a son mode, Auto ou Manuel, sauf celui d’un autre joueur',JSON.stringify(r))}
  await p.keyboard.press('Space');await p.waitForTimeout(150);
- {const t=await p.evaluate(()=>trM.temps);await p.waitForTimeout(300);dit(await p.evaluate(t=>trM.temps===t&&!$('tr-bandeau').hidden,t),'espace met en pause : tout se fige')}
+ {const t=await p.evaluate(()=>trM.temps);await p.waitForTimeout(300);dit(await p.evaluate(t=>{const b=$('tr-bandeau'),r=b.getBoundingClientRect();return trM.temps===t&&!b.hidden&&b.textContent==='PAUSE'&&Math.abs(r.left+r.width/2-innerWidth/2)<2&&Math.abs(r.top+r.height/2-innerHeight/2)<2},t),'espace met en pause : tout se fige, « PAUSE » au milieu de la page')}
  await p.evaluate(()=>{const i=document.createElement('input');i.id='essai-champ';document.querySelector('.map-panel').append(i);i.focus()});await p.keyboard.type('a b');
  dit(await p.evaluate(()=>{const i=$('essai-champ'),ok=trM.enPause&&i.value==='a b';i.remove();return ok}),'une espace dans un champ de texte ne touche pas à la pause');
  // v1.634 : la troupe à terre, le MJ relance le combat ; tous à leurs PV, vaincus compris, sans repos court de pris.
