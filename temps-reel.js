@@ -69,7 +69,7 @@ function trFiche(id){if(trEstBalise(id))return {camp:'heros',pv:1,def:0,mouvemen
  const a=trActeur(id);if(!a)return null;let f=trFiches.get(id);const t=performance.now();if(!f||t-f.t>250){f={t,v:trRef(a)};trFiches.set(id,f)}
  f.v.pv=alive(a)?a.hp:0;return f.v}
 /* La carte du moteur : murs, terrain impraticable, pièges connus et combattants neutres, sur une grille de 0,25 m. */
-function trNeutres(){return actors.filter(a=>a&&!a.orbeStatique&&!a.horsCarte&&!a.hidden&&alive(a)&&campDe(a)==='neutre')}
+function trNeutres(){return actors.filter(a=>a&&!a.orbeStatique&&!a.horsCarte&&!a.hidden&&alive(a)&&campDe(a)==='neutre'&&!trApte(a))}
 function trPieges(){const m=currentMap();return (m&&m.pieges||[]).filter(p=>piegeArme(p)&&piegeConnu(p)&&p.contact!==false)}
 function trCarte(){const l=trDim.l,h=trDim.h,NX=Math.ceil(l*4),NY=Math.ceil(h*4),c=document.createElement('canvas');c.width=NX;c.height=NY;const g=c.getContext('2d',{willReadFrequently:true}),m=currentMap();
  g.lineWidth=.35;const trace=l=>{g.beginPath();l.forEach(r=>{r.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](trX(x)*4,trY(y)*4));g.closePath()});g.fill('evenodd');g.stroke()};
@@ -159,7 +159,7 @@ const trPont={fiche:trFiche,carte:trCarte,vue:trVue,talent:trTalent,meneur:trMen
  position(id,x,y){const a=trActeur(id);if(!a||trEnMain(a))return;const d={x:a.x,y:a.y};a.x=trPx(x);a.y=trPy(y);trElanVu.set(id,{x:a.x-d.x,y:a.y-d.y});trPos.set(id,{x:a.x,y:a.y});trBouge.add(id)},
  // Nuée passe sur tout le monde ; on passe sur un adversaire Glissant (soclesOccupes).
  traverse(id,autre){const a=trFiche(id),b=trFiche(autre);return !!a&&!!b&&(!!a.nuee||!!b.glissant&&a.camp!==b.camp)},
- peutOpportunite:(id,cible)=>!trEstBalise(cible)&&!trEstBalise(id)&&peutFrapperOpportunite(trActeur(id)),
+ peutOpportunite:(id,cible)=>!trEstBalise(cible)&&!trEstBalise(id)&&!estMannequin(trActeur(id))&&peutFrapperOpportunite(trActeur(id)),
  finEtat(id,nom){const a=trActeur(id),s=trEtats.get(id);if(a&&s)trDans(()=>TR_ETATS.forEach(([e,n])=>{if(n===nom&&s.delete(e)&&hasState(a,e))setState(a,e,false)}))},
  /* Le Focus de la fiche. Une cible qu'il n'atteint pas (sa place est prise) cède à la suivante. */
  choisitCible(id,ids){const bal=trBalises.get(id);if(bal)return bal;const o=trOrdres.get(id);if(o&&ids.includes(o))return o;trOrdres.delete(id);
@@ -187,7 +187,10 @@ function trSuitEtats(a){let s=trEtats.get(a.id);if(!s)trEtats.set(a.id,s=new Set
 
 /* ---------- Mise en place, entrées et sorties ---------- */
 const trEstBalise=id=>String(id).startsWith('tr-balise|');
-const trApte=a=>!!a&&!!a.id&&!a.horsCarte&&!a.orbeStatique&&(campDe(a)==='troupe'||campDe(a)==='adverse'&&a.vu&&!a.hidden);
+// v1.670 : neutre, un Mannequin est l'adversaire d'un combat ouvert à la main ; dès qu'un vrai adversaire s'y montre, il n'est plus qu'un décor.
+const trApte=a=>!!a&&!!a.id&&!a.horsCarte&&!a.orbeStatique&&(campDe(a)==='troupe'||(campDe(a)==='adverse'||estMannequin(a)&&!combatEngage&&!adversairesDebout())&&a.vu&&!a.hidden);
+// Un combat sans personne à combattre : le moteur attend, et la troupe se déplace comme hors combat.
+const trPersonne=()=>!trM&&!actors.some(a=>trApte(a)&&alive(a)&&!duCoteTroupe(a));
 // « trElanVu » : le dernier pas de 1/60 s de chacun, pour le montrer entre deux pas.
 const trBouge=new Set(),trElanVu=new Map(),trEnMain=a=>!!window.socleEnMain&&(a.id===window.socleEnMain||marked.size>1&&isMarked(a));
 function trEntre(a){trFiches.delete(a.id);trPos.set(a.id,{x:a.x,y:a.y});const p=trM.entre(a.id,trX(a.x),trY(a.y));trIds.add(a.id);trPont.position(a.id,p.x,p.y);trPas.set(a.id,{x:a.x,y:a.y});
@@ -324,8 +327,8 @@ const trPontExplo={fiche(id){const f=trFiche(id);return f&&{...f,camp:trEstBalis
  meneur:()=>trChef,traverse:(id,autre)=>!(trSuite.has(id)&&trSuite.has(autre)),
  peutOpportunite:()=>false,position(id,x,y){const a=trActeur(id);if(!a||trEnMain(a))return;const d={x:a.x,y:a.y};a.x=trPx(x);a.y=trPy(y);trParcouru.set(id,(trParcouru.get(id)||0)+metres(d,a,mapSize(),tokenPx()));trElanVu.set(id,{x:a.x-d.x,y:a.y-d.y});trBouge.add(id)}};
 function clicSol(q){if(trRetenu())return;if(enTempsReel()){trMarche(q);return}
- const l=(marked.size?markedIndexes():[selected]).filter(i=>actors[i]&&(enCombat()?controlled(i):canMove(i))&&alive(actors[i])&&!actors[i].horsCarte).map(i=>actors[i]);
- if(l.length&&enCombat()){trPoseBut(l,q);l.forEach((a,k)=>trPrevus.set(a.id,{q,k}));return}
+ const attend=enCombat()&&!trPersonne(),l=(marked.size?markedIndexes():[selected]).filter(i=>actors[i]&&(attend?controlled(i):canMove(i))&&alive(actors[i])&&!actors[i].horsCarte).map(i=>actors[i]);
+ if(l.length&&attend){trPoseBut(l,q);l.forEach((a,k)=>trPrevus.set(a.id,{q,k}));return}
  if(!l.length||typeof enPaysage==='function'&&enPaysage())return;
  trMesure();if(trExplo)trExplo.rafraichirCarte();else{trExplo=MoteurTR.creer(trPontExplo);trExplo.entre('tr-balise|',0,0);trExplo.etat('tr-balise|','invisible',1e9);trExplo.demarre()}
  const entre=a=>{trFiches.delete(a.id);trExplo.sort(a.id);trExplo.entre(a.id,trX(a.x),trY(a.y));trPas.set(a.id,{x:a.x,y:a.y});trParcouru.set(a.id,0)},chef=l.find(a=>a.hero&&a.manuel);
@@ -333,7 +336,7 @@ function clicSol(q){if(trRetenu())return;if(enTempsReel()){trMarche(q);return}
  // v1.661 : suit qui est en Auto, et non qui l'on tient : un joueur ne tient que le sien, et le reste de la troupe s'arrêtait à la fin du combat.
  if(chef){trChef=chef.id;actors.forEach(a=>{if(a&&a.hero&&!a.manuel&&!a.horsCarte&&alive(a)&&memeCamp(a,chef)&&!hasState(a,'Au sol')&&!l.includes(a)&&!trButs.has(a.id)&&!trEnMain(a)&&!trSuite.has(a.id)){trSuite.set(a.id,performance.now());entre(a)}})}}
 function trExploFin(id){const a=trActeur(id);trExplo.sort(id);trParcouru.delete(id);trSuite.delete(id);if(a&&!trEnMain(a)){settleActor(a);trSale=true;scheduleSave()}}
-function trExploPas(dt){if(loading||enCombat()||trCarteId!==currentMapId){trExplo=null;trBouge.clear();trPas.clear();trParcouru.clear();trSuite.clear();return}
+function trExploPas(dt){if(loading||enCombat()&&!trPersonne()||trCarteId!==currentMapId){trExplo=null;trBouge.clear();trPas.clear();trParcouru.clear();trSuite.clear();return}
  if(trRetenu())return;if(walls()!==trMurs){trMesure();trExplo.rafraichirCarte()}
  const n=trPasEntiers(dt);if(n)trExplo.avance(n/60);[...trBouge].forEach(id=>trPasse(id,trExplo));if(trBouge.size)figeCadre(()=>trPose(trExplo));
  // Le meneur arrivé attend, pour eux, ceux qui le suivent encore ; qui n'avance plus depuis une seconde s'arrête là.
