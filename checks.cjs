@@ -5068,7 +5068,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
 /* v0.537 — Stats de Combat : chaque combattant compte ses chiffres là où le geste a lieu, ils voyagent avec lui ; la fin
    du combat les fige dans sa ligne du journal, que « Stats de Combat » ouvre chez chacun. */
 {const page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8'),vivant=fs.readFileSync('live.js','utf8');
- assert.ok(page.includes('function encaisse(a,n,de,marque,pose){')&&page.includes('compteDegats(src,a,perdu>0?Math.max(perdu,Math.trunc(n)):0);')&&page.includes("compteDegats(a,b,lost>0?Math.max(lost,damage):0);")
+ assert.ok(page.includes('function encaisse(a,n,de,marque,pose,talent){')&&page.includes('compteDegats(src,a,perdu>0?Math.max(perdu,Math.trunc(n)):0);')&&page.includes("compteDegats(a,b,lost>0?Math.max(lost,damage):0);")
   &&page.includes("auteurCoup=a;queueMicrotask(()=>{auteurCoup=null});ajouteBilan(a,'coups',1);")&&page.includes("ajouteBilan(a,'crit',1)")&&page.includes("let g=soinBrut(a,m);if(g>0)ajouteBilan(a,'soin',g);"),'les compteurs de dégâts, coups, critiques et soins');
  assert.ok((page.match(/compteDistance\(/g)||[]).length>=7,'la distance, là où un mouvement connaît son départ');
  assert.ok(page.includes('bilan:r.detail&&r.detail.bilan||undefined'),'le bilan figé au journal, rejoué');
@@ -5679,7 +5679,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("rose:'#b04a8a',plasma:'#
 assert.ok(fs.readFileSync('editor.js','utf8').includes("const sx=Math.sign(q.x-p.x),sy=Math.sign(q.y-p.y);return Object.keys(DIRS).find(k=>DIRS[k][0]===sx&&DIRS[k][1]===sy)||''}"),'lignes libres');
 /* v0.833 — Frappe Furieuse : son dé Mortel dans sa bulle ; au journal, le logo du talent qui frappe et sa bulle au survol ; plus de ligne de Rage. */
 {const page=fs.readFileSync('index.html','utf8');
- assert.ok(page.includes("function logoDuCoup(a){")&&page.includes("talentDuCoup=ctxT&&ctxT.talent||null;")&&page.includes("function bulleTalentJournal(im,id){")
+ assert.ok(page.includes("function logoDuCoup(a){")&&page.includes("talentDuCoup=tj&&tj.id!==TALENT_ATTAQUE?tj:null;")&&page.includes("function bulleTalentJournal(im,id){")
   &&page.includes("adversairesAuContact(a).filter(([o])=>alive(o)).length:0;gagneRage(a,1+autour);")&&page.includes("return {...d,black:(Number(d.black)||0)+1}"),'Frappe Furieuse au journal');}
 /* v0.832 — Les bonus en cartouches courts, le prix centré dessous. */
 assert.ok(fs.readFileSync('editor.css','utf8').includes(".arbres-v2 .arbres-detail .detail-bonus .detail-am-nom{flex-direction:column;"),'bonus courts');
@@ -6561,6 +6561,9 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  d=F.push(d,{value:0,label:'0',t:900,series:'b'});assert.deepStrictEqual([d.count,d.total],[5,711],'un 0 ne compte pas');
  d=F.push(d,{value:7,t:1000,series:'b'});assert.deepStrictEqual([d.count,d.total,d.hits.length],[1,7,4],'un autre attaquant');
  d=F.push(d,{value:8,t:1700,series:'b'});assert.deepStrictEqual([d.count,d.total,d.hits.length],[1,8,1],'après 630 ms');
+ // v1.673 : un petit coup et un grand s'empilent sans se toucher ni laisser de trou ; chacun à son échelle.
+ {const t=[],g={addColorStop(){}},x=new Proxy({measureText:s=>({width:s.length*10}),createLinearGradient:()=>g,fillText:(s,a,y)=>t.push([s,+x.font.match(/[\d.]+(?=px)/)[0],y])},{set:(o,k,v)=>(o[k]=v,true),get:(o,k)=>k in o?o[k]:()=>{}});
+  F.paint(x,{count:1,hits:[{value:9,t:0,scale:.72},{value:31,t:-200}]},700,0,0,{reduced:true});assert.deepStrictEqual(t.map(([s,h,y])=>[s,+h.toFixed(1),+y.toFixed(1)]),[['31',23.1,-19.4],['9',21.6,0]])}
  const css=fs.readFileSync('frappe.css','utf8');['woff2','ttf'].forEach(x=>assert.ok(css.includes('fonts/frappe-aao.'+x)&&fs.existsSync('fonts/frappe-aao.'+x),'police '+x))}
 /* v1.652 — Un adversaire vaincu paie aussitôt, une seule fois : XP au groupe, butin au sol ; Auto ou Manuel, au choix de chaque aventurier. */
 {const ed=fs.readFileSync('editor.js','utf8'),carto=fs.readFileSync('maps.js','utf8'),objet={id:'m',name:'Massue',category:'weapon'},h={name:'Brom',hero:true,x:10,y:10,hp:5,xp:0};
