@@ -489,11 +489,11 @@ dialog#fiche-fenetre:not(#x){width:min(1640px,100vw - 116px);max-width:none;heig
 .banque[hidden]{display:none}
 .banque .accueil-titre{display:flex;align-items:center;gap:12px;margin:0 0 .6em}
 .banque :is(.accueil-titre>:is(h3,.tal-aide,.ao-btn),section>p){white-space:nowrap}.banque .accueil-titre>:is(h3,.ao-btn){flex:none}.banque .accueil-titre>.tal-aide{margin:0;font-size:.84em}
-.banque-raretes{display:flex;flex-wrap:wrap;gap:10px clamp(16px,1.5vw,28px);max-height:32vh;overflow:auto;padding:2px}
+.banque-raretes{display:flex;flex-wrap:wrap;gap:10px clamp(16px,1.5vw,28px);max-height:32vh;overflow:auto;padding:4px}
 .banque section>p{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:.78em;letter-spacing:.08em;text-transform:uppercase;color:var(--r)}
 .banque section>p>i{flex:1;min-width:8px;height:1px;background:linear-gradient(90deg,var(--r),transparent)}
 .banque section>div{display:flex;flex-wrap:wrap;gap:6px}
-.banque .banque-tuile{--c:clamp(38px,2.75vw,52px);position:relative;display:grid;place-items:center;width:var(--c);min-width:0;height:var(--c);min-height:0;margin:0;padding:0;border:0;border-image:none;border-radius:11%;background:url(img/ui/kit-objet-gris.webp) center/100% 100% no-repeat;box-shadow:none;color:#FFF8E9;font:500 calc(var(--c)*.3)/1 var(--ac-police);cursor:grab}
+.banque .banque-tuile{--c:clamp(38px,2.75vw,52px);position:relative;display:grid;place-items:center;width:var(--c);min-width:0;height:var(--c);min-height:0;margin:0;padding:0;border:0;border-image:none;border-radius:11%;background:url(img/ui/kit-objet-gris.webp) center/100% 100% no-repeat;box-shadow:none;color:#FFF8E9;font:500 calc(var(--c)*.3)/1 var(--ac-police);cursor:pointer}
 .banque [data-rarete=peu] .banque-tuile{background-image:url(img/ui/kit-objet-vert.webp)}
 .banque [data-rarete=rare] .banque-tuile{background-image:url(img/ui/kit-objet-bleu.webp)}
 .banque [data-rarete=epique] .banque-tuile{background-image:url(img/ui/kit-objet-violet.webp)}
@@ -502,8 +502,8 @@ dialog#fiche-fenetre:not(#x){width:min(1640px,100vw - 116px);max-width:none;heig
 .banque-tuile>.die-sq{width:46%;height:46%}
 .banque-tuile>b{position:absolute;right:2px;bottom:3px;font-weight:700;letter-spacing:-.02em;-webkit-text-stroke:3px #101B38;paint-order:stroke fill;text-shadow:none}
 .livre .banque section>p>.livre-plus{margin:0}
-.banque-tenue .cat-carte.hors-banque{opacity:.35}
-.livre .cat-carte.cible-place>.cat-pill{outline:3px solid #F6CB73;outline-offset:2px}
+.banque-tuile[aria-pressed=true]::after{content:'✓';position:absolute;top:-4px;right:-4px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--green);color:#FFF8E9;font:700 11px/1 system-ui;box-shadow:0 0 0 1.5px #101B38}
+.banque.sans-talent .banque-tuile{opacity:.4;cursor:default}
 #choix-tirage-form{display:grid;gap:10px;min-width:min(620px,80vw)}
 .choix-tirage-ligne{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:10px}
 /* ---------- Les livres (v1.636, même maquette) : un titre et ses outils, une liste à gauche, des pages à droite ---------- */

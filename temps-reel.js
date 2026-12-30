@@ -49,14 +49,14 @@ function trArme(a){const l=attackChoices(a,items());if(!l.length||estMannequin(a
  let k=l.findIndex(at=>trSorte(at)===veut&&trPeutArme(a,at));if(k<0)k=l.findIndex(at=>trPeutArme(a,at));if(k<0)return null;a.activeAttack=k;return l[k]}
 // Les contacts tenus à part, par les événements du moteur : sa fiche ne peut pas les lui demander.
 const trContacts=new Set(),trTouche=id=>[...trContacts].some(k=>k.split('|').includes(id));
-function trRef(a){const at=trArme(a),adverse=!duCoteTroupe(a),marche=trBalises.has(a.id);
+function trRef(a){const at=trArme(a),aj=ajusteAttaque(a),adverse=!duCoteTroupe(a),marche=trBalises.has(a.id);
  const tenu=adverse&&a.manuel===true&&!marche&&!trOrdres.has(a.id),fige=tenu||gelImmobile(a)||estMannequin(a)||(typeof tenuParPiege==='function'&&!!tenuParPiege(a));
  return {camp:adverse?'adversaire':'heros',pv:0,def:defOf(a),mouvement:fige?0:distanceMouvement(a,items()),
   // Un peu moins que le socle : sur la grille de 0,25 m du moteur, il passe ainsi une porte à sa taille. L'écart entre deux socles (réglage « jeu ») le rend.
   rayon:tokenOf(a)/tokenPx()/2-.11,type:a.hero?'':a.type==='alpha'?'élite':a.type||'standard',
   rapidite:rapiditeDe(a),
   // La vitesse de l'arme est celle de sa fiche (cadenceArme, combat.js) ; un adversaire frappe au rythme de son attaque : contact, distance, ou lourde au contact (un dé Lourd).
-  arme:at&&!tenu&&{cadence:adverse?0:at.cadence,distance:!marche&&trSorte(at)==='distance',lourde:Number(at.dice&&at.dice.red)>0},
+  arme:at&&!tenu&&{cadence:adverse?0:at.cadence,distance:!marche&&trSorte(at)==='distance',lourde:Number(at.dice&&at.dice.red)>0,part:aj.part,moins:aj.recharge},
   nuee:porteEffet(talentsCodes(a),'nuee'),glissant:porteEffet(talentsCodes(a),'glissant'),
   mode:trMode(a)}}
 /* v1.652 — Auto ou Manuel, au choix de chacun (« manuel », gardé sur lui). v1.658 : en Auto, un aventurier suit le meneur, à distance, et se bat

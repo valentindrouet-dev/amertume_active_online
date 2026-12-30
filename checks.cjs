@@ -1057,6 +1057,9 @@ assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),25
   // Ce qui peut sortir : ni ce qu'il tient, ni une autre classe, ni un niveau trop haut, ni la banque, ni l'écarté.
   const o=C.talentsTirables(a,2,T);assert.deepEqual([o.classe,o.generique,o.ames].map(l=>l.map(t=>t.id)),[['p'],['gen'],['am','aM']]);
   assert.deepEqual(C.talentsTirables(a,10,T).classe.map(t=>t.id),['p','a10','a4']);
+  // v1.672 : l'Attaque, que chacun tient sans l'avoir sur sa fiche : jamais tirée ni posée dans la rosace, ses améliorations sortent.
+  {const at={id:C.TALENT_ATTAQUE,famille:'Génériques',type:'act'},L=[...T,at,{id:'aa',famille:'Génériques',type:'ame',rarete:'peu',effet:'ajuste',params:{degats:2},chemin:{de:at.id,dir:'so',rang:1}}],x=C.talentsTirables(a,2,L);
+   assert.deepEqual([x.generique,x.ames].map(l=>l.map(t=>t.id)),[['gen'],['am','aM','aa']]);assert.ok(!C.horsRosace({hero:true,rosace:[]},at)&&!C.equipeRosace({rosace:[null]},at))}
   const c=C.tireCartes(a,2,T,{alea:graine(7)});assert.equal(c.length,4);assert.equal(new Set(c.map(x=>x.id)).size,4,'quatre cartes différentes');assert.ok(c.every(x=>x.bonus.length===1));
   assert.deepEqual(C.bonusTirage({bonusTirage:['endu','pv']},5),[{carac:'endu',valeur:2},{carac:'pv',valeur:10}],'les bonus cochés, tous ; les PV au double du niveau');
   // Les chances : moitié de talents, et 40 / 30 / 20 / 10 parmi les améliorations.
@@ -2447,7 +2450,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
   &&fief.includes("+(batimentConstruit(b)?' construit':'')")&&feuille.includes('.dom-etiquette .jeton-rond.mini{width:36px;height:36px;font-size:18px;')
   &&feuille.includes('#dom-plan.glisse-jeton .dom-zone.construit{'),'le jeton se glisse vers un bâtiment construit, en grand');
  assert.ok(src.includes("const estBonus=t=>!!t&&t.effet==='bonus';")&&src.includes("if(!t||estBonus(t)||estVide(t)||t.type==='ame')return;const f=talentFamily(t),l=lots.get(estFamilleMetier(f)?FAMILLE_METIERS:f);")
-  &&src.includes(".filter(t=>!estBonus(t)&&!estVide(t)&&talentFamily(t)===famille"),'un bonus ne paraît ni dans l’onglet, ni dans le sélecteur, ni dans la bibliothèque');
+  &&src.includes(".filter(t=>t.id!==TALENT_ATTAQUE&&!estBonus(t)&&!estVide(t)&&talentFamily(t)===famille"),'un bonus ne paraît ni dans l’onglet, ni dans le sélecteur, ni dans la bibliothèque');
  assert.ok(src.includes('<label><input type="radio" name="nature" value="bonus"')&&src.includes("['name','type','logo','rangee'].forEach(n=>{const l=champs[n]&&champs[n].closest('label');if(l)l.classList.add('t-seul')});")
   &&src.includes("if(f.nature&&f.nature.value==='bonus'){t.params=paramsTalent({effet:'bonus',params:{carac:f.b_carac.value,valeur:f.b_valeur.value,comp:f.b_comp.value,etat:f.b_etat?f.b_etat.value:'Rage'}});")
   &&feuille.includes('.talent-cache{display:none!important}'),'l’éditeur devient éditeur de bonus');
@@ -3828,7 +3831,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(ty
  const o3=C18.objetForge({id:'h',base:'ep',affixes:['r','d','e']},[ep],A);assert.deepEqual(o3.forgeEffets,{reaction:9,domination:{'Au sol':3},epines:{Poison:2}});
  assert.deepEqual(C18.affixesDe(o3,A).map(x=>[x.id,x.valeur,x.variable]),[['r',9,false],['d',3,false],['e',2,false]]);
  assert.ok(page.includes("if(partis&&toucheTombe)apresTouche(a);")&&page.includes("if(!r.failed&&r.hit)toucheTombe=true;")&&page.includes("bonus+=dominationContre(a,b);")
-  &&page.includes("+bonusReaction(a,ctxT&&ctxT.talent));")&&page.includes("const bonusOrbe=bonusOrbes(a)+bonusReaction(a,talent)+(opts.deluge?bonusDeluge(a):0);")&&page.includes("Object.entries(effetsForge(o).epines).forEach(([e,n])=>{")
+  &&page.includes("+bonusReaction(a,tj));")&&page.includes("const bonusOrbe=bonusOrbes(a)+bonusReaction(a,talent)+(opts.deluge?bonusDeluge(a):0);")&&page.includes("Object.entries(effetsForge(o).epines).forEach(([e,n])=>{")
   &&ed.includes("if(!c.semisForge.includes('affixes-combat')){")&&ed.includes("sel('Valeur','mode',v.variable?'echelle':'fixe',[['fixe','Fixe'],['echelle','Intervalle']])"),'affixes de combat câblés');}
 /* v0.689 — La ligne d'un affixe de classe : losange, talent à sa couleur, classe en gras, « Vos Orbes infligent Poison 1. » */
 {const ed=fs.readFileSync('editor.js','utf8'),css=fs.readFileSync('editor.css','utf8');
@@ -3961,7 +3964,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function saveNow(){if(ty
   &&sh.includes("catalog:(c=>{c.items=(c.items||[]).filter(o=>!(o&&o.forge));(c.monsters||[]).forEach(m=>{if(m&&m.notes)m.notes=''});return c})(structuredClone(catalog)),")&&fs.readFileSync('live.js','utf8').includes("'forges',"),'la Forge câblée');}
 /* v0.676 — Les dés qu'un talent ajoute à une attaque, Coup de Bouclier, se lisent dans ses bulles, comme ils partent au jet. */
 {const idx=fs.readFileSync('index.html','utf8'),ed=fs.readFileSync('editor.js','utf8');
- assert.ok(idx.includes("function poolOf(a){return diceToPool(desAttaque(a,activeAttack(a).dice))")&&ed.includes(",des=ajouteDes(desAttaque(a,at.dice),ap.dice),bonus=bonusAttaque(a,at)")&&ed.includes("survol(b,desAttaque(a,at.dice),"),'les dés des talents dans les bulles');}
+ assert.ok(idx.includes("function poolOf(a){return diceToPool(desAttaque(a,activeAttack(a).dice))")&&ed.includes(",des=ajouteDes(desDeLAttaque(a,at),ap.dice),bonus=bonusAttaque(a,at)")&&ed.includes("survol(b,desDeLAttaque(a,at),"),'les dés des talents dans les bulles');}
 /* v0.675 — La planche GARDIEN et sa catégorie. */
 assert.ok(fs.existsSync('img/planches/GARDIEN.webp')&&fs.readFileSync('planches.js','utf8').includes("['gardien','Gardien'],['artisanat','Artisanat'],['mecaniste','Mécaniste'],['especes','Espèces'],['etats','États'],['herboristerie','Herboristerie'],['destructeur','Destructeur'],['arcaniste','Arcaniste']]"),'la planche GARDIEN');
 /* v0.674 — Gardien : Boutoir et Coup de Bouclier, avec leurs améliorations. */
@@ -4491,7 +4494,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
  assert.deepEqual(gearApi.gearAttacks({weapons:[]},[]),[]);assert.deepEqual(gearApi.gearAttacks({hero:false,weapons:[]},[]),[]);
  assert.deepEqual(gearApi.gearAttacks({hero:true,weapons:[],attacks:[{name:'Morsure',dice:{white:2}}]},[]),[],'ses propres attaques frappent, comme avant');
  assert.equal(gearApi.chosenAttack({hero:true,weapons:[]},[]).dice.bone,1);
- assert.ok(src.includes("function logosDeAttaque(at){")&&src.includes("actuelle?logosDeAttaque(actuelle):null")&&src.includes("survol(b,desAttaque(a,at.dice),bonusDe(at),at.useOwnDamage!==false,logosDeAttaque(at));")
+ assert.ok(src.includes("function logosDeAttaque(at){")&&src.includes("actuelle?logosDeAttaque(actuelle):null")&&src.includes("survol(b,desDeLAttaque(a,at),bonusDe(at),at.useOwnDamage!==false,logosDeAttaque(at));")
   &&src.includes("function carteAttaque(a){const at=typeof activeAttack==='function'?activeAttack(a):null,l=logosDeAttaque(at)[0];"),'l’icône de l’Attaque sans arme, partout où l’Attaque se montre');}
 /* v0.601 — Aucun bord de mur ne se devine plus dans le noir, quelle que soit la façon dont l'obscurité a été posée. Pour
    l'affichage seul, la pierre et les portes closes vont à l'espace libre le plus proche et noircissent s'il est noir ; un
@@ -5109,7 +5112,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
  assert.ok(src.includes("const bonus=t.effet==='bonus',noms=bonus?null:nomsDeLArbre(t);"),'les bulles passent les noms de l’arbre');
  {const vm=require('vm'),deb=src.indexOf('const TEINTES_TALENTS='),fin=src.indexOf('function motsDans(');
   const T=[{id:'c',name:'Charge',famille:'Destructeur',type:'act'},{id:'e',name:'Enragement',famille:'Destructeur',type:'pass'},{id:'o',name:'Orbe',famille:'Mage',type:'act'}];
-  const ctx={catalog:{talents:T},lisChemin:t=>t.chemin||null,talent:id=>T.find(t=>t.id===id),talentFamily:t=>t.famille||'Génériques',estVide:()=>false,estBonus:()=>false,
+  const ctx={TALENT_ATTAQUE:'talent-attaque',catalog:{talents:T},lisChemin:t=>t.chemin||null,talent:id=>T.find(t=>t.id===id),talentFamily:t=>t.famille||'Génériques',estVide:()=>false,estBonus:()=>false,
    talentType:t=>[t.type],ACCOLADES:/\{([^}]+)\}/,sorteAccolade:()=>false,libelleAccolade:k=>k};
   vm.createContext(ctx);vm.runInContext(src.slice(deb,fin)+';this.n=nomsDeLArbre(catalog.talents[1]);',ctx);
   const vus=[...'Après une CHARGE, l’Orbe, la Chargeuse et **Charge**.'.matchAll(ctx.n.rx)].map(x=>x[0]);
@@ -5142,7 +5145,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
  const K=C.TALENTS_CODES;assert.ok(K.charge.type==='act'&&['chargeelan','chargerepousse','chargerepoussedist'].every(k=>K[k]&&K[k].type==='ame'),'Charge et ses trois améliorations');
  assert.ok(src.includes("charge:'Destructeur',chargeelan:'Destructeur',chargerepousse:'Destructeur',chargerepoussedist:'Destructeur'"),'chez le Destructeur');
  assert.ok(page.includes("lab.style.fontSize=Math.max(Math.min(6.3,11/mapZoom),tokenPx()*.154).toFixed(1)+'px';"),'le chiffre, 30 % plus petit');
- assert.ok(page.includes("attack({vises:[j],horsCadence:true,bonusEnPlus:elan,")&&page.includes("de>0?d+de:0)+2;"),'un point de Mouvement, l’élan, la poussée');}
+ assert.ok(page.includes("attack({vises:[j],pour:talent,horsCadence:true,bonusEnPlus:elan,")&&page.includes("de>0?d+de:0)+2;"),'un point de Mouvement, l’élan, la poussée');}
 /* v0.526 — Le chiffre de distance plus petit, et à la couleur du ciblage : bleu clair s'il part, rouge clair s'il est bloqué. */
 {const page=fs.readFileSync('index.html','utf8');assert.ok(page.includes("#aim .aim-dist.etat-ok{fill:#a9d2f7}#aim .aim-dist.etat-no{fill:#f6a59c}"),'taille et couleur du chiffre');}
 /* v0.525 — L'unité de distance : le diamètre d'un socle moyen vaut 1 m. Sur le trait de ciblage, la distance de centre
@@ -5582,7 +5585,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("pl.className='detail-pla
 /* v0.866 — La Cellule suit chaque dessin de la barre d'action. */
 assert.ok(fs.readFileSync('editor.js','utf8').includes("if(avaitBulle)requestAnimationFrame(rouvreBulleSous);\n // v0.866")&&fs.readFileSync('editor.js','utf8').includes("if(typeof majCellule==='function')majCellule()}"),'v0.866 : la Cellule suit la barre');
 /* v0.865 — Le Plasma compte même sans le bonus du porteur ; ses dés roses dans la piste ; la Cellule dans la barre. */
-{const page=fs.readFileSync('index.html','utf8');assert.ok(page.includes("+bonusReaction(a,ctxT&&ctxT.talent));")&&page.includes("function prendPlasmaJet(){")&&page.includes("if(c.parentElement!==barre)barre.append(c);"),'v0.865 : Plasma ajouté, montré, Cellule dans la barre');}
+{const page=fs.readFileSync('index.html','utf8');assert.ok(page.includes("+bonusReaction(a,tj));")&&page.includes("function prendPlasmaJet(){")&&page.includes("if(c.parentElement!==barre)barre.append(c);"),'v0.865 : Plasma ajouté, montré, Cellule dans la barre');}
 /* v0.864 — La Cellule de tout Mécaniste ; un talent chargé de Plasma, rose et crépitant. */
 {const page=fs.readFileSync('index.html','utf8');assert.ok(page.includes("cleClasse(a.role)===cleClasse('Mécaniste')))return 0;")&&page.includes("b.classList.toggle('charge-plasma',n>0);"),'v0.864 : Cellule du Mécaniste et bouton chargé');}
 /* v0.863 — Dés de l'Invention sur son bouton, Foudre portée par l'objet, bulle rose, barre dans l'ordre de l'arbre. */
@@ -5620,7 +5623,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("rose:'#b04a8a',plasma:'#
 /* v0.851 — Le Plasma : Cellule rechargée chaque tour, dés glissés sur les talents qui l'acceptent, d6 ajoutés aux dégâts, Incident sur 1. */
 {const page=fs.readFileSync('index.html','utf8'),cb=fs.readFileSync('combat.js','utf8'),ed=fs.readFileSync('editor.js','utf8');
  assert.ok(cb.includes("cellule:{cle:'cellule',nom:'Cellule à Plasma',type:'mait',")&&cb.includes("grandecellule:'cellule',condensateur:'cellule',valvesecours:'cellule',"),'v0.851 : la Cellule et ses améliorations');
- assert.ok(page.includes("incident=des.some(v=>v===1)&&!sansIncident(a,code);")&&page.includes("+bonusReaction(a,ctxT&&ctxT.talent));")&&page.includes("ctx.plasma=lancePlasma(a,talent,code);"),'v0.851 : lancer, ajouter, recharger');
+ assert.ok(page.includes("incident=des.some(v=>v===1)&&!sansIncident(a,code);")&&page.includes("+bonusReaction(a,tj));")&&page.includes("ctx.plasma=lancePlasma(a,talent,code);"),'v0.851 : lancer, ajouter, recharger');
  assert.ok(ed.includes('name=\"plasma\"')&&ed.includes("if(f.plasma&&f.plasma.checked&&t.effet!=='bonus')t.plasma=true;else delete t.plasma;"),'v0.851 : la case Accepte le Plasma');}
 /* v0.850 — Le Mécaniste : classe rose-violet, 12 PV, Savoir, Perception et Technique ; sa planche d'icônes. */
 {const ed=fs.readFileSync('editor.js','utf8'),cb=fs.readFileSync('combat.js','utf8');
@@ -6543,6 +6546,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
   assert.deepEqual(l.map(C.cadenceArme),[1.5,2.5,2,2.5,2]);assert.equal(C.attackChoices({hero:true,weapons:['e','l']},l)[0].cadence,2);
   assert.deepEqual([C.poseCadence({cadence:3},1.5),C.poseCadence({},.1).cadence,C.poseCadence({cadence:3},'')],[{},.5,{}]);
   assert.deepEqual([{},{lourde:true},{distance:true,lourde:true},{cadence:2.5,lourde:true}].map(arme=>M.cadenceMoyenne({camp:'adversaire',arme})),[1.5,3,2,2.5],'rythme des adversaires');
+  assert.deepEqual([{cadence:2,part:.5},{cadence:2,moins:.8},{cadence:1.5,part:.25},{cadence:2,part:1,moins:0}].map(arme=>M.cadenceMoyenne({arme})),[1,1.2,.5,2],'v1.672 : l’Attaque améliorée frappe plus vite, jamais sous une demi-seconde');
   const p=C.degatsPoignee({red:2,bone:1},3);assert.deepEqual([p.min,p.max],[5,20]);assert.ok(p.moyenne>12&&p.moyenne<15);assert.equal(C.degatsPoignee({green:1},0),null);
   const c=[],x=M.creer({fiche:id=>({camp:id==='h'?'heros':'adversaire',pv:9,def:0,mouvement:0,rayon:.39,arme:id==='h'?{cadence:2}:null}),carte:()=>({largeur:10,hauteur:10,mur:()=>false}),attaque:()=>c.push(x.temps),talent:()=>({}),joueTalent(){}},{jeu:.28,contactEntree:.62,contactSortie:.92});
   x.entre('h',4,5);x.entre('a',5.2,5);x.demarre();for(let i=0;i<60*120;i++)x.avance(1/60);const e=c.slice(1).map((t,i)=>t-c[i]);assert.ok(Math.min(...e)>=1.69&&Math.max(...e)<=2.34&&Math.max(...e)-Math.min(...e)>.3,'écart de 15 %')}

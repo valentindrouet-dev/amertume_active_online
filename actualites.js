@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.672","d":"2026-12-30","t":"L'Attaque devient un talent, améliorations attribuées au clic"},
 {"v":"1.671","d":"2026-12-30","t":"Le Mannequin, un vrai adversaire"},
 {"v":"1.670","d":"2026-12-30","t":"Le Mannequin se combat"},
 {"v":"1.669","d":"2026-12-30","t":"Le butin bondit jusqu'au sac, annonce refaite"},

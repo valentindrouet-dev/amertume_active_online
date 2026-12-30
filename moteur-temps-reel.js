@@ -54,9 +54,11 @@ function fusion(a, b) { for (const k in b || {}) a[k] = b[k] && typeof b[k] === 
 // AAO v1.627 : la Rapidité, en % : attaques et recharge des talents.
 const hate = f => 1 + Math.max(0, f.rapidite || 0) / 100;
 // cadence moyenne d'une arme, d'après sa catégorie ; arme.cadence (en secondes) l'emporte si elle existe
+// AAO v1.672 : arme.part et arme.moins, ce que les améliorations de l'Attaque en laissent et en retirent ; jamais sous une demi-seconde.
 function cadenceMoyenne(f, R = REGLAGES) {
   const a = f.arme || {}, C = R.cadence;
-  const s = a.cadence || (a.distance ? C.distance : a.lourde ? C.lourde : C.contact);
+  let s = a.cadence || (a.distance ? C.distance : a.lourde ? C.lourde : C.contact);
+  if (a.part < 1 || a.moins) s = Math.max(.5, s * (a.part || 1) - (a.moins || 0));
   return s * R.facteurCadence / hate(f);
 }
 
