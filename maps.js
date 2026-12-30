@@ -173,8 +173,9 @@ function recupereLumiereFait(a,l,pieces){
  // Un sac plein ne prend rien : la lumière reste où elle est.
  const pris=pieces.filter(it=>{if(typeof ajouterInventaire==='function')return ajouterInventaire(a,it)!==false;noteInventaire(a,it.name);return true});if(!pris.length)return;
  // Posée au sol, elle s'en va avec son objet ; une lumière de la carte s'éteint, et la carte rouverte la rallume.
- if(l.pose){const m=currentMap(),k=m?(m.lumieres||[]).indexOf(l):-1;if(k>=0)m.lumieres.splice(k,1);log(nomNum(a)+' ramasse '+pris.map(it=>'⟦'+it.id+'⟧').join(' ')+'.',{ton:'butin'})}
- else{l.eteinte=true;l.prise=true;log(nomNum(a)+' prend '+pris.map(it=>'⟦'+it.id+'⟧').join(' ')+' : '+l.nom+' s’éteint.',{ton:'butin'})}
+ volAuSac(a,pris.map(it=>[it,1]),l);
+ if(l.pose){const m=currentMap(),k=m?(m.lumieres||[]).indexOf(l):-1;if(k>=0)m.lumieres.splice(k,1);log(nomNum(a)+' ramasse '+pris.map(it=>'⟦'+it.id+'⟧').join(' ')+'.',{ton:'butin',vu:true})}
+ else{l.eteinte=true;l.prise=true;log(nomNum(a)+' prend '+pris.map(it=>'⟦'+it.id+'⟧').join(' ')+' : '+l.nom+' s’éteint.',{ton:'butin',vu:true})}
  render();saveMaps();scheduleSave()}
 /* Poser une source de lumière : l'objet qui éclaire quitte l'inventaire et reste au sol, sous l'aventurier, allumé, jusqu'à
    ce que quelqu'un à son contact le ramasse. */
@@ -849,11 +850,11 @@ function ramasseButin(a,b){const m=currentMap(),o=pieceButin(b);butinsVoulus.del
  prisSurTable(arr=>{const k=arr.findIndex(v=>v&&typeof v==='object'&&v.b===b.id);if(k<0)return null;arr.splice(k,1);return arr},()=>{const k=m.butins.indexOf(b);if(k<0)return;m.butins.splice(k,1);
   const g=prisesButin.get(a)||{pieces:new Map(),src:new Map(),or:0};prisesButin.set(a,g);
   if(b.or){ajouteOr(a,b.or);g.or+=b.or;floatNumber(a,'+'+b.or+' or','or')}
-  else{if(b.forge)a.forges=[...(a.forges||[]),b.forge];const n=b.n||1;for(let i=0;i<n;i++)ajouterInventaire(a,o);noteTrouve(a,o,n);g.pieces.set(o.id,(g.pieces.get(o.id)||0)+n);g.src.set(o.id,[...(g.src.get(o.id)||[]),b.de])}
-  // Ce qu'il ramasse d'affilée : une seule ligne au journal, une seule bannière.
+  else{if(b.forge)a.forges=[...(a.forges||[]),b.forge];const n=b.n||1;for(let i=0;i<n;i++)ajouterInventaire(a,o);noteTrouve(a,o,n);volAuSac(a,[[o,n]],b);g.pieces.set(o.id,(g.pieces.get(o.id)||0)+n);g.src.set(o.id,[...(g.src.get(o.id)||[]),b.de])}
+  // Ce qu'il ramasse d'affilée : une seule ligne au journal.
   clearTimeout(prisesTimer);prisesTimer=setTimeout(ditPrises,1200);render();saveMaps();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))})}
 function ditPrises(){prisesButin.forEach((g,a)=>log(a.name+' trouve '+[[...g.pieces].map(([id,k])=>'⟦'+id+'⟧'+(k>1?' ×'+k:'')).join(' '),...phraseRichesses(g)].filter(Boolean).join(', ')+'.',
-  {ton:'butin',sources:[...g.src].map(([o,d])=>({o,d:d.slice(0,8)}))}));prisesButin.clear()}
+  {ton:'butin',vu:true,sources:[...g.src].map(([o,d])=>({o,d:d.slice(0,8)}))}));prisesButin.clear()}
 /* v0.998 — Examiner un Indice découvert, au contact : le test réglé par le MJ (sa compétence, ses réussites), ou l'objet
    qu'il faut porter. Réussi, son secret s'écrit au journal et se lit ensuite dans sa bulle. */
 /* v1.039 — Le test d'un Indice ne se tente qu'une fois, pour toute la troupe : la table partagée le réserve (40 : tenté, 41 : percé),
@@ -906,7 +907,7 @@ function recolteFaite(a,o){if(!o||o.pris)return;const r=normaliseRecolte(o.recol
  [n,n+1,2*n].forEach((s,j)=>{if(total<s)return;r.paliers[j].forEach(x=>{const it=(catalog.items||[]).find(i=>i&&i.id===x.id);if(!it)return;
   const q=tireQuantite(x.q,d6);let mis=0;for(let c=0;c<q;c++){if(typeof ajouterInventaire!=='function'||!ajouterInventaire(a,it))break;mis++}if(typeof noteTrouve==='function')noteTrouve(a,it,mis);
   if(mis)gains.set(it.id,(gains.get(it.id)||0)+mis)})});
- if(gains.size)log(nomNum(a)+' récolte '+[...gains].map(([id,q])=>'⟦'+id+'⟧'+(q>1?' ×'+q:'')).join(' ')+'.',{ton:'butin'});
+ if(gains.size){volAuSac(a,[...gains].map(([id,q])=>[objetDe(id),q]),o);log(nomNum(a)+' récolte '+[...gains].map(([id,q])=>'⟦'+id+'⟧'+(q>1?' ×'+q:'')).join(' ')+'.',{ton:'butin',vu:true})}
  render();saveMaps();scheduleSave()}
 /* Récupérer un objet : ses pièces vont à l'inventaire de l'aventurier, son trésor à ses notes, et
    l'objet quitte la carte pour toute la table — jusqu'à ce que la carte soit rechargée. */
@@ -926,12 +927,12 @@ function recupereObjetFait(a,o,rang){if(o&&o.indice)return;
  if(r+1>=toursObjet(o)){o.pris=true;delete o.prisN}else o.prisN=r+1;
  /* v1.041 — Prises répétées sur un même objet, l'une après l'autre : une seule ligne au journal, le nombre de chaque pièce
     qui grandit (l'icône, puis ×2, ×3…). */
- const nb=new Map();pieces.forEach(it=>nb.set(it.id,(nb.get(it.id)||0)+1));
+ const nb=new Map();pieces.forEach(it=>nb.set(it.id,(nb.get(it.id)||0)+1));volAuSac(a,[...nb].map(([id,n])=>[objetDe(id),n]),o);
  {const der=$('journal')&&$('journal').lastElementChild,r=der&&der._rec,pre=nomNum(a)+' récupère ';
   if(!tresor&&pieces.length&&r&&r.ton==='butin'&&typeof r.texte==='string'&&r.texte.startsWith(pre)&&r.texte.endsWith('.')&&der._objetSol===o.id){
    const avant=new Map(),reste=r.texte.slice(pre.length,-1).replace(/⟦([^⟧]{1,80})⟧(?: ×(\d+))?/g,(m,id,n)=>{avant.set(id,(avant.get(id)||0)+(Number(n)||1));return ''}).trim();
    if(!reste&&avant.size){avant.forEach((n,id)=>nb.set(id,(nb.get(id)||0)+n));der.remove()}}}
- log(nomNum(a)+' récupère '+(pieces.length?[...nb].map(([id,n])=>'⟦'+id+'⟧'+(n>1?' ×'+n:'')).join(' '):o.nom)+(tresor?' et '+tresor:'')+'.',{ton:'butin'});
+ log(nomNum(a)+' récupère '+(pieces.length?[...nb].map(([id,n])=>'⟦'+id+'⟧'+(n>1?' ×'+n:'')).join(' '):o.nom)+(tresor?' et '+tresor:'')+'.',{ton:'butin',vu:true});
  {const li=$('journal')&&$('journal').lastElementChild;if(li)li._objetSol=o.id}
  render();saveMaps();scheduleSave()}
 function heroLePlusProche(o){const size=mapSize(),loin=h=>Math.hypot((h.x-o.x)/100*size.width,(h.y-o.y)/100*size.height);
@@ -1321,10 +1322,10 @@ function ouvreCoffreFait(c,h){if(h&&!payeGeste(h))return;
  const pieces=(c.items||[]).map(id=>(catalog.items||[]).find(x=>x&&x.id===id)).filter(Boolean),rich={...(c.richesses||{})},gains=[];
  Object.entries(tireBourse(c.bourse)).forEach(([k,v])=>{rich[k]=(Math.trunc(Number(rich[k]))||0)+v});
  if(h){const parPiece=new Map();pieces.forEach(it=>{if(typeof ajouterInventaire==='function'){if(ajouterInventaire(h,it)!==false&&typeof noteTrouve==='function')noteTrouve(h,it)}else noteInventaire(h,it.name);parPiece.set(it.id,(parPiece.get(it.id)||0)+1)});
-  parPiece.forEach((n,id)=>gains.push((n>1?n+' × ':'')+'⟦'+id+'⟧'));
+  volAuSac(h,[...parPiece].map(([id,n])=>[objetDe(id),n]),centreForme(c));parPiece.forEach((n,id)=>gains.push((n>1?n+' × ':'')+'⟦'+id+'⟧'));
   if(rich.or>0)ajouteOr(h,rich.or);
   gains.push(...phraseRichesses(rich))}
- log((h?nomNum(h)+' ouvre '+c.nom:c.nom+' s’ouvre')+(gains.length?' : '+gains.join(', '):', vide')+'.',{ton:'butin'});
+ log((h?nomNum(h)+' ouvre '+c.nom:c.nom+' s’ouvre')+(gains.length?' : '+gains.join(', '):', vide')+'.',{ton:'butin',vu:!!h});
  if(h&&enCombat()&&typeof afterAction==='function')afterAction(h);
  render();saveMaps();scheduleSave();document.dispatchEvent(new Event('amertume-content-changed'))}
 /* ---------- Les pièges à la table (v0.615) ----------

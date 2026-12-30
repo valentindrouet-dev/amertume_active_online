@@ -254,12 +254,15 @@ body.redim main.layout .panel{outline:1px dashed #c98a4b80;outline-offset:2px}
 .j-objet{--rarete:#7d7a74}.j-objet.r-inhabituel{--rarete:#4f8a52}.j-objet.r-rare{--rarete:#4d7fb0}.j-objet.r-mystique{--rarete:#7a5fc0}.j-objet.r-epique{--rarete:#c26a2f}.j-objet.r-ressource{--rarete:#9a7448}
 .j-objet.j-objet-nomme{padding:1px 8px 1px 4px;border-left:3px solid var(--rarete);border-radius:7px;margin:1px 0;white-space:nowrap}
 .j-objet .j-objet-nom{margin-left:5px;font:700 12.5px/1.3 AaoTexte,system-ui;color:var(--rarete);filter:brightness(.8)}
-/* La bannière d'une trouvaille : les mêmes cartouches, en grand, au milieu de l'écran. */
-.annonce-flottante.annonce-butin{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 26px;animation-duration:3.4s}
-.annonce-butin .j-objet{font-size:22px;padding:5px 16px 5px 8px;border-left-width:5px;box-shadow:0 6px 18px #0006}
-.annonce-butin .j-objet .logo-equip,.annonce-butin .j-objet .glyphe{width:34px;height:34px;vertical-align:-9px;font-size:24px;line-height:34px}
-.annonce-butin .j-objet .j-objet-nom{font:700 24px/1.2 'Killam',Georgia,serif;margin-left:10px;filter:brightness(.75)}
-.annonce-butin .j-objet .j-objet-n{font-size:15px;margin-left:6px}
+/* v1.669 — Une trouvaille : l'infobulle du site, sa pointe vers le sac où elle vient d'entrer ; sans pointe en haut de la carte. */
+.trouvailles{position:fixed;z-index:80;display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateX(-50%);pointer-events:none}
+.trouvailles .bulle{position:relative;max-width:none;animation:trouvaille-passe 3.2s ease-out both}
+#trouvailles .bulle::after,.trouvailles .bulle:not(:last-child)::after{display:none}
+.trouvailles .talent-bulle-nom{flex-wrap:nowrap;align-items:center;margin:0;white-space:nowrap}
+.trouvailles .talent-bulle-nom>:not(b){flex:none;width:28px;height:28px;object-fit:contain;font-size:22px;line-height:28px;text-align:center}
+body .trouvailles .bulle .talent-bulle-nom b[data-rarete]{color:color-mix(in srgb,var(--teinte) 45%,#fff);text-shadow:0 1px 3px #000a}
+@keyframes trouvaille-passe{0%{opacity:0;transform:translateY(8px) scale(.92)}7%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
+.objet-vole{position:fixed;left:0;top:0;z-index:200;display:grid;place-items:center;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 5px #000a)}
 /* Dans la bulle d'une pièce trouvée, au coin haut droit : les adversaires qui l'ont laissée tomber. */
 .sources-butin{position:absolute;top:-13px;right:-11px;display:flex;gap:3px;z-index:2}
 .sources-butin .board-token{box-shadow:0 2px 6px #0007}

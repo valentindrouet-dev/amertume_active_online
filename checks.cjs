@@ -4677,7 +4677,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
   &&carto.includes("g.addColorStop(0,'rgba(255,226,176,.30)');g.addColorStop(.55,'rgba(255,216,156,.16)');g.addColorStop(1,'rgba(255,206,136,0)');")
   &&carto.includes("function clesLumieres(){return sourcesLumiere().map(l=>l.x.toFixed(2)+','+l.y.toFixed(2)+','+Math.round(l.rayon)).join(';')}")
   &&feuille.includes("#halos{position:absolute;")&&feuille.includes(".token.lumiere{background:#fff3d6;border-color:#d9a85a;"),'les halos');
- assert.ok(carto.includes("function recupererLumiere(a,l){if(!a||!l||l.eteinte)return;")&&carto.includes(" else{l.eteinte=true;l.prise=true;log(nomNum(a)+' prend '+pris.map(it=>'⟦'+it.id+'⟧').join(' ')+' : '+l.nom+' s’éteint.',{ton:'butin'})}")
+ assert.ok(carto.includes("function recupererLumiere(a,l){if(!a||!l||l.eteinte)return;")&&carto.includes(" else{l.eteinte=true;l.prise=true;log(nomNum(a)+' prend '+pris.map(it=>'⟦'+it.id+'⟧').join(' ')+' : '+l.nom+' s’éteint.',{ton:'butin',vu:true})}")
   &&carto.includes("bouton(l.eteinte?'Rallumer':'Éteindre',()=>{if(l.eteinte){delete l.eteinte;delete l.prise}else l.eteinte=true;")
   &&carto.includes(" vue.querySelectorAll('.token.lumiere').forEach(t=>t.remove());renderHalos();if(!m)return;")&&carto.includes(" renderPortes();renderCoffres();renderPieges();renderObjets();renderButins();renderLumieres()}")
   &&carto.includes("(m.objets||[]).forEach(o=>{delete o.pris;delete o.prisN;delete o.revele;delete o.voile;delete o.examine;delete o.tente});(m.lumieres||[]).forEach(l=>{delete l.eteinte;delete l.prise});"),'la prise, le menu, la carte rouverte');
@@ -5546,7 +5546,7 @@ assert.ok(fs.readFileSync('editor.css','utf8').includes('.arbres-v2 .arbres-deta
 /* v0.879 — Le second Gantelet a les mêmes dés que le premier, dé Bleu de l'amélioration compris. */
 assert.ok(fs.readFileSync('index.html','utf8').includes("  if(porteEffet(c,'ganteletsbleu'))o.dice={...o.dice,blue:"),'v0.879 : gantelets jumeaux');
 /* v0.878 — La bille de Plasma, plus grosse et plus brillante. */
-assert.ok(fs.readFileSync('editor.css','utf8').includes('.bille-plasma{position:fixed;left:0;top:0;width:22px;height:22px;')&&fs.readFileSync('index.html','utf8').includes("translate('+(x-11)+'px,'+(y-11)+'px)"),'v0.878 : bille plus grosse');
+assert.ok(fs.readFileSync('editor.css','utf8').includes('.bille-plasma{position:fixed;left:0;top:0;width:22px;height:22px;')&&fs.readFileSync('index.html','utf8').includes("deb,fin,120*i,11,"),'v0.878 : bille plus grosse');
 /* v0.877 — La recharge de Plasma se voit : une bille bondit du token à la Cellule ; plus de « Plasma rechargé » au journal. */
 {const h=fs.readFileSync('index.html','utf8');
  assert.ok(h.includes('function billesPlasma(a,n,diffuse){')&&h.includes('function eclatPlasma(c,k){')&&!h.includes("' Plasma rechargé'")&&!h.includes('Valve de Secours : 1 Plasma rechargé')

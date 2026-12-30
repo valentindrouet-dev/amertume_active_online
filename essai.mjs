@@ -1666,7 +1666,10 @@ try{
     o.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));v.nom=bulle().textContent===pieceButin(p).name&&nom().dataset.rarete===t.dataset.rarete&&getComputedStyle(nom()).color!==getComputedStyle(bulle().firstChild).color;
     o.dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'}));v.quitte=!bulle();t.remove();renderButins();v.sansrejeu=!!document.querySelector('.butin[data-butin="'+p.id+'"]');
     butinsNes.delete(p.id);document.querySelector('.butin[data-butin="'+p.id+'"]').remove();renderButins();v.sansrejeu=v.sansrejeu&&!document.querySelector('.butin[data-butin="'+p.id+'"] .butin-apparition');
-    document.querySelector('.butin[data-butin="'+p.id+'"] .butin-objet').click()}for(let k=0;k<80&&m.butins.length;k++)await new Promise(o=>setTimeout(o,100));
+    document.querySelector('.butin[data-butin="'+p.id+'"] .butin-objet').click()}for(let k=0;k<80&&m.butins.length;k++){await new Promise(o=>setTimeout(o,100));v.vole=v.vole||!!document.querySelector('.objet-vole')}
+   {const rare={...arme,id:'essai-rare',name:'Lame d’essai',rarete:'rare'};catalog.items.push(rare);selected=h;markOnly(h);render();montreTrouvailles([pieceAuJournal(rare,2,true)],boutonSac());
+    const c=document.querySelector('#trouvailles-sac .bulle:last-child'),r=c&&c.getBoundingClientRect(),q=boutonSac().getBoundingClientRect();v.trouvaille=!!c&&c.dataset.genre==='rare'&&c.querySelector('b').textContent==='Lame d’essai ×2'&&r.bottom<=q.top&&Math.abs(r.left+r.width/2-q.left-q.width/2)<2;
+    document.querySelectorAll('.trouvailles').forEach(z=>z.remove());catalog.items.splice(catalog.items.indexOf(rare),1)}
    v.pris=!m.butins.includes(p)&&actors.filter(x=>x.hero).some(x=>x.inventaire.includes((p.forge||{}).id||arme.id));v.or=!m.butins.length&&v.dore;v.sac=a.inventaire.length===sac+1;a.manuel=manuel;return v});
   dit(r.absent||Object.values(r).every(Boolean),'un adversaire vaincu donne son XP aussitôt, une fois ; son butin tombe et se ramasse',JSON.stringify(r))}
  // v1.661 : en vue joueur, hors combat, le reste de la troupe suit encore le meneur ; une bulle comparée prend la couleur de sa rareté.
