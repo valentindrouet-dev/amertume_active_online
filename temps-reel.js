@@ -392,7 +392,7 @@ boutonsTalents=function(a){if(!enTempsReel()||trPlein||trQui||!a||!trIds.has(a.i
    if(trChoix.has(a.id))return;if(trM.courroux<2){floatNumber(a,'Courroux','nul',true);return}if(trM.declenche(a.id)){trM.depenseCourroux(2);trChoix.set(a.id,k);trHabille()}};return b})};
 
 /* ---------- Les réglages du MJ ---------- */
-{const cv=$('bloc-combat-v2')||$('bloc-perf');if(cv){const r=document.createElement('div');r.className='reglage';r.id='bloc-tr-bonus';r.innerHTML='<div><strong>Bonus de Dégâts sur l’attaque continue</strong></div><button></button>';cv.after(r);const b=r.querySelector('button');
+{const cv=$('bloc-perf');if(cv){const r=document.createElement('div');r.className='reglage';r.id='bloc-tr-bonus';r.innerHTML='<div><strong>Bonus de Dégâts sur l’attaque continue</strong></div><button></button>';cv.after(r);const b=r.querySelector('button');
  b.onclick=()=>{if(view!=='mj')return;trBonus=!trBonus;if(trM)trM.reglages.bonusSurAttaqueContinue=trBonus;try{localStorage.setItem(TR_CLE_BONUS,trBonus?'1':'0')}catch(e){}renderSettings()};
  const s=renderSettings;renderSettings=function(...x){const y=s.apply(this,x);r.hidden=view!=='mj';b.textContent=trBonus?'Désactiver':'Activer';b.classList.toggle('primary',trBonus);return y}}}
 trMontre();requestAnimationFrame(trImage);
