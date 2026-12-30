@@ -8,8 +8,7 @@ const parentDe=t=>{const c=lisChemin(t);return c?talent(c.de):null};
 const infoRarete=k=>RARETES_TALENT.find(([c])=>c===k)||RARETES_TALENT[0];
 function talRond(t,a){const v=talVu(t,a),r=talEl('span','tal-rond t-'+talentType(estAmelioration(t)?parentDe(t)||t:t)[0],logoTalent(v)||GLYPHES_TALENT[t.type]||'✦');r.setAttribute('aria-hidden','true');return r}
 // Son texte, écrit par le MJ ; un Ajustement sans texte dit ses chiffres.
-// « fois » : combien de fois il l'a prise (ameliorationsCumulees).
-const texteDuTalent=t=>{const dit=String(t.effects||'').trim();return dit?dit+(t.fois>1?' (×'+t.fois+')':''):t.effet==='ajuste'?texteAjuste(t.params,t.fois):''};
+const texteDuTalent=t=>String(t.effects||'').trim()||(t.effet==='ajuste'?texteAjuste([[t.params]]):'');
 function talTexte(t,a,cls='tal-texte'){const p=talEl('p',cls),dit=texteDuTalent(talentAuPalier(talVu(t,a),a?palierDe(a,t)||1:1));texteEnrichi(p,dit||'Effet à préciser.',nomsDeLArbre(parentDe(t)||t,t.fois>1?dit:''),a);return p}
 const ameliorationsAcquises=(a,t)=>(a.talents||[]).map(talent).filter(x=>x&&estAmelioration(x)&&!estBonus(x)&&(lisChemin(x)||{}).de===t.id);
 
@@ -86,9 +85,9 @@ function pageTalents(a){const libre=peutTirer(a)&&Array.isArray(a.rosace),tenus=
  const choisi=tenus.find(t=>t.id===talentVu)||actifs[0]||passifs[0]||null,choisit=t=>{talentVu=t.id;renderArbres()};
  const equipe=(t,k)=>{if(!libre)return;if(k===undefined&&pose(t))a.rosace=a.rosace.map(id=>id===t.id?null:id);else if(!equipeRosace(a,t,k))return;talentVu=t.id;apresTirage()};
  const tirable=(e,t)=>{if(!libre||!place(t))return;e.draggable=true;e.addEventListener('dragstart',ev=>{rosaceTenu=t.id;if(typeof fermerBulle==='function')fermerBulle();try{ev.dataTransfer.setData('text/plain',t.id);ev.dataTransfer.effectAllowed='move'}catch(_){}});e.addEventListener('dragend',()=>{rosaceTenu=''})};
- const ligne=t=>{const l=talEl('div','tal-ligne'+(t===choisi?' choisie':''),talRond(t,a),talEl('span','tal-nom',talEl('b','',nom(t)),talEl('small','t-'+talentType(t)[0],talentType(t)[2])));l.tabIndex=0;l.setAttribute('role','button');l.setAttribute('aria-pressed',String(t===choisi));
+ const ligne=t=>{const ams=ameliorationsAcquises(a,t),l=talEl('div','tal-ligne'+(t===choisi?' choisie':''),talRond(t,a),talEl('span','tal-nom',talEl('b','',nom(t)),talEl('small','t-'+talentType(t)[0],talentType(t)[2],...(ams.length?[' - ',billesAmelioration(raretesPrises(a,ams))]:[]))));l.tabIndex=0;l.setAttribute('role','button');l.setAttribute('aria-pressed',String(t===choisi));
   l.dataset.nom=nom(t).toLowerCase();l.dataset.equipe=pose(t)&&place(t)?'1':'';l.onclick=()=>choisit(t);l.onkeydown=e=>{if(e.target===l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choisit(t)}};
-  if(place(t)&&Array.isArray(a.rosace)){const on=pose(t),b=talEl('button','tal-pose'+(on?' on':''),on?'✓':'+');b.type='button';b.title=on?'Déséquiper':'Équiper';b.setAttribute('aria-label',b.title+' '+nom(t));b.disabled=!libre||(!on&&!a.rosace.includes(null));b.onclick=e=>{e.stopPropagation();equipe(t)};l.append(b)}
+  if(place(t)&&!pose(t)){const b=talEl('button','tal-pose','+');b.type='button';b.title='Équiper';b.setAttribute('aria-label',b.title+' '+nom(t));b.disabled=!libre||!a.rosace.includes(null);b.onclick=e=>{e.stopPropagation();equipe(t)};l.append(b)}
   tirable(l,t);return l};
  const colonne=(titre,l,groupe)=>talEl('section','ao-panneau tal-colonne',talEl('div','tal-tete',talEl('h4','',titre),talEl('b','',l.length||'0')),talEl('i','tirage-filet'),talEl('div','tal-liste',groupe&&l.length&&titreFilet(groupe),...l.map(ligne)));
  // Les filtres, sans tout redessiner : la frappe garde son champ.
@@ -117,7 +116,7 @@ let amsOnglet='';
 function ongletsAmeliorations(l,a,titre){const lots=[['generiques','Génériques',l.filter(estGenerique)],['specifiques','Spécifiques',l.filter(x=>!estGenerique(x))]],
   boite=talEl('div','ams-onglets'),barre=talEl('div','vit-onglets'),liste=talEl('div','ams-liste'),fois=x=>x.reduce((s,t)=>s+(t.fois||1),0);barre.setAttribute('role','tablist');
  const montre=k=>{[...barre.children].forEach((b,i)=>{const on=lots[i][0]===k;b.classList.toggle('actif',on);b.setAttribute('aria-selected',String(on))});const lot=lots.find(([c])=>c===k)[2];
-  liste.replaceChildren(...(lot.length?lot.map(x=>{const c=marqueAmelioration(talTexte(x,a,'tal-texte tal-amelioration'));c.dataset.rarete=rareteTalent(x);return c}):[talEl('p','tal-aide','Aucune.')]))};
+  liste.replaceChildren(...(lot.length?lot.map(x=>marqueAmelioration(talTexte(x,a,'tal-texte tal-amelioration'),x)):[talEl('p','tal-aide','Aucune.')]))};
  lots.forEach(([k,nom,lot])=>{const b=talEl('button','vit-onglet lien-fiche',nom,talEl('b','',lot.length?fois(lot):'0'));b.type='button';b.setAttribute('role','tab');b.onclick=()=>{amsOnglet=k;montre(k)};barre.append(b)});
  boite.append(titreFilet(titre),barre,liste);montre(amsOnglet||(lots[0][2].length?'generiques':'specifiques'));return boite}
 /* La rosace : les sept places à la disposition de la Table (refonte.css, data-rang), l'Attaque au milieu, fixe. */

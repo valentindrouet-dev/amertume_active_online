@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.668","d":"2026-12-30","t":"Billes d'amélioration et bonus regroupés"},
 {"v":"1.667","d":"2026-12-29","t":"Combat à une porte débloqué, et objets donnés par glisser"},
 {"v":"1.666","d":"2026-12-29","t":"Quantités dans la police des dégâts"},
 {"v":"1.665","d":"2026-12-29","t":"Dés et DEF ajustés au carré, quantités dans un rond"},

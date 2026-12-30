@@ -388,13 +388,12 @@ dialog#fiche-fenetre:not(#x){width:min(1640px,100vw - 116px);max-width:none;heig
 .tal-ligne[hidden]{display:none}
 .tal-ligne:hover{background:#B9DAF01A}
 .tal-ligne.choisie{background:linear-gradient(90deg,#C1B0FD1F,#0D1B3B70);box-shadow:inset 0 0 0 1.5px #F6CB73}
-.tal-ligne.choisie b{color:#F6CB73}
+.tal-ligne.choisie .tal-nom>b{color:#F6CB73}
 .tal-ligne:focus-visible,.tal-rond:focus-visible{outline:3px solid #FFF4AD;outline-offset:1px}
 .tal-nom{display:grid;flex:1;min-width:0;line-height:1.2}
 .tal-nom b{font-weight:500;overflow-wrap:anywhere}
 .tal-nom small{font-size:.82em}
 #arbres .tal-pose{display:grid;place-items:center;flex:none;width:26px;height:26px;min-width:0;min-height:0;margin:0;padding:0;border:1px solid #7295BD;border-image:none;border-radius:50%;background:#0D1D41B8;box-shadow:none;color:#BEDAFD;font:500 15px/1 var(--ac-police);text-shadow:none}
-#arbres .tal-pose.on{border-color:#46DCC0;background:#0B564E;color:#E3EFFF}
 #arbres .tal-pose:disabled{opacity:.5}
 .tal-fiche{gap:.7em}
 #arbres .tal-page>div>.tal-fiche{overflow:auto}
@@ -417,9 +416,12 @@ dialog#fiche-fenetre:not(#x){width:min(1640px,100vw - 116px);max-width:none;heig
 .talent-detail .talent-separe{display:flex;align-items:center;gap:8px;margin:3px 0 0;font-size:12px;line-height:1.1;color:var(--muted)}
 .talent-separe::before,.talent-separe::after{content:'';flex:1;height:1px;background:currentColor;opacity:.45}
 .recharge{white-space:nowrap}.recharge.amelioree{color:#7BE07F;font-weight:700}
-.tal-texte.tal-amelioration{position:relative;padding-left:1.6em}
+.am-billes{display:inline-flex;gap:.3em;vertical-align:-.2em}
+.am-bille{position:relative;flex:none;width:1.1em;height:1.1em;container-type:size}
+.am-bille>.am-marque{display:block;width:100%;height:100%;margin:0}
+.tal-texte.tal-amelioration{position:relative;padding-left:calc(1.4em*var(--billes,1) + .2em)}
 .tal-amelioration+.tal-amelioration{margin-top:-.35em}
-.tal-amelioration>.am-marque{position:absolute;left:0;top:.15em;width:1.1em;height:1.1em}
+.tal-amelioration>.am-billes{position:absolute;left:0;top:.15em}
 /* La rosace de la fiche : la même figure qu'à la Table, à l'échelle de son cadre. */
 .tal-rosace{position:relative;flex:1;min-height:0;container-type:size}
 .tal-rosace>.tal-rond{--u:min(100cqw/390,100cqh/305);--x:0;--y:0;--t:calc(84*var(--u));position:absolute;left:calc(50% + (90 + var(--x))*var(--u) - var(--t)/2);top:calc(50% + (38 + var(--y))*var(--u) - var(--t)/2);cursor:pointer}

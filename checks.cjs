@@ -1080,7 +1080,11 @@ assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),25
   const carte=id=>({id,bonus:[]}),h={hero:true,role:'Gardien',talents:['a1','am'],tirages:{faits:[1,2].map(()=>({cartes:[carte('am'),carte('p')],pris:[0]}))}};
   assert.equal(C.ajustements([{talent:de('am'),code:{cle:'ajuste'},params:de('am').params}],de('a1'),h).degats,4,'+2 Dégâts deux fois : +4');assert.ok(C.talentsTirables(h,2,T).ames.some(t=>t.id==='am'),'elle peut encore sortir');
   assert.deepEqual(C.ameliorationsCumulees(h,[de('aM'),de('am')]).map(t=>[t.id,t.fois]),[['am',2],['aM',1]],'une ligne, la plus commune d’abord');
-  assert.deepEqual([C.texteAjuste({degats:2},2),C.texteAjuste({etat:'Feu'},2),C.texteAjuste({de:'red'},2),C.texteAjuste({degats:2})],['+4 Dégâts','Inflige Feu 2','+{rouge}{rouge} Dégâts','+2 Dégâts']);
+  assert.deepEqual([[[{degats:2},2]],[[{etat:'Feu'},2]],[[{de:'red'},2]],[[{degats:2}]],[[{pourcent:10}],[{pourcent:50}]],[[{etat:'Aveugle'}],[{etat:'Aveugle'}]]].map(C.texteAjuste),['+4 Dégâts','Inflige Feu 2','+{rouge}{rouge} Dégâts','+2 Dégâts','Temps de Recharge −55 %','Inflige Aveugle']);
+  // v1.668 : le même bonus sur une ligne, d'où qu'il vienne ; un texte écrit par le MJ et une spécifique gardent la leur.
+  {const g=(id,rarete,params,effects='')=>({id,type:'ame',effet:'ajuste',rarete,params,effects}),l=[g('v','peu',{degats:2}),g('b','normal',{degats:1}),g('r','peu',{pourcent:10}),g('n','epique',{de:'black'}),g('w','peu',{degats:2}),g('q','rare',{pourcent:50}),g('m','rare',{degats:5},'Un texte à lui.'),{id:'s',type:'ame',rarete:'normal',effects:'Onde.'}];
+   assert.deepEqual(C.ameliorationsCumulees({talents:[]},l).map(t=>[t.effects,t.fois,t.billes]),[['+5 Dégâts',3,{normal:1,peu:2}],['Onde.',1,{normal:1}],['Temps de Recharge −55 %',2,{peu:1,rare:1}],['Un texte à lui.',1,{rare:1}],['+{noir} Dégâts',1,{epique:1}]]);
+   assert.deepEqual(C.raretesPrises({talents:[]},l),{normal:2,peu:3,rare:2,epique:1})}
   C.poseTirage(h,0,h.tirages.faits[0].cartes,[1],T);assert.deepEqual(h.talents,['a1','am','p']);C.poseTirage(h,1,h.tirages.faits[1].cartes,[],T);assert.deepEqual(h.talents,['a1','p']);}
  finally{delete global.catalog}}
 /* Un aventurier dont le centre mord sur la matière ne voit pas à travers elle : un donjon d'un seul
@@ -4834,7 +4838,7 @@ assert.ok(page.includes('<div class="sheet-head"><span class="avatar sheet-logo"
 {const src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8');
  assert.ok(src.includes("const VARIABLES_TALENT={")&&src.includes(" orbes:{teinte:'#3f7bc0',val:a=>orbesDuTour(a)},")&&src.includes(" endu:{stat:'endu',val:a=>enduAffichee(a)},")
   &&src.includes(" degats:{stat:'dmg',val:a=>degatsDe(a)},")&&src.includes("function texteEnrichi(el,texte,noms,a=null){")
-  &&src.includes("el.append(c>=0?deDansTexte(c):et?etatDansTexte(et):pl?plasmaDansTexte():motVariable(k,v,a));")&&src.includes("if(dit)texteEnrichi(e,dit,noms,a);")&&src.includes("texteEnrichi(e,tx,x.fois>1?nomsDeLArbre(t,tx):noms,a);if(cls)marqueAmelioration(e);g.append(e)}")
+  &&src.includes("el.append(c>=0?deDansTexte(c):et?etatDansTexte(et):pl?plasmaDansTexte():motVariable(k,v,a));")&&src.includes("if(dit)texteEnrichi(e,dit,noms,a);")&&src.includes("texteEnrichi(e,tx,x.fois>1?nomsDeLArbre(t,tx):noms,a);if(cls)marqueAmelioration(e,x);g.append(e)}")
   &&feuille.includes(".mot-variable.sans-valeur{text-decoration:underline dotted;"),'les variables des descriptions');}
 /* v0.576 — Un nouveau type de talent : Mouvement. */
 {const page=fs.readFileSync('index.html','utf8'),src=fs.readFileSync('editor.js','utf8'),feuille=fs.readFileSync('editor.css','utf8'),vivant=fs.readFileSync('live.js','utf8'),partage=fs.readFileSync('shared.js','utf8');

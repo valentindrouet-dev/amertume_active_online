@@ -3214,7 +3214,7 @@ function nomsDeLArbre(t,plus=''){const c=t&&lisChemin(t),fam=talentFamily(c&&tal
  (catalog.talents||[]).forEach(x=>{if(!x||estVide(x)||estBonus(x)||talentFamily(x)!==fam)return;
   const n=clair(x.name);if(n&&typeof ETATS_JEU!=='undefined'&&ETATS_JEU.some(e=>e.toLowerCase()===n.toLowerCase()))return;
   if(n&&!parNom.has(cleNomTalent(n)))parNom.set(cleNomTalent(n),TEINTES_TALENTS[talentType(x)[0]])});
- if(plus)parNom.set(cleNomTalent(plus),TEINTES_TALENTS.ame);if(!parNom.size)return null;
+ if(plus)parNom.set(cleNomTalent(plus.replace(/^Temps de /,'')),TEINTES_TALENTS.ame);if(!parNom.size)return null;
  const q=x=>x.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&').replace(/ /g,'\\s+');
  const motifs=[...parNom.keys()].sort((x,y)=>y.length-x.length).map(q);
  // Un passage en **gras** reste entier : il n'est pas coupé par un nom.
@@ -3269,8 +3269,12 @@ function lignesAttaque(a){if(!a)return [];const e=elementDe(a);
  return sansAmeliorationsRemplacees((a.talents||[]).map(talent).filter(ameliorAttaque)).map(x=>{const y=!lisChemin(x)&&ameliorationsTenues(a,x).remplace||x;
   return talentAuPalier(talentPourElement(y,e),palierDe(a,y)).effects||''}).filter(Boolean)}
 function lignesEnPastilles(d,lignes){(lignes||[]).forEach(tx=>{const e=document.createElement('p');e.className='palier-effet amelioration';texteEnrichi(e,tx);marqueAmelioration(e);d.append(e)})}
-// v1.492 : dans une bulle, une amélioration se dit par l'icône de Marque en tête de sa ligne.
-function marqueAmelioration(e){e.prepend(iconeMarque('marque-ico am-marque'),' ');return e}
+// v1.668 : une bille de Marque par rareté, son nombre au coin s'il y en a plusieurs, comme un dé.
+function billesAmelioration(raretes){const s=talEl('span','am-billes');Object.entries(raretes).forEach(([k,n])=>{const b=talEl('span','am-bille',iconeMarque('marque-ico am-marque'),n>1&&talEl('b','de-nombre',String(n)));
+  b.dataset.rarete=k;b.title=RARETES_TALENT.find(([r])=>r===k)[1]+(n>1?' × '+n:'');s.append(b)});return s}
+// v1.492 : en tête de sa ligne, une amélioration porte l'icône de Marque ; v1.668 : « x », l'amélioration, lui donne ses billes.
+function marqueAmelioration(e,x){if(!x){e.prepend(iconeMarque('marque-ico am-marque'),' ');return e}
+ const r=x.billes||{[rareteTalent(x)]:1};e.dataset.rarete=rareteTalent(x);e.style.setProperty('--billes',Object.keys(r).length);e.prepend(billesAmelioration(r),' ');return e}
 const bonusAttaque=(a,at)=>!at||hasState(a,'Affaibli')||at.useOwnDamage===false?0:degatsDe(a,at.range)+(typeof rageContact==='function'?rageContact(a,at.range):0);
 // Sa bulle, celle de la barre d'Actions : le nom, les dés et le bonus de dégâts, puis ce qui l'améliore.
 // Ce que fait l'Attaque, selon l'arme en main : au contact, ou à distance.
@@ -6578,7 +6582,7 @@ function bulleTalent(t,{a=null,vu:vu0=x=>x,verrou='',note='',des=null,cout=false
   // Dans l'arbre, chaque rond dit son propre texte : les améliorations ne jouent qu'au dehors.
   // Une amélioration de l'Attaque se lit dans la bulle de l'Attaque, pas dans celle du talent qui la porte.
   if(a&&!cout&&!lisChemin(t)){const {ams,remplace}=ameliorationsTenues(a,t);
-   const ligneAm=(x,cls)=>{const tx=texteDuTalent(talentAuPalier(vu(x),palierDe(a,x)));if(!tx)return;const e=document.createElement('p');e.className='palier-effet'+(cls?' '+cls:'');e.dataset.rarete=rareteTalent(x);texteEnrichi(e,tx,x.fois>1?nomsDeLArbre(t,tx):noms,a);if(cls)marqueAmelioration(e);g.append(e)},separe=()=>g.append(talEl('p','talent-separe',talEl('span','','Améliorations')));
+   const ligneAm=(x,cls)=>{const tx=texteDuTalent(talentAuPalier(vu(x),palierDe(a,x)));if(!tx)return;const e=document.createElement('p');e.className='palier-effet'+(cls?' '+cls:'');texteEnrichi(e,tx,x.fois>1?nomsDeLArbre(t,tx):noms,a);if(cls)marqueAmelioration(e,x);g.append(e)},separe=()=>g.append(talEl('p','talent-separe',talEl('span','','Améliorations')));
    /* « Remplace le texte du talent » : le texte de base cède la place à celui du chemin qui le
       dit — un seul chemin par talent. Sur ce chemin, la dernière amélioration tenue fait le texte. */
    if(remplace){g.replaceChildren();ligneAm(remplace,'')}
@@ -6587,7 +6591,7 @@ function bulleTalent(t,{a=null,vu:vu0=x=>x,verrou='',note='',des=null,cout=false
   if(cout&&ams&&!lisChemin(t)){const l=ameliorationsDe(t);if(l.length)separe();
    l.forEach(x=>{
     const tenu=!!a&&(a.talents||[]).includes(x.id),tx=texteDuTalent(talentAuPalier(vu(x),tenu?Math.max(1,palierDe(a,x)):1));if(!tx)return;
-    const e=document.createElement('p');e.dataset.rarete=rareteTalent(x);e.className='palier-effet amelioration'+(a&&!tenu?' non-acquise':'');texteEnrichi(e,tx,noms,a);g.append(marqueAmelioration(e))})}
+    const e=document.createElement('p');e.className='palier-effet amelioration'+(a&&!tenu?' non-acquise':'');texteEnrichi(e,tx,noms,a);g.append(marqueAmelioration(e,x))})}
   }
  // v0.858 : l'Incident du talent, à la ligne : « Incident : … », le mot en bordeaux et en italique.
  if(!bonus&&typeof t.incident==='string'&&t.incident.trim()&&!(a&&typeof sansIncident==='function'&&sansIncident(a,talentCode(t)))){const e=document.createElement('p');e.className='palier-effet talent-incident';
