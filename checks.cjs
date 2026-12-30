@@ -6578,7 +6578,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
  assert.equal(creusetAttaque({dice:{white:2,red:1}},R),7);assert.equal(creusetAttaque({dice:{white:2,red:1},targets:'all'},R),16);assert.equal(creusetAttaque({dice:{white:2,red:1}},R,1,.5),3);
  assert.equal(creusetAttaque({dice:{white:1},etats:['Feu','Au sol'],crans:{Feu:{degats:2}}},R),10);
  assert.equal(creusetTalent({id:'a',type:'pass',effects:'2 dés rouges'},R),9);assert.equal(creusetTalent({id:'a',type:'pass',effet:'hantisesel',effects:'2 dés rouges'},R),0);assert.equal(creusetTalent({id:'a',type:'act'},{...R,talents:{a:3}}),3);
- assert.equal(creusetPrix(nu,{...R,xp:.5}).xp,8)}
+ assert.equal(creusetPrix(nu,R).xp,8);assert.equal(creusetPrix(nu,{...R,xp:1}).xp,16)}
 /* v1.623 — Frappe AAO : le compte des coups suit l'attaquant ; un autre repart de zéro sans effacer les chiffres lisibles ; un 0 ne compte pas. */
 {const c={window:{devicePixelRatio:1}};vm.createContext(c);vm.runInContext(fs.readFileSync('frappe.js','utf8'),c);const F=c.window.FrappeAAO;let d;
  [145,98,228,109,131].forEach((value,i)=>{d=F.push(d,{value,t:i*185,series:'a'})});assert.deepStrictEqual([d.count,d.total,d.hits.length],[5,711,4],'5 HITS 711');
