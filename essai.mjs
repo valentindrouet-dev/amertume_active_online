@@ -1014,7 +1014,7 @@ try{
     const l=[...document.querySelectorAll('#niveaux-xp input')],o={visible:!$('bloc-niveaux').hidden,n:l.length};
     if(a&&l[0]){a.xp=60;l[0].value='50';l[0].dispatchEvent(new Event('change'));o.niv=a.level;o.valide=niveauxXpValides(catalog.niveauxXp)&&catalog.niveauxXp[1]===50}
     if(avant===undefined)delete catalog.niveauxXp;else catalog.niveauxXp=avant;if(a){Object.assign(a,g);niveauxHeros()}renderSettings();return o});
-   dit(r.absent||(r.visible&&r.n===29&&r.niv===2&&r.valide),'Niveaux d’XP réglables chez le MJ, niveaux 2 à 30',JSON.stringify(r))}
+   dit(r.absent||(r.visible&&r.n===49&&r.niv===2&&r.valide),'Niveaux d’XP réglables chez le MJ, niveaux 2 à 50',JSON.stringify(r))}
   // v1.501 : la poussière d'une course, dans le sens du pas, derrière le socle ; l'anneau de l'Analyse ; la bulle d'un talent qui attend, au cadre de son type.
   {const r=await p.evaluate(()=>{const e=actors.find(a=>!a.hero&&!a.horsCarte&&alive(a)),o={};if(!e)return {absent:true};vfxRecents.clear();const s=mapSize(),d=tokenOf(e)*2.5;
     poussiereCourse(e,{x:e.x-d/s.width*100,y:e.y},null,false);const el=document.querySelector('#floaters .vfx-poussiere');
@@ -1118,14 +1118,14 @@ try{
      o.adverse=await coup(()=>encaisse(a,1,e,'',null,F),/^adverse,1,$/);o.opportunite=await coup(()=>encaisse(e,4,a,' ⚠',null,F),/^,0\.72,$/);o.distant=await coup(()=>flottantRecu({texte:'−8',logo:'perte',a:{id:e.id},detail:{nature:'reac'}}),/^reac,1,$/)}
     finally{frappes.hit=frappe;degatsMontres=vu;catalog.talents.length=n;[a,e].forEach((z,k)=>{Object.keys(z).forEach(c=>delete z[c]);Object.assign(z,av[k])});selected=se;basculerMode(mode?'combat':'exploration',true);render()}return o});
    dit(Object.values(r).every(Boolean),'v1.673 : chiffres des talents plus grands et à leur couleur ; soins et XP dans la même police',JSON.stringify(r))}
-  // v1.674 : une créature du niveau 1 au 30, ses icônes, ses bulles ; « Inflige », l'icône, l'état ; un état des combats sans étoile.
+  // v1.674 : une créature du niveau 1 au 50, ses icônes, ses bulles ; « Inflige », l'icône, l'état ; un état des combats sans étoile.
   {const r=await p.evaluate(async()=>{const o={},att=n=>new Promise(f=>setTimeout(f,n)),n=catalog.talents.length,na=actors.length,a=actors.find(x=>x.hero&&!x.horsCarte),i=catalog.monsters.findIndex(x=>!x.pnj),m=catalog.monsters[i],av=structuredClone(m),lu=livreVu.bestiary;
     catalog.talents.push({id:'q-m',name:'q-m',type:'pass',effet:'mannequin',famille:'Zz',params:{},effects:'Ne bouge pas.'});const obj=catalog.items.find(x=>x.category==='weapon');
     Object.assign(m,{pv:20,damage:4,xp:10,talents:['q-m'],inventaire:[obj.id]});
     try{showPage('bestiary');livreVu.bestiary=m.id;niveauFiche=1;renderBestiary();const f=()=>document.getElementById('bestiary-fiche'),v=()=>[...f().querySelectorAll('.stat-row.en-icones strong')].map(x=>x.textContent.trim()),r=f().querySelector('input[type=range]'),un=v();
-     r.value=30;r.dispatchEvent(new Event('input',{bubbles:true}));const trente=v();o.icones=f().querySelectorAll('.stat-row.en-icones :is(.stat-ico,.ecu)').length===4;o.un=un.join()==='20,+ 4,10';o.trente=trente.join()==='78,+ 16,39'&&r.isConnected;
-     o.bulles=true;for(const [k,t] of [[0,'q-m'],[1,obj.name]]){const l=f().querySelectorAll('.livre-groupe .livre-lignes>p')[k];l.scrollIntoView({block:'center'});l.dispatchEvent(new PointerEvent('pointerenter'));await att(200);const b=document.querySelector('.bulle');o.bulles=o.bulles&&!!b&&b.textContent.includes(t);fermerBulle()}
-     [...f().querySelectorAll('button')].find(x=>x.textContent==='Sur la table').click();const pose=actors.at(-1);o.pose=actors.length===na+1&&pose.level===30&&pose.max===78}
+     r.value=50;r.dispatchEvent(new Event('input',{bubbles:true}));const haut=v();o.icones=f().querySelectorAll('.stat-row.en-icones :is(.stat-ico,.ecu)').length===4;o.un=un.join()==='20,+ 4,10';o.haut=haut.join()==='118,+ 24,59'&&r.isConnected;
+     o.bulles=true;for(const [k,t] of [[0,'q-m'],[1,obj.name]]){const l=f().querySelectorAll('.livre-groupe .livre-lignes>p')[k];l.scrollIntoView({block:'center'});await att(300);l.dispatchEvent(new PointerEvent('pointerenter'));const b=document.querySelector('.bulle');o.bulles=o.bulles&&!!b&&b.textContent.includes(t);fermerBulle()}
+     [...f().querySelectorAll('button')].find(x=>x.textContent==='Sur la table').click();const pose=actors.at(-1);o.pose=actors.length===na+1&&pose.level===50&&pose.max===118}
     finally{actors.length=na;Object.keys(m).forEach(k=>delete m[k]);Object.assign(m,av);niveauFiche=1;livreVu.bestiary=lu;catalog.talents.length=n;fermerBulle();showPage('table')}
     const d=document.createElement('div'),aj=(etat,effects='')=>talTexte({id:'q',name:'q',type:'ame',effet:'ajuste',params:{etat},effects});d.append(aj('Poison'),aj('Au sol','Inflige **Au sol**'));o.inflige=d.querySelectorAll('.etat-texte').length===2&&!d.querySelector('.de-texte')&&/Inflige\s+Poison/.test(d.textContent)&&!/[{}[\]]/.test(d.textContent);
     render();floatNumber(a,'✦ Feu 2','perte');floatNumber(a,'✦ Inconnu','perte');await att(450);const t=[...document.querySelectorAll('.floater')];o.combat=t.some(x=>x.dataset.texte==='Feu 2'&&x.querySelector('img.icone-etat'))&&t.some(x=>x.dataset.texte==='✦ Inconnu');return o});

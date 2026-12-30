@@ -689,8 +689,8 @@ function normalizeCatalog(c){c||={};c.items||=[];c.monsters||=[];c.talents||=[];
  if(Array.isArray(c.semisForge)&&!c.semisForge.includes('xp-124')){delete c.niveauxXp;c.semisForge.push('xp-124')}
  // v1.505 : l'XP se cumule jusqu'aux paliers de niveau, chacun valant 1 Marque : la puce « 1 Marque tous les 100 XP » réécrite par le MJ se met à jour, une fois.
  if(Array.isArray(c.semisForge)&&!c.semisForge.includes('texte-xp-niveaux')){const t=c.textesFiche;if(t&&Array.isArray(t.xp)&&t.xp.some(x=>/tous les 100/i.test(x)))t.xp=t.xp.flatMap(x=>/tous les 100/i.test(x)?['Votre XP se cumule pour atteindre les paliers de niveau','À chaque niveau, vous gagnez 1 Marque']:[x]);c.semisForge.push('texte-xp-niveaux')}
- // v1.123 : des paliers d'XP réglés sur 20 niveaux gagnent les niveaux 21 à 40, aux marches d'origine.
- if(Array.isArray(c.niveauxXp)&&c.niveauxXp.length===20&&niveauxXpValides([...c.niveauxXp,...NIVEAUX_XP.slice(20).map((v,k)=>c.niveauxXp[19]+v-NIVEAUX_XP[19])]))c.niveauxXp=[...c.niveauxXp,...NIVEAUX_XP.slice(20).map(v=>c.niveauxXp[19]+v-NIVEAUX_XP[19])];
+ // v1.123 : des paliers d'XP réglés sur 20 niveaux gagnent les suivants, aux marches d'origine ; v1.675 : de 40 à 50 aussi.
+ if(Array.isArray(c.niveauxXp)&&[20,40].includes(c.niveauxXp.length)){const n=c.niveauxXp.length,l=[...c.niveauxXp,...NIVEAUX_XP.slice(n).map(v=>c.niveauxXp[n-1]+v-NIVEAUX_XP[n-1])];if(niveauxXpValides(l))c.niveauxXp=l}
  // Les paliers d'XP réglés à la main : gardés s'ils tiennent et diffèrent de ceux d'origine.
  if(!niveauxXpValides(c.niveauxXp)||c.niveauxXp.every((v,i)=>v===NIVEAUX_XP[i]))delete c.niveauxXp;
  if(Array.isArray(c.ongletsJoueurs))c.ongletsJoueurs=ONGLETS.map(([k])=>k).filter(k=>k!=='maps'&&(k==='table'||c.ongletsJoueurs.includes(k)));else delete c.ongletsJoueurs;

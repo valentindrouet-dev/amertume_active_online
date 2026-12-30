@@ -18,7 +18,10 @@ assert.equal(cat.items.filter(i=>i.category==='weapon').length,14);assert.equal(
 // v1.642 : les dés d'un adversaire montent de 10 % par niveau, bonus et saignée à part ; la bulle dit les mêmes nombres.
 {const C=require('./combat.js'),coup=(level,def=0)=>C.resolveAttack({dice:[[5,0],[4,0]],def,dmg:3,bleed:1,roll:()=>1,dixiemes:C.dixiemesNiveau({level})});
  assert.equal(coup(1).damage,13);assert.ok(!('niveau' in coup(1)));assert.equal(coup(6).damage,18);assert.equal(coup(6).niveau,5);assert.equal(coup(6,6).damage,0,'rien ne passe, rien ne monte');
- const a=C.degatsPoignee({white:2},3),b=C.degatsPoignee({white:2},3,15);assert.deepEqual([a.min,a.max,b.min,b.max],[5,15,6,21]);assert.equal(C.dixiemesNiveau({hero:true,level:9}),10)}
+ const a=C.degatsPoignee({white:2},3),b=C.degatsPoignee({white:2},3,15);assert.deepEqual([a.min,a.max,b.min,b.max],[5,15,6,21]);assert.equal(C.dixiemesNiveau({hero:true,level:9}),10);
+ // v1.675 : jusqu'au niveau 50, sans perte au retour.
+ const neuf=()=>({hp:23,max:23,def:2,dmg:6,xp:15,level:1}),lit=a=>[a.level,a.hp,a.max,a.def,a.dmg,a.xp].join();assert.equal(lit(C.poseNiveauAdv(neuf(),99)),'50,136,136,12,35,89');
+ for(let n=1;n<=50;n++)assert.equal(lit(C.poseNiveauAdv(C.poseNiveauAdv(neuf(),n),1)),'1,23,23,2,6,15','retour du niveau '+n)}
 const {resolveAttack:r}=require('./combat.js');assert.equal(r({dice:[[5,0]],def:3,dmg:0,roll:()=>2}).damage,5); // Le 5 passe la DEF 3.
 /* L'os qui double s'en va avant tout : ni critique, ni échec, ni dégâts avec lui. */
 assert.equal(r({dice:[[6,0],[6,1]],def:0,dmg:0,roll:()=>2}).critical,false);      // 6 blanc + 6 os : pas de critique.
@@ -1030,7 +1033,7 @@ assert.equal(readStat('def','900',2),6);                       // Au-delà de la
 assert.equal(readStat('def','-4',2),0);
 assert.equal(readStat('vie','7,5',1),7.5);                     // La virgule vaut le point.
 assert.equal(readStat('endu','3.9',1),3);                      // Une endurance ne se coupe pas en quatre.
-assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),25);assert.equal(readStat('level','45',1),30);
+assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),25);assert.equal(readStat('level','65',1),50);
 // L'XP paie les talents : il reste l'XP gagnée moins le prix de ce qu'on tient ; le niveau suit toute l'XP.
 {const {xpDisponible,marquesGagnees}=require('./combat.js');const T=[{id:'a',famille:'Métier · Forgeron',couts:[1,0,0]},{id:'b',famille:'Métier · Forgeron',couts:[3,0,0]}];
  // v1.479 : en Marques — une par niveau (niveau 1 : 1 Marque ; 550 XP : niveau 3).
@@ -1046,7 +1049,7 @@ assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),25
  global.catalog={classes:[{name:'Gardien'},{name:'Mystique'}],talents:T};
  try{assert.deepEqual(['ini','a0','a1','p','a10','am','aM','gen','esp','met'].map(id=>C.coutPalier(de(id),1)),[0,0,0,0,0,0,0,0,0,4],'rien à payer pour ce qui se tire');
   assert.equal(C.xpDisponible({xp:650,talents:['ini','a0','a1','am','met']},T),0,'seul le métier coûte');
-  assert.equal(C.niveauDeXp(99999999),30,'niveau maximum 30');assert.equal(C.xpDuNiveau({xp:99999999}).pour,0);
+  assert.equal(C.niveauDeXp(99999999),50,'niveau maximum 50');assert.equal(C.xpDuNiveau({xp:99999999}).pour,0);
   assert.deepEqual([C.xpDuNiveau({xp:0}).pour,C.xpDuNiveau({xp:350}).dans,C.xpDuNiveau({xp:350}).pour,C.xpDuNiveau({xp:350}).niveau],[100,50,350,3],'l’XP du niveau en cours');
   assert.deepEqual(['am','aM','bq','a1'].map(id=>C.rareteTalent(de(id))),['peu','epique','rare','normal'],'une majeure d’avant est épique, un talent est normal');
   // Un ancien aventurier : l'offert et le métier restent, le reste se regagne, un tirage par niveau monté.
@@ -1109,8 +1112,8 @@ assert.equal(readStat('level','9',1),9);assert.equal(readStat('level','25',1),25
  const a1={id:'a1',effet:'x',chemin:ch(1)},a2={id:'a2',effet:'y',chemin:ch(2)},a3={id:'a3',effet:'y',chemin:ch(2),remplacePrecedente:true};
  assert.deepEqual(sansAmeliorationsRemplacees([a1,a2]).map(t=>t.id),['a1','a2']);assert.deepEqual(sansAmeliorationsRemplacees([a1,a3]).map(t=>t.id),['a3']);}
 // Le niveau d'un aventurier suit son XP, palier par palier.
-{const {niveauDeXp,NIVEAUX_XP,writeStat}=require('./combat.js');assert.equal(NIVEAUX_XP.length,40);
- assert.deepEqual([0,99,100,299,300,650,1149,1150,5000,99999,100000,9999999].map(niveauDeXp),[1,1,2,2,3,4,4,5,10,30,30,30]); // v1.485 : niveau maximum 30
+{const {niveauDeXp,NIVEAUX_XP,writeStat}=require('./combat.js');assert.equal(NIVEAUX_XP.length,50);
+ assert.deepEqual([0,99,100,299,300,650,1149,1150,5000,99999,100000,169999,170000,9999999].map(niveauDeXp),[1,1,2,2,3,4,4,5,10,39,40,49,50,50]); // v1.675 : niveau maximum 50
  const h={hero:true,xp:0,level:1};writeStat(h,'xp','14000');assert.equal(h.level,16);
  const m={hero:false,xp:0,level:3};writeStat(m,'xp','900');assert.equal(m.level,3,'un adversaire garde le niveau qu’on lui donne');}
 assert.equal(readStat('inconnue','5',2),2);                    // Une clé qui n'existe pas ne s'invente pas.

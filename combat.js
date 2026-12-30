@@ -3588,7 +3588,7 @@ function applyHeal(a,montant){const gagne=Math.min(Math.max(0,a.max-a.hp),Math.m
    la valeur d'avant, ou s'arrête à la borne. La virgule vaut le point : on tape
    comme on écrit. */
 const STAT_LIMITS={hp:[0,99999],max:[1,99999],def:[0,6],dmg:[0,999],xp:[0,9999999],
- level:[1,30],endu:[1,999],pvBonus:[-9999,9999],skill:[0,30],
+ level:[1,50],endu:[1,999],pvBonus:[-9999,9999],skill:[0,30],
  vie:[-99,999,true],   // Sous zéro : les VIE données par l'espèce, les talents et l'équipement se perdent aussi.
  vieMax:[1,999,true],
  pv:[1,99999],damage:[0,999]};   // pv et damage : les noms du bestiaire.
@@ -3675,9 +3675,10 @@ function conversionDegats(texte,combien=6){const dnd=lireDegatsDnd(texte);if(dnd
  const r={moyenne,min:dnd.des.reduce((s,d)=>s+d.n,0),max:dnd.des.reduce((s,d)=>s+d.n*d.f,0),propositions:pris.sort(tri)};
  if(CONVERSIONS_VUES.size>200)CONVERSIONS_VUES.clear();CONVERSIONS_VUES.set(cle,r);
  return {...dnd,...r,propositions:r.propositions.map(p=>({...p,des:{...p.des}}))}}
-// v1.124 : la table du MJ — 40 niveaux, l'XP cumulée qu'il faut pour chacun (100 000 au niveau 40).
+// v1.124, v1.675 : la table du MJ — 50 niveaux, l'XP cumulée qu'il faut pour chacun (100 000 au niveau 40, 170 000 au 50).
 const NIVEAUX_XP=[0,100,300,650,1150,1750,2450,3200,4050,5000,6050,7200,8450,9800,11250,12800,14450,16200,18050,20000,
- 22100,24400,26900,29600,32500,35600,38900,42400,46100,50000,54100,58400,62900,67600,72500,77600,82900,88400,94100,100000];
+ 22100,24400,26900,29600,32500,35600,38900,42400,46100,50000,54100,58400,62900,67600,72500,77600,82900,88400,94100,100000,
+ 106100,112400,118900,125600,132500,139600,146900,154400,162100,170000];
 /* Les paliers d'XP se règlent à la main, par le MJ : la partie les porte (catalog.niveauxXp), autant de
    niveaux que d'origine, le premier à 0, chacun au-dessus du précédent. Sans réglage valable, ceux d'origine. */
 const XP_PALIER_MAX=9999999;
@@ -3691,8 +3692,8 @@ function seuilsXp(){const l=typeof catalog!=='undefined'&&catalog?catalog.niveau
 // v1.479 : la Marque en cours est le niveau en cours — l'XP repart de 0 à chaque niveau, sur ce que le suivant demande.
 function xpDuNiveau(a){const xp=Math.max(0,Math.trunc(Number(a&&a.xp))||0),s=seuilsXp(),niveau=niveauDeXp(xp),bas=s[niveau-1]||0,haut=niveau<NIVEAU_MAX?s[niveau]:0;
  return {niveau,dans:xp-bas,pour:haut>bas?haut-bas:0,bas}}
-// v1.485 : le niveau maximum est 30 ; l'XP au-delà ne fait plus monter.
-const NIVEAU_MAX=30;
+// v1.675 : le niveau maximum est 50 (30 avant) ; l'XP au-delà ne fait plus monter.
+const NIVEAU_MAX=50;
 function niveauDeXp(xp){const n=Math.max(0,Math.trunc(Number(xp))||0);let niv=1;seuilsXp().forEach((s,i)=>{if(n>=s)niv=i+1});return Math.min(NIVEAU_MAX,niv)}
 function writeStat(a,cle,texte){if(!a||!STAT_LIMITS[cle])return null;
  const v=readStat(cle,texte,a[cle]);a[cle]=v;
