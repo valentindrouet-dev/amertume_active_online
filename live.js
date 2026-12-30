@@ -31,6 +31,7 @@ const CHAMPS_ACTEUR_MJ=['vu','revealed','hidden','numero','element','pnj','align
 CHAMPS_ACTEUR_MJ.push('enAttente');CHAMPS_VIVANTS.push('enAttente');
 // v0.915 : le Charme retient qui l'a charmé ; Sang Féerique, le combat où il a servi.
 CHAMPS_VIVANTS.push('charmePar','sangFeerique');
+CHAMPS_VIVANTS.push('echelle'); // v1.676 : la montée des niveaux qu'un adversaire a reçue (migreNiveau).
 // v1.652 : le mode de combat de chacun, Auto ou Manuel ; l'adversaire déjà dépouillé.
 CHAMPS_VIVANTS.push('manuel','depouille');CHAMPS_ACTEUR_MJ.push('depouille');
 CHAMPS_VIVANTS.push('phase2','enracinee','entravePar','entraveReussites'); // v1.577 : posés par l'appareil du MJ, lus par ceux des joueurs

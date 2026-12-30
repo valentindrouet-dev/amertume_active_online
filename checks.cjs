@@ -15,12 +15,18 @@ const c={window:{}};vm.runInNewContext(fs.readFileSync('catalog.js','utf8'),c);c
  assert.ok(k.id)});
 assert.equal(new Set(cat.classes.map(k=>k.id)).size,5);
 assert.equal(cat.items.filter(i=>i.category==='weapon').length,14);assert.equal(cat.items.filter(i=>i.category==='armor').length,5);assert.equal(cat.monsters.length,4);assert.equal(cat.monsters.find(m=>m.name==='Mystique déchu').attacks[0].dice.blue,2);
+// v1.676 : 10 % sur le niveau précédent ; un dé de plus tous les 5 niveaux ; l'ancienne échelle se convertit une seule fois.
+{const C=require('./combat.js'),lit=a=>[a.level,a.hp,a.max,a.def,a.dmg,a.xp].join(),ancien=()=>({level:6,hp:35,max:35,def:3,dmg:9,xp:23});
+ assert.equal(lit(C.migreNiveau(ancien())),'6,37,37,3,10,24');const a=C.migreNiveau(ancien());assert.equal(lit(C.migreNiveau(a)),lit(a));assert.equal(lit(C.migreNiveau({...ancien(),hero:true})),lit(ancien()));
+ assert.equal(lit(C.poseNiveauAdv(a,1)),'1,23,23,2,6,15');const seul=C.migreNiveau({level:6,hp:10,max:20});assert.deepEqual(seul,{level:6,hp:11,max:21,echelle:2});
+ const des=(level,d,hero)=>C.avecDesNiveau({level,hero},d);assert.deepEqual([4,5,20,50].map(n=>{const d=des(n,{white:1,bone:1});return [d.white,d.black||0,d.bone]}),[[1,0,1],[2,0,1],[3,2,1],[6,5,1]]);
+ assert.deepEqual(des(50,{white:1},true),{white:1});assert.deepEqual(des(50,{green:2}),{green:2});assert.deepEqual(des(50,{white:0}),{white:0});assert.equal(des(50,null),null)}
 // v1.642 : les dés d'un adversaire montent de 10 % par niveau, bonus et saignée à part ; la bulle dit les mêmes nombres.
 {const C=require('./combat.js'),coup=(level,def=0)=>C.resolveAttack({dice:[[5,0],[4,0]],def,dmg:3,bleed:1,roll:()=>1,dixiemes:C.dixiemesNiveau({level})});
  assert.equal(coup(1).damage,13);assert.ok(!('niveau' in coup(1)));assert.equal(coup(6).damage,18);assert.equal(coup(6).niveau,5);assert.equal(coup(6,6).damage,0,'rien ne passe, rien ne monte');
  const a=C.degatsPoignee({white:2},3),b=C.degatsPoignee({white:2},3,15);assert.deepEqual([a.min,a.max,b.min,b.max],[5,15,6,21]);assert.equal(C.dixiemesNiveau({hero:true,level:9}),10);
  // v1.675 : jusqu'au niveau 50, sans perte au retour.
- const neuf=()=>({hp:23,max:23,def:2,dmg:6,xp:15,level:1}),lit=a=>[a.level,a.hp,a.max,a.def,a.dmg,a.xp].join();assert.equal(lit(C.poseNiveauAdv(neuf(),99)),'50,136,136,12,35,89');
+ const neuf=()=>({hp:23,max:23,def:2,dmg:6,xp:15,level:1}),lit=a=>[a.level,a.hp,a.max,a.def,a.dmg,a.xp].join();assert.equal(lit(C.poseNiveauAdv(neuf(),99)),'50,2455,2455,12,640,1601');
  for(let n=1;n<=50;n++)assert.equal(lit(C.poseNiveauAdv(C.poseNiveauAdv(neuf(),n),1)),'1,23,23,2,6,15','retour du niveau '+n)}
 const {resolveAttack:r}=require('./combat.js');assert.equal(r({dice:[[5,0]],def:3,dmg:0,roll:()=>2}).damage,5); // Le 5 passe la DEF 3.
 /* L'os qui double s'en va avant tout : ni critique, ni échec, ni dégâts avec lui. */
@@ -3017,7 +3023,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
 /* v0.304 — La bulle d'un modèle montre ses attaques : états infligés, dés, bonus de dégâts ;
    sans arme ni attaque spéciale, ses propres dés. */
 {const src=fs.readFileSync('editor.js','utf8');
- assert.ok(src.includes("choix=attackChoices(eq,catalog.items||[]);\n return {sait,eq,attaques:choix.length?choix:propres,")
+ assert.ok(src.includes("choix=attackChoices(eq,catalog.items||[]);")&&src.includes("attaques:(choix.length?choix:propres).map(at=>({...at,dice:avecDesNiveau(eq,at.dice)})),")
   &&src.includes("l.append(n,etatsDevant(desEtBonus(at.dice,at.useOwnDamage===false?0:bonus),at.etats));")&&src.includes("function etatsDevant(des,etats){")&&src.includes("if(sait('attaques'))rangAttaques(d,attaques,sait('dmg')?Number(m.damage)||0:0);")
   &&!src.includes("ligne('Attaques spéciales : '"),'les attaques de la bulle, avec dés et états');}
 /* v0.305 — Le dossier img/talents : ses icônes paraissent seules dans le menu Logo d'un
@@ -3326,7 +3332,7 @@ assert.ok(page.includes('function ecuDef(valeur){')&&page.includes("if(ecusDessi
  assert.deepEqual(C.attackChoices({hero:false,...eq,attacks:[]},items).map(x=>x.name),['Massue','Griffes'],'deux armes, deux variantes');
  assert.equal(C.defenseOf({hero:false,def:5,...eq},items),5,'DEF : Cuir 3 et Pavois 2, pas les pièces en double');
  const ctxB={actors:[],log:t=>ctxB.journal.push(t),journal:[],document:{dispatchEvent(){}},Event:class{},objetDe:id=>items.find(o=>o.id===id)||null,
-  ajouterInventaire:(a,o)=>{a.inventaire??=[];a.inventaire.push(o.id)},catalog:{monsters:[],forge:null,affixes:[]},forgeAdvEffectif:()=>({chance:0,min:0,max:4}),tireNombreAffixes:()=>0,tireAffixes:()=>[],syncForges(){}};vm.createContext(ctxB);
+  ajouterInventaire:(a,o)=>{a.inventaire??=[];a.inventaire.push(o.id)},catalog:{monsters:[],forge:null,affixes:[]},forgeAdvEffectif:()=>({chance:0,min:0,max:4}),tireNombreAffixes:()=>0,tireAffixes:()=>[],syncForges(){},forgeable:()=>true,estPieceNiveau:()=>false};vm.createContext(ctxB);
  vm.runInContext(src.slice(src.indexOf('const lisPourcent='),src.indexOf('/* Les familles où l\'on puise'))+src.slice(src.indexOf('function plurielMot('),src.indexOf('/* Un adversaire retiré de la scène laisse son XP'))+src.slice(src.indexOf('function butinDesRetires('),src.indexOf('/* Rejouer la même rencontre'))
   +';this.normaliseButin=normaliseButin;this.butinDesRetires=butinDesRetires;',ctxB);
  assert.equal(JSON.stringify(ctxB.normaliseButin({m:'150',g:0,p:-4,r:33.4,z:50},['m','g','p','r'])),JSON.stringify({m:100,g:0,p:0,r:33}),'bornée à 0-100, zéro s\'écrit (jamais), pièce possédée seulement');
@@ -3635,7 +3641,7 @@ assert.ok(fs.readFileSync('editor.js','utf8').includes("function synchronisePV()
 {const C31=require('./combat.js'),ed=fs.readFileSync('editor.js','utf8');
  assert.deepEqual(['standard','alpha','solitaire','boss'].map(t=>C31.forgeAdvEffectif({type:t}).chance),[15,25,40,50]);
  assert.equal(C31.forgeAdvEffectif({type:'boss',forge:{chance:10,min:1,max:2}}).chance,10);
- assert.ok(ed.includes("const chanceButin=(chances,id)=>Object.prototype.hasOwnProperty.call(chances||{},id)?chances[id]:BUTIN_DEFAUT;")&&ed.includes("const n=tireNombreAffixes(catalog.forge,forgeF,tirage);")
+ assert.ok(ed.includes("const chanceButin=(chances,id)=>Object.prototype.hasOwnProperty.call(chances||{},id)?chances[id]:BUTIN_DEFAUT;")&&ed.includes("sienne.affixes.length:tireNombreAffixes(catalog.forge,forgeF,tirage);")
   &&ed.includes("c.placeholder=String(BUTIN_DEFAUT);"),'butin et loot forgé par défaut');}
 /* v0.727 — Le bonus de DEF d'un adversaire, ajouté à ce qu'il porte ; au bestiaire en masse, la DEF avec son bonus et l'écu de
    sa DEF en jeu, et le loot forgé en colonne. */
@@ -6570,7 +6576,7 @@ assert.ok(require('./combat.js').passeDef([6,0],6)&&!require('./combat.js').pass
 /* v1.652 — Un adversaire vaincu paie aussitôt, une seule fois : XP au groupe, butin au sol ; Auto ou Manuel, au choix de chaque aventurier. */
 {const ed=fs.readFileSync('editor.js','utf8'),carto=fs.readFileSync('maps.js','utf8'),objet={id:'m',name:'Massue',category:'weapon'},h={name:'Brom',hero:true,x:10,y:10,hp:5,xp:0};
  const ctx={actors:[h],dit:[],log:t=>ctx.dit.push(t),document:{dispatchEvent(){}},Event:class{},objetDe:id=>id==='m'?objet:null,ajouterInventaire(){throw Error('rien de la main à la main')},ajouteOr(){throw Error('rien de la main à la main')},catalog:{monsters:[],items:[objet],forge:null,affixes:[]},
-  duCoteTroupe:a=>!!a.hero,scheduleSave(){},writeStat:(a,k,v)=>{a[k]=v},forgeAdvEffectif:()=>({}),tireNombreAffixes:()=>0,tireAffixes:()=>[],syncForges(){},currentMap:()=>ctx.carte,carte:{},sol:[],poseButins:(f,l)=>ctx.sol.push([f.name,...l])};vm.createContext(ctx);
+  duCoteTroupe:a=>!!a.hero,scheduleSave(){},writeStat:(a,k,v)=>{a[k]=v},forgeAdvEffectif:()=>({}),tireNombreAffixes:()=>0,tireAffixes:()=>[],syncForges(){},forgeable:()=>true,estPieceNiveau:()=>false,currentMap:()=>ctx.carte,carte:{},sol:[],poseButins:(f,l)=>ctx.sol.push([f.name,...l])};vm.createContext(ctx);
  vm.runInContext(ed.slice(ed.indexOf('const lisPourcent='),ed.indexOf('/* Les familles où l\'on puise'))+ed.slice(ed.indexOf('function plurielMot('),ed.indexOf('/* Rejouer la même rencontre')),ctx);
  const rat={name:'Rat',hero:false,vu:true,hp:0,xp:30,x:12,y:10,inventaire:['m'],butin:{m:100},bourse:[{k:'or',n:2,f:6}]};ctx.actors.push(rat,{name:'Loup',hero:false,vu:true,hp:4,xp:50},{name:'Ombre',hero:false,vu:false,hp:0,xp:70});
  ctx.recompenseVaincus();assert.equal(h.xp,30,'le vaincu révélé, lui seul');assert.equal(JSON.stringify(ctx.sol.map(([n,...l])=>[n,...l.map(b=>b.item||(b.or>=2?'or':'?'))])),'[["Rat","m","or"]]','son butin au sol');
