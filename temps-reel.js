@@ -94,7 +94,7 @@ const trPorteeDe=(a,c)=>TR_CONTACT.includes(c.cle)?'contact':TR_DISTANCE.include
    tête — ceux qui comptent, par adversaire touché. Une zone attend deux adversaires s'il y en a plusieurs ; un talent compté (par combat, par repos), un
    adversaire d'élite ou plus, ou trois en face. */
 const trAutos=new Map(),trAutonome=a=>enTempsReel()&&!!a&&trIds.has(a.id)&&a.manuel!==true;
-const TR_INUTILES=['eclatvivant','deguisement','mimetisme','remodelage','grimoirearcanique'],TR_SAUTS=['bondferoce','ascension','voldraconique','passagetellurique'],TR_RIPOSTES=['vengeance','repli'],TR_REJOINT=['revanche','traction','bondissement'],TR_SOINS=['secondsouffle','devoreur','stimulant','mainsecourable'];
+const TR_INUTILES=['eclatvivant','deguisement','mimetisme','remodelage','grimoirearcanique'],TR_SAUTS=['bondferoce','ascension','voldraconique','passagetellurique'],TR_SOINS=['secondsouffle','devoreur','stimulant','mainsecourable'];
 const trProies=a=>triaProies(a).filter(o=>trIds.has(o.id)&&trM.vue(a.id,o.id)),trEnZone=(a,l,cle)=>l.filter(o=>trM.auContact(a.id,o.id)||trM.distance(a.id,o.id)<=TR_ZONE[cle]+.5).length;
 function trRang(a,b,c){const cle=b.code.cle;if(TR_SOINS.includes(cle))return 5000;if(cle==='gardien'||cle==='provocation')return 4000;if(cle==='charge'||TR_SAUTS.includes(cle))return 3000;
  const s=b.des&&degatsPoignee(b.des,b.bonus);if(!s)return 2000;
@@ -102,8 +102,7 @@ function trRang(a,b,c){const cle=b.code.cle;if(TR_SOINS.includes(cle))return 500
 function trAdverse(a,cible){const tireur=!!trFiche(a.id).arme?.distance,l=trProies(a).sort((x,y)=>trM.distance(a.id,x.id)-trM.distance(a.id,y.id));
  return l.find(o=>o.id===cible&&(tireur||trM.auContact(a.id,o.id)))||l[0]||null}
 function trUtile(a,b,c){const cle=b.code.cle,type=b.talent.type,tireur=!!trFiche(a.id).arme?.distance,blesse=(o,p)=>o.hp<=o.max*p;
- if(TR_INUTILES.includes(cle)||type!=='mait'&&!TYPES_LIMITES.includes(type))return null;
- if(type==='reac')return TR_RIPOSTES.includes(cle)||!tireur&&TR_REJOINT.includes(cle)?c||a:null;
+ if(TR_INUTILES.includes(cle)||type==='reac'||b.code.type==='reac'||type!=='mait'&&!TYPES_LIMITES.includes(type))return null;
  if(cle==='secondsouffle'||cle==='devoreur')return blesse(a,.6)?a:null;
  if(cle==='stimulant')return actors.find(o=>o!==a&&alive(o)&&duCoteTroupe(o)&&memeCamp(o,a)&&blesse(o,.7)&&allieAuContact(a,o))||null;
  if(cle==='mainsecourable'){const o=actors[cibleMainSecourable(a)];return blesse(o,.5)?o:null}
@@ -135,7 +134,7 @@ const trPont={fiche:trFiche,carte:trCarte,vue:trVue,talent:trTalent,meneur:trMen
  attaque(id,cible,{genre,bonus}){const a=trActeur(id),b=trActeur(cible);if(!a||!b)return;
   if(genre==='opportunite'){spriteJoue(a,BOND,b);trDans(()=>{if(trM.auContact(id,cible))trOT(b,[a],'tir');else{trQuitte=[a,b];try{trDO(b,[a])}finally{trQuitte=null}}});return}
   trAvec(a,()=>{const j=actors.indexOf(b),at=trArme(a);if(!at)return;
-   attack({vises:completeCibles(a,[j],trSorte(at)),horsCadence:true,tourbillon:true,libre:true,sansBonus:!bonus});trRepond()})},
+   attack({vises:completeCibles(a,[j],trSorte(at)),horsCadence:true,tourbillon:true,libre:true,sansBonus:!bonus})})},
  joueTalent(id,k,{cible}){const a=trActeur(id);if(!a)return;const b=trBoutons(a).find(x=>x.talent.id===k),auto=trAutos.get(id)===k,vus=[a.target,a.targets];trAutos.delete(id);trInfos.delete(id+'|'+k);
   // Un talent choisi par l'Auto qui n'a pas pu partir n'est pas retenté tout de suite.
   const rend=()=>{trPayes.delete(id+'|'+k);trM.relance(id,k,0);if(auto)triaBoude.set(id+'|'+k,Date.now()+5000)};trPayes.set(id+'|'+k,trM.temps);
@@ -147,7 +146,7 @@ const trPont={fiche:trFiche,carte:trCarte,vue:trVue,talent:trTalent,meneur:trMen
   // Un allié à soigner est désigné le temps du geste.
   else if(auto&&j>=0&&actors[j]!==a){a.target=j;a.targets=[j]}
   trPaye=false;viseAuto=auto?trPoints(a,actors[j],b.code.cle):null;if(!auto&&j>=0&&TALENTS_ALLIE.includes(b.code.cle))allieVise=cible;
-  try{trAvec(a,()=>{b.agir();if(auto&&b.code.cle==='bouffeevapeur')[...document.querySelectorAll('.choix-intervention')].pop()?.querySelector('button').click();trRepond()})}
+  try{trAvec(a,()=>{b.agir();if(auto&&b.code.cle==='bouffeevapeur')[...document.querySelectorAll('.choix-intervention')].pop()?.querySelector('button').click()})}
   finally{viseAuto=allieVise=null;if(auto&&j>=0&&!hostiles(actors[j],a))[a.target,a.targets]=vus}
   if(!auto&&(gesteAttend()||fermeFormesMur||choixCourse)){selected=actors.indexOf(a);markOnly(selected);trAttend={id,rend,paye:trPaye}}
   else if(!trPaye)rend();
@@ -170,14 +169,6 @@ const trPont={fiche:trFiche,carte:trCarte,vue:trVue,talent:trTalent,meneur:trMen
  choisitTalent(id,cible){const a=trActeur(id);if(!a)return null;if(trChoix.has(id))return {talent:trChoix.get(id),cible};if(!trAutonome(a)||trBalises.has(id)||estMannequin(a))return null;
   const t=Date.now(),c=trAdverse(a,cible),l=trBoutons(a).filter(b=>b.peut&&!(trM.reste(id,b.talent.id)>0)&&!((triaBoude.get(id+'|'+b.talent.id)||0)>t)).map(b=>[b.talent.id,trUtile(a,b,c),b]).filter(x=>x[1]);
   if(!l.length)return null;const [talent,o]=l.map(x=>[...x,trRang(a,x[2],c)]).sort((x,y)=>y[3]-x[3])[0];trAutos.set(id,talent);trElan.set(id,{x:a.x,y:a.y});return {talent,cible:o.id}}};
-/* Intervention, Pas de Côté, Bouclier de Feu : le combat n'attend pas de réponse. Le porteur en Auto réagit si sa
-   réaction est rechargée ; en Manuel, il laisse passer. */
-function trRepond(){const iv=interventionAttente;if(!iv||typeof iv.fini!=='function'||!trM)return;const l=trM.lire(iv.g),a=trActeur(iv.g),t=a&&talentDe(a,iv.cle||'intervention');
- iv.fini(!!l&&l.mode!=='manuel'&&(!t||trM.reactionPrete(iv.g,t.id)))}
-// Les réactions qui ouvrent une fenêtre « Activer / Laisser » (Acharnement, Chanceux, Peau de Cristal…) : en Auto, il active.
-function trActive(){document.querySelectorAll('.choix-intervention').forEach(d=>{const l=[...d.querySelectorAll('button')],nom=d.querySelector('.choix-debut-qui')?.textContent;
- if(l.length===2&&l[1].textContent==='Laisser'&&actors.some(a=>trAutonome(a)&&nomNum(a)===nom))l[0].click()})}
-
 /* ---------- Les états qui bloquent, confiés au moteur ---------- */
 const TR_ETATS=[['Au sol','auSol'],['Sommeil','endormi'],['Surpris','etourdi',6],['Immobilisé','immobilise'],['Entravé','immobilise',1e6],['Invisible','invisible'],['Gardé','garde']];
 function trSuitEtats(a){let s=trEtats.get(a.id);if(!s)trEtats.set(a.id,s=new Set());if(!alive(a)){s.clear();return}
@@ -215,7 +206,7 @@ function trVeille(){const page=!loading&&mapSize().width>0;
  if(!enCombat()){if(!trM)actors.forEach(a=>{if(a&&!a.hero&&a.manuel)delete a.manuel});document.body.classList.remove('temps-reel');if(!$('tr-bandeau').hidden)trMontre();return}
  document.body.classList.add('temps-reel');if(!page)return;
  if(!trM){const l=actors.filter(a=>trApte(a)&&alive(a));if(!tokensLocked&&l.some(duCoteTroupe)&&l.some(a=>!duCoteTroupe(a)))trDemarre();else trMontre();return}
- trActive();const cle=trCleCarte();if(walls()!==trMurs||cle!==trCarteCle){trMurs=walls();trCarteCle=cle;trVues.clear();trM.rafraichirCarte()}
+ const cle=trCleCarte();if(walls()!==trMurs||cle!==trCarteCle){trMurs=walls();trCarteCle=cle;trVues.clear();trM.rafraichirCarte()}
  actors.forEach(a=>{if(trApte(a)&&!trIds.has(a.id)&&alive(a))trEntre(a)});[...trIds].forEach(id=>{if(!trApte(trActeur(id)))trSort(id)});
  trIds.forEach(id=>{const a=trActeur(id),m=a&&trMode(a);if(m&&trM.lire(id)?.mode!==m){trFiches.delete(id);trM.ordre({type:'mode',id,mode:m})}});
 }
@@ -253,7 +244,7 @@ function trTemps(ts,dt){
  if(trAttend&&!gesteAttend()&&!fermeFormesMur&&!choixCourse){const x=trAttend;trAttend=null;if(!x.paye)x.rend()}
  if(!trRetenu()&&trM.actif)tente(()=>trDans(()=>{
   trIds.forEach(id=>{const l=trM.lire(id);if(l&&l.enAttente&&trTalent(id,l.enAttente).fonce){const a=trActeur(id);trElan.set(id,{x:a.x,y:a.y})}});
-  const n=trPasEntiers(dt);if(n)trM.avance(n/60);if(interventionAttente)trRepond();
+  const n=trPasEntiers(dt);if(n)trM.avance(n/60);
   [...trBouge].forEach(id=>trPasse(id,trM));trRecale();
   trBalises.forEach((b,id)=>{if(trM.auContact(id,b)||!trIds.has(id))trOteBalise(id)})}),'temps réel');
  if(!trM)return;if(trBouge.size)figeCadre(()=>trPose(trM));trRosaces();
@@ -386,7 +377,7 @@ lanceRecharge=(a,cle,s)=>{if(!trM||!a)return;trPaye=true;if(trAttend&&trAttend.i
 /* Un talent devient un ordre : il part dès que sa recharge et sa portée le permettent. Un second clic y renonce. Un
    adversaire forcé par le MJ coûte 2 Courroux. */
 boutonsTalents=function(a){if(!enTempsReel()||trPlein||trQui||!a||!trIds.has(a.id))return trBt(a);
- return trBoutons(a).map(b=>{if(!b.peut&&alive(a)&&(['contact','distance'].includes(trPorteeDe(a,b.code))||/^Aucun allié/.test(b.titre))&&/port[ée]e|contact|en vue|cible|charger/i.test(b.titre))b.peut=true;
+ return trBoutons(a).map(b=>{if(b.code.type==='reac')return b;if(!b.peut&&alive(a)&&(['contact','distance'].includes(trPorteeDe(a,b.code))||/^Aucun allié/.test(b.titre))&&/port[ée]e|contact|en vue|cible|charger/i.test(b.titre))b.peut=true;
   const k=b.talent.id;b.agir=()=>{if(!b.peut||!trM)return;
    if(duCoteTroupe(a)){const l=trM.lire(a.id),j=ciblesDe(a).find(x=>hostiles(actors[x],a));trM.ordre(l.enAttente===k?{type:'annule',id:a.id}:{type:'talent',id:a.id,talent:k,cible:allieVise||(j===undefined?null:actors[j].id)});trHabille();return}
    if(trChoix.has(a.id))return;if(trM.courroux<2){floatNumber(a,'Courroux','nul',true);return}if(trM.declenche(a.id)){trM.depenseCourroux(2);trChoix.set(a.id,k);trHabille()}};return b})};

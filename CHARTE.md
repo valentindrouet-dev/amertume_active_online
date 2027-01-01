@@ -213,23 +213,23 @@ Palette des couleurs nommées que le MJ peut donner à ses mots : rouge `#b8352f
 | Principal | `button.primary` | l'action qui fait avancer : Suivant, Créer, Enregistrer. **Un seul par fenêtre.** |
 | Suppression | `button.danger` | supprimer, refuser, oublier : **rouge plein** (`--red-mat`), texte blanc gras |
 | Icône | `button.ico` | outils d'une carte : ✎ modifier, ⧉ dupliquer, ✕ supprimer (`.ico.danger`, rouge au survol) |
-| Décision en jeu | `button.btn-action` | boutons en relief des fenêtres de réaction et de début de combat. L'action principale (Activer, Intervenir) en **bleu** avec `.primaire` ; l'autre (Laisser) en **relief neutre** gris-brun `#8d8676` |
+| Décision en jeu | `button.btn-action` | boutons en relief des fenêtres de choix et de début de combat. L'action principale (Activer) en **bleu** avec `.primaire` ; l'autre (Laisser) en **relief neutre** gris-brun `#8d8676` |
 | Rond de talent | `talentRond()` | les talents et actions de la barre et des fiches (section 7) |
 
 Le texte d'un bouton est un **verbe court**, à l'infinitif ou à l'impératif, sans point final.
 
-**Pointeurs (v1.678, v1.679)** (`img/pointeurs/`, fin de `refonte.css`) : onze images au double de leur taille, 32 px à l'écran, 40 pour Tir et Zone. On écrit
+**Pointeurs (v1.678, v1.679)** (`img/pointeurs/`, fin de `refonte.css`) : dix images au double de leur taille, 32 px à l'écran, 40 pour Tir et Zone. On écrit
 `cursor:var(--p-main)`, jamais `cursor:pointer` ; `checks.cjs` le vérifie. Seuls restent ceux du navigateur pour saisir du texte, déplacer (`grab`,
 `move`) et redimensionner.
 
 | Pointeur | Quand |
 |---|---|
 | `normal`, `interdit` | partout, et sur ce qui se clique (`--p-main` y renvoie : pas de main) ; un bouton indisponible |
-| `attaque`, `tir` | une attaque au contact, à distance : son bouton, et un adversaire qu'un clic prend pour cible |
-| `magie`, `soin`, `zone`, `mouvement`, `ruee` | le bouton d'un talent de ce genre (`POINTEURS`, `index.html`) |
-| `porte`, `fouille` | une porte qui s'ouvre, Crocheter ; un coffre, Fouiller, et les talents Diagnostic et Larcin |
+| `attaque`, `tir` | un talent qui attaque au contact, à distance |
+| `magie`, `soin`, `zone`, `mouvement`, `ruee` | un talent de ce genre (`POINTEURS`, `index.html`) |
+| `fouille` | les talents Diagnostic et Larcin |
 
-Tant qu'un geste attend un clic sur la carte, elle garde le pointeur du bouton qui l'a lancé, `zone` à défaut.
+Hors `normal` et `interdit`, un pointeur ne paraît qu'**une fois le talent pressé**, sur la carte, le temps de choisir la cible (v1.683) : jamais au survol d'un bouton, d'un adversaire, d'une porte ou d'un coffre. `zone` à défaut.
 
 ---
 
@@ -284,7 +284,7 @@ Un talent se montre en **rond** : fond pâle et anneau de la teinte de son type 
 
 Une **action bonus** a son rond **turquoise** `#2a9d8f` dans la barre d'actions (`.t-bonus`).
 
-Un talent indisponible est **grisé**, jamais caché. Un talent qui s'ouvre (réaction, début de combat) **rayonne** de sa teinte.
+Un talent indisponible est **grisé**, jamais caché. Un talent de début de combat encore à jouer **rayonne**. Une **réaction** part toute seule (v1.683) : ni fenêtre, ni bulle, ni bouton à presser ; équipée, elle garde sa place dans la barre, grisée tant qu'elle ne peut repartir, et un clic n'y fait rien.
 
 ---
 
@@ -294,7 +294,7 @@ Un talent indisponible est **grisé**, jamais caché. Un talent qui s'ouvre (ré
 
 ![Fenêtre](img/charte/fenetre.webp)
 
-**Fenêtre de réaction et de début de combat** (`.choix-intervention`) : sur la carte, sous sa barre de boutons, côte à côte sans se couvrir. Liseré gauche violet (réaction) ou or (début de combat), titre avec le logo du talent, deux boutons `btn-action` : le principal en bleu, l'autre en relief neutre, et une barre de temps en bas pour un délai.
+**Fenêtre de choix et de début de combat** (`.choix-intervention`) : sur la carte, sous sa barre de boutons, côte à côte sans se couvrir. Liseré gauche violet (choix) ou or (début de combat), titre avec le logo du talent, deux boutons `btn-action` : le principal en bleu, l'autre en relief neutre, et une barre de temps en bas pour un délai.
 
 ![Fenêtre de réaction](img/charte/fenetre-reaction.webp)
 
@@ -363,7 +363,7 @@ Une information qui se voit déjà (une recharge animée, un état affiché) **n
 - **Barre d'action, v1.527** — à gauche de la jauge de PV, la Vie et l'Endurance d'un aventurier puis ses Dégâts ; la DEF à droite de la jauge (`.pa-def`). Un bouton tiré se range à la place la plus proche, à 160 px au plus, sans la viser au pixel ; au-delà de toutes il pâlit (`.lache`) et, lâché là, il quitte la barre (`.hors-barre`, place −1 dans `barre`), sauf l'Attaque. Depuis la fenêtre de l'aventurier, un talent de l'arbre ou de la fiche (passifs compris), un talent utilitaire, un objet à consommer du sac se glissent sur une place de la barre ; le rond suit le pointeur (`.fantome-barre`). Un passif ou un objet ajouté prend son support (gris passif, beige objet, son compte en pastille). Chez un adversaire, tous ses talents, passifs compris. *v1.529* : la Vie et l'Endurance s'écartent des Dégâts vers le médaillon (16 et 8 px), un jour égal et plus large entre les trois ; *v1.528* : pendant qu'on glisse, la fenêtre s'efface à 35 % et son voile tombe, le rond tiré est un carré au support de son genre, dans la couche du dessus ; dans la bulle des Tests, le nom de la compétence en étiquette au survol de son rond. Sur l'onglet Caractéristiques, à droite des Talents et à leur hauteur (v1.528), un bloc « Talents utilitaires » aux supports de la barre (Tests en Action, Analyser en Savoir, les autres en beige) (Analyser, Repos court, Crier, Tests de Compétence, Fouiller, Crocheter, Échanger un objet, Changer d'armes), au dessin des Talents.
 - **Bouton Tests (v1.521)** — dans la barre d'actions, à droite de Crier (🎲, icône réglable comme les autres actions) : un clic épingle une bulle « Tests » avec les huit compétences en ronds (`.comp-rond`, deux rangées de quatre) ; un clic sur l'une lance le test et referme la bulle. *v1.526* : bouton d'Action (support bleu `kit-btn-action`), à l'icône de la compétence Savoir ; la bulle « Tests de Compétence », au bleu des Actions `#3f7bc0` ; 18 px entre les deux rangées.
 - **Bouton des soins (v1.507)** — Repos court, dans la barre d'actions, sur un support vert soin (`img/ui/kit-btn-soin.webp`, le support turquoise des Actions bonus passé au vert).
-- **Course, Analyse, bulles de réaction (v1.501)** — À chaque pas d'un adversaire de l'IA, une traînée de poussière (`poussiere`, 2 sur 1, 1,4 socle de haut) part du dos de son socle, à l'opposé de son pas, 600 ms. L'Analyse joue sur l'adversaire analysé un anneau bleu et or que balaie une loupe (`analyse`, 3,6 rayons). Au-dessus d'un aventurier, un talent qui attend sa réponse (début de combat, Intervention, Vengeance) se montre dans une bulle à pointe au cadre de son type (`img/ui/kit-reaction-action|bonus|maitrise|reaction|mouvement|passif.webp`), son icône dans le carré avec de l'air autour, 0,6 socle de large (v1.502), au-dessus de la barre de PV, flottant de 3 px (v1.503, immobile sous la souris), un halo doré qui pulse. Joués chez les joueurs aussi ; rien pour qui demande des mouvements réduits (la bulle reste, sans pulsation).
+- **Course, Analyse, bulles de réaction (v1.501)** — À chaque pas d'un adversaire de l'IA, une traînée de poussière (`poussiere`, 2 sur 1, 1,4 socle de haut) part du dos de son socle, à l'opposé de son pas, 600 ms. L'Analyse joue sur l'adversaire analysé un anneau bleu et or que balaie une loupe (`analyse`, 3,6 rayons). Au-dessus d'un aventurier, un talent qui attend sa réponse (début de combat) se montre dans une bulle à pointe au cadre de son type (`img/ui/kit-reaction-action|bonus|maitrise|reaction|mouvement|passif.webp`), son icône dans le carré avec de l'air autour, 0,6 socle de large (v1.502), au-dessus de la barre de PV, flottant de 3 px (v1.503, immobile sous la souris), un halo doré qui pulse. Joués chez les joueurs aussi ; rien pour qui demande des mouvements réduits (la bulle reste, sans pulsation).
 - **Dés (v1.660)** (`dieFace`, `dicePips`, `.die-sq`, `img/ui/des/`) : la planche fournie, partout. Un dé à lancer montre son 4 (`<couleur>.webp`) ; un dé lancé, la même face sans points (`<couleur>-v.webp`) et sa valeur en chiffre, encre `#1b2124`, ou `#f4f6f2` sur le rouge, le bleu, le vert, le noir et le violet. Deux teintes s'écartent de la planche (v1.662) : l'os, sable `#dcc08a`, pour ne pas se confondre avec le blanc, et le bleu, adouci en `#4b80dd`. Le rose sert à la Faille et au Plasma, le bleu aux Arcanes. Plusieurs dés d'une couleur : un seul, et leur nombre à cheval sur son coin bas droit (`.de-nombre`), comme le niveau d'un aventurier : Frappe AAO penchée, blanche, cernée de `#091328`, 68 % du dé, 12 px au moins ; il déborde à peine, et l'écart entre les dés reste le même, chiffre ou non (v1.664). Sur le carré d'une arme (v1.665), dans le sac comme ailleurs, les dés se mesurent au carré : 27 % de son côté, à 8 % de ses bords ; trois de front le remplissent, les suivants montent d'un rang, et rien ne touche son liseré de couleur. Une munition de la couleur de l'arme augmente ce nombre au lieu de remplir la place vide.
 - **Dés en relief (v1.582)** (`.des-relief`, `.de-relief`, Paramètres › Apparence, réglage de l'appareil, bouton Activer / Désactiver, éteint par défaut) — chaque jet roule sur la Table : un cube par dé, à la face vide du dé du jeu (v1.660), chiffres en Killam 900 (encre `#1b2124`, `#f4f6f2` sur un dé sombre), arêtes noires, faces de côté assombries (`#0000002e` → `#0000005e`), ombre au sol `#0000005e` ; 50 px, 40 au-delà de 10 dés, 30 au-delà de 20. La troupe lance de la gauche, les adversaires de la droite, la DEF lancée roule en face, sur sa rangée. 0,95 s, 25 ms entre deux dés, puis ils restent 1,1 s et s'effacent. Ils s'arrêtent dans la moitié de la carte où la cible n'est pas. Tant qu'ils roulent, rien ne dit le résultat : ni le chiffre qui monte, ni la ligne du journal (`.des-attend`), ni les PV, ni l'éclat du critique ou de l'état posé. Un clic ou une touche les arrête. Rien pour qui demande des mouvements réduits.
 - **Section VFX de l'onglet Icônes (v1.576, MJ)** (`.vfx-liste`, `.vfx-carte`) : une carte par effet (`VFX_LISTE`, editor.js) — une image de sa planche sur fond `#000`, 120 px de haut (les images seules, arcs et traits, en entier), son nom de fichier, quand il se joue, et ce qui le joue dans le code (`code`, encre `--muted`). Cartes sur `--panel-2`, liseré `--line`. Un VFX ajouté s'y ajoute.
@@ -519,7 +519,8 @@ Il reprend l'ossature du § 12 bis (mêmes boîtes, mêmes découpes, mêmes mes
 **La manette de la Table** (écran de plus de 900 px, `.barre-actions.manette`) remplace la barre d'action dessinée ; ce que le § 12 bis dit de son cadre, de ses deux rangées, de ses boutons carrés, de sa version grise et de son déplacement en mode ⇔ ne s'applique plus. Rien n'a de fond : la carte se voit et se prend entre les ronds.
 
 - **À droite** : l'Attaque sur un disque de 128 px (`kit-manette-gros`, anneau rose de l'habillage), quatre talents autour : trois de 84 px dans l'anneau rond et lisse (`kit-manette-rond`, v1.651, celui aussi du Profil et de l'onglet Talents), le quatrième, en haut à droite, de 108 px dans son anneau d'or (`kit-manette-or`). Au-delà, trois ronds de 66 px sur un arc extérieur, puis les petits ronds du bas. Le dedans est un dégradé à la couleur du genre. Une place libre des quatre : l'anneau seul. La cible, contre l'Attaque.
-- **En bas au milieu** : Inventaire, Talents et les autres actions en ronds de 42 px, Analyser au bleu, Repos au vert ; dessous, la jauge d'XP, 540 × 32 px, d'or dans le cadre à pointes `boss-cadre`.
+- **En bas au milieu** : Inventaire, Talents et les autres actions en ronds de 42 px, Analyser au bleu, Repos au vert ; Inventaire et Talents, qui ouvrent une fenêtre, au fond bordeaux (`#A3344A` vers `#4A0F1C`) ; dessous, la jauge d'XP, 540 × 32 px, d'or dans le cadre à pointes `boss-cadre`.
+- **Statistiques du combat (v1.683)** (`#bouton-stats-combat`) : un petit rond de plus dans la rangée des actions, une fois le combat fini et jusqu'au suivant ; l'icône de l'onglet Statistiques de la fiche (`iconeOnglet`), le nom en bulle. Il rayonne d'or (`.debut-combat`) tant qu'on ne l'a pas ouvert.
 - **En-tête (v1.611)** : 77 px, dégradé `#091731` → `#122953`, filet d'or `#F4D2968C`. « AMERTÜME » sur « ACTIVE ONLINE » en or, le numéro de version à droite de la marque ; à droite, la vue et « ••• » en boîtes sobres (`#0D1F42A6`, filet `#90B3DA80`). Il emploie l'Aspre du kit (`--ac-police`), comme l'Accueil.
 - **En bas à gauche** : le médaillon du combattant, ses chiffres, ses PV ; ses états au-dessus, en pilules (liseré `#F08A5B` subis, `#79CF6D` utiles).
 - **Glisser** un bouton sur une autre place l'y pose ; lâché à plus de 140 px, hors d'une place, il quitte la rosace, hors combat seulement (v1.643).
@@ -663,6 +664,8 @@ Les autres règles (texte non demandé, `texteEnrichi()` pour les textes de jeu,
 **Filtres du journal (v1.400)** (`#journal-filtres`) : sous le titre du journal, quatre puces au style de « Vider » (`.journal-vider`), une icône chacune — 📜 Tout, ⚔ Combat, 🧭 Exploration, 💬 Discussion —, leur nom dans leur bulle ; celle qui est choisie à l'encre `--ink`. Le MJ peut remplacer chaque emoji par une icône du site (fenêtre des icônes, « Filtres du journal », v1.402), posée à 18 px. Au bout de la même ligne, à droite, « Nouvelle session » (🆕) et « Vider » (🧹), chez le MJ, en icônes elles aussi, leur nom dans leur bulle, leur icône au choix de même (v1.403) : tout tient sur une ligne. Aucun champ de recherche (v1.401). Un filtre cache des lignes à l'écran, il n'en retire aucune.
 
 **Touches de la barre d'actions (v1.400)** (`[data-touche]`) : sur les écrans à clavier, chacun des neuf premiers ronds de la ligne du haut (attaques et talents ; pas la ligne du bas, v1.401) porte son chiffre en haut à gauche, dans un petit rond de 16 px (fond `--panel`, liseré `--line`, chiffre gras à l'encre `--ink`).
+
+**Nombre restant d'un talent (v1.683)** (`#attack-choices .compte-rond`) — Orbes, Arcanes, objet à consommer : à cheval en haut à droite du rond, en AaoTexte 900 blanc, 29 % du rond et 14 px au moins, sur une pastille `#1B120D` au liseré `#F6CB73`. La touche reste en haut à gauche.
 
 **Comparaison d'une pièce (v1.400)** : Maj tenue au survol d'une arme, d'une armure ou de munitions, où que ce soit, pose à gauche de la bulle celle de ce que l'aventurier sélectionné porte au même endroit (`.bulles-comparaison`, déjà en place dans l'inventaire et le journal). Chaque bulle posée ainsi prend la couleur de la rareté de sa pièce (v1.661).
 
