@@ -211,8 +211,8 @@ try{
    const m=ensure(newMap());m.echelle.t=.8;m.echelle.x=m.echelle.y=50;showPage('table');currentMapId=m.id;a.x=a.y=50;a.horsCarte=false;render();mapZoom=6;applyMapZoom();
    const t=document.querySelector('#map-view .token[data-id="'+a.id+'"]'),e=t.getBoundingClientRect(),c=document.getElementById('map').getBoundingClientRect(),v=t.getBoundingClientRect().width/t.offsetWidth;
    o.taille=+(e.width/(c.width*.8/100*6)).toFixed(2);o.bord=+(t.clientLeft*v/e.width).toFixed(3);
-   plancheVfx('contondant',a,a,0);floatNumber(a,'✦ Gel','perte');volOrbe({x:45,y:50},a,'red','Gel');o.effets=[...document.querySelectorAll('#floaters .vfx,#floaters .orbe-vol')].map(x=>+(x.offsetWidth/tokenOf(a)).toFixed(1));await new Promise(ok=>setTimeout(ok,120));
-   {const f=[...document.querySelectorAll('#floaters .floater')].find(x=>x.textContent.includes('Gel'));o.chiffre=f&&+(parseFloat(f.style.fontSize)/tokenOf(a)).toFixed(2)}document.getElementById('floaters').replaceChildren();
+   plancheVfx('contondant',a,a,0);floatNumber(a,'✦ Inconnu','perte');volOrbe({x:45,y:50},a,'red','Gel');o.effets=[...document.querySelectorAll('#floaters .vfx,#floaters .orbe-vol')].map(x=>+(x.offsetWidth/tokenOf(a)).toFixed(1));await new Promise(ok=>setTimeout(ok,120));
+   {const f=[...document.querySelectorAll('#floaters .floater')].find(x=>x.textContent.includes('Inconnu'));o.chiffre=f&&+(parseFloat(f.style.fontSize)/tokenOf(a)).toFixed(2)}document.getElementById('floaters').replaceChildren();
    o.centre=Math.hypot(e.left+e.width/2-(c.left+mapPanX+c.width/2*6),e.top+e.height/2-(c.top+mapPanY+c.height/2*6))<3;
    mapDraft=m;showPage('maps');renderCanvas();zoomC=6;applyCanvasZoom();const s=document.querySelector('.echelle-token').getBoundingClientRect(),q=document.querySelector('.echelle-grip').getBoundingClientRect(),W=document.getElementById('map-canvas').clientWidth;
    o.socle=+(s.width/(W*.8/100*6)).toFixed(2);o.poignee=Math.round(q.width);o.dehors=q.left>=s.right-1&&q.top>=s.bottom-1;
@@ -1140,7 +1140,7 @@ try{
      [...f().querySelectorAll('button')].find(x=>x.textContent==='Sur la table').click();const pose=actors.at(-1);o.pose=actors.length===na+1&&pose.level===50&&pose.max===2134}
     finally{actors.length=na;Object.keys(m).forEach(k=>delete m[k]);Object.assign(m,av);niveauFiche=1;livreVu.bestiary=lu;catalog.talents.length=n;fermerBulle();showPage('table')}
     const d=document.createElement('div'),aj=(etat,effects='')=>talTexte({id:'q',name:'q',type:'ame',effet:'ajuste',params:{etat},effects});d.append(aj('Poison'),aj('Au sol','Inflige **Au sol**'));o.inflige=d.querySelectorAll('.etat-texte').length===2&&!d.querySelector('.de-texte')&&/Inflige\s+Poison/.test(d.textContent)&&!/[{}[\]]/.test(d.textContent);
-    render();floatNumber(a,'✦ Feu 2','perte');floatNumber(a,'✦ Inconnu','perte');await att(450);const t=[...document.querySelectorAll('.floater')];o.combat=t.some(x=>x.dataset.texte==='Feu 2'&&x.querySelector('img.icone-etat'))&&t.some(x=>x.dataset.texte==='✦ Inconnu');return o});
+    render();floatNumber(a,'✦ Feu 2','perte');floatNumber(a,'✦ Inconnu','perte');await att(450);const t=[...document.querySelectorAll('.floater')];o.combat=!!document.querySelector('#floaters .etat-pop img')&&!t.some(x=>x.textContent.includes('Feu'))&&t.some(x=>x.dataset.texte==='✦ Inconnu');return o});
    dit(Object.values(r).every(Boolean),'v1.674 : la créature à chaque niveau, ses bulles ; les états par leur icône',JSON.stringify(r))}
   // v1.649 : l'éditeur s'ouvre léger, ses menus de logos se remplissent à l'usage sans perdre leur choix ; la fiche d'un talent.
   {const r=await p.evaluate(()=>{const o={},n=catalog.talents.length,fam=catalog.classes[0].name,logo=LOGOS_TALENT[0];
@@ -1665,6 +1665,16 @@ try{
   dit(await p.evaluate(()=>maps.every(m=>!m.image||m.image.startsWith('data:image/'))),'les images de la partie sont intactes')}
  await p.evaluate(()=>{ongletPerime=true});await p.close();p=await ouvre();
  dit(await p.evaluate(()=>maps.length>0&&maps.every(m=>!m.image||m.image.startsWith('data:image/'))&&erreursVues.some(e=>e.m==='Erreur d’essai')),'après réouverture : images et journal des erreurs sont là');
+ // v1.685 : un état posé, son icône surgit au milieu du socle puis rejoint sa place, vide jusque-là ; deux états, l'un après l'autre.
+ {const r=await p.evaluate(async()=>{const v={},e=actors.find(x=>!x.hero&&!x.orbeStatique&&!x.horsCarte),st0=e.states,cu0=e.cumuls,bl0=e.bleed,att=n=>new Promise(f=>setTimeout(f,n)),socle=()=>document.querySelector('#map-view .token[data-id="'+e.id+'"]'),
+    pops=()=>[...document.querySelectorAll('#floaters .etat-pop')],ecart=(x,y)=>{const a=x.getBoundingClientRect(),b=y.getBoundingClientRect();return Math.hypot(a.left+a.width/2-b.left-b.width/2,a.top+a.height/2-b.top-b.height/2)/socle().getBoundingClientRect().width},place=n=>socle().querySelector('.etat[data-etat="'+n+'"]');
+   showPage('table');e.states=[];e.cumuls={};render();await att(300);pops().forEach(x=>x.remove());
+   ['Feu','Saignée'].forEach(n=>{setState(e,n,true);ajouteEtat(e,n,2);floatNumber(e,'✦ '+n+' 2','perte')});render();
+   v.centre=pops().length===1&&ecart(pops()[0],socle())<.05;v.vide=['Feu','Saignée'].every(n=>getComputedStyle(place(n)).visibility==='hidden');v.sansMot=![...document.querySelectorAll('.floater')].some(x=>/Feu|Saignée/.test(x.textContent));
+   let pres=9,deux=false;const fin=performance.now()+4000;while(pops().length&&performance.now()<fin){const l=pops();deux=deux||l.length===2;const q=place('Feu');if(q&&q.classList.contains('en-vol'))pres=Math.min(pres,ecart(l[0],q));await new Promise(requestAnimationFrame)}
+   v.glisse=pres<.2;v.deux=deux;v.arrive=!pops().length&&!etatsEnVol.size&&['Feu','Saignée'].every(n=>getComputedStyle(place(n)).visibility==='visible');
+   e.states=st0;e.cumuls=cu0;e.bleed=bl0;render();return v});
+  dit(Object.values(r).every(Boolean),'v1.685 : un état surgit au milieu du socle, puis rejoint sa place',JSON.stringify(r))}
  /* v1.618 — Le combat en temps réel, horloge accélérée quatre fois. */
  etape='Temps réel';console.log(etape);
  await p.evaluate(()=>{trDemarre=__trDemarre;showPage('table');if(enCombat())basculerMode('exploration',false);
