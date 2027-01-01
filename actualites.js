@@ -10,6 +10,7 @@ const ACTUALITES={resume:{jusqua:'0.773',lignes:[
 ]},
 versions:[
 /* versions */
+{"v":"1.684","d":"2027-01-01","t":"Bilan du combat : une vraie page"},
 {"v":"1.683","d":"2027-01-01","t":"Réactions automatiques, barre d’action et pointeurs"},
 {"v":"1.682","d":"2026-12-30","t":"Le Creuset : XP à l’échelle du Bestiaire"},
 {"v":"1.681","d":"2026-12-30","t":"Le Creuset : la forge d’adversaires"},
